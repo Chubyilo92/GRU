@@ -75,7 +75,7 @@ def posed_arm(sg, P0, H, w, skc, sk_out, sleeve=None, m=0.0, hand=9.0):
     if m > .15:
         o += E(mx, my, r_el * .9, r_el * .5, fill="#FFFFFF", opacity=f"{m*.18:.2f}")
     if sleeve:
-        o += tseg(P0[0], P0[1], r_sh + 5, P0[0] + (Ex - P0[0]) * .42, P0[1] + (Ey - P0[1]) * .42, r_el * 1.2 + 4, sleeve)
+        o += tseg(P0[0], P0[1], r_sh + 2, P0[0] + (Ex - P0[0]) * .42, P0[1] + (Ey - P0[1]) * .42, r_el * 1.15 + 2, sleeve)
     # hand: palm and fingers pointing along the forearm, thumb on the inner side, two finger lines
     ang = math.degrees(math.atan2(Hy - Ey, Hx - Ex))
     hs = hand / 9.0
@@ -273,11 +273,11 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         if crossed:
             continue
         side = "L" if sg < 0 else "R"
-        REST[side] = (X(ax + bS * 10), 404, X(ax - 6))
+        REST[side] = (X(ax - 1 + bS * 10), 406, X(ax - 6))
         if side in pose:
             tx, ty_, front = pose[side]
             m_ = u if not f else u * .35
-            arm, hpos = posed_arm(sg, (X(ax - 6), 284), (tx, ty_), arm_w * 1.35 + 6, sk[1], sk[2],
+            arm, hpos = posed_arm(sg, (X(ax - 9), 284), (tx, ty_), arm_w * 1.05 + 3, sk[1], sk[2],
                                   sleeve=None if (f or "top" in hide) else "#1E1F24", m=m_, hand=9 + bS * 4)
             HANDS[side] = hpos
             if front:
@@ -292,6 +292,9 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
                  (ax + a * (.42 + m * .05) + bS * 9, 356), (ax + a * (.5 + m * .22) + bS * 10, 372), (ax + a * .32 + bS * 10, 398)]
         inner = [(ax - a * .42 + bS * 10, 398), (ax - a * (.5 + m * .12) + bS * 8, 374), (ax - a * .38 + bS * 6, 356),
                  (ax - a * (.5 + m * .2) + bS * 4, 334), (ax - a * .5, 300)]
+        if "top" in hide:   # bare arm: run the outline up over the shoulder so it joins the body
+            outer = [(ax - a * .45, 262), (ax + a * .05, 262), (ax + a * (.5 + m * .25), 274), (ax + a * (.6 + m * .25), 292)] + outer[1:]
+            inner = inner + [(ax - a * .75, 272)]
         pts = outer + inner
         dpath = f"M{X(pts[0][0]):.1f} {pts[0][1]}"
         for i in range(1, len(pts)):
@@ -542,6 +545,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     if max(bY, bF) > .25:
         h += P(f"M{150+W-6} 104 q7 11 0 15 q-7 -4 0 -15 Z", fill="#9FD8F2")
     if "hair" in hide: h = _h_hr
+    h += "<!--endhair-->"
     # ---------- place head ----------
     ty = bS * 26 + bB * 6 + 10
     rot = bS * 6 + bB * 3
@@ -551,7 +555,20 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     if fx.get("blink"):   # eyelids closed for one frame of a blink
         for cx in (124, 176):
             h += E(cx, 151, 21, 12, fill=sk[1]) + P(f"M{cx-18} 153 Q{cx} 160 {cx+18} 153", fill="none", stroke="#1F130B", stroke_width=3.2, stroke_linecap="round")
-    hdx, hdy, hrot = pose.get("head", (0, 0, 0))
+    hp = pose.get("head", (0, 0, 0))
+    hdx, hdy, hrot = hp[:3]
+    turn = hp[3] if len(hp) > 3 else 0.0          # -1..1: face slides across the head (fake 3D turn), hair follows less
+    hlag = hp[4] if len(hp) > 4 else 0.0          # extra degrees the hair trails behind the head
+    if turn or hlag:
+        i0, i1 = len(_h0), len(_h_hr)
+        sk_, face_, rest_ = h[:i0], h[i0:i1], h[i1:]
+        fxs = 1 - .07 * abs(turn)
+        face_ = G(face_, f"translate({150 + turn*13:.1f} 0) scale({fxs:.3f} 1) translate(-150 0)")
+        i2 = rest_.find("<!--endhair-->")
+        hair_, tail_ = (rest_[:i2], rest_[i2:]) if i2 >= 0 else (rest_, "")
+        hair_ = G(hair_, f"translate({turn*5:.1f} 0) rotate({hlag:.1f} 150 60)")
+        tail_ = G(tail_, f"translate({turn*13:.1f} 0)")
+        h = sk_ + face_ + hair_ + tail_
     o += G(h, f"translate({bS*4 + hdx:.1f} {ty + hdy:.1f}) rotate({rot + hrot:.1f} 150 170)")
     o += late
     # ---------- flies, stink, sparkles ----------
