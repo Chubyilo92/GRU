@@ -22,7 +22,7 @@ def gary(path, day, t, i, pose=None, expr=None, level=-1, flies=0, smell=0, extr
     n, fx = day_state(day, **over)
     if level != -1: n, fx = None, {}
     avatar("m", level, "probe", needs=n, fx=fx); RL, RR = REST["L"], REST["R"]
-    inner, defs = avatar("m", level, f"k{i}", needs=n, fx=dict(fx, blink=blink), pose=pose or {}, expr=expr)
+    inner, defs = avatar("m", level, f"k{i}", needs=n, fx=dict(fx, blink=blink), pose=dict({"L": (RL[0], RL[1], False), "R": (RR[0], RR[1], False)}, **(pose or {})), expr=expr)
     hands = dict(HANDS)
     inner = re.sub(r'^<rect[^>]*></rect>', '', inner)
     fs = flies_smell(t, flies, smell, RL, RR, i) if (flies or smell) else ""

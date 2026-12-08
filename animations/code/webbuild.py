@@ -1,7 +1,7 @@
 import json, math, os, re, sys
 sys.path.insert(0, "/home/claude/grumani/anim"); sys.path.insert(0, "/home/claude/grumani")
 from kit import *
-from studio2 import avatar
+from studio2 import avatar, REST
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image
@@ -13,7 +13,8 @@ KEYS = ["eyes", "mouth", "hair", "top", "trousers", "shoes"]
 TP = [1.0, 2.3, 3.6, 4.9, 6.2, 7.5]          # when each friend's part lands
 TC, TX, TD = 8.6, 12.6, 15.6                 # complete, twist, explain
 def state(k):
-    inner, defs = avatar("m", 1, f"s{k}", fx={"hide": KEYS[k:]})
+    avatar("m", 1, "q"); RL, RR = REST["L"], REST["R"]
+    inner, defs = avatar("m", 1, f"s{k}", fx={"hide": KEYS[k:]}, pose={"L": (RL[0], RL[1], False), "R": (RR[0], RR[1], False)})
     inner = re.sub(r'^<rect[^>]*></rect>', '', inner)
     render(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB}" width="380" height="740"><defs>{defs}</defs>{inner}</svg>', f"{OUT}/s{k}", W)
 def anim(job):

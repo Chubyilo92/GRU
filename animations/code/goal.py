@@ -16,7 +16,9 @@ def frame(job):
         if 0 <= u <= 1: hop = -80 * 4 * u * (1 - u)
         land = t - (s0 + .42)
         if 0 <= land < .3: sq = .08 * math.exp(-land * 12) * math.cos(land * 26)
-    pose = {"L": (lerp(RL[0], 78, up), lerp(RL[1], 214, up), up > .3), "R": (lerp(RR[0], 222, up), lerp(RR[1], 214, up), up > .3),
+    qb = lambda a, c, b, k: (1 - k) ** 2 * a + 2 * (1 - k) * k * c + k * k * b   # hands travel up the front of the body
+    kk = max(0.0, min(1.0, up))
+    pose = {"L": (qb(RL[0], RL[0] + 34, 78, kk), qb(RL[1], 330, 214, kk), up > .3), "R": (qb(RR[0], RR[0] - 34, 222, kk), qb(RR[1], 330, 214, kk), up > .3),
             "head": (0, 1.5 * math.sin(2 * math.pi * t / 4), 2 * math.sin(2 * math.pi * t / 6))}
     expr = "Happy" if t < 6.5 else "Smug"
     gary(f"{OUT}/b{i:04d}", 0, t, i, level=1, pose=pose, expr=expr, hop=hop, sq=sq, extra=sparkles(t, 9, col="#FFE680"),
