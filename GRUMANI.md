@@ -178,12 +178,9 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 
 Videos in `animations/videos/` are the reference for the build. The app draws Gary live; the videos fix the behaviour, order and timing.
 
-**Made (checked frame by frame):** opening the app; task done (wash, wash female, feed, brain with perfect score, gym, tidy); caress; day complete (with comparison against day 0 and every stat counting up); morning reveal; so close; slipped back; birth reveal.
+**Videos made (checked frame by frame):** opening the app; task done (wash, wash female, feed, brain with perfect score, gym, tidy); caress; day complete (with comparison against day 0 and every stat counting up); morning reveal; so close; slipped back; birth reveal; goal reached (day 30, with day 0 comparison); back to normal (day 10); back to rock bottom (when slipping lands him on day 0 again); going to bed (first open after 9pm); getting nudged (opened from a nudge: he knocks on the glass); web build (parts appear band by band as friends pick them).
 
-**To make next (all approved):**
-- Good: first day ever completed, back to normal (day 10), goal reached (day 30), 7-day streak, late-night rescue.
-- Bad: back to rock bottom, losing a long streak, everyone away (falls asleep 💤).
-- Everyday and social: new outfit on ("Outfit by Sara"), shop unboxing and colour try-on, vote passed and failed, new member joins, away member returns, getting nudged, furniture placed in the room, night-time (goes to bed after 9pm), web build (parts popping on).
+**Written timelines only** (on the timing board, Design 15; no video needed, they reuse movements already proven): first day ever completed, 7-day streak, late-night rescue, losing a long streak, everyone away (falls asleep 💤), new outfit ("Outfit by Sara"), shop unboxing and colour try-on, vote passed and failed, new member joins, away member returns, furniture placed in the room.
 
 **Timing rules:**
 - **Reading time:** any text stays at least **1.5 s + 0.3 s per word**. Final timings get tuned on a real phone during the build.
@@ -191,6 +188,7 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 - One sequence at a time; others queue (task → day complete).
 - Always running: breathing (4 s), blinking (every 3–5 s), weight shift, glances; flies circle him (never through his face; 10 at day 0, fewer each day, gone once washed); smell lines (8 at day 0, one fewer a day, none once washed); sparkle all day after a perfect score.
 - Hair gets wet in the shower (darker, flat) and springs back.
+- Male hair grows back from bald as a buzz-cut shadow with stubble (between bald and short hair); shown on every Gary board.
 - The widget doesn't animate: it shows the latest picture of Gary and his line.
 
 ## 11. The character

@@ -46,6 +46,57 @@ SEQ = [
    ("ui", .3, .8, "Gold goal card flips in"), ("ui", 1.0, 1.3, "“This is the Gary you built”"), ("ui", 2.4, .6, "Card shrinks to the corner"),
    ("gary", 3.0, .45, "Drops in from above"), ("bad", 3.45, .5, "Thud: squash, dust, screen shake"), ("fx", 3.45, .7, "Flies burst out, smell starts"),
    ("ui", 4.0, .3, "“Meet Gary. Day 0.”"), ("text", 4.7, 4.3, "“Get me back to that 👆”"), ("ui", 5.8, .3, "Day 10 / day 30 path"), ("ui", 6.5, .3, "“Start day 1”")]),
+ ("Goal reached (day 30)", "celebrate", 1, "Grumani-goal-reached.mp4 · once per Gary", [
+   ("fx", .2, .8, "Gold flash"), ("gary", .4, .6, "Built look drops in"), ("ui", .8, .35, "“Goal reached 🏆” pops"), ("fx", .8, 3.0, "Confetti"),
+   ("ui", 1.8, .6, "Day 0 slides in beside him"), ("ui", 2.5, 2.3, "All stats count up, day 0 → day 30"), ("text", 5.0, 3.0, "Thanks every member by name"), ("ui", 6.0, .3, "Share button")]),
+ ("Back to normal (day 10)", "celebrate", 0, "Grumani-back-to-normal.mp4", [
+   ("fx", .3, .8, "Light sweep"), ("gary", .6, .6, "Problems clear one by one"), ("ui", 1.3, .35, "“Back to normal” pops"),
+   ("gary", 1.6, .8, "Hop, arms up"), ("ui", 2.5, .6, "Path moves to the day-10 marker"), ("text", 3.3, 3.0, "“I can see my feet again.”")]),
+ ("Back to rock bottom", "slump", -1, "Grumani-back-to-rock-bottom.mp4 · when slipping lands him on day 0 again", [
+   ("bad", .3, .5, "Screen dims"), ("gary", .5, .9, "Slumps all the way down"), ("bad", 1.0, .8, "Day counter rolls back to 0"),
+   ("fx", 1.4, 1.0, "Flies fade back in"), ("text", 2.5, 3.5, "Names who missed"), ("ui", 4.0, .3, "“Start again” button")]),
+ ("Going to bed (9pm)", "slump", 0, "Grumani-going-to-bed.mp4 · plays once, the first open after 9pm", [
+   ("gary", .4, 1.6, "Yawns and stretches"), ("gary", 2.1, .7, "Hops into bed"), ("fx", 2.75, .6, "Duvet pulls up, breathes"),
+   ("fx", 3.4, .7, "Lights go down, moon"), ("fx", 3.9, 4.0, "Zzz float up"), ("ui", 4.2, .35, "“Goodnight, Gary”"), ("ui", 5.0, .4, "“He wakes at 7am” card")]),
+ ("Getting nudged", "wave", -1, "Grumani-getting-nudged.mp4 · opened from a nudge notification", [
+   ("ui", .3, 1.6, "Notification: “Mark nudged you”"), ("gary", 1.6, .5, "Walks right up to the glass"), ("gary", 2.1, 1.8, "Knocks 3 times"),
+   ("fx", 2.5, 1.6, "Ripple + haptic on each knock"), ("text", 3.9, 3.0, "“Mark says you owe me a shower”"), ("ui", 4.6, .4, "Your job card + “Do it now”")]),
+ ("Web build together", "reveal", 1, "Grumani-web-build.mp4 · in the browser, no app", [
+   ("ui", 0, .5, "Silhouette, 0/5 parts"), ("fx", 1.0, 4.8, "Each part appears band by band as a friend picks it"),
+   ("ui", 1.0, 4.8, "Name tag + card ✓ per part"), ("gary", 7.6, .6, "Complete: hop, arms up"), ("fx", 7.6, 1.4, "Confetti"), ("ui", 8.2, .4, "“Download Grumani”")]),
+ ("First day ever completed", "celebrate", -1, "Written timeline · plays instead of the normal day complete, once per group", [
+   ("ui", .3, .4, "“Day 1 done!” pops"), ("fx", .3, 3.0, "Confetti, bigger than usual"), ("gary", .5, .9, "Two hops"),
+   ("ui", 1.6, 1.4, "Every member's avatar pops in a row"), ("text", 3.2, 3.0, "“First time anyone's looked after me.”"), ("ui", 4.5, .3, "Share button")]),
+ ("7-day streak", "celebrate", -1, "Written timeline · days 7, 14, 21", [
+   ("ui", .3, .4, "🔥 counter flips 6 → 7"), ("fx", .5, 1.2, "Flame burst"), ("gary", .6, .8, "Fist pump"),
+   ("ui", 1.5, .4, "“+50 bonus points”"), ("text", 2.2, 3.0, "“A whole week. Who are you people?”")]),
+ ("Late-night rescue", "celebrate", -1, "Written timeline · last missing job done after the 9pm rescue ping", [
+   ("ui", .2, .4, "Clock shows the time, ticking"), ("gary", .4, .6, "Wipes his brow"), ("fx", .5, .8, "Last tile ticks ✓ with a thud"),
+   ("ui", 1.4, .4, "“Saved by Amy 🦸”"), ("text", 2.0, 3.0, "“Cutting it fine, Amy.”"), ("ui", 3.2, .4, "Goes into day complete")]),
+ ("Losing a long streak", "slump", -.6, "Written timeline · streak of 7+ ends", [
+   ("bad", .3, .6, "🔥 flame shrinks and goes out"), ("bad", .9, .5, "Counter drops to 0"), ("gary", .6, 1.0, "Slumps"),
+   ("text", 1.8, 3.2, "“12 days. Gone. Thanks.”"), ("ui", 3.5, .3, "Shows best streak kept")]),
+ ("Everyone away", "slump", 0, "Written timeline · all members marked away", [
+   ("ui", .2, .4, "“Everyone's away”"), ("gary", .5, 1.2, "Looks around, yawns"), ("gary", 1.8, 1.0, "Sits and nods off"),
+   ("fx", 2.8, 3.0, "Zzz, day doesn't count"), ("text", 3.0, 3.0, "“Wake me when you're back.”")]),
+ ("New outfit", "reveal", -1, "Written timeline · an outfit bought in the shop is put on", [
+   ("fx", .2, .5, "Changing curtain slides across"), ("fx", .7, .5, "Curtain pulls back"), ("gary", 1.2, .8, "Turns, poses"),
+   ("ui", 1.5, .4, "“Outfit by Sara”"), ("text", 2.4, 3.0, "Mood line about the outfit")]),
+ ("Shop unboxing / colour try-on", "reveal", -1, "Written timeline · after buying", [
+   ("ui", .2, .5, "Box drops in, shakes"), ("fx", .7, .4, "Lid pops, sparkles"), ("ui", 1.1, .5, "Item floats up"),
+   ("gary", 1.4, .5, "Wears it"), ("ui", 2.0, 2.0, "Colour dots: tap to try, swaps live"), ("ui", 4.0, .3, "“Keep” button")]),
+ ("Vote passed / failed", "wave", -1, "Written timeline · group vote closes", [
+   ("ui", .2, .4, "Vote card flips"), ("ui", .6, 1.0, "Yes/No bars fill"), ("fx", 1.6, .6, "Passed: green tick + confetti"),
+   ("bad", 1.6, .6, "Failed: grey cross, card fades"), ("text", 2.3, 3.0, "Gary reacts")]),
+ ("New member joins", "wave", -1, "Written timeline · someone joins with the link", [
+   ("ui", .2, .5, "New avatar slides into the member row"), ("gary", .5, 1.2, "Waves at them"), ("ui", .8, .4, "“Zoe joined”"),
+   ("text", 1.6, 3.0, "“Fresh blood. You're on showers.”"), ("ui", 2.5, .4, "Jobs re-split tick-in")]),
+ ("Away member returns", "wave", -1, "Written timeline · first open after being away", [
+   ("ui", .2, .4, "“Welcome back, Kai”"), ("gary", .4, 1.0, "Hop + wave"), ("ui", 1.0, 1.0, "What changed while away (days, look)"),
+   ("text", 2.2, 3.0, "“Look what they did to me while you were gone.”")]),
+ ("Furniture placed", "tidy", -1, "Written timeline · item from the shop placed in his room", [
+   ("ui", .2, .5, "Item drops into the room"), ("fx", .7, .3, "Dust puff on landing"), ("gary", .9, 1.0, "Walks over, tries it"),
+   ("ui", 1.5, .4, "“Lamp by Leo”"), ("text", 2.2, 3.0, "Gary reacts to it")]),
 ]
 def track(kind, start, dur, label):
     w = max(dur * PX, 6)
@@ -62,6 +113,7 @@ def seq(i, title, pname, lvl, note, items):
             f'<p style="margin:2px 0 8px;font-size:13px;color:#B9BEC8">{note}</p>'
             f'<div style="position:relative;height:14px">{ticks}</div>{lanes(items)}</div></div>')
 body = "".join(seq(i, *s) for i, s in enumerate(SEQ))
+H = -272 + sum(112 + 22 * len(s[4]) for s in SEQ)
 loop = [("Breathe", "4 s cycle, always"), ("Blink", "0.15 s, every 3–5 s"), ("Shift weight", "every 8–12 s"), ("Glance around", "every 6–10 s"),
         ("Mood face change", "0.25 s crossfade"), ("Confused", "2 s, then back"), ("Flies", "circle him, never cross his face; 10 at day 0, fewer each day, gone once washed"),
         ("Smell", "8 lines at day 0, one fewer a day; none once washed"), ("Scratch (rock bottom)", "every 10–15 s"), ("Sparkle (perfect score)", "twinkles every 2 s, all day")]
@@ -86,7 +138,7 @@ html = f'''<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=Inter:wght@400;600&amp;display=swap">
 <style>body{{margin:0}}</style>
 </helmet>
-<div style="width:1240px;height:3330px;box-sizing:border-box;padding:32px 40px;background:#2B2E35;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:16px">
+<div style="width:1240px;height:{H}px;box-sizing:border-box;padding:32px 40px;background:#2B2E35;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:24px">
 <h1 style="margin:0;{F};font-weight:600;font-size:40px;line-height:1.05;color:#F4F5F7">Design 15 · Animation timing</h1>
 <p style="margin:0;{F};font-weight:700;font-size:24px;color:#F4F5F7">Grumani</p></div>
@@ -99,7 +151,7 @@ html = f'''<!doctype html>
 </div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1240,"height":3330}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1240,"height":{H}}}}}'>
 class Component extends DCLogic {{
 renderVals() {{
 return {{}};
@@ -111,7 +163,7 @@ return {{}};
 '''
 open("project/Timing.dc.html", "w").write(html)
 c = json.load(open("project/canvas.json"))
-c["boards"]["Timing.dc.html"] = {"x": 3960, "y": 9600, "w": 1240, "h": 3330, "title": "Design 15 · Animation timing"}
+c["boards"]["Timing.dc.html"] = {"x": 3960, "y": 9600, "w": 1240, "h": H, "title": "Design 15 · Animation timing"}
 if "Timing.dc.html" not in c["order"]: c["order"].append("Timing.dc.html")
 c["launch"] = {"view": "focused", "file": "Timing.dc.html"}
 json.dump(c, open("project/canvas.json", "w"), indent=1)
