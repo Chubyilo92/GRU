@@ -12,7 +12,8 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 |---|---|
 | The rules (this file) | `GRUMANI.md` |
 | Design canvas (all boards, live) | https://claude.ai/artifact/9TWZWKwnx66zfsxJkMn7UJ |
-| Workflow whiteboard | https://claude.ai/artifact/6CQk4D8Qfyri6jio6KiBVS |
+| Workflow whiteboard (6 Dec, **outdated**, kept as history) | https://claude.ai/artifact/6CQk4D8Qfyri6jio6KiBVS · `archive/workflow-map-2026-12-06.md` |
+| Pictures of every board | `design/board-images/` |
 | Board files (copy of the canvas) | `design/boards/` |
 | Drawing code that makes every Gary (Python, SVG) | `design/renderer/` |
 | Scripts that build each board | `design/build/` |
