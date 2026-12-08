@@ -178,7 +178,7 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 
 Videos in `animations/videos/` are the reference for the build. The app draws Gary live; the videos fix the behaviour, order and timing.
 
-**Videos made (checked frame by frame):** opening the app; task done (wash, wash female, feed, brain with perfect score, gym, tidy); caress; day complete (with comparison against day 0 and every stat counting up); morning reveal; so close; slipped back; birth reveal; goal reached (day 30, with day 0 comparison); back to normal (day 10); back to rock bottom (when slipping lands him on day 0 again); going to bed (first open after 9pm); getting nudged (opened from a nudge: he knocks on the glass); web build (parts appear band by band as friends pick them).
+**Videos made (checked frame by frame):** opening the app; task done (wash, wash female, feed, brain with perfect score, gym, tidy); caress; day complete (with comparison against day 0 and every stat counting up); morning reveal; so close; slipped back; birth reveal; goal reached (day 30, with day 0 comparison); back to normal (day 10); back to rock bottom (when slipping lands him on day 0 again); going to bed (first open after 9pm); getting nudged (opened from a nudge: he knocks on the glass); web build (each friend's part flies on one at a time over a plain white vest and grey shorts: eyes, mouth, hair, top, trousers, shoes; then "This is the Gary you built", a dust cloud swallows him, he drops out at rock bottom, the goal card sits beside him, the 5 daily jobs, then App Store and Google Play buttons with the code).
 
 **Written timelines only** (on the timing board, Design 15; no video needed, they reuse movements already proven): first day ever completed, 7-day streak, late-night rescue, losing a long streak, everyone away (falls asleep 💤), new outfit ("Outfit by Sara"), shop unboxing and colour try-on, vote passed and failed, new member joins, away member returns, furniture placed in the room.
 
@@ -190,6 +190,7 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 - Hair gets wet in the shower (darker, flat) and springs back.
 - Male hair grows back from bald as a buzz-cut shadow with stubble (between bald and short hair); shown on every Gary board.
 - The widget doesn't animate: it shows the latest picture of Gary and his line.
+- Before/after comparisons always show both Garys standing calmly (no hops or raised arms), so the difference reads at a glance.
 
 ## 11. The character
 

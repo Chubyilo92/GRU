@@ -22,7 +22,8 @@ def frame(job):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     n = int(FPS * DUR)
-    with Pool(os.cpu_count()) as p: p.map(frame, [("a", i) for i in range(int(FPS * 2.2))] + [("b", i) for i in range(int(FPS * 1.2), n)])
+    if not os.path.exists(f"{OUT}/b0100.png"):
+      with Pool(os.cpu_count()) as p: p.map(frame, [("a", i) for i in range(int(FPS * 2.2))] + [("b", i) for i in range(int(FPS * 1.2), n)])
     chips = [("🪰", "0 flies", "was 10"), ("💪", "Fitness 100%", "was 0%"), ("✨", "Skin clear", "acne gone"), ("🦷", "Teeth back", "and white again")]
     ch = "".join(f'<div id="st{k}" style="height:52px;border-radius:15px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:9px;padding:0 11px"><span style="font-size:21px">{e}</span><div><div class="fr" style="font-size:17px;color:#7FD39B">{a}</div><div style="font-size:11px;color:#B9BEC8">{b}</div></div></div>' for k, (e, a, b) in enumerate(chips))
     segs30 = "".join(f'<div style="flex:1;height:8px;border-radius:4px;background:{"#7FD39B" if k < 10 else "rgba(255,255,255,.14)"}"></div>' for k in range(30))
@@ -44,7 +45,7 @@ const R=n=>{let x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
 const P=[];for(let i=0;i<100;i++)P.push({x:195+(R(i)-.5)*60,y:140,vx:(R(i+1)-.5)*440,vy:-260-R(i+2)*360,c:["#7FD39B","#78B8F0","#FFFFFF","#F2C14E"][i%4],r:R(i+3)*6,w:6+R(i+4)*5,d:R(i+5)*.3});
 const ctx=$("cf").getContext("2d");
 async function setFrame(t,i){const ga=$("ga"),gb=$("gb"),g0=$("g0"),g10=$("g10"),gt=$("gt");
- if(t<2.2)ga.src=`normal/a${pf(i)}.png`; if(t>=1.2)gb.src=`normal/b${pf(i)}.png`; g0.src=`done/z${pf(i%270)}.png`; g10.src=`normal/b${pf(Math.max(36,i))}.png`; gt.src="goal/b0050.png";
+ if(t<2.2)ga.src=`normal/a${pf(i)}.png`; if(t>=1.2)gb.src=`normal/b${pf(i)}.png`; g0.src=`loops/z${pf(i)}.png`; g10.src=`loops/n${pf(i)}.png`; gt.src=`loops/g${pf(i)}.png`;
  const w=io((t-.4)/1.3); gb.style.clipPath=`inset(0 ${100-w*100}% 0 0)`; gb.style.opacity=t>=1.2?1:0; ga.style.opacity=t<2.2?1:0;
  $("band").style.left=(w*250-28)+"px"; $("band").style.opacity=t>.4&&t<1.75?1:0;
  pop($("title"),t,2.4);

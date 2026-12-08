@@ -158,6 +158,8 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     belly_ry = 66 + bS * 46
     arm_w = 13 + u * (9 if not f else 2.5) + bS * 10 - bH * (1 - bS) * 5
 
+    hide = set(fx.get("hide", ()))   # parts left off while the group builds him (web build)
+    _o_sh = o
     # ---------- shoes ----------
     sx = 34 + bS * 30
     for cx in (150 - sx, 150 + sx):
@@ -165,6 +167,11 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         o += E(cx, 614, 32, 15, fill=B(d + "shoe"))
         o += P(f"M{cx-30} 620 Q{cx} 630 {cx+30} 620", fill="none", stroke="#C4C8CF", stroke_width=3)
         o += E(cx - 8, 608, 12, 5, fill="#FFFFFF", opacity=f"{1 - bY * .7:.2f}")
+    if "shoes" in hide:   # bare feet
+        o = _o_sh
+        for cx in (150 - sx, 150 + sx):
+            o += E(cx, 620, 24, 10, fill=sk[2])
+    _o_je = o
     # ---------- jeans ----------
     gap = 3
     L = (f"M{150-H} {waist} Q{150-H-6} 480 {150-H-6} 560 Q{150-H-8} 592 {150-H-4} 606 L{150-gap} 606 "
@@ -177,6 +184,10 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     for y in (566, 580, 594):
         o += P(f"M{150-H-4} {y} Q{150-H/2} {y-7} {147} {y}", fill="none", stroke=jean[2], stroke_width=2, opacity=".55")
         o += P(f"M{153} {y} Q{150+H/2} {y-7} {150+H+4} {y}", fill="none", stroke=jean[2], stroke_width=2, opacity=".55")
+    if "trousers" in hide:   # bare legs and plain grey boxer shorts
+        o = _o_je + P(L, fill=B(d + "skinL"))
+        o += P(f"M{150-H-2} {waist} Q{150-H-8} {waist+60} {150-H-8} {waist+96} L{150-2} {waist+96} L150 {waist+60} L{150+2} {waist+96} L{150+H+8} {waist+96} Q{150+H+8} {waist+60} {150+H+2} {waist} Z", fill="#8C97A8")
+        o += P(f"M{150-H} {waist+8} L{150+H} {waist+8}", fill="none", stroke="#6E7A8C", stroke_width=6)
     wash = fx.get("washed", False)   # instant effect of the wash task: surface dirt gone for the day
     for k in range(0 if wash else round(bY * 5)):
         x = 150 + (rnd(k + 40) - .5) * 2 * H
@@ -216,7 +227,11 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         o += P(f"M146 {waist+4+bS*14} q4 5 8 0", fill="none", stroke=sk[3], stroke_width=2.5)
         torso = (f"M{150-S} 268 Q150 256 {150+S} 268 Q{150+T*1.05} {belly_cy-30} {150+T} {belly_cy+10} "
                  f"Q{150+T*.85} {waist-18-bS*20} 150 {waist-14-bS*22} Q{150-T*.85} {waist-18-bS*20} {150-T} {belly_cy+10} Q{150-T*1.05} {belly_cy-30} {150-S} 268 Z")
-    o += P(torso, fill=top_fill)
+    if "top" in hide:   # plain white vest (tank top) underneath, never bare
+        o += P(torso, fill=B(d + "skin"))
+        o += P(f"M{150-S*.62} 262 L{150-S*.36} 262 Q150 312 {150+S*.36} 262 L{150+S*.62} 262 Q{150+S*.7} 300 {150+hw*.95} 330 L{150+hw} {waist+6} Q150 {waist+11} {150-hw} {waist+6} L{150-hw*.95} 330 Q{150-S*.7} 300 {150-S*.62} 262 Z", fill="#F2F2EE")
+    else:
+        o += P(torso, fill=top_fill)
     if f and u < .01 and b < .01 or (f and u > 0):
         o += P(f"M{150-S+8} 268 L{150-S+12} 248 M{150+S-8} 268 L{150+S-12} 248", fill="none", stroke="#1A1A1E", stroke_width=3)
     for k in range(0 if wash else round(bY * 6)):
@@ -225,7 +240,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     if bY > .3 and not wash:   # sweat patches
         o += E(150 - S + 6, 296, 10, 14, fill="#000", opacity=f"{bY*.25:.2f}") + E(150 + S - 6, 296, 10, 14, fill="#000", opacity=f"{bY*.25:.2f}")
 
-    if not f:   # puffer vest panels: pushed out by the belly, then worn open over the tee as the muscles grow (never removed)
+    if not f and "top" not in hide:   # puffer vest panels: pushed out by the belly, then worn open over the tee as the muscles grow (never removed)
         k_open = max(0.0, min(1.0, u))
         for sg in (-1, 1):
             def X(x): return 150 + sg * x
@@ -237,7 +252,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
             for y in (296, 330, 364):
                 o += P(f"M{X(S+2)} {y} Q{X((S+inner)/2)} {y+6} {X(inner)} {y}", fill="none", stroke="#AEB3BC", stroke_width=2, opacity=".8")
         o += P("M118 258 Q150 272 182 258 L184 268 Q150 284 116 268 Z", fill=mix("#E6E8EC", "#B8B4A0", bY * 1.4))
-    if u > .2 and not f:   # pecs and abs through a tight tee
+    if u > .2 and not f and "top" not in hide:   # pecs and abs through a tight tee
         for sg in (-1, 1):   # soft pec shading through the fabric, no drawn lines
             o += E(150 + sg * S * .4, 300, S * .3, 13, fill="#FFFFFF", opacity=f"{u*.1:.2f}", filter=B(d + "b8"))
             o += E(150 + sg * S * .38, 322, S * .32, 7, fill="#000000", opacity=f"{u*.3:.2f}", filter=B(d + "b4"))
@@ -263,7 +278,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
             tx, ty_, front = pose[side]
             m_ = u if not f else u * .35
             arm, hpos = posed_arm(sg, (X(ax - 6), 284), (tx, ty_), arm_w * 1.35 + 6, sk[1], sk[2],
-                                  sleeve=None if f else "#1E1F24", m=m_, hand=9 + bS * 4)
+                                  sleeve=None if (f or "top" in hide) else "#1E1F24", m=m_, hand=9 + bS * 4)
             HANDS[side] = hpos
             if front:
                 late += arm
@@ -287,7 +302,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         if m > .15:   # soft muscle shading, not separate blobs
             o += E(X(ax + a * .2), 330, a * .32, 14, fill="#FFFFFF", opacity=f"{m*.22:.2f}", filter=B(d + "b4"))
             o += P(f"M{X(ax - a*.1):.1f} 352 Q{X(ax + a*.15):.1f} 356 {X(ax + a*.35):.1f} 352", fill="none", stroke=sk[3], stroke_width=1.6, opacity=f"{m*.5:.2f}")
-        if not f:   # tee sleeve hugs the deltoid
+        if not f and "top" not in hide:   # tee sleeve hugs the deltoid
             o += P(f"M{X(S-4)} 264 Q{X(ax + a*.6 + m*6)} 270 {X(ax + a*(.75 + m*.35) + bS*8)} 306 L{X(ax - a*.55)} 310 Q{X(S-6)} 288 {X(S-10)} 274 Z", fill=B(d + "tee"))
         hxp = X(ax + bS * 10)
         o += E(hxp, 406, 9 + bS * 4, 14, fill=sk[1])
@@ -392,6 +407,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         bags = max(bY, bH, bB) * .8
         if bags > .05:
             h += P(f"M{cx-14} {cy+13} Q{cx} {cy+20+bags*4} {cx+14} {cy+13}", fill="none", stroke="#1E1218" if dark_tone else "#6E5A7A", stroke_width=2 + bags * 2, opacity=f"{.3+bags*.5:.2f}")
+    if "eyes" in hide: h = _h0
     # brows
     bc = hr[2] if not bald else "#CFCFCF"
     tilt = bB * 8
@@ -404,6 +420,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     h += E(150, 183, 4, 3, fill="#FFFFFF", opacity=".35", filter=B(d + "b2"))
     h += E(144, 189, 2.6, 1.7, fill=sk[3], opacity=".7") + E(156, 189, 2.6, 1.7, fill=sk[3], opacity=".7")
     _hn = h
+    _h_m = h
     # mouth
     my = 206 + fat * 6
     open_mouth = bB >= .3 or bH >= .5 or bY >= .6
@@ -430,6 +447,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         h += P(up, fill=lip) + P(lo, fill=lip if f else "#C77E6A")
         h += P(f"M132 {my-1+ -smile*.3} Q134 {my+1} 136 {my}", fill="none", stroke=sk[3], stroke_width=1.4, opacity=".5")
         h += E(150, my + 6, 6, 2.2, fill="#FFFFFF", opacity=".45" if f else ".25", filter=B(d + "b2"))
+    if "mouth" in hide: h = _h_m
     if expr:   # mood face replaces the neutral eyes, brows and mouth; nose and neglect marks stay
         from extras import expression, expr_mouth, _brows
         ef = expression(expr, f, d, sk, [bc]*4, 0, None)
@@ -453,6 +471,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
             h += C(x, y, r + 1.6, fill="#2A1410", opacity=".45") + C(x, y, r, fill="#8E3A48") + C(x - .6, y - .6, r * .5, fill="#FFE9B8")
         else:
             h += C(x, y, r + 1.5, fill="#D9606A", opacity=".45") + C(x, y, r, fill="#C8434E") + C(x - .6, y - .6, r * .45, fill="#FFF3C8")
+    _h_hr = h
     # ---------- hair ----------
     stub = fx.get("stubble", True) and not f and .55 < bY < .85   # regrowth as stubble instead of a thin grey cap
     if stub:
@@ -522,6 +541,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         h += E(150, 112, 50, 10, fill=hr[2], opacity=".25", filter=B(d + "b8"))
     if max(bY, bF) > .25:
         h += P(f"M{150+W-6} 104 q7 11 0 15 q-7 -4 0 -15 Z", fill="#9FD8F2")
+    if "hair" in hide: h = _h_hr
     # ---------- place head ----------
     ty = bS * 26 + bB * 6 + 10
     rot = bS * 6 + bB * 3

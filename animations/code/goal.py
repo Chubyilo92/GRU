@@ -24,7 +24,8 @@ def frame(job):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     n = int(FPS * DUR)
-    with Pool(os.cpu_count()) as p: p.map(frame, [("a", i) for i in range(int(FPS * 2.4))] + [("b", i) for i in range(int(FPS * 1.4), n)])
+    if not os.path.exists(f"{OUT}/b0100.png"):
+      with Pool(os.cpu_count()) as p: p.map(frame, [("a", i) for i in range(int(FPS * 2.4))] + [("b", i) for i in range(int(FPS * 1.4), n)])
     body = ('<div id="rays" class="a" style="left:-200px;top:-100px;width:790px;height:790px;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,214,102,.16) 0deg 9deg,transparent 9deg 22deg);border-radius:50%"></div>'
             '<div id="stage" class="a" style="left:70px;top:150px;width:250px;height:487px">'
             '<img id="ga" class="a" style="left:0;top:0;width:250px"><img id="gb" class="a" style="left:0;top:0;width:250px">'
@@ -52,8 +53,8 @@ const R=n=>{let x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
 const P=[];for(let i=0;i<160;i++)P.push({x:195+(R(i)-.5)*80,y:140,vx:(R(i+1)-.5)*520,vy:-280-R(i+2)*420,c:["#F2C14E","#FFE680","#FFFFFF","#FF7AD9","#7FD39B"][i%5],r:R(i+3)*6,w:6+R(i+4)*6,d:R(i+5)*.4});
 const ctx=$("cf").getContext("2d");
 async function setFrame(t,i){const ga=$("ga"),gb=$("gb"),gg=$("gg"),g0=$("g0"),g30=$("g30");
- if(t<2.4)ga.src=`goal/a${pf(i)}.png`; if(t>=1.4)gb.src=`goal/b${pf(i)}.png`; gg.src=`goal/b${pf(Math.max(42,Math.min(i,299)))}.png`;
- g0.src=`done/z${pf(i%270)}.png`; g30.src=`goal/b${pf(i)}.png`;
+ if(t<2.4)ga.src=`goal/a${pf(i)}.png`; if(t>=1.4)gb.src=`goal/b${pf(i)}.png`; gg.src=`loops/g${pf(i)}.png`;
+ g0.src=`loops/z${pf(i)}.png`; g30.src=`loops/g${pf(i)}.png`;
  // gold light sweeps across him: the last overnight step
  const w=io((t-.5)/1.3); gb.style.clipPath=`inset(0 ${100-w*100}% 0 0)`; gb.style.opacity=t>=1.4?1:0; ga.style.opacity=t<2.4?1:0;
  $("band").style.left=(w*250-30)+"px"; $("band").style.opacity=t>.5&&t<1.85?1:0;

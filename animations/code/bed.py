@@ -26,7 +26,7 @@ if __name__ == "__main__":
     S = 560 / 780
     body = ('<div id="room" class="a" style="left:-85px;top:112px;width:780px;height:780px;transform:scale(%.4f);transform-origin:0 0">' % S
             + '<img src="bed/room.png" class="a" style="left:0;top:0;width:780px">'
-            '<img id="hd" src="bed/h0000.png" class="a" style="left:160px;top:392px;width:140px;opacity:0">'
+            '<img id="hd" src="bed/h0000.png" class="a" style="left:174px;top:409px;width:113px;opacity:0">'
             '<svg id="duvet" class="a" viewBox="0 0 780 780" style="left:0;top:0;width:780px;height:780px;opacity:0"><g id="dvg">'
             '<path d="M176 506 Q240 496 304 506 L264 588 L132 588 Z" fill="#9AA6C6"/><path d="M176 506 Q240 496 304 506 L300 520 Q240 510 172 520 Z" fill="#C9D2EA"/>'
             '<path d="M132 588 L264 588 L264 604 L132 604 Z" fill="#707C9E"/></g></svg>'
@@ -42,15 +42,19 @@ if __name__ == "__main__":
 async function setFrame(t,i){const gs=$("gs");
  if(t<3.0)gs.src=`bed/s${pf(i)}.png`;
  // hops towards the bed and disappears into it
- const j=io((t-2.3)/.5); gs.style.transform=`translate(${-90*j}px,${-30*j}px) scale(${1-.3*j})`; gs.style.opacity=1-cl((t-2.6)/.25);
- const hd=$("hd"), dv=$("duvet"); hd.style.opacity=cl((t-2.75)/.2); dv.style.opacity=cl((t-2.75)/.2);
- $("dvg").setAttribute("transform",`translate(0 ${(1-io((t-2.85)/.4))*30 - 1.5*Math.sin(t*2.2)})`);
+ const j=cl((t-2.3)/.5), je=io(j), land=t>=2.8;
+ gs.style.transformOrigin="50% 36%";
+ gs.style.transform=`translate(${-165*je}px,${28*je-70*Math.sin(Math.PI*j)}px) rotate(${-25*je}deg)`; gs.style.opacity=land?0:1;
+ const hd=$("hd"), dv=$("duvet"); hd.style.opacity=land?1:0; dv.style.opacity=land?1:0;
+ $("dvg").setAttribute("transform",`translate(0 ${(1-io((t-2.8)/.18))*-40 - 1.5*Math.sin(t*2.2)})`);
  hd.style.transform=`rotate(-10deg) translateY(${1.5*Math.sin(t*2.2)}px)`;
+ // a soft puff hides the moment he drops under the duvet
+ let pf2=""; const pa=t-2.78; if(pa>0&&pa<.5) for(let k=0;k<7;k++){const an=k*.9; pf2+=`<div style="position:absolute;left:${80+Math.cos(an)*(20+pa*90)}px;top:${470+Math.sin(an)*(8+pa*30)}px;width:${26-pa*30}px;height:${26-pa*30}px;border-radius:50%;background:rgba(255,255,255,${.85*(1-pa/.5)});transform:translate(-50%,-50%)"></div>`;}
  // lights off
  const d=io((t-3.4)/.7); $("night").style.opacity=d; $("moon").style.opacity=d; $("ph").style.filter="";
  // Zzz floating up from the pillow
  let z=""; for(let k=0;k<6;k++){const a=t-3.9-k*.55; if(a<0||a>2.2)continue; const x=130+18*Math.sin(a*2+k)+a*22, y=430-a*70;
-   z+=`<div class="fr" style="position:absolute;left:${x}px;top:${y}px;font-size:${16+a*8}px;color:#CFE0FF;opacity:${(1-a/2.2)*.9}">z</div>`;} $("zz").innerHTML=z;
+   z+=`<div class="fr" style="position:absolute;left:${x}px;top:${y}px;font-size:${16+a*8}px;color:#CFE0FF;opacity:${(1-a/2.2)*.9}">z</div>`;} $("zz").innerHTML=z+pf2;
  pop($("title"),t,4.2); rise($("card"),t,5.0);
  await imgs(gs,hd);}'''
     page("/home/claude/grumani/anim/bed.html", "radial-gradient(120% 70% at 50% 30%,#2E2A55 0%,#171530 55%,#0C0B18 100%)", body, script, sub="The Lads · 9:02pm")
