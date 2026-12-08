@@ -1,0 +1,252 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T17:59:18Z"
+ },
+ "title": "Grumani: art style options",
+ "launch": {
+  "view": "focused",
+  "file": "Group12.dc.html"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1240,
+   "h": 760,
+   "title": "D \u00b7 Human avatar"
+  },
+  "Studio.dc.html": {
+   "x": 1320,
+   "y": 0,
+   "w": 1240,
+   "h": 790,
+   "title": "E \u00b7 Studio 3D"
+  },
+  "Gary30.dc.html": {
+   "x": 0,
+   "y": 910,
+   "w": 1240,
+   "h": 1000,
+   "title": "Gary \u00b7 The full journey"
+  },
+  "Gina30.dc.html": {
+   "x": 1320,
+   "y": 910,
+   "w": 1240,
+   "h": 1000,
+   "title": "Gina \u00b7 The full journey"
+  },
+  "Bases.dc.html": {
+   "x": 0,
+   "y": 2030,
+   "w": 1240,
+   "h": 1440,
+   "title": "Step 1 \u00b7 Base bodies"
+  },
+  "Faces.dc.html": {
+   "x": 1320,
+   "y": 2030,
+   "w": 1240,
+   "h": 1560,
+   "title": "Step 2 \u00b7 Face parts"
+  },
+  "Hair.dc.html": {
+   "x": 0,
+   "y": 3700,
+   "w": 1240,
+   "h": 1480,
+   "title": "Step 3 \u00b7 Hair"
+  },
+  "Outfits.dc.html": {
+   "x": 1320,
+   "y": 3700,
+   "w": 1240,
+   "h": 2560,
+   "title": "Step 4 \u00b7 Outfits"
+  },
+  "ClothesNeglect.dc.html": {
+   "x": 2640,
+   "y": 3700,
+   "w": 1240,
+   "h": 1860,
+   "title": "Review \u00b7 Clothes under neglect"
+  },
+  "Extras.dc.html": {
+   "x": 0,
+   "y": 7840,
+   "w": 1240,
+   "h": 1600,
+   "title": "Step 5 \u00b7 Ears and extras"
+  },
+  "Expressions.dc.html": {
+   "x": 1320,
+   "y": 7840,
+   "w": 1240,
+   "h": 1060,
+   "title": "Step 6 \u00b7 Expressions and faith headwear"
+  },
+  "Needs.dc.html": {
+   "x": 2640,
+   "y": 5700,
+   "w": 1240,
+   "h": 1520,
+   "title": "Design 1 \u00b7 Each need on its own"
+  },
+  "HairNeglect.dc.html": {
+   "x": 2640,
+   "y": 7840,
+   "w": 1240,
+   "h": 1420,
+   "title": "Design 2 \u00b7 Hair and extras under neglect"
+  },
+  "SkinNeglect.dc.html": {
+   "x": 0,
+   "y": 9600,
+   "w": 1240,
+   "h": 1520,
+   "title": "Design 3 \u00b7 Neglect on every skin tone"
+  },
+  "GaryClimb.dc.html": {
+   "x": 2640,
+   "y": 0,
+   "w": 1240,
+   "h": 1560,
+   "title": "Gary \u00b7 The climb"
+  },
+  "GinaClimb.dc.html": {
+   "x": 3960,
+   "y": 0,
+   "w": 1240,
+   "h": 1560,
+   "title": "Gina \u00b7 The climb"
+  },
+  "GlowUp.dc.html": {
+   "x": 2640,
+   "y": 1700,
+   "w": 1240,
+   "h": 1980,
+   "title": "Design 4 \u00b7 Glow-up on any built face"
+  },
+  "Room.dc.html": {
+   "x": 3960,
+   "y": 1700,
+   "w": 1240,
+   "h": 1240,
+   "title": "Design 5 \u00b7 The room"
+  },
+  "Colours.dc.html": {
+   "x": 3960,
+   "y": 3100,
+   "w": 1240,
+   "h": 2000,
+   "title": "Design 6 \u00b7 Colours"
+  },
+  "Poses.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 1240,
+   "h": 2280,
+   "title": "Design 7 \u00b7 Poses and animations"
+  },
+  "Props.dc.html": {
+   "x": 5280,
+   "y": 2400,
+   "w": 1240,
+   "h": 1300,
+   "title": "Design 8 \u00b7 Mini-game props"
+  },
+  "Recovery.dc.html": {
+   "x": 5280,
+   "y": 3800,
+   "w": 1240,
+   "h": 1560,
+   "title": "Design 9 \u00b7 Back to normal in 10 days"
+  },
+  "DayComplete.dc.html": {
+   "x": 5280,
+   "y": 5460,
+   "w": 1240,
+   "h": 1080,
+   "title": "Design 10 \u00b7 Day complete"
+  },
+  "SlippedBack.dc.html": {
+   "x": 6600,
+   "y": 5460,
+   "w": 1240,
+   "h": 1000,
+   "title": "Design 11 \u00b7 Slipped back"
+  },
+  "Rules.dc.html": {
+   "x": 7920,
+   "y": 5460,
+   "w": 1240,
+   "h": 1300,
+   "title": "Design 12 \u00b7 The rules"
+  },
+  "Moods.dc.html": {
+   "x": 1320,
+   "y": 9600,
+   "w": 1240,
+   "h": 1000,
+   "title": "Design 13 \u00b7 Moods and speech lines"
+  },
+  "MoodsGary.dc.html": {
+   "x": 2640,
+   "y": 9600,
+   "w": 1240,
+   "h": 1250,
+   "title": "Design 14 \u00b7 Moods on Gary, day 0 and day 15"
+  },
+  "Timing.dc.html": {
+   "x": 3960,
+   "y": 9600,
+   "w": 1240,
+   "h": 3330,
+   "title": "Design 15 \u00b7 Animation timing"
+  },
+  "Group12.dc.html": {
+   "x": 5280,
+   "y": 9600,
+   "w": 1240,
+   "h": 960,
+   "title": "Design 17 \u00b7 A group of 12"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Studio.dc.html",
+  "Gary30.dc.html",
+  "Gina30.dc.html",
+  "Bases.dc.html",
+  "Faces.dc.html",
+  "Hair.dc.html",
+  "Outfits.dc.html",
+  "ClothesNeglect.dc.html",
+  "Extras.dc.html",
+  "Expressions.dc.html",
+  "Needs.dc.html",
+  "HairNeglect.dc.html",
+  "SkinNeglect.dc.html",
+  "GaryClimb.dc.html",
+  "GinaClimb.dc.html",
+  "GlowUp.dc.html",
+  "Room.dc.html",
+  "Colours.dc.html",
+  "Poses.dc.html",
+  "Props.dc.html",
+  "Recovery.dc.html",
+  "DayComplete.dc.html",
+  "SlippedBack.dc.html",
+  "Rules.dc.html",
+  "Moods.dc.html",
+  "MoodsGary.dc.html",
+  "Timing.dc.html",
+  "Group12.dc.html"
+ ],
+ "notes": {},
+ "designSystems": [],
+ "attachments": {}
+}

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
+<style>body{margin:0;background:#2B2E35;width:430px;height:884px;font-family:-apple-system,'SF Pro Text',Inter,system-ui,sans-serif}
+#ph{position:absolute;left:20px;top:20px;width:390px;height:844px;border-radius:54px;background:#000;box-shadow:0 0 0 10px #1B1C20,0 0 0 12px #3A3B40;overflow:hidden}
+.a{position:absolute}.fr{font-family:Fredoka,system-ui;font-weight:700}
+.seg{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.tk{flex:1;height:56px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.tk .e{font-size:20px}.tk .n{font-size:10.5px;font-weight:600;color:#C9CDD6}
+.ok{position:absolute;right:-4px;top:-5px;width:18px;height:18px;border-radius:9px;color:#1E1C33;font:800 11px system-ui;display:flex;align-items:center;justify-content:center}
+.bub{background:#fff;border-radius:20px 20px 20px 6px;padding:12px 15px;box-sizing:border-box;font-size:16px;font-weight:600;line-height:1.35;color:#1E1C33;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.pill{background:rgba(0,0,0,.45);color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px}
+</style></head><body><div id="ph"><div class="a" style="inset:0;background:radial-gradient(120% 70% at 50% 30%,#3B3470 0%,#1E1C33 55%,#121219 100%)"></div><div style="position:relative;z-index:5"><div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font:600 17px -apple-system,'SF Pro Text',system-ui,sans-serif;color:#fff">
+<span>9:41</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000"></div>
+<span style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 L10.4 8.7 A3.6 3.6 0 0 0 5.6 8.7 Z" fill="#fff"/><path d="M3.3 6.3 A6.8 6.8 0 0 1 12.7 6.3 L11.4 7.8 A4.8 4.8 0 0 0 4.6 7.8 Z" fill="#fff"/><path d="M1 3.9 A10 10 0 0 1 15 3.9 L13.7 5.4 A8 8 0 0 0 2.3 5.4 Z" fill="#fff"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="#fff"/><rect x="25" y="4.5" width="1.5" height="4" rx=".7" fill="#fff" fill-opacity=".4"/></svg>
+</span></div></div><div class="a" style="left:22px;right:22px;top:58px;display:flex;justify-content:space-between;align-items:center;z-index:5"><p class="fr" style="margin:0;font-size:24px;color:#fff">Grumani</p><p style=margin:0;font-size:14px;font-weight:600;color:#C9CDD6>The Lads · Day 3</p></div><img id="gb" class="a" style="left:65px;top:150px;width:260px"><img id="ga" class="a" style="left:65px;top:150px;width:260px"><div id="who" class="a" style="left:0;right:0;top:110px;text-align:center;z-index:6"><span class="pill">🍔 You are feeding Gary</span></div><div id="bub" class="a bub" style="left:26px;top:100px;width:318px;z-index:6;transform-origin:15% 100%">“Finally. I can think about something other than food.”</div><div id="pts" class="a fr" style="right:40px;top:330px;font-size:34px;color:#F2C14E;text-shadow:0 2px 10px rgba(0,0,0,.5);z-index:7">+12</div><div class="a" style="left:22px;right:22px;top:690px"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#fff">Today <span id="cnt" style="color:#7FD39B">0/5</span></p><div style="display:flex;gap:8px"><div class="tk" id=tkT><span class="e">🍔</span><span class="n">You</span><span class="ok" id="okT" style="background:#7FD39B;transform:scale(0)">✓</span></div><div class="tk" ><span class="e">🚿</span><span class="n">Mark</span></div><div class="tk" ><span class="e">🧠</span><span class="n">Mark</span></div><div class="tk" ><span class="e">💪</span><span class="n">John</span></div><div class="tk" ><span class="e">🧹</span><span class="n">You</span></div></div></div><div class="a" style="left:22px;right:22px;top:786px"><div style="display:flex;gap:4px" id="sg"></div></div><div class="a" style="bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff;z-index:9"></div></div><script>
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x*x*(3-2*x)},back=(x,s=1.7)=>{x=cl(x)-1;return x*x*((s+1)*x+s)+1},lerp=(a,b,t)=>a+(b-a)*t;
+function rise(el,t,a,d=.3){const k=io((t-a)/d);el.style.opacity=k;el.style.transform=`translateY(${(1-k)*12}px)`;}
+function pop(el,t,a,b=99){const u=t-a;el.style.opacity=u>0?cl(u/.12)*(1-cl((t-b)/.3)):0;el.style.transform=`scale(${u>0?Math.max(.01,back(u/.3,2.2)):.01})`;}
+function segs(id,done,partial,col){const s=$(id);for(let i=0;i<10;i++){const d=document.createElement("div");d.className="seg";if(i<done)d.innerHTML=`<div class="a" style="inset:0;background:${col||"#7FD39B"}"></div>`;if(i==done)d.innerHTML=`<div id="${id}f" class="a" style="inset:0;background:#7FD39B;transform-origin:left;transform:scaleX(${partial||0})"></div>`;s.appendChild(d);}}
+const pf=i=>String(i).padStart(4,"0");
+async function imgs(...els){await Promise.all(els.map(e=>e.decode().catch(()=>{})));}
+segs("sg",3,0);
+async function setFrame(t,i){const gb=$("gb"),ga=$("ga");const B=t<3.4,A=t>=2.6;
+ if(B)gb.src=`feed/b${pf(i)}.png`; if(A)ga.src=`feed/a${pf(i)}.png`;
+ const m=io((t-2.75)/.5); gb.style.opacity=B?1-m:0; ga.style.opacity=A?m:0;
+ $("who").style.opacity=cl((t-.2)/.2)*(1-cl((t-3.0)/.3));
+ pop($("bub"),t,4.3,7.2);
+ const p=t-3.4; $("pts").style.opacity=p>0?cl(p/.15)*(1-cl((p-.6)/.4)):0; $("pts").style.transform=`translateY(${-90*io(p)}px) scale(${.6+.6*back(p/.3)})`;
+ $("okT").style.transform=`scale(${t>3.5?Math.max(.01,back((t-3.5)/.3,2.5)):0})`; $("tkT").style.borderColor=t>3.5?"rgba(127,211,155,.7)":"rgba(255,255,255,.1)";
+ $("cnt").textContent=t>3.5?"1/5":"0/5"; $("sgf").style.transform=`scaleX(${.2*io((t-3.8)/.45)})`;
+ await imgs(gb,ga);}</script></body></html>

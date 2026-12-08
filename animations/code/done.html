@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">
+<style>
+body{margin:0;background:#2B2E35;width:430px;height:884px;font-family:-apple-system,'SF Pro Text',Inter,system-ui,sans-serif}
+#ph{position:absolute;left:20px;top:20px;width:390px;height:844px;border-radius:54px;background:#000;box-shadow:0 0 0 10px #1B1C20,0 0 0 12px #3A3B40;overflow:hidden}
+.a{position:absolute}
+.fr{font-family:Fredoka,system-ui;font-weight:700}
+.card{border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.chip{width:169px;height:54px;box-sizing:border-box;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:9px;padding:0 11px}
+.chip .i{font-size:22px}.chip .b{font-family:Fredoka,system-ui;font-weight:700;font-size:18px;color:#7FD39B;line-height:1.1}.chip .s{font-size:11px;font-weight:500;color:#B9BEC8}
+.seg{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px}
+</style></head><body>
+<div id="ph">
+<div class="a" style="inset:0;background:radial-gradient(120% 70% at 50% 22%,#3B3470 0%,#1E1C33 55%,#121219 100%)"></div>
+<div style="position:relative;z-index:5"><div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font:600 17px -apple-system,'SF Pro Text',system-ui,sans-serif;color:#fff">
+<span>9:41</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000"></div>
+<span style="display:flex;gap:6px;align-items:center">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 L10.4 8.7 A3.6 3.6 0 0 0 5.6 8.7 Z" fill="#fff"/><path d="M3.3 6.3 A6.8 6.8 0 0 1 12.7 6.3 L11.4 7.8 A4.8 4.8 0 0 0 4.6 7.8 Z" fill="#fff"/><path d="M1 3.9 A10 10 0 0 1 15 3.9 L13.7 5.4 A8 8 0 0 0 2.3 5.4 Z" fill="#fff"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="#fff"/><rect x="25" y="4.5" width="1.5" height="4" rx=".7" fill="#fff" fill-opacity=".4"/></svg>
+</span></div></div>
+<div class="a" style="left:22px;right:22px;top:58px;display:flex;justify-content:space-between;align-items:center;z-index:5">
+<p class="fr" style="margin:0;font-size:24px;color:#fff">Grumani</p><p id="streak" style="margin:0;font-size:14px;font-weight:600;color:#F2C14E">🔥 3-day streak</p></div>
+<div id="title" class="a" style="left:0;right:0;top:98px;text-align:center;z-index:6"><p class="fr" style="margin:0;font-size:33px;color:#fff">Day 3 complete! 🎉</p>
+<p id="sub" style="margin:4px 0 0;font-size:14px;font-weight:500;color:#C9CDD6">All 5 tasks done by you, Mark &amp; John</p></div>
+<div id="c0" class="a card" style="left:20px;top:168px;width:170px;height:270px"><span class="a pill" style="left:10px;top:10px;background:rgba(0,0,0,.45);color:#fff">Day 0 · start</span></div>
+<div id="c1" class="a card" style="left:200px;top:168px;width:170px;height:270px;border-color:rgba(127,211,155,.6)"><span class="a pill" style="right:10px;top:10px;background:#7FD39B;color:#1E1C33;z-index:3">Today · day 3</span></div>
+<img id="g0" class="a" style="left:35px;top:184px;width:140px">
+<img id="g1" class="a" style="z-index:2">
+<div id="arrow" class="a" style="left:180px;top:288px;width:30px;height:30px;border-radius:15px;background:#fff;color:#1E1C33;font:700 16px system-ui;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.4)">→</div>
+<div id="stats" class="a" style="left:20px;top:452px;width:350px;display:grid;grid-template-columns:169px 169px;gap:8px 12px">
+<div class="chip" id="s0"><span class="i">💪</span><div><div class="b" id="n0"></div><div class="s">fitness since day 0</div></div></div>
+<div class="chip" id="s1"><span class="i">🪰</span><div><div class="b" id="n1"></div><div class="s">since day 0</div></div></div>
+<div class="chip" id="s2"><span class="i">👃</span><div><div class="b">Smell gone</div><div class="s">since day 0</div></div></div>
+<div class="chip" id="s3"><span class="i">✨</span><div><div class="b" id="n3"></div><div class="s">acne since day 0</div></div></div>
+<div class="chip" id="s4"><span class="i">🧹</span><div><div class="b" id="n4"></div><div class="s">room cleaner</div></div></div>
+<div class="chip" id="s5"><span class="i">⭐</span><div><div class="b" id="n5"></div><div class="s">you · +60 group pot</div></div></div>
+</div>
+<div id="bar" class="a" style="left:22px;right:22px;top:648px"><div style="display:flex;justify-content:space-between;margin:0 0 6px"><span style="font-size:13px;font-weight:600;color:#fff">Back to normal</span><span id="togo" style="font-size:13px;font-weight:600;color:#7FD39B">8 days to go</span></div>
+<div style="display:flex;gap:4px" id="segs"></div></div>
+<div id="tease" class="a" style="left:22px;right:22px;top:696px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border-radius:16px;padding:9px 14px">
+<span style="font-size:22px">🔒</span><div><p style="margin:0;font-size:14px;font-weight:600;color:#fff">Tomorrow: hair starts growing back</p><p style="margin:2px 0 0;font-size:12px;font-weight:500;color:#B9BEC8">If all 5 tasks get done again</p></div></div>
+<div id="btns" class="a" style="left:22px;right:22px;top:764px;display:flex;gap:10px">
+<div style="flex:1;height:50px;border-radius:25px;background:#7FD39B;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#1E1C33">Share the glow-up</div>
+<div style="width:96px;height:50px;border-radius:25px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:#fff">Nice</div></div>
+<canvas id="cf" class="a" width="780" height="1688" style="left:0;top:0;width:390px;height:844px;z-index:8;pointer-events:none"></canvas>
+<div class="a" style="bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff;z-index:9"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const segs=$("segs"); for(let i=0;i<10;i++){const d=document.createElement("div");d.className="seg";d.innerHTML=i<2?'<div class="a" style="inset:0;background:#7FD39B"></div>':(i==2?'<div id="fill" class="a" style="inset:0;background:#7FD39B;transform-origin:left"></div><div id="shine" class="a" style="top:0;bottom:0;width:30px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)"></div>':'');segs.appendChild(d);}
+const cl=x=>Math.max(0,Math.min(1,x)), io=x=>{x=cl(x);return x*x*(3-2*x)}, back=(x,s=1.7)=>{x=cl(x)-1;return x*x*((s+1)*x+s)+1};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function pop(el,t,a){const s=back((t-a)/.32,2);el.style.opacity=cl((t-a)/.12);el.style.transform=`scale(${Math.max(.01,s)})`;}
+function rise(el,t,a){const k=io((t-a)/.3);el.style.opacity=k;el.style.transform=`translateY(${(1-k)*14}px)`;}
+// confetti, deterministic in t
+let R=n=>{let x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
+const P=[];for(let i=0;i<110;i++)P.push({x:195+(R(i)-.5)*60,y:110,vx:(R(i+1)-.5)*420,vy:-260-R(i+2)*380,c:["#FF7AD9","#7FD39B","#78B8F0","#F2C14E","#FF8A5B","#fff"][i%6],r:R(i+3)*6,w:6+R(i+4)*5,d:R(i+5)*.25});
+const ctx=$("cf").getContext("2d");
+async function setFrame(t,i){
+  const f=String(i).padStart(4,"0");
+  const g0=$("g0"),g1=$("g1");
+  g1.src=`done/t${f}.png`; g0.src=`done/z${f}.png`;
+  // title + subtitle
+  pop($("title"),t,.35); $("title").style.transformOrigin="50% 50%"; rise($("sub"),t,.75);
+  // phase: big celebrating Gary, then he shrinks into the right card
+  const m=io((t-1.95)/.55);
+  g1.style.left=lerp(45,215,m)+"px"; g1.style.top=lerp(150,180,m)+"px"; g1.style.width=lerp(300,140,m)+"px";
+  // cards and day 0
+  for(const id of ["c0","c1"]){$(id).style.opacity=io((t-2.0)/.4);}
+  const s0=io((t-2.1)/.5); g0.style.opacity=s0; g0.style.transform=`translateX(${(1-s0)*-170}px)`;
+  $("c0").style.transform=`translateX(${(1-s0)*-170}px)`;
+  pop($("arrow"),t,2.55);
+  // stats one by one, numbers counting up
+  const ST=[["n0",30,v=>"+"+v+"%"],["n1",10,v=>"−"+v+" flies"],null,["n3",50,v=>"−"+v+"%"],["n4",30,v=>"+"+v+"%"],["n5",120,v=>"+"+v+" pts"]];
+  for(let k=0;k<6;k++){const a=2.85+k*.38;rise($("s"+k),t,a);const s=ST[k];if(s)$(s[0]).textContent=s[2](Math.round(s[1]*io((t-a-.1)/.55)));}
+  // bar
+  rise($("bar"),t,5.05); const fl=io((t-5.35)/.45); $("fill").style.transform=`scaleX(${fl})`;
+  $("shine").style.left=lerp(-30,40,cl((t-5.8)/.35))+"px"; $("shine").style.opacity=t>5.8&&t<6.15?1:0;
+  $("togo").textContent=t>5.6?"7 days to go":"8 days to go";
+  rise($("tease"),t,6.05); rise($("btns"),t,6.5);
+  // confetti
+  ctx.setTransform(2,0,0,2,0,0); ctx.clearRect(0,0,390,844);
+  for(const p of P){const u=t-.35-p.d; if(u<0||u>3.4) continue;
+    const x=p.x+p.vx*u, y=p.y+p.vy*u+330*u*u, a=cl(1-(u-2.6)/.8);
+    ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(p.r+u*(4+p.r));ctx.scale(1,Math.cos(u*9+p.r));ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-2.5,p.w,5);ctx.restore();}
+  await Promise.all([g0.decode(),g1.decode()]).catch(()=>{});
+}
+</script></body></html>
