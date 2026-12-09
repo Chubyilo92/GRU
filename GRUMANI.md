@@ -160,7 +160,7 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 
 ### First day and joining later
 - **Jobs start on the day he is born**, at whatever time, with the normal deadline (9pm) and rescue window (to 3:59am).
-- After birth the same link becomes **"Join the group"** (needs the app): no part to build, joins the rota the next day, 12-person cap, creator can turn the link off or make a new one.
+- After birth the same link becomes **"Join the group"** (needs the app): no part to build, joins the rota the next day, 12-person cap.
 - The **creator names the group** on the first screen; the mascot's name is suggested and voted on by everyone.
 
 ### Joining the app afterwards
