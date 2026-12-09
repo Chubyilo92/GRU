@@ -35,7 +35,7 @@ Status key: **[decided]** the owner has confirmed it. **[proposed]** a suggestio
                    Supabase (the only backend)
         Postgres + row rules | Realtime | Edge functions | Scheduled jobs | Storage
                           |
-        Push (Expo) | Sign in with Apple | Store links | Analytics | Error reports
+        Push (Expo) | Sign in with Apple | Store links
 ```
 
 ## 3. Repository layout [proposed]
