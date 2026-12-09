@@ -21,7 +21,8 @@ Status key: **[decided]** the owner has confirmed it. **[proposed]** a suggestio
 4. **Layers only point down.** Screens call features; features call core and the API client; nothing calls upward. No screen talks to the database directly. [proposed]
 5. **Every state has a name.** No loose true/false flags. Group, member, day and job are explicit state machines (section 6). [proposed]
 6. **Everything is a migration, a test or a config.** No manual database edits, no untested rule, no hard-coded number (points, deadlines and caps live in one config file). [proposed]
-7. **Small, shippable slices.** Each milestone (section 10) ends with something that runs on a real phone. [proposed]
+7. **No new features.** A gap is closed with the simplest default, or left out. This file never adds a feature; only `GRUMANI.md` can, and only when the owner asks. [decided]
+8. **Small, shippable slices.** Each milestone (section 10) ends with something that runs on a real phone. [proposed]
 
 ## 2. System map
 
@@ -159,18 +160,14 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 5. It runs on a real device before the next milestone starts.
 6. Any change to a rule updates `GRUMANI.md` in the same commit.
 
-## 12. Technical decisions (D1 to D10)
+## 12. Technical decisions (settled or simplest default)
 
 - **D1 Web rendering. [decided]** The web page does not use the app's live drawing engine (it would download a large program before showing anything, and first-tap speed decides whether friends pick a part). It stacks ready-made layer images, one per part option (and per colour), exported by a script from the same part catalogue. Each visitor loads only the layers they choose.
 - **D2 Day boundary. [decided]** The day resets at 4:00am in the creator's time zone; rescues are allowed until 3:59am. See section 4.
 - **D3 iOS deferred links.** iOS gives no reliable install referrer, so "download joins the right group automatically" can fail. *Suggest:* the personal code is the primary join on iOS (copied to the clipboard on the web screen, pasted in the app), and decide on a link service later only if drop-off proves it matters.
 - **D4 Web guest identity.** *Suggest:* anonymous guest id stored in the browser plus the personal code; the code is the only thing that ties the web part to the installed account. Clearing the browser before installing is recoverable with the code.
-- **D5 Abuse on public links.** Anyone with the link can claim a part or name him something rude. *Suggest:* names pass a basic profanity filter; creator can reset a claimed card before birth; one claim per device.
 - **D6 Quiz bank.** Maths plus general questions for any age, reused across days and members. *Suggest:* 600 questions at launch, written once and stored as data (content module), tagged by difficulty only.
-- **D7 Analytics.** *Suggest:* log the funnel events from day one (link opened, part claimed, name voted, download tapped, installed, joined, first job, day 3 and day 7 return). Without them the conversion questions can't be answered.
 - **D8 Android timing.** *Suggest:* build in the Expo codebase for both from M0 but release iOS first, then Android after M7 with its own install-referrer join.
-- **D9 Offline.** *Suggest:* jobs can be started offline and sync later; the server accepts a completion up to the day close and rejects it after.
-- **D10 Cheating.** Points are the economy, so the server verifies mini-game results (the client sends moves, not scores). *Suggest:* do it for any game that earns points; accept it is a casual game, not a bank.
 
 ## 13. Open questions in onboarding, sharing and creation (each with a suggested answer)
 
@@ -180,16 +177,15 @@ These are the gaps found when checking the four flows against `GRUMANI.md` secti
 - **G2 When the 8 hours start.** *Suggest:* from the moment the creator creates the group, shown as a countdown on every screen. Solo creator: can finish immediately. Creator can finish early once everyone who opened the link has picked.
 - **G3 "Neither" base. [decided]** The first screen offers **Boy, Girl or Neither**.
 - **G4 Display names for guests. [decided]** One required field when claiming a card, "Your name", nickname only, no email. It is pre-filled when they install.
-- **G5 Changing a pick.** *Suggest:* until birth a person can change their own card freely (last change wins); the creator can reset someone else's card; one claim per device.
-- **G6 Name voting rules.** *Suggest:* max 14 characters, basic profanity filter, one suggestion and one vote per person, vote closes at birth, a tie goes to the earliest suggestion, Gary or Gina if nobody names him.
+- **G5 Changing a pick. [simplest default]** Until birth a person can change their own card; the last change wins. Nothing else.
+- **G6 Name voting. [simplest default]** Suggest or upvote; most votes wins; a tie goes to the earliest suggestion; Gary or Gina if nobody names him.
 - **G7 Group name. [decided]** The creator names the group on the first screen (the videos show "The Lads got Gary here in 30 days"). Then the mascot's own name is suggested and voted on by everyone, as in G6. Default group name if left empty: "[Creator's name]'s group".
-- **G8 Knowing when he is born. [decided]** Only the app tells people; there is **no email box**, because an email must never replace downloading the app. Right after someone contributes (picks a part and votes on the name) the web page makes them an offer: **"Do you want to know when [name] is born?"** **Yes** sends them to the store for their phone (App Store on iPhone, Google Play on Android) with their personal code ready (copied on iPhone, passed by the install referrer on Android). **Not now** leaves them on the live countdown page, where the download button stays visible. On a computer (not a phone) the offer shows a QR code and "send me the link". In-app push at birth for everyone who installed. The creator's "Share his birth with the group" card stays in the app.
+- **G8 Knowing when he is born. [decided]** Only the app tells people; there is **no email box**, because an email must never replace downloading the app. Right after someone contributes (picks a part and votes on the name) the web page makes them an offer: **"Do you want to know when [name] is born?"** **Yes** sends them to the store for their phone (App Store on iPhone, Google Play on Android) with their personal code ready. **Not now** leaves them on the live countdown page, where the download button stays visible. On a computer it simply shows the same page with the store buttons. In-app push at birth for everyone who installed. The creator's "Share his birth with the group" card stays in the app.
 - **G9 First day after birth. [decided]** Jobs start **on the day he is born**, whatever the time. That first day uses the normal rules (deadline 9pm, rescue until 3:59am). Being born late costs nothing, because he cannot go below day 0 and a missed day only resets the streak, which has not started yet. [the late-birth consequence is my reading, to be confirmed]
 - **G10 Joining after birth. [decided]** The same link after birth becomes "Join the group" (needs the app). The person builds nothing, joins the rota the next day, and the 12-person cap applies. The creator can turn the link off or make a new one.
 - **G11 Two codes or one. [proposed]**** A group invite code and a personal code could confuse people. *Suggest:* **one** personal code per guest (it also names their group); no separate group code.
-- **G12 Link preview.** The link pasted into WhatsApp or iMessage shows a preview image, which decides whether friends tap it. *Suggest:* the preview shows the half-built Gary and the line "Help build [group name]'s human. He's born in 7h 40m." It is part of the design work.
-- **G13 Web privacy.** In the UK and EU, tracking cookies or analytics on the web page need consent. *Suggest:* cookieless analytics and no consent banner, and a short privacy page. Names and device ids are the only data collected before sign-up.
-- **G14 Under-13s.** The 13+ checkbox exists only at app sign-up, but a child could build on the web. *Suggest:* the web page shows a one-line "13 or older" notice, stores nothing beyond the nickname and device id, and the checkbox in the app remains the formal gate.
+- **G13 Web privacy. [simplest default]** The web page collects only the nickname and nothing else, so no cookie banner is needed. A one-page privacy policy is still required for the store listing.
+- **G14 Under-13s. [simplest default]** The "13 or older" checkbox at app sign-up is the only gate. Nothing else is added.
 
 ## 14. What is deliberately not here
 
