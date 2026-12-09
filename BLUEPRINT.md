@@ -131,7 +131,7 @@ Care, points, chat, shop and room exist **only in the app** [decided].
 
 ## 9. Screens to design (one list, grouped by flow)
 
-**Web:** landing (headline flip), start (boy or girl, skin tone), build board with part cards, pick part, name and vote, share link, countdown and download, reveal (pretty then rock bottom, name, end card), status page (locked care), store redirect, link-expired.
+**Web:** landing (headline flip), start (group name, boy, girl or neither, skin tone), build board with part cards, pick part, name and vote, share link, countdown and download, reveal (pretty then rock bottom, name, end card), status page (locked care), store redirect, link-expired.
 
 **App, entry:** welcome, Sign in with Apple and 13+ box, join by code, join by link, build board, pick part, name and vote, countdown, birth reveal.
 

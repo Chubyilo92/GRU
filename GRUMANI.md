@@ -140,7 +140,7 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 
 | # | Who | Starts | What happens |
 |---|---|---|---|
-| 1 | Creator | Web (ad, TikTok, website) | No download, no account. Picks boy or girl and skin tone, picks their own part, suggests a name, gets the share link, is prompted to get the app. |
+| 1 | Creator | Web (ad, TikTok, website) | No download, no account. Names the group, picks boy, girl or neither, picks the skin tone, picks their own part, suggests a name, gets the share link, is prompted to get the app. |
 | 2 | Creator | App | Same steps inside the app, then the share link goes to the chat. |
 | 3 | Invited | Web link, no app | Opens the link, claims a part, votes on the name, sees the birth countdown and a download prompt with their personal code. |
 | 4 | Invited | App (link opens the app) | A universal link opens the app straight to the build (never the web when the app is installed). Claims a part and votes on the name there. |
@@ -150,7 +150,7 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 2. After picking a part, each person **suggests a name or upvotes one** (no timer). The winning name is set **before the reveal**, so the reveal already uses it. **Gary / Gina only if nobody names him.**
 3. Live progress: "7/10 parts · waiting for hair and shoes", with a "Nudge the chat" button.
 4. **8 hours:** any unclaimed parts are randomised, with a joke ("Nobody picked his shoes, so he got Crocs"). If everyone who opened the link has picked, the creator can finish early.
-5. **Everyone who adds a part on the web is told to download the app**, with a birth countdown and their personal code, and is notified in the app at the birth. We don't rely only on the creator.
+5. **Everyone who adds a part on the web is told to download the app**, with a birth countdown and their personal code, and is notified in the app at the birth. **Only the app tells them when he is born; there is no email box on the web**, so an email can never replace downloading the app. Each guest types a nickname (no email) when claiming a card. We do not rely only on the creator.
 
 ### Birth and reveal: wherever the person is first
 - The reveal plays **on the web or in the app, wherever the person is when he is born**, and again for each person the first time they open the app after birth (late installers still get it).
