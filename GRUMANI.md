@@ -131,21 +131,45 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
   - After 14 days away the creator gets a one-tap **"Remove?"** prompt. Nobody is removed automatically.
 - If the creator leaves, the longest-active member inherits the group. Members can leave; the creator can delete the group. Gary stays with the group.
 
-## 6. Building Gary together (onboarding, starts on the web)
+## 6. Building Gary together (four ways in, always finished in the app)
 
 **Non-negotiable: the group builds him together.** Creator-only building feels like a job to the others and ruins the marketing.
 
-1. **Creator starts on the web** (from an ad or TikTok; no download, no account). Picks boy or girl, chooses the skin tone, and immediately gets a **link to share** in the group chat.
-2. Right after sharing, the creator is prompted to **get the app** ("Gary is being built. Get the app to watch him be born").
-3. **Friends open the link on the web** and see the half-built Grumani live with **cards for every part** (face, eyes, hair, hair colour, top, bottoms, shoes, accessory, beard or make-up). Each person **claims an unclaimed card** and picks from 4 options. Everyone sees him change live. (Claiming instead of asking for a member count: no question up front, late joiners can join, and empty cards create social pressure.)
-4. After picking a part, each person **suggests a name or upvotes one** (quick; there is no timer). The winning name is announced at the reveal. **Gary / Gina only if nobody names him.**
-5. **Everyone who adds a part is told to download the app**, with a birth countdown and their personal code. Once they have the app they are **notified in the app** at the birth. We don't rely only on the creator.
-6. Live progress: "7/10 parts · waiting for hair and shoes", with a "Nudge the chat" button.
-7. **8 hours:** any unclaimed parts are randomised, with a joke ("Nobody picked his shoes, so he got Crocs"). If everyone who opened the link has picked, the creator can finish early.
-8. **Reveal:** first the good-looking Gary they built ("Your goal"), then the twist: **born at rock bottom**, then "Download Grumani to save him", the **code** and the store button. Their names are already on tomorrow's rota ("Sara: breakfast. Mark: shower"). Shows who's already looking after him.
-9. **How people see the reveal:** in-app push for anyone who has the app; the creator's app offers a one-tap **"Share his birth with the group"** card for the chat; reopening the original link after the birth lands on the reveal.
-10. After download you join the group automatically through a deep link (Android install referrer); the code is the backup. Sign in with Apple, one tap.
-11. **Email is optional, never mandatory**; collected later in the app if at all.
+### The four flows
+Everyone can start from anywhere (web or app). The middle is identical in all four. Completion (care, tasks, points, everything after the reveal) is **always in the app**.
+
+| # | Who | Starts | What happens |
+|---|---|---|---|
+| 1 | Creator | Web (ad, TikTok, website) | No download, no account. Picks boy or girl and skin tone, picks their own part, suggests a name, gets the share link, is prompted to get the app. |
+| 2 | Creator | App | Same steps inside the app, then the share link goes to the chat. |
+| 3 | Invited | Web link, no app | Opens the link, claims a part, votes on the name, sees the birth countdown and a download prompt with their personal code. |
+| 4 | Invited | App (link opens the app) | A universal link opens the app straight to the build (never the web when the app is installed). Claims a part and votes on the name there. |
+
+### The shared middle (all four flows)
+1. **Cards for every part** (face, eyes, hair, hair colour, top, bottoms, shoes, accessory, beard or make-up). Each person **claims an unclaimed card** and picks from 4 options. Everyone sees him change live. (Claiming instead of asking for a member count: no question up front, late joiners can join, empty cards create social pressure.)
+2. After picking a part, each person **suggests a name or upvotes one** (no timer). The winning name is set **before the reveal**, so the reveal already uses it. **Gary / Gina only if nobody names him.**
+3. Live progress: "7/10 parts · waiting for hair and shoes", with a "Nudge the chat" button.
+4. **8 hours:** any unclaimed parts are randomised, with a joke ("Nobody picked his shoes, so he got Crocs"). If everyone who opened the link has picked, the creator can finish early.
+5. **Everyone who adds a part on the web is told to download the app**, with a birth countdown and their personal code, and is notified in the app at the birth. We don't rely only on the creator.
+
+### Birth and reveal: wherever the person is first
+- The reveal plays **on the web or in the app, wherever the person is when he is born**, and again for each person the first time they open the app after birth (late installers still get it).
+- Sequence: the good-looking Gary they built ("Your goal"), then the twist, **born at rock bottom**, with the name on screen. End card: **"Now can your group get [name] back on track?"** Their names are already on tomorrow's rota ("Sara: breakfast. Mark: shower"). Shows who is already looking after him.
+- **Web after the reveal is a status page only**: he is at rock bottom, who neglected him, the day count. All care (tasks, points, mini-games, chat, shop, caresses) is **locked behind "Download to start caring for [name]"**. Reasons: push notifications are the engine of the neglect loop and cannot reliably reach web visitors; installs are the point; building care twice would double the work for a solo builder.
+- The creator's app offers a one-tap **"Share his birth with the group"** card for the chat; reopening the original link after the birth lands on the reveal.
+
+### Joining the app afterwards
+- After download you join the group automatically through a deep link (Android install referrer; iOS deferred deep link); the **personal code is the backup**. Sign in with Apple, one tap.
+- A web joiner has no account: the code ties their web part to them once they install.
+- **Joiner who never installs:** their part stays in him; they can claim their seat later with the code.
+- **Creator who never installs:** their part and the name stay; the creator role passes to the first member who installs.
+- **Link opened with the app installed** goes straight into the app (universal link), not the web. Opening it while already in another group still joins this one.
+- **Email is optional, never mandatory**; collected later in the app if at all.
+
+### Taglines
+- Website headline: **"Can your group chat build a human?"** (flips between the good-looking Gary and rock bottom).
+- Creator's first screen: **"He is born at rock bottom, can your group get him back on track?"** (no name yet).
+- Reveal end card: **"Now can your group get [name] back on track?"**
 
 ## 7. Points, shop, outfits and colours
 
@@ -224,5 +248,5 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 
 1. The 17 approved animations (section 10).
 2. Brand: logo, app icon, colours, fonts (Grumani logo on the starter tee).
-3. Every app screen as a real iPhone mockup: onboarding and web build, builder, birth reveal, home, the 5 mini-games, chat, shop with try-on and voting, room, profile and settings, widget, notifications.
+3. Every app screen as a real iPhone mockup: onboarding and web build (all four flows, section 6), builder, birth reveal (web and app), home, the 5 mini-games, chat, shop with try-on and voting, room, profile and settings, widget, notifications.
 4. Economy numbers (with the shop screen).
