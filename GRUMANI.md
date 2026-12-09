@@ -146,7 +146,7 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 | 4 | Invited | App (link opens the app) | A universal link opens the app straight to the build (never the web when the app is installed). Claims a part and votes on the name there. |
 
 ### The shared middle (all four flows)
-1. **Cards for every part** (face, eyes, hair, hair colour, top, bottoms, shoes, accessory, beard or make-up). Each person **claims an unclaimed card** and picks from 4 options. Everyone sees him change live. (Claiming instead of asking for a member count: no question up front, late joiners can join, empty cards create social pressure.)
+1. **Exactly 12 cards**, one per part (face, eyes, eye colour, brows, nose, mouth, hair, hair colour, top, bottoms, shoes, accessory or hat; beard or make-up is chosen by the creator with the base). Each person **claims an unclaimed card** and picks from 4 options. Everyone sees him change live. (Claiming instead of asking for a member count: no question up front, late joiners can join, empty cards create social pressure.)
 2. After picking a part, each person **suggests a name or upvotes one** (no timer). The winning name is set **before the reveal**, so the reveal already uses it. **Gary / Gina only if nobody names him.**
 3. Live progress: "7/10 parts · waiting for hair and shoes", with a "Nudge the chat" button.
 4. **8 hours:** any unclaimed parts are randomised, with a joke ("Nobody picked his shoes, so he got Crocs"). If everyone who opened the link has picked, the creator can finish early.
