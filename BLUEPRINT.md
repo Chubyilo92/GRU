@@ -73,7 +73,7 @@ design/          boards, renderer, animation reference (already exists)
 
 | Module | Owns | Never touches |
 |---|---|---|
-| **Identity** | invisible app accounts and anonymous web guests, the personal code, linking a web guest to an installed account (no sign-in at launch) | groups logic |
+| **Identity** | invisible app accounts and anonymous web guests, the personal code, linking a web guest to an installed account, and the optional Apple backup offered after the first task (no sign-in needed to start) | groups logic |
 | **Groups** | group, members, roles, creator transfer, away, remove, leave, join by link or code | points |
 | **Build** | part cards, claiming, name votes, 8h deadline, random fill, finish early | daily care |
 | **Birth and reveal** | birth event, reveal content, "who is looking after him" | care tasks |

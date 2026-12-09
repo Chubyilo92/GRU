@@ -6,8 +6,8 @@ Words used: **[name]** the mascot's name (Gary or Gina until the group names him
 
 ## 1. Principles
 
-1. **Everyone builds before anything else.** No sign-in, no email, no password, ever, before or during the build. (Decided.)
-2. **No sign-in at all at launch.** The app makes an invisible account the first time it opens. The only age notice is the line on the app's start screen: "By continuing you confirm you're 13 or older." Account deletion stays in settings. (Decided.)
+1. **Everyone builds before anything else.** No sign-in, no email, no password, before or during the build. (Decided.)
+2. **No sign-in to start.** The app makes an invisible account the first time it opens. The only age notice is the line on the app's start screen: "By continuing you confirm you're 13 or older." Account deletion stays in settings. After their first completed task, people are told they can lose [name] without logging in and are offered an optional backup with Apple (last screen of Flows 2 and 4). (Decided.)
 3. **Four flows, one set of rules.** Creator or invited, web or app. Everyone can start from anywhere; the care of him happens only in the app. (Decided.)
 4. **Only the app tells people when he is born.** There is no email box on the web. (Decided.)
 
@@ -108,8 +108,8 @@ Who: the person starting the group. Where: the Grumani app, already installed. N
 How they arrive: they open the app for the first time.
 
 **1. App start screen**
-- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Small print: "By continuing you confirm you're 13 or older." Button: "Start building". Small link underneath: "Built on the web already? Enter your code."
-- They choose: Nothing, they tap Start building. (The link is only for people who built on the web first: it opens a one-box screen, "Your code", and a "Continue" button that attaches their web parts to this phone.)
+- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Small print: "By continuing you confirm you're 13 or older." Button: "Start building". Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in with Apple."
+- They choose: Nothing, they tap Start building. (The first link is only for people who built on the web: it opens a one-box screen, "Your code", and a "Continue" button that attaches their web parts to this phone. The second link is only for people who backed up before: it opens Apple's own sign-in box and restores their account, their groups and their points on this phone.)
 - Then: Screen 2.
 
 **2. Your group**
@@ -156,6 +156,11 @@ On first arrival at this screen the phone asks for permission to send notificati
 - Says: Three screens in a row. Screen 1: Gary, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Gary with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
 - They choose: Nothing, they tap through.
 - Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
+
+**10. After their first task: back up the account**
+- Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" and "Not now".
+- They choose: Back up with Apple, or Not now.
+- Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
 
 
 ## Flow 3: Invited person, on the web
@@ -260,6 +265,11 @@ On first arrival at this screen the phone asks for permission to send notificati
 - Says: Three screens in a row. Screen 1: Gary, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Gary with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
 - They choose: Nothing, they tap through.
 - Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
+
+**8. After their first task: back up the account**
+- Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" and "Not now".
+- They choose: Back up with Apple, or Not now.
+- Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
 
 ## 4. Things this file deliberately does not do
 

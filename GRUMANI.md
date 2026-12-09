@@ -236,7 +236,7 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 
 ## 12. Store basics
 
-- **No sign-in at launch.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings.
+- **No sign-in to start.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings. After a person's first completed task they are told "Without logging in, you can lose [name]: app deletion, phone loss" and offered an optional **Back up with Apple** (also in Settings). Full text in `01-WEB-AND-ONBOARDING.md`.
 - Chat has report and block. Account deletion is in settings.
 - Share cards carry the Grumani name.
 
