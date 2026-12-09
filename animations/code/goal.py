@@ -58,7 +58,7 @@ async function setFrame(t,i){const ga=$("ga"),gb=$("gb"),gg=$("gg"),g0=$("g0"),g
  if(t<2.4)ga.src=`goal/a${pf(i)}.png`; if(t>=1.4)gb.src=`goal/b${pf(i)}.png`; gg.src=`loops/g${pf(i)}.png`;
  g0.src=`loops/z${pf(i)}.png`; g30.src=`loops/g${pf(i)}.png`;
  // gold light sweeps across him: the last overnight step
- const w=io((t-.5)/1.3); gb.style.clipPath=`inset(0 ${100-w*100}% 0 0)`; gb.style.opacity=t>=1.4?1:0; ga.style.opacity=t<2.4?1:0;
+ const w=io((t-.5)/1.3); gb.style.clipPath=`inset(0 ${100-w*100}% 0 0)`; gb.style.opacity=t>=1.4?1:0; ga.style.opacity=(t<2.4&&w<.999)?1:0;
  $("band").style.left=(w*250-30)+"px"; $("band").style.opacity=t>.5&&t<1.85?1:0;
  $("rays").style.opacity=cl((t-1.6)/.6)*(1-cl((t-5.6)/.5))*.9; $("rays").style.transform=`rotate(${t*14}deg)`;
  // the goal card they built flies in from the corner and lands on him

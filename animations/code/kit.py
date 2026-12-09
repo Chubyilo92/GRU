@@ -14,6 +14,7 @@ def day_state(day, **over):
     return n, fx
 def rest(day, level=-1, **over):
     n, fx = day_state(day, **over)
+    if level != -1: n, fx = None, {}       # built looks have no needs: probe the slim body, not day-0's
     avatar("m", level, "probe", needs=n, fx=fx)
     return REST["L"], REST["R"]
 def gary(path, day, t, i, pose=None, expr=None, level=-1, flies=0, smell=0, extra="", under="", sq=0.0, hop=0.0, rot=0.0,

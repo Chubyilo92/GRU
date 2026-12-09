@@ -148,9 +148,9 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 | 4 | Invited | App (link opens the app) | A universal link opens the app straight to the build (never the web when the app is installed). Claims a part and votes on the name there. |
 
 ### The shared middle (all four flows)
-1. **Exactly 12 cards**, one per part (face, eyes, eye colour, brows, nose, mouth, hair, hair colour, top, bottoms, shoes, accessory or hat; beard or make-up is chosen by the creator with the base). Each person **claims an unclaimed card** and picks from 4 options. Everyone sees him change live. (Claiming instead of asking for a member count: no question up front, late joiners can join, empty cards create social pressure.)
+1. **Exactly 12 cards**, one per part (face, eyes, eye colour, brows, nose, mouth, hair, hair colour, top, bottoms, shoes, accessory or hat; beard or make-up is chosen by the creator with the base). Each person **claims an unclaimed card** and picks from its options. Everyone sees him change live. (The creator chooses the group size up front and the cards are shared out by it; the allowance rule is in Doc 1.)
 2. After picking a part, each person **suggests a name or upvotes one** (no timer). The winning name is set **before the reveal**, so the reveal already uses it. **Gary / Gina only if nobody names him.**
-3. Live progress: "7/10 parts · waiting for hair and shoes", with a "Nudge the chat" button.
+3. Live progress: "7/12 parts · waiting for hair and shoes", with a "Nudge the chat" button.
 4. **8 hours:** any unclaimed parts are randomised, with a joke ("Nobody picked his shoes, so he got Crocs"). If everyone who opened the link has picked, the creator can finish early.
 5. **Everyone who adds a part on the web is told to download the app**, with a birth countdown and their personal code, and is notified in the app at the birth. **Only the app tells them when he is born; there is no email box on the web**, so an email can never replace downloading the app. Right after contributing, the web asks: **"Do you want to know when [name] is born?"**; **Yes** sends them to the store for their phone (App Store or Google Play); **Not now** keeps them on the live countdown with the download button visible. Each guest types a nickname (no email) when claiming a card. We do not rely only on the creator.
 

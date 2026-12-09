@@ -48,7 +48,7 @@ const P=[];for(let i=0;i<100;i++)P.push({x:195+(R(i)-.5)*60,y:140,vx:(R(i+1)-.5)
 const ctx=$("cf").getContext("2d");
 async function setFrame(t,i){const ga=$("ga"),gb=$("gb"),g0=$("g0"),g10=$("g10"),gt=$("gt");
  if(t<2.2)ga.src=`normal/a${pf(i)}.png`; if(t>=1.2)gb.src=`normal/b${pf(i)}.png`; g0.src=`loops/z${pf(i)}.png`; g10.src=`loops/n${pf(i)}.png`; gt.src=`loops/g${pf(i)}.png`;
- const w=io((t-.4)/1.3); gb.style.clipPath=`inset(0 ${100-w*100}% 0 0)`; gb.style.opacity=t>=1.2?1:0; ga.style.opacity=t<2.2?1:0;
+ const w=io((t-.4)/1.3); gb.style.clipPath=`inset(0 ${100-w*100}% 0 0)`; gb.style.opacity=t>=1.2?1:0; ga.style.opacity=(t<2.2&&w<.999)?1:0;
  $("band").style.left=(w*250-28)+"px"; $("band").style.opacity=t>.4&&t<1.75?1:0;
  pop($("title"),t,2.4);
  $("stage").style.opacity=1-io((t-4.6)/.4);
