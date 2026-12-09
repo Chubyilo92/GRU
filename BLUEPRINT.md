@@ -3,7 +3,7 @@
 Purpose: map the whole product before any code, so every piece has one owner, one place to live and one way to be tested. This file must be understandable without any chat history.
 
 How the files fit together:
-- `GRUMANI.md` says **what** the product does (every rule, number and screen behaviour).
+- `GRUMANI.md` says **what** the product does (every rule, number and screen behaviour). `01-WEB-AND-ONBOARDING.md` (Doc 1) holds the exact screen text for the web page and onboarding.
 - `BLUEPRINT.md` (this file) says **how it is organised** to build it.
 - If the two disagree, `GRUMANI.md` wins and this file is fixed in the same commit.
 
@@ -35,7 +35,7 @@ Status key: **[decided]** the owner has confirmed it. **[proposed]** a suggestio
                    Supabase (the only backend)
         Postgres + row rules | Realtime | Edge functions | Scheduled jobs | Storage
                           |
-        Push (Expo) | Sign in with Apple | Store links
+        Push (Expo) | Store links
 ```
 
 ## 3. Repository layout [proposed]
@@ -73,7 +73,7 @@ design/          boards, renderer, animation reference (already exists)
 
 | Module | Owns | Never touches |
 |---|---|---|
-| **Identity** | anonymous web guests, Sign in with Apple, personal code, linking a web guest to an installed account | groups logic |
+| **Identity** | invisible app accounts and anonymous web guests, the personal code, linking a web guest to an installed account (no sign-in at launch) | groups logic |
 | **Groups** | group, members, roles, creator transfer, away, remove, leave, join by link or code | points |
 | **Build** | part cards, claiming, name votes, 8h deadline, random fill, finish early | daily care |
 | **Birth and reveal** | birth event, reveal content, "who is looking after him" | care tasks |
@@ -103,7 +103,7 @@ design/          boards, renderer, animation reference (already exists)
 
 ## 7. Data model (tables) [proposed]
 
-- `users` (id, apple id or null, created at, 13+ confirmed)
+- `users` (id, created at; invisible account made on first open)
 - `guests` (id, device token, personal code, linked user or null)
 - `groups` (id, state, creator, timezone, born at, name, base: male/female/neither, config version)
 - `members` (group, user or guest, role, state, last active)
@@ -124,9 +124,9 @@ Rules enforced in the database itself: row-level access (you only see your group
 | Flow | Identity | Build | Birth and reveal | After |
 |---|---|---|---|---|
 | 1 Creator, web | guest created, code issued | creator claims first card | reveal on web, status page | install, link guest to account by code |
-| 2 Creator, app | Apple sign-in first | same as 1 | reveal in app | care loop |
+| 2 Creator, app | invisible account | same as 1 | reveal in app | care loop |
 | 3 Invited, web | guest | claims a card, votes name | reveal on web, status page | install, join by code or link |
-| 4 Invited, app | Apple sign-in | claims a card, votes name | reveal in app | care loop |
+| 4 Invited, app | invisible account | claims a card, votes name | reveal in app | care loop |
 
 Care, points, chat, shop and room exist **only in the app** [decided].
 
@@ -134,7 +134,7 @@ Care, points, chat, shop and room exist **only in the app** [decided].
 
 **Web:** landing (headline flip), start (group name, boy, girl or neither, skin tone), build board with part cards, pick part, name and vote, share link, countdown and download, reveal (pretty then rock bottom, name, end card), status page (locked care), store redirect, link-expired.
 
-**App, entry:** welcome, Sign in with Apple and 13+ box, join by code, join by link, build board, pick part, name and vote, countdown, birth reveal.
+**App, entry:** welcome (with the 13+ line), enter your code, group size and name, pick parts,  join by link, build board, pick part, name and vote, countdown, birth reveal.
 
 **App, daily:** home (swipe between Garys), job screen, five mini-games, congrats and before/after card, caress, rescue, chat, room, shop with try-on and voting, wardrobe, profile, group settings (members, remove, leave, delete), settings (account deletion, notifications), widget, notification set, share cards.
 
@@ -144,7 +144,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 
 - **M0 Foundations:** repo, environments, migrations, CI, one empty screen on a real phone, `packages/core` with its first tests.
 - **M1 Avatar:** the part catalogue, the app's live drawing engine and the layer-image export for the web, rendering every look in `GRUMANI.md` section 2 on screen.
-- **M2 Identity and groups:** Apple sign-in, guests, codes, create and join, links.
+- **M2 Identity and groups:** invisible accounts, guests, codes, create and join, links.
 - **M3 Build and reveal:** part cards, claiming, name votes, 8h, random fill, reveal on web and app.
 - **M4 Care loop:** rota, jobs, scoring the day, Gary state, one mini-game, then the other four.
 - **M5 Economy:** wallet, pot, shop, outfits, colours, votes.

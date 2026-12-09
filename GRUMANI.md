@@ -133,6 +133,8 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 
 ## 6. Building Gary together (four ways in, always finished in the app)
 
+> **The full screen-by-screen text for all four flows lives in `01-WEB-AND-ONBOARDING.md` (Doc 1: Web and Onboarding). Where this section and that file differ, that file wins.** No sign-in anywhere; the creator chooses the group size; cards are shared out by that number (allowance rule in Doc 1).
+
 **Non-negotiable: the group builds him together.** Creator-only building feels like a job to the others and ruins the marketing.
 
 ### The four flows
@@ -164,7 +166,7 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 - The **creator names the group** on the first screen; the mascot's name is suggested and voted on by everyone.
 
 ### Joining the app afterwards
-- After download you join the group automatically through a deep link (Android install referrer; iOS deferred deep link); the **personal code is the backup**. Sign in with Apple, one tap.
+- After download you join the group automatically through a deep link (Android install referrer); on an iPhone they type the **personal code** in the app. No sign-in.
 - A web joiner has no account: the code ties their web part to them once they install.
 - **Joiner who never installs:** their part stays in him; they can claim their seat later with the code.
 - **Creator who never installs:** their part and the name stay; the creator role passes to the first member who installs.
@@ -234,7 +236,7 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 
 ## 12. Store basics
 
-- Sign in with Apple; one "I'm 13 or older" checkbox at sign-up. No age settings.
+- **No sign-in at launch.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings.
 - Chat has report and block. Account deletion is in settings.
 - Share cards carry the Grumani name.
 

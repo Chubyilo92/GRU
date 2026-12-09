@@ -4,6 +4,9 @@ Group mascot app: a group builds a good-looking human mascot together, he's born
 
 **Start here: [GRUMANI.md](GRUMANI.md) — the rules. It is the single source of truth.**
 
+- [01-WEB-AND-ONBOARDING.md](01-WEB-AND-ONBOARDING.md) — **Doc 1: Web and Onboarding.** Every screen of the four flows (creator or invited, web or app), written out in full.
+- [BLUEPRINT.md](BLUEPRINT.md) — the build map: modules, states, data, build order.
+
 - `design/board-images/` — a picture of every design board (open these on GitHub)
 - `design/boards/` — every design board's file (copy of the live canvas: https://claude.ai/artifact/9TWZWKwnx66zfsxJkMn7UJ)
 - `design/renderer/` — the drawing code that makes every Gary (Python → SVG)
