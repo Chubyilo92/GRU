@@ -97,7 +97,7 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 
 ### Timing
 - **No time windows.** Every job (even "morning shower" or "lunch") can be done any time from **7am to 9pm**. The names are flavour only.
-- **After 9pm anyone can rescue** an undone job.
+- **After 9pm anyone can rescue** an undone job, right up to **3:59am**. At **4:00am** the day closes and is scored once; nothing can be changed after that.
 - The group's day follows the **creator's time zone** and resets at **4am**. Deadlines show in each member's local time.
 - **One attempt** per job per day. Scores and the day are decided on the **server clock**.
 
@@ -157,6 +157,11 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 - Sequence: the good-looking Gary they built ("Your goal"), then the twist, **born at rock bottom**, with the name on screen. End card: **"Now can your group get [name] back on track?"** Their names are already on tomorrow's rota ("Sara: breakfast. Mark: shower"). Shows who is already looking after him.
 - **Web after the reveal is a status page only**: he is at rock bottom, who neglected him, the day count. All care (tasks, points, mini-games, chat, shop, caresses) is **locked behind "Download to start caring for [name]"**. Reasons: push notifications are the engine of the neglect loop and cannot reliably reach web visitors; installs are the point; building care twice would double the work for a solo builder.
 - The creator's app offers a one-tap **"Share his birth with the group"** card for the chat; reopening the original link after the birth lands on the reveal.
+
+### First day and joining later
+- **Jobs start on the day he is born**, at whatever time, with the normal deadline (9pm) and rescue window (to 3:59am).
+- After birth the same link becomes **"Join the group"** (needs the app): no part to build, joins the rota the next day, 12-person cap, creator can turn the link off or make a new one.
+- The **creator names the group** on the first screen; the mascot's name is suggested and voted on by everyone.
 
 ### Joining the app afterwards
 - After download you join the group automatically through a deep link (Android install referrer; iOS deferred deep link); the **personal code is the backup**. Sign in with Apple, one tap.
@@ -235,7 +240,7 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 
 ## 13. Build notes
 
-- Stack: Expo (React Native) + TypeScript, Supabase, EAS cloud builds (no Mac needed), react-native-skia, Reanimated, Expo push; a **web build page** from the same codebase for the onboarding flow.
+- Stack: Expo (React Native) + TypeScript, Supabase, EAS cloud builds (no Mac needed), react-native-skia, Reanimated, Expo push; a **light separate web page** for the onboarding flow (see `BLUEPRINT.md`): it shares the rules, the part list and the backend with the app, but shows Gary by stacking ready-made layer images (one per part), not by running the app's live drawing engine, so the first screen loads fast.
 - Merge beards, make-up and ears (currently in the head-only drawing code) into the one full-body drawing engine.
 - Deferred deep links so a download joins the right group automatically.
 
