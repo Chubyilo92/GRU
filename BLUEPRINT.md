@@ -143,7 +143,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 ## 10. Build order (every step ends on a real phone) [proposed]
 
 - **M0 Foundations:** repo, environments, migrations, CI, one empty screen on a real phone, `packages/core` with its first tests.
-- **M1 Avatar:** the part catalogue, the app's live drawing engine and the layer-image export for the web, rendering every look in `GRUMANI.md` section 2 on screen.
+- **M1 Avatar:** one drawing engine in the parts-engine look (B, decided 12 Dec): the part catalogue, every neglect state, mood and pose from the retired animation engine redrawn in that look, the app's live drawing and the layer-image export for the web. Proven first in the phone drawing test (`design/tests/drawing-test/`).
 - **M2 Identity and groups:** invisible accounts, guests, codes, create and join, links.
 - **M3 Build and reveal:** part cards, claiming, name votes, 8h, random fill, reveal on web and app.
 - **M4 Care loop:** rota, jobs, scoring the day, Sam state, one mini-game, then the other four.

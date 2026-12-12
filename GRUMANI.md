@@ -231,6 +231,8 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 
 ## 11. The character
 
+- **One drawing engine, one look (decided 12 Dec):** Sam is drawn by **one engine only**, in the look of the **parts engine ("B")**: the more 3D, Bitmoji-style look of the outfit, hair and face-part boards. The older animation engine ("A", flatter and more cartoon) is retired. Everything it draws (rock bottom, the 30-day recovery, moods, flies, smell, sparkle, poses) is redrawn in B's look before the build. Until then, boards and videos made with A are references for **what happens**, not for **how Sam looks**.
+
 - Look: Bitmoji 3D-style human (stylish, studio-lit; baggy jeans, puffer vests, long hair). Realistic body proportions and a human neck. Adult faces with a cool, confident smile.
 - Bases: **male, female or neither (NA)**; one body type per base at launch.
 - Parts: 8 skin tones; 6 eye shapes; 6 eye colours; 6 brows, noses, mouths; 6 ears; 6 facial hair (beard colour matches hair unless changed); 5 face details; 6 make-up; 6 lip colours.
@@ -279,7 +281,7 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 ## 13. Build notes
 
 - Stack: Expo (React Native) + TypeScript, Supabase, EAS cloud builds (no Mac needed), react-native-skia, Reanimated, Expo push; a **light separate web page** for the onboarding flow (see `BLUEPRINT.md`): it shares the rules, the part list and the backend with the app, but shows Sam by stacking ready-made layer images (one per part), not by running the app's live drawing engine, so the first screen loads fast.
-- Merge beards, make-up and ears (currently in the head-only drawing code) into the one full-body drawing engine.
+- One full-body drawing engine in the parts-engine look (B), including beards, make-up, ears, every neglect state, every mood and every pose.
 - Deferred deep links so a download joins the right group automatically.
 - Costs, scaling and moderation set-up: `BLUEPRINT.md` section 12 (D9 to D11).
 
