@@ -12,7 +12,7 @@ Words used: **Grumani** = one mascot and its group (called Sam until named; "Sam
 
 **A. One global app, Grumanis listed inside it** (like WhatsApp: a Chats tab listing every group, a Shop tab, a Profile tab). Familiar, but Sam becomes a row in a list. The emotional centre (the character you are rescuing) is one tap away instead of being the first thing you see, and every tab needs its own "which Grumani?" picker. Rejected.
 
-**B. Each Grumani is its own mini-app** (open a Grumani, get its own tabs; a separate home lists all Grumanis). Clean per group, but moving between Grumanis means backing out to a list every time, and with 6 Grumanis that list becomes the real home screen. Rejected.
+**B. Each Grumani is its own mini-app** (open a Grumani, get its own tabs; a separate home lists all Grumanis). Clean per group, but moving between Grumanis means backing out to a list every time, and with 10 Grumanis that list becomes the real home screen. Rejected.
 
 **C. One context, one switcher (chosen).** The app is always "about" one Grumani at a time. A switcher at the top of every Grumani screen changes which one; the tabs below act on it. Only the **Me** tab is about the person rather than a Grumani. This is how the most-used multi-account apps work (Instagram account switching, Slack workspaces, Finch's single companion home): one mental model, two taps to switch, nothing duplicated.
 
