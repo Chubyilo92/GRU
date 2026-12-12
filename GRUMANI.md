@@ -182,7 +182,10 @@ One line stays here because it is the point of the product: **the group builds h
 - **The invitation loop is the clearest thing in the app.** Starting a Grumani pays **+200 points** (outside the daily cap, twice a full day of play). Every "New Grumani" button carries a clear "+200", and a short general line repeats the offer where it fits ("Start a Grumani with another group chat and get 200 points"). No per-person tracking, no progress bars: one reward, said clearly. Placement in Doc 2 section 16.
 - **Premium items (decided 12 Dec):** some items in every category are **Premium**, paid with real money (**£1.99** each, through the App Store or Google Play; no points). In the shop grid they show a small "Premium" tag on the picture and the word **"Grumani+"** where the price would be, **no price**; the price appears only on the item's own page. Nothing else in the app advertises them.
 - **Grumani+ (decided 12 Dec):** **£3.99 a month** gives **1 premium item a day, in 1 colour**. It appears **only** on a premium item's page, as the second option under "Buy £1.99": "Take it with Grumani+ · 1 premium item a day · £3.99 a month". No banners, no pop-ups, nothing salesy.
-- **Still open (each with a suggested answer):** who owns a paid item (suggest: the buyer, usable on all their Grumanis); what happens on cancelling (suggest: keep everything already taken); how much is premium (suggest: about a third of each category). Note: at 1 item a day the pass gives about 30 items for the price of 2 single items.
+- **Ownership (decided 12 Dec):** a paid item belongs to the **one Grumani it was bought for** (it sits in that Grumani's wardrobe), like every other item.
+- **Keeping items (decided 12 Dec):** an item **bought for £1.99 is kept forever**. Items taken with **Grumani+ grey out when the subscription ends** (shown with a lock and "Back with Grumani+") and come back if they subscribe again.
+- **Prices in other countries:** £3.99 and £1.99 are the UK prices; every other country gets the stores' matching local price tier.
+- **How much is premium (default until changed):** about a third of each category.
 - Points can never be bought.
 
 ## 8. What Sam says (moods and lines)
