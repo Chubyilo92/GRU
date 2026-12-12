@@ -5,6 +5,7 @@ Group mascot app: a group builds a good-looking human mascot together, he's born
 **Start here: [GRUMANI.md](GRUMANI.md) — the rules. It is the single source of truth.**
 
 - [01-WEB-AND-ONBOARDING.md](01-WEB-AND-ONBOARDING.md) — **Doc 1: Web and Onboarding.** Every screen of the four flows (creator or invited, web or app), written out in full.
+- [02-SCREENS-AND-NAVIGATION.md](02-SCREENS-AND-NAVIGATION.md) — **Doc 2: Screens and navigation.** Where every feature, setting and edge case lives.
 - [BLUEPRINT.md](BLUEPRINT.md) — the build map: modules, states, data, build order, costs.
 - [PLAN.md](PLAN.md) — the day-by-day plan to launch.
 - `design/pending/` — boards changed but not yet on the live canvas

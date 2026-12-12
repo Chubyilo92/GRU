@@ -11,10 +11,10 @@ About 3 hours a day, 2 to 3 things a day. Days are work-days, not dates: a misse
 ## Phase 1: finish design
 | Day | Work | Owner decides |
 |---|---|---|
-| 1 | Put the updated Rules board on the canvas (`design/pending/`). Split `GRUMANI.md` into Doc 2 daily care and Doc 3 looks and states (moved, never copied). | Approve the board |
-| 2 | Doc 4 economy and shop, Doc 5 chat, vote, notifications, room, widget. | Nothing new expected |
+| 1 | Doc 2: screens and navigation (`02-SCREENS-AND-NAVIGATION.md`): where every feature, setting and edge case lives. Put the updated Rules board on the canvas (`design/pending/`). | Answer Doc 2 section 15; approve the board |
+| 2 | Move daily care and Sam's looks and states out of `GRUMANI.md` into their own docs (moved, never copied). | Nothing new expected |
 | 3 | Compliance drafts: terms, privacy policy, the three Online Safety Act assessments, child safety standards page, store privacy answers. | Send drafts to a UK lawyer |
-| 4 | Trademark search for "Grumani" (owner, free). Brand research: what Snap, BeReal, WhatsApp, Finch do. | Domain purchase after the search |
+| 4 | Brand research: what Snap, BeReal, WhatsApp and Finch do. | Nothing |
 | 5 | Brand: 3 gender-neutral logo and icon options, colours, font. | Pick one |
 | 6 to 7 | Onboarding mockups, all four flows, real iPhone look, modelled on winning apps. | Approve each flow |
 | 8 to 10 | In-app screens: home, jobs, mini-games, rescue, vote card, chat, shop, room, profile and leaderboard, settings, widget, notifications. | Approve each screen |
@@ -28,7 +28,7 @@ About 3 hours a day, 2 to 3 things a day. Days are work-days, not dates: a misse
 ## Phase 2: build (order in `BLUEPRINT.md` section 10)
 | Stage | Weeks |
 |---|---|
-| M0 Foundations (create the Expo account here) | 1 |
+| M0 Foundations | 1 |
 | M1 Avatar engine and web layer images | 1.5 |
 | M2 Identity and groups | 1 |
 | M3 Build and reveal | 1.5 |
@@ -38,8 +38,3 @@ About 3 hours a day, 2 to 3 things a day. Days are work-days, not dates: a misse
 | M7 Safety and store submission (both stores) | 1.5 |
 
 Risks: store review can add 1 to 2 weeks; the 4:00am day close, the 8-hour timer and the multi-group rota are the most bug-prone parts; estimates are unverified.
-
-## Owner to do (outside the plan)
-- Free trademark search (UK IPO and EUIPO) before buying the domain or paying for a logo.
-- Buy grumani.app and make a support email on it before Day 3 drafts go to the lawyer.
-- Create the free Expo account at the start of the build.

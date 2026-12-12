@@ -1,0 +1,326 @@
+# Doc 2: Screens and navigation (Grumani)
+
+Where every feature, setting, notice and edge case lives in the app, so it can be designed and built without any chat history. The rules themselves are in `GRUMANI.md`; onboarding screens (everything up to the reveal) are in Doc 1. If this file disagrees with `GRUMANI.md` about a rule, the rulebook wins and this file is fixed in the same commit. If it disagrees about **where** something lives, this file wins.
+
+Words used: **Grumani** = one mascot and its group (called Sam until named; "Sam" below means "this Grumani"). **Current Grumani** = the one selected in the switcher. **Sheet** = a panel that slides up over the screen and is dismissed by swiping down.
+
+---
+
+## 1. The decision: how the app is organised
+
+### Three options considered
+
+**A. One global app, Grumanis listed inside it** (like WhatsApp: a Chats tab listing every group, a Shop tab, a Profile tab). Familiar, but Sam becomes a row in a list. The emotional centre (the character you are rescuing) is one tap away instead of being the first thing you see, and every tab needs its own "which Grumani?" picker. Rejected.
+
+**B. Each Grumani is its own mini-app** (open a Grumani, get its own tabs; a separate home lists all Grumanis). Clean per group, but moving between Grumanis means backing out to a list every time, and with 6 Grumanis that list becomes the real home screen. Rejected.
+
+**C. One context, one switcher (chosen).** The app is always "about" one Grumani at a time. A switcher at the top of every Grumani screen changes which one; the tabs below act on it. Only the **Me** tab is about the person rather than a Grumani. This is how the most-used multi-account apps work (Instagram account switching, Slack workspaces, Finch's single companion home): one mental model, two taps to switch, nothing duplicated.
+
+### Debate on the home screen
+- *Home as a dashboard* (cards for jobs, chat preview, votes, progress) is the fast-to-build default, but it is the congested look you asked to avoid and it pushes Sam into a box.
+- *Home as Sam's room* (Sam standing in his room, full screen, with one card at the bottom for today) keeps the character big, makes the room part of the daily loop instead of a forgotten tab, and scales: a room today, more rooms and a house later, "places" for adventures after that. **Chosen.**
+
+### Debate on chat
+- A global inbox of all group chats is familiar, but it breaks rule C (chat would be the only tab not tied to the current Grumani). **Chosen:** the Chat tab shows the current Grumani's chat; unread counts for the other Grumanis show on the switcher, so nothing is missed.
+
+### The final structure
+
+```
+ ┌──────────────────────────────────────────┐
+ │ [Sam ▾]  switcher          [coins 340]   │  ← on Home, Chat, Journey, Shop
+ │                                          │
+ │            screen for the current         │
+ │                 Grumani                   │
+ │                                          │
+ ├──────────────────────────────────────────┤
+ │ Home    Chat    Journey    Shop     Me   │  ← tab bar, always visible
+ └──────────────────────────────────────────┘
+```
+
+| Tab | What it is | Per Grumani or per person |
+|---|---|---|
+| **Home** | Sam in his room, today's jobs, caress, rescue | Per Grumani |
+| **Chat** | The group chat, Sam's lines, vote cards, spending votes | Per Grumani |
+| **Journey** | Progress: day 0 to 30, streak, before and after, badges, history; later adventures and places | Per Grumani |
+| **Shop** | Shop, wardrobe, room items, group pot | Per Grumani (personal points work everywhere) |
+| **Me** | Profile, leaderboard, all your Grumanis, settings | Per person |
+
+Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside one of these five.
+
+**Rules that keep it uncongested**
+1. Each screen has **one main action** and at most one secondary one.
+2. Anything used less than daily is **one level down** (a sheet or a sub-screen), never on the first screen.
+3. Group admin (members, invites, leaving) lives behind the **group name**, not on Home.
+4. Celebrations play **over** the screen and never add permanent clutter.
+5. Banners: **at most one** at a time on any screen, chosen by the priority in section 9.
+
+---
+
+## 2. The switcher (moving between Grumanis)
+
+- **Where:** top-left of Home, Chat, Journey and Shop. Shows Sam's face, his name and a small dot.
+- **Tap** opens the Grumani sheet. On Home only, **swiping left or right** on Sam also moves to the next Grumani (the order of the sheet).
+- **The Grumani sheet** lists up to 6 rows, then one button:
+
+| Row shows | Meaning |
+|---|---|
+| Face, name, group name, "Day 12" | Normal |
+| Red dot + "Your shower is waiting" | You have an undone job today |
+| Number badge | Unread chat messages |
+| "Building · 3h 20m left" | Before birth (opens the live board) |
+| "Asleep 💤" | Everyone in that group is away |
+| Green tick | Your part is done today |
+
+  Order: Grumanis needing you first, then the rest by most recent activity. Long-press a row to reach that group's screen (section 4).
+- **"+ New Grumani"** at the bottom opens Doc 1 Flow 2 at screen 2. At 6 Grumanis it is greyed with "You're in 6 groups, the most allowed. Leave one to start another."
+- **The app always opens on** the Grumani the notification was about; otherwise the last one used.
+
+---
+
+## 3. Home: Sam in his room
+
+### Layout (top to bottom)
+1. **Top bar:** switcher (left); **wallet** (coin count, right). Tap the wallet → Wallet sheet (section 7).
+2. **Group line** under the switcher: "The Lads · Day 12 of 30 · 🔥 5". Tap → Group screen (section 4).
+3. **The room, full width,** with Sam standing in it. The room shows the day's state (rubbish if untidy, flies, smell lines). A framed picture on the wall carries the **Grumani** logo (brand on every screen, cannot be cropped out of screenshots).
+4. **Sam's speech bubble** with the current mood line. Tap Sam: he reacts (small idle animation and a fresh line). Stroke Sam: caress (if available).
+5. **Decorate** (a pencil icon in the room's corner) enters **Decorate mode** (section 3.4). At launch there is one room, so no room chips show. When more rooms or a house arrive, a row of chips appears here ("Bedroom · Kitchen"); nothing else moves.
+6. **The Today card** (bottom, above the tab bar). Collapsed by default; swipe up to expand.
+
+### 3.1 The Today card
+Collapsed, it shows only the thing that matters to **you** right now:
+
+| Situation | Collapsed card says | Main button |
+|---|---|---|
+| 4:00am to 7:00am | "Sam's asleep. Jobs open at 7am." | none |
+| You have a job, not done | "Your job: Shower" + deadline "by 9pm" | Do it |
+| You have two jobs | "2 jobs: Shower, Gym" | Do next |
+| Your jobs done, others not | "You're done ✓ · 3 of 5 done" | Nudge |
+| You caress today | "No job today. Give Sam some love." | Caress |
+| All jobs done | "All done. See you tomorrow" | none |
+| After 9pm, jobs left | "Rescue Sam: 2 jobs left until 4am" | Rescue |
+| You joined after birth | "You're on the rota from tomorrow. Caress today?" | Caress |
+| You're marked away | "Welcome back! Do one job to wake up" | Do it |
+| Everyone away | "Sam fell asleep 💤. Do any job to wake him." | Do it |
+
+Expanded, it shows the **rota**: every job of the day with who has it and its state (to do, done ✓, perfect ✨, rescued by Mark). Undone jobs show a "Nudge" button (opens the share sheet with a ready message, max as per notification caps). After 9pm every undone job shows "Rescue".
+
+### 3.2 Doing a job
+- Tap Do it → the job's **mini-game, full screen** (feed, wash, brain quiz, gym, tidy). A close button asks "Leave? You only get one go." (one attempt per job per day).
+- End of game → **score card** with the celebration (points fly to the wallet), then back to Home where Sam's surface problem clears immediately (flies gone after wash, and so on).
+- If that completes the day → **Day complete** sequence (before/after, stats counting up, tomorrow's preview) plays over Home.
+
+### 3.3 Caress
+- On Home, stroke Sam. Hearts, vibration, love meter. After about 10 seconds: celebration, +5. Counts once a day; later strokes still animate but say "Sam loves it (already counted today)".
+
+### 3.4 Decorate mode
+- Pencil icon → the room's 9 slots light up (wall art, window, ceiling, bed, desk, seat, floor, corner, wall colour). Tap a slot → a tray of **owned** items for that slot; tap to place. "Get more" at the end of the tray opens Shop filtered to that slot. Done leaves the mode.
+- Room items belong to that Grumani. Decorating is not an outfit change and has no lock.
+
+### 3.5 Big moments on Home (play over it, once each)
+Morning reveal (first open of the day), so close, slipped back, back to normal (day 10), goal reached (day 30), back to rock bottom, going to bed (first open after 9pm), opened from a nudge (Sam knocks on the glass), new outfit ("Outfit by Sara"), new member joined, away member returned, first day ever completed, 7-day streak, losing a long streak. Each has a "Share" button where it makes sense (birth, day complete, back to normal, goal reached).
+
+### 3.6 Before birth (Grumani still being built)
+Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the chat, Finish early for the creator) in place of the room. Chat, Journey and Shop tabs show a single line "Opens when [name] is born" with the countdown. After birth the reveal plays, then Home becomes the room.
+
+---
+
+## 4. Group screen (one per Grumani)
+
+Reached by tapping the group line on Home, or long-pressing a row in the switcher.
+
+| Section | Contents | Who |
+|---|---|---|
+| Header | Group name (creator can edit), Sam's face, "Born 3 Dec", the day ends "4am London time" | All |
+| Members | Each person: name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
+| Invite | "Invite to the group" (share sheet; after birth the link is "Join the group"); shows "8 of 12" and greys out at 12 | All |
+| Member actions | Tap a member: "Remove from group" (creator only, one confirmation), "Block" (everyone) | as shown |
+| Time zone | "Change the group's time zone" (creator, once ever) | Creator |
+| Leave | "Leave [group]" with confirmation; creator sees "Leaving passes the group to [longest-active member]" | All |
+| Delete | "Delete group" with typed confirmation (the group name) | Creator |
+
+Removed or deleted: the next time the person opens the app, a one-time sheet says "You're no longer in [group]" (no reason given); the Grumani disappears from their switcher; their personal points stay.
+
+---
+
+## 5. Chat
+
+- **Header:** switcher; tap the group name → Group screen.
+- **Messages** from people and from Sam (Sam's lines and nudges have his face). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours".
+- **Cards in the chat** (they stay until they close, then become one line):
+  - **"Who is most likely to…?"** (every 2 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 48 hours with the final tally.
+  - **Group spending vote** ("Mark wants to buy the gold puffer with 400 group points"): Yes / No, live count, closes after 24 hours; a tie means no buy.
+  - **Birth card** (when shared), **creator bonus card** ("[Creator] earned 100 for starting the group. Start your own" + New Grumani).
+- **Input:** text and emoji only, no photos or links at launch.
+- **Long-press a message:** Report, Block [name]. Report removes it for you at once and shows "Reported. Thanks, we'll look at it."
+- **Your message removed after review:** a line in the chat only you see: "A message you sent broke the rules and was removed."
+- **Chat muted (3 strikes):** the input is replaced by "You can't send messages until 21 Dec. You can still look after Sam."
+- **Solo group (1 member):** the chat shows only Sam's lines and has no input; a line says "Invite someone to chat."
+
+---
+
+## 6. Journey (progress, and room to grow)
+
+The progress home. Today it covers day 0 to 30; it is where adventures, places and houses appear later without changing the rest of the app.
+
+1. **The path:** a vertical path from Day 0 (rock bottom) to Day 30 (the goal look), Sam's current face on his step, the goal look pinned at the top. Day 10 "Back to normal" marked. Tap any passed step → that day's before/after.
+2. **This week:** a strip of the last 7 days (full ✓, so close ~, slipped ↓) with tomorrow's step: "Tomorrow: acne half gone (if all jobs are done)".
+3. **Before and after:** Day 0 next to today, side by side, both standing calmly. Share button (share card with the Grumani mark).
+4. **Streak and badges:** group streak, your streak, badges earned (first full day, 7-day streak, back to normal, goal reached, perfect scores).
+5. **Coming next (locked tiles):** after day 30, locked tiles show what unlocks over time (new outfits, his own place, a job, a pet). At launch these are "Coming soon"; this is where the post-launch roadmap lands.
+
+At day 30 the path ends at the goal; the header switches to "Keep [name] at his best" and shows the warning state if one bad day has happened ("One more bad day and he slips").
+
+---
+
+## 7. Shop, wardrobe and the wallet
+
+### Shop tab (segments along the top: **Shop · Wardrobe**)
+- **Shop:** sections Tops, Bottoms, Shoes, Hats, Accessories, Hair, Room. Each item shows price tier (50, 150, 400) and a lock if already owned in that colour.
+- **Item page:** big try-on preview on Sam, colour dots (owned colours ticked, extra colours at about 30% of the price, special colours marked "Earned only"), then two buttons:
+  - **"Buy with my points"** (instant, celebration).
+  - **"Ask the group"** (spend group points): creates the spending vote card in the chat and shows "Vote started in the chat".
+  - Not enough points: the button reads "Need 120 more" (no dead taps).
+- **Wardrobe:** everything this Grumani owns. Tap to dress Sam. Rules shown in place: "You can change his outfit once a day" and, during the 2-hour lock, "Locked by Sara's outfit for 1h 12m". Clashing items greyed with the reason ("No headphones with a cap").
+- **Group pot** shown at the top of the Shop: "Group points: 820".
+
+### Wallet sheet (tap the coins on any tab)
+- Your points, the group pot of the current Grumani, today's progress to the daily max ("45 of 60 today"), and the last 20 movements (job, perfect, caress, vote, bonus, purchase).
+- At the daily max, rewards still celebrate but show "Daily max reached" and add nothing.
+
+---
+
+## 8. Me (the person, not a Grumani)
+
+1. **Profile header:** your name (tap to edit), total points, your streak, "Grumanis started: 3".
+2. **Leaderboard:** people you share at least one group with, ranked by total points, each with a mark for Grumanis they started. If you're alone: "Start a Grumani with another group to see your friends here."
+3. **Your Grumanis:** the same list as the switcher, plus a button "+ New Grumani".
+4. **Settings** (gear icon, top right) → one screen:
+   - Back up your account (or "Backed up with Apple ✓")
+   - Notifications (on/off; if off at system level, a button to open the phone's settings)
+   - Blocked people (unblock)
+   - Contact us (opens an in-app form that sends to the support email)
+   - Terms · Privacy Policy · Community rules
+   - Delete account (explains: "You'll fade out of every group. Your Grumanis stay with their groups.", then confirmation)
+   - App version
+
+---
+
+## 9. Banners, notices and their priority
+
+Only one banner shows at a time, above the room on Home. Priority, highest first:
+1. Chat muted (until date) — shown on Chat, not Home.
+2. You were removed from a group (one-time sheet, not a banner).
+3. Notifications are off: "Turn on notifications or you'll miss Sam's SOS" (until fixed; dismissible for 7 days).
+4. Warning at the goal: "One more bad day and Sam slips back".
+5. Back up your account (only after the first completed task, shown once as a card, then lives in Settings).
+6. Creator only: "[Name] has been away 14 days. Remove?" (Remove / Keep).
+
+---
+
+## 10. Notifications: where each one opens
+
+| Notification | Opens |
+|---|---|
+| Morning: Sam's state (combined across Grumanis if several) | Home of the first Grumani that needs you |
+| 6pm: your job isn't done | Home of that Grumani, Today card expanded |
+| 9pm: rescue Sam | Home, rescue state |
+| Birth | The reveal, then Home |
+| Vote final (rides in the morning push) | Chat, scrolled to the card |
+| A nudge from a friend (see section 15) | Home (Sam knocks on the glass) |
+| Away re-engagement (every 3–4 days) | Home |
+| Removed from a group | The one-time sheet |
+
+---
+
+## 11. Widget
+
+- One widget per Grumani; when adding it, the phone asks which Grumani. It shows Sam's latest picture, his short line and "Day 12". Tap → that Grumani's Home. It does not animate.
+
+---
+
+## 12. Where is everything? (index)
+
+| Feature or setting | Where it lives |
+|---|---|
+| Switch Grumani | Switcher (top-left) or swipe on Home |
+| Start another Grumani | Switcher sheet → + New Grumani; also Me |
+| Today's jobs, rota | Home → Today card |
+| Do a job, mini-games | Home → Today card → Do it |
+| Rescue | Home → Today card (after 9pm) |
+| Caress | Stroke Sam on Home |
+| Nudge someone | Home → Today card expanded → Nudge |
+| Sam's mood and line | Home speech bubble; widget; chat |
+| Room and decorating | Home → pencil (room chips once there are several rooms) |
+| Buy room items | Shop → Room (or Decorate → Get more) |
+| Day number, streak | Home group line; Journey |
+| Progress path, before/after, badges | Journey |
+| Future adventures, places, houses | Journey → Coming next; room chips on Home |
+| Shop, try-on, colours | Shop |
+| Change outfit, lock timer | Shop → Wardrobe |
+| Spend group points | Shop item → Ask the group → vote card in Chat |
+| Points, daily max, history | Wallet sheet (coins) |
+| Leaderboard | Me |
+| Who is most likely vote | Chat card |
+| Group chat | Chat |
+| Report, block a message | Chat → long-press |
+| Blocked people | Me → Settings |
+| Members, invite, remove, leave, delete group, time zone | Group screen (tap group name) |
+| Back up account | Card after first task; Me → Settings |
+| Restore account on a new phone | App start screen link (Doc 1) |
+| Notifications on/off | Me → Settings |
+| Contact us, Terms, Privacy, Community rules | Me → Settings |
+| Delete account | Me → Settings |
+| Live build board, finish early | Home of a Grumani being built |
+| Enter a web code | App start screen link (Doc 1) |
+
+---
+
+## 13. Edge cases and what the screen does
+
+| Case | What the person sees |
+|---|---|
+| No Grumanis at all (left or removed from every group) | Home shows an empty room with "Start a Grumani" and "Have a link? Open it to join." |
+| Already in 6 groups and opens an invite link | "You're in 6 groups, the most allowed. Leave one to join [group]." |
+| Opens a link to a group they're already in | Live board before birth; otherwise Home of that Grumani |
+| Two people rescue the same job at once | First to finish wins; the second sees "Mark just did it" and earns nothing for it |
+| Finishes a job offline | Saved and sent when back online; if it arrives after 4:00am: "Too late, that day closed at 4am" |
+| Phone time zone differs from the group's | Deadlines shown in the person's local time; Group screen shows the group's own time |
+| Joins after birth | Today card: on the rota from tomorrow, caress today |
+| Group of 1 | No chat input, no vote, no creator bonus; jobs double up as the rules say |
+| Groups of 2 or 3 | No "most likely" vote |
+| Daily max reached | Celebrations still play; "Daily max reached"; nothing added |
+| Outfit locked | Wardrobe shows the lock and who changed it |
+| Not enough points | Button shows "Need X more" |
+| Spending vote ties or not enough voters | Card closes "No buy (tie)" |
+| Creator leaves | One-time card to the new creator: "You're now in charge of [group]" |
+| Creator never installed the app | Role passes to the first member who installs (Doc 1) |
+| Person marked away | Their row shows 💤; they are never named; they get the welcome-back card |
+| Everyone away | Sam asleep 💤 on Home and widget; any job wakes him |
+| Account deleted by a member | They disappear from rota, members and chat with no message |
+| Reported message | Gone for the reporter at once; hidden for everyone only if the review finds a violation |
+| Blocked person | Their chat messages hidden for you; they still appear on the rota (it's their Grumani too) |
+| Notifications refused | Banner on Home; Settings button opens the phone's settings |
+| App deleted without backup | Lost; reinstall starts fresh (warned in the backup card) |
+| Reached day 30 | Journey shows the goal; Home bubble "I made it"; one bad day shows the warning banner |
+| Question bank used up in a group | Questions repeat from the start of the bank |
+| Day ends while a mini-game is open | The game finishes; if it ends after 4:00am it does not count and says so |
+| Removed while using the app | Next screen change shows the one-time "You're no longer in [group]" sheet |
+
+---
+
+## 14. How this scales without new tabs
+
+- **More rooms, a house:** more chips on Home ("Bedroom · Kitchen · Garden"); Shop gains a section per room.
+- **Adventures (job, relationship, pet):** unlock as tiles in Journey → Coming next; each becomes a place chip on Home when unlocked.
+- **Paid point packs:** a "Get points" button in the Wallet sheet (not before launch; no random rewards ever).
+- **Events and seasons:** a card at the top of Journey and a Shop section; never a new tab.
+
+---
+
+## 15. Open questions (each with a suggested answer)
+
+1. **Push for chat messages.** *Suggest:* none. New messages show as a badge on the Chat tab, the switcher and the app icon. This keeps pushes to the morning, 6pm, 9pm and birth ones, and respects the no-pushes-at-night rule for teenagers.
+2. **Nudges inside the app.** The "getting nudged" video exists, so a nudge sends a push. *Suggest:* one nudge per person per day, only to someone with an undone job, only between 7am and 9pm; the push opens Home with Sam knocking on the glass.
+3. **Chat before birth.** *Suggest:* the chat opens at birth. During the build people use their own group chat (the share link), which is also what spreads the app.
+4. **Spending vote alerts.** *Suggest:* no push; the vote card appears in the chat and the chat badge shows it.

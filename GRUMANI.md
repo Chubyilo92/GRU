@@ -13,6 +13,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | The rules (this file) | `GRUMANI.md` |
 | Design canvas (all boards, live) | https://claude.ai/artifact/9TWZWKwnx66zfsxJkMn7UJ |
 | Web and onboarding (every screen of the four flows) | `01-WEB-AND-ONBOARDING.md` |
+| Screens and navigation (where every feature lives) | `02-SCREENS-AND-NAVIGATION.md` |
 | Build map (modules, states, data, build order, costs) | `BLUEPRINT.md` |
 | Plan to launch (day by day) | `PLAN.md` |
 | Pictures of every board | `design/board-images/` |
