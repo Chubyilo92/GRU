@@ -223,7 +223,9 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
              f"C{150+S+2} 300 {150+hw+(S-hw)*.25} {waist-56} {150+hw} {waist+6} Q150 {waist+11} {150-hw} {waist+6} "
              f"C{150-hw-(S-hw)*.25} {waist-56} {150-S-2} 300 {150-S} 270 Z")
     if bS > .15:   # belly hanging out under the top
-        o += E(150, waist - 4, T * .8, 16 + bS * 26, fill=B(d + "skin"))
+        o += E(150, waist - 10, T * 1.0, 22 + bS * 32, fill=B(d + "skin"))
+        o += E(150 - T * .4, waist - 18 - bS * 14, T * .45, 10 + bS * 8, fill="#FFFFFF", opacity=".2", filter=B(d + "b8"))   # B-style belly volume
+        o += E(150 + T * .1, waist + 10 + bS * 14, T * .9, 10, fill="#2A2212", opacity=".2", filter=B(d + "b8"))
         o += P(f"M146 {waist+4+bS*14} q4 5 8 0", fill="none", stroke=sk[3], stroke_width=2.5)
         torso = (f"M{150-S} 268 Q150 256 {150+S} 268 Q{150+T*1.05} {belly_cy-30} {150+T} {belly_cy+10} "
                  f"Q{150+T*.85} {waist-18-bS*20} 150 {waist-14-bS*22} Q{150-T*.85} {waist-18-bS*20} {150-T} {belly_cy+10} Q{150-T*1.05} {belly_cy-30} {150-S} 268 Z")
@@ -251,7 +253,8 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
             o += P(panel, fill=B(d + "vest"))
             for y in (296, 330, 364):
                 o += P(f"M{X(S+2)} {y} Q{X((S+inner)/2)} {y+6} {X(inner)} {y}", fill="none", stroke="#AEB3BC", stroke_width=2, opacity=".8")
-        o += P("M118 258 Q150 272 182 258 L184 268 Q150 284 116 268 Z", fill=mix("#E6E8EC", "#B8B4A0", bY * 1.4))
+        if bS < .3:
+            o += P("M118 258 Q150 272 182 258 L184 268 Q150 284 116 268 Z", fill=mix("#E6E8EC", "#B8B4A0", bY * 1.4))
     if u > .2 and not f and "top" not in hide:   # pecs and abs through a tight tee
         for sg in (-1, 1):   # soft pec shading through the fabric, no drawn lines
             o += E(150 + sg * S * .4, 300, S * .3, 13, fill="#FFFFFF", opacity=f"{u*.1:.2f}", filter=B(d + "b8"))
@@ -352,10 +355,17 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
             h += C(x + sg, 178, 6, fill="none", stroke="#E7C36A", stroke_width=2)
     face = (f"M{150-W} 140 C{150-W} 86 {150-W*.5} 68 150 68 C{150+W*.5} 68 {150+W} 86 {150+W} 140 "
             f"C{150+W} {176+fat*30} {150+cw+18} {chinY-16} 150 {chinY} C{150-cw-18} {chinY-16} {150-W} {176+fat*30} {150-W} 140 Z")
+    if fat > .25:   # double chin: one fold joined to the jaw (drawn first so the face sits over its top)
+        lw = cw * (.42 + .28 * fat) + 4 * fat
+        h += P(f"M{150-lw} {chinY-20} C{150-lw} {chinY+8+fat*20} {150-lw*.45} {chinY+14+fat*24} 150 {chinY+14+fat*24} C{150+lw*.45} {chinY+14+fat*24} {150+lw} {chinY+8+fat*20} {150+lw} {chinY-20} Z", fill=B(d + "skin"))
     h += P(face, fill=B(d + "skin"))
-    if fat > .25:   # double chin and jowls
-        h += P(f"M{150-cw-10} {chinY-10} Q150 {chinY+18+fat*26} {150+cw+10} {chinY-10} Q150 {chinY+4+fat*10} {150-cw-10} {chinY-10} Z", fill=sk[1])
-        h += P(f"M{150-cw} {chinY+6+fat*12} Q150 {chinY+14+fat*18} {150+cw} {chinY+6+fat*12}", fill="none", stroke=sk[3], stroke_width=2, opacity=".5")
+    if fat > .25:
+        h += P(f"M{150-cw*.7} {chinY-2} Q150 {chinY+8} {150+cw*.7} {chinY-2}", fill="none", stroke=sk[3], stroke_width=2, opacity=".45")
+    # B-style volume (decided 12 Dec): light from the top left, shadow on the right, soft cheek colour
+    h += E(150 - W * .4, 98, W * .55, 26, fill="#FFFFFF", opacity=".3", filter=B(d + "b8"))
+    h += E(150 + W * .78, 160, W * .32, 56, fill="#2A2212", opacity=".14", filter=B(d + "b8"))
+    h += E(150 - W * .55, 188, 16, 10, fill="#E07A66", opacity=".26", filter=B(d + "b4")) + E(150 + W * .55, 188, 16, 10, fill="#E07A66", opacity=".26", filter=B(d + "b4"))
+    h += E(150, chinY + 18, cw + 26, 12, fill="#2A2212", opacity=".22", filter=B(d + "b8"))
     # 3D shading
     h += P(f"M{150+W-14} 120 Q{150+W-2} 170 {150+cw+20} {chinY-14} Q{150+W-8} 172 {150+W-18} 128 Z", fill=sk[3], opacity=".35", filter=B(d + "b8"))
     h += E(124, 104, 26, 14, fill="#FFFFFF", opacity=f"{.28+u*.15:.2f}", filter=B(d + "b8"))

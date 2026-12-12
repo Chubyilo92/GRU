@@ -19,7 +19,7 @@ About 3 hours a day, 2 to 3 things a day. Days are work-days, not dates: a misse
 | 6 to 7 | Onboarding mockups, all four flows, real iPhone look, modelled on winning apps. | Approve each flow |
 | 8 to 10 | In-app screens: home, jobs, mini-games, rescue, vote card, chat, shop, room, profile and leaderboard, settings, widget, notifications. | Approve each screen |
 | 11 | Website (grumani.app): creator-first start page, modelled on bereal.com. | Approve |
-| 12 | **One look for Sam:** redraw rock bottom, the 30-day recovery, moods and poses in the parts-engine look (B), then re-render all 19 videos and the character boards in it (Sam, not Gary; new screen style). About 1 to 2 weeks on its own. | Approve day 0, 10 and 30 first, then the rest |
+| 12 | **Sam's look:** finish days 1 to 9 and 11 to 30 on the approved path (old shapes with B shading to day 6, B from day 7, same height), moods and poses; then re-render the 19 videos and the character boards (Sam, not Gary; new screen style). | Approve each step |
 | 13 | Reward animations (Finch warmth, Coin Master juice, nothing random). | Approve |
 | 14 | Put every new screen and board on the canvas. | Approve |
 | 15 | Full audit: GitHub against canvas, docs, videos. | Approve fixes |

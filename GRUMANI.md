@@ -231,7 +231,12 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 
 ## 11. The character
 
-- **One drawing engine, one look (decided 12 Dec):** Sam is drawn by **one engine only**, in the look of the **parts engine ("B")**: the more 3D, Bitmoji-style look of the outfit, hair and face-part boards. The older animation engine ("A", flatter and more cartoon) is retired. Everything it draws (rock bottom, the 30-day recovery, moods, flies, smell, sparkle, poses) is redrawn in B's look before the build. Until then, boards and videos made with A are references for **what happens**, not for **how Sam looks**.
+- **How Sam is drawn (decided 12 Dec):**
+  - **Days 0 to 6 use the old engine's shapes** (the rock bottom the owner approved: short, wide, no neck, round bald head, big white mad-scientist tufts, huge belly, droopy eyes, drool), **with B-style shading** added: light from the top left, shadow on the right, cheek colour, volume on the belly. Picture: `design/character/sam-day0-approved.png`.
+  - **From day 7 Sam is drawn in the parts-engine look (B)**, the more 3D look of the outfit and hair boards, with the last traces of neglect fading out by day 10. The change between day 6 and day 7 is accepted.
+  - **Sam is the same height every day** (day 6's height), so nothing jumps in size as he recovers.
+  - Fixed 12 Dec: no gaps between the belly and the top; the double chin is one fold joined to the jaw; on B days the belly is never wider than the legs.
+  - Picture of the path: `design/character/sam-path-day0-to-10.png`. Code: `design/renderer/studio2.py` (days 0 to 6) and `design/renderer/outfit.py` (day 7 on).
 
 - Look: Bitmoji 3D-style human (stylish, studio-lit; baggy jeans, puffer vests, long hair). Realistic body proportions and a human neck. Adult faces with a cool, confident smile.
 - Bases: **male, female or neither (NA)**; one body type per base at launch.

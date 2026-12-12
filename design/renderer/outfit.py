@@ -24,8 +24,15 @@ def g3(d, name, c1, c2):
 
 def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White trainers", hat="None", acc="None",
           style=None, hcol=1, ecol=0, bg=True, neg=0.0, glow=0.0, ey=0, br=0, no=0, mo=0,
-          top_c=None, bottom_c=None, shoes_c=None, hat_c=None, acc_c=None):
+          top_c=None, bottom_c=None, shoes_c=None, hat_c=None, acc_c=None, bad=0.0):
     sk = TONES[ti][1]
+    if bad:   # neglect: sallow skin that keeps the tone's own lightness
+        def _sal(c):
+            r_, g_, b_ = int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
+            L = .3 * r_ + .59 * g_ + .11 * b_
+            return "#" + "".join(f"{round(min(255, v)):02X}" for v in (L * 1.03, L * 1.05, L * .66))
+        sk = [mix(c, _sal(c), .85 * bad) for c in sk]
+        neg = max(neg, bad)
     gl = glow
     dark = ti >= 5
     hl = mix(sk[0], "#FFE2C0", .55) if dark else "#FFFFFF"
@@ -42,10 +49,10 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     defs += lin(d + "hairb", (0, hc[2]), (1, hc[3]))
     defs += rad(d + "iris", (0, ec[0]), (.55, ec[1]), (1, ec[2]), cx="40%", cy="35%", r="65%")
     defs += lin(d + "bg", (0, "#D9DCE2"), (.62, "#AEB2BB"), (.62, "#C3C6CD"), (1, "#9EA2AA"))
-    S = (50 if g == "m" else (44 if f else 47)) + gl * (10 if g == "m" else (3 if f else 6))
-    aw = 15 + gl * (7 if g == "m" else (2 if f else 4))
-    Hh = 46 if g == "m" else (50 if f else 47)
-    W = 60 if g == "m" else (57 if f else 58)
+    S = (50 if g == "m" else (44 if f else 47)) + gl * (10 if g == "m" else (3 if f else 6)) + bad * 66
+    aw = 15 + gl * (7 if g == "m" else (2 if f else 4)) + bad * 24
+    Hh = (46 if g == "m" else (50 if f else 47)) + bad * 40
+    W = (60 if g == "m" else (57 if f else 58)) + bad * 34
     o = R(0, -40, 300, 700, 0, fill=B(d + "bg")) if bg else ""
     o += E(150, 622, 92, 12, fill="#000", opacity=".28", filter=B(d + "b8"))
     if gl > .55:
@@ -88,7 +95,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     for sg in (-1, 1):
         o_ = 150 + sg * (S + 1 + aw)
         i_ = 150 + sg * (S + 1)
-        bu = gl * (6 if g == "m" else 1.5)   # biceps / forearm swell
+        bu = gl * (6 if g == "m" else 1.5) + bad * 9   # biceps / forearm swell (or flab)
         o += P(f"M{o_} 296 Q{o_+sg*(3+bu)} 330 {o_+sg*bu*.3} 352 Q{o_+sg*(1+bu*.6)} 372 {o_-sg*(1+bu*.4)} 398 L{i_+sg*5} 398 Q{i_+sg*(1-bu*.4)} 350 {i_} 300 Z", fill=B(d + "skinL"))
         if gl > .2:
             o += E(150 + sg * (S + 1 + aw * .55), 330, aw * .22, 18, fill=hl, opacity=f"{gl*.35:.2f}", filter=B(d + "b4"))
@@ -96,7 +103,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
         o += E(hx, 408, 9 + gl * 1.5, 14, fill=sk[1])
         o += P(f"M{hx-sg*5} 414 L{hx-sg*5} 421 M{hx} 416 L{hx} 423", fill="none", stroke=sk[2], stroke_width=2, stroke_linecap="round")
     # ---------- neck under the top ----------
-    nw = (20 if g == "m" else (16 if f else 18)) + gl * (4 if g == "m" else 1)
+    nw = (20 if g == "m" else (16 if f else 18)) + gl * (4 if g == "m" else 1) + bad * 34
     # human neck: wider, flares into the trapezius, shadow under the jaw
     o += P(f"M{150-nw} 206 L{150-nw} 246 Q{150-nw-3} 260 {150-nw-26} 270 L{150+nw+26} 270 Q{150+nw+3} 260 {150+nw} 246 L{150+nw} 206 Z", fill=B(d + "skinL"))
     o += E(150, 230, nw + 2, 11, fill=sk[3], opacity=".45", filter=B(d + "b4"))
@@ -108,19 +115,42 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     o += tl
     defs += td
     o += top_grime(top, S, f, neg, d)
+    if bad > .6:   # chest sagging under the top, with sweat soaking through
+        for sg in (-1, 1):
+            o += E(150 + sg * S * .45, 326, S * .36, 26, fill="#000", opacity=f"{.10*bad:.2f}", filter=B(d + "b8"))
+            o += P(f"M{150+sg*S*.12} 336 Q{150+sg*S*.45} 356 {150+sg*S*.8} 334", fill="none", stroke="#000", stroke_width=3, opacity=f"{.13*bad:.2f}", filter=B(d + "b2"))
+            o += E(150 + sg * (S - 8), 300, 16, 24, fill="#C9B35A", opacity=f"{.35*bad:.2f}", filter=B(d + "b8"))
+    if bad > .15:   # belly: the top rides up and the belly hangs over the waistband
+        by = 372 - bad * 14
+        bw = min(S * (.86 + .2 * bad), Hh + 2)   # never wider than the legs below it
+        drop = 26 + bad * 80
+        o += P(f"M{150-bw} {by} Q{150-bw-6} {by+drop*.7} {150-bw*.55} {by+drop} Q150 {by+drop+10} {150+bw*.55} {by+drop} Q{150+bw+6} {by+drop*.7} {150+bw} {by} Q150 {by-10} {150-bw} {by} Z", fill=B(d + "skin"))
+        o += P(f"M{150-bw*.8} {by+drop*.86} Q150 {by+drop+6} {150+bw*.8} {by+drop*.86}", fill="none", stroke=sk[3], stroke_width=3, opacity=".45", filter=B(d + "b2"))
+        o += E(150 - bw * .35, by + drop * .35, bw * .3, drop * .22, fill=hl, opacity=".18", filter=B(d + "b8"))
+        o += E(150, by + drop * .55, 2.6, 4, fill=sk[3])
+        rr_ = _rnd.Random(5)
+        for _ in range(round(10 * bad)):   # grime on the skin
+            o += E(round(150 + rr_.uniform(-bw * .8, bw * .8), 1), round(by + rr_.uniform(drop * .2, drop * .9), 1), round(rr_.uniform(5, 10), 1), round(rr_.uniform(3, 6), 1), fill="#6E5A2E", opacity=".45")
+        o += P(f"M{150-bw} {by} Q150 {by-12} {150+bw} {by}", fill="none", stroke="#000", stroke_width=5, opacity=".12", filter=B(d + "b2"))
     if gl:
         o += E(150 - S * .45, 300, S * .3, 22, fill="#FFFFFF", opacity=f"{gl*.22:.2f}", filter=B(d + "b8"))   # crisp, fresh fabric
         if gl > .3 and g != "f" and top in ("White tee", "Graphic tee", "Tank top"):
             o += E(150, 336, S * .6, 26, fill="#000000", opacity=f"{gl*.08:.2f}", filter=B(d + "b8"))   # soft chest shadow
     # ---------- head ----------
-    chinY, cw = 230, (20 if g == "m" else 15)
+    chinY, cw = 230 + bad * 14, (20 if g == "m" else 15) + bad * 46
     o += E(150, 236, 20, 10, fill=sk[3], opacity=".3", filter=B(d + "b4"))
     for sg in (-1, 1):
         x = 150 + sg * (W + 1)
         o += E(x, 156, 10, 16, fill=sk[1]) + P(f"M{x-sg} 148 Q{x+sg*4} 156 {x} 166", fill="none", stroke=sk[2], stroke_width=2.2, stroke_linecap="round")
+    if bad > .25:   # double chin: a second fold of the same skin, joined to the jaw
+        dc = 6 + bad * 10
+        fw = cw * .7
+        o += P(f"M{150-fw} {chinY-14} C{150-fw} {chinY+dc*.8} {150-fw*.4} {chinY+dc} 150 {chinY+dc} C{150+fw*.4} {chinY+dc} {150+fw} {chinY+dc*.8} {150+fw} {chinY-14} Z", fill=B(d + "skinL"))
     face = (f"M{150-W} 140 C{150-W} 86 {150-W*.5} 68 150 68 C{150+W*.5} 68 {150+W} 86 {150+W} 140 "
             f"C{150+W} 176 {150+cw+18} {chinY-16} 150 {chinY} C{150-cw-18} {chinY-16} {150-W} 176 {150-W} 140 Z")
     o += P(face, fill=B(d + "skin"))
+    if bad > .25:
+        o += P(f"M{150-cw*.62} {chinY-3} Q150 {chinY+5} {150+cw*.62} {chinY-3}", fill="none", stroke=sk[3], stroke_width=2.2, opacity=".4", filter=B(d + "b2"))
     o += P(f"M{150+W-14} 120 Q{150+W-2} 170 {150+cw+20} {chinY-14} Q{150+W-8} 172 {150+W-18} 128 Z", fill=sk[3], opacity=".35", filter=B(d + "b8"))
     o += E(124, 104, 26, 14, fill=hl, opacity=".45" if dark else ".3", filter=B(d + "b8"))
     o += E(150 - W * .55, 184, 15, 9, fill=blush, opacity=".3", filter=B(d + "b4"))
@@ -133,8 +163,15 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     o += eye(124, 152, -1, ey, f, d, sk) + eye(176, 152, 1, ey, f, d, sk)
     bc = brow_col(hcol, hc)
     o += brow(-1, br, bc, d) + brow(1, br, bc, d) + nose(no, sk, d, hl)
-    o += glow_smile(sk, f, d, gl) if gl >= .6 else mouth(mo, sk, f, d)
+    if bad > .55:
+        o += bad_mouth(sk, d, bad)
+    else:
+        o += glow_smile(sk, f, d, gl) if gl >= .6 else mouth(mo, sk, f, d)
+    if bad:
+        o += neglect_face(W, chinY, cw, sk, d, bad)
     o += front_hair
+    if bad > .5 and style == "Bald" and hat == "None":
+        o += wild_sides(W, hc, d, bad, f)
     if gl and hat == "None":   # hair shine (or a polished head when bald)
         if style == "Bald":
             o += E(128, 90, 18, 8, fill="#FFFFFF", opacity=f"{gl*.45:.2f}", filter=B(d + "b4"))
@@ -146,6 +183,8 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
         xs = [52, 248, 40, 262, 70, 232, 30, 270][k]
         ys = [90, 70, 240, 260, 470, 450, 360, 160][k]
         o += sparkle(xs, ys, 6 + (k % 3) * 3, "#FFE680" if k % 2 else "#FFFFFF")
+    if bad:
+        o += flies_and_smell(bad, S, d)
     return o, defs
 
 def glow_smile(sk, f, d, u):
@@ -602,4 +641,82 @@ def shoe_grime(kind, n, d):
         elif kind == "Monster slippers":
             o += E(cx, 616, 30, 13, fill="#3A3F5A", opacity=f"{n*.5:.2f}")
             if n > .4: o += P(f"M{cx+10} 604 q4 10 2 18", fill="none", stroke="#EEE", stroke_width=1.4) + C(cx + 12, 624, 5, fill="#FFFFFF")
+    return o
+
+
+# ================= neglect (rock bottom) =================
+import random as _rnd
+def bad_mouth(sk, d, bad):
+    """Open, grumpy mouth with yellow teeth and two missing."""
+    my = 208
+    o = P(f"M134 {my-4} Q150 {my-9} 166 {my-4} Q164 {my+12} 150 {my+14} Q136 {my+12} 134 {my-4} Z", fill="#4A1E22")
+    o += P(f"M140 {my+8} Q150 {my+13} 160 {my+8} Q150 {my+11} 140 {my+8} Z", fill="#C2566A", opacity=".85")
+    yel = mix("#F4F1E6", "#D9B84A", bad)
+    for k, x in enumerate((137, 143.5, 150, 156.5)):
+        if k in (1, 3):
+            continue   # two teeth missing
+        o += R(x, my - 5, 6, 7, 1.5, fill=yel)
+    o += P(f"M133 {my-5} Q150 {my-11} 167 {my-5}", fill="none", stroke=mix(sk[2], "#6A3A3A", .4), stroke_width=2.4, stroke_linecap="round")
+    return o
+def neglect_face(W, chinY, cw, sk, d, bad):
+    rnd = _rnd.Random(7)
+    o = ""
+    for sg in (-1, 1):   # dark bags under the eyes
+        o += E(150 + sg * 26, 168, 14, 5, fill="#6E5A7E", opacity=f"{.35*bad:.2f}", filter=B(d + "b2"))
+    for _ in range(round(16 * bad)):   # acne
+        x = 150 + rnd.uniform(-W * .75, W * .75); y = rnd.uniform(110, chinY - 18)
+        if abs(x - 150) < 16 and 140 < y < 200:
+            continue
+        o += C(round(x, 1), round(y, 1), round(rnd.uniform(1.8, 3.2), 1), fill="#D4504C", opacity=".8")
+        o += C(round(x - .6, 1), round(y - .7, 1), .8, fill="#FFD9D2", opacity=".8")
+    for _ in range(round(90 * bad)):   # stubble
+        a = rnd.uniform(0, 3.14159); rr = rnd.uniform(.55, 1)
+        y = chinY - 30 + rnd.uniform(0, 24); half = (cw + 6) * (1 - max(0, y - (chinY - 18)) / 30)
+        x = 150 + rnd.uniform(-half, half)
+        o += C(round(x, 1), round(y, 1), .9, fill="#4A3A2C", opacity=".55")
+    o += E(150 + W * .62, 118, 3, 4.5, fill="#BFE3F2", opacity=f"{.8*bad:.2f}")   # a bead of sweat
+    if bad > .6:
+        k = (bad - .6) / .4
+        for sg, ex in ((-1, 124), (1, 176)):   # heavy, droopy eyelids (half asleep)
+            lid = 144 + 4 * k
+            o += P(f"M{ex-16} 146 Q{ex} 132 {ex+16} 146 Q{ex+8} {lid+1} {ex} {lid+2} Q{ex-8} {lid+1} {ex-16} 146 Z", fill=sk[1])
+            o += P(f"M{ex-16} 146 Q{ex-8} {lid+1} {ex} {lid+2} Q{ex+8} {lid+1} {ex+16} 146", fill="none", stroke=sk[3], stroke_width=2.2, opacity=".85")
+        o += P(f"M162 214 Q165 {226+10*k} 163 {236+16*k}", fill="none", stroke="#CFE6F2", stroke_width=3.2, stroke_linecap="round", opacity=".85")   # drool
+        o += C(163, 238 + 16 * k, 3.2, fill="#CFE6F2", opacity=".85")
+        for sg in (-1, 1):   # messy, overgrown brows
+            for j in range(9):
+                x = 150 + sg * (14 + j * 3.4)
+                o += P(f"M{x:.1f} {126+j*.2:.1f} l{sg*rnd.uniform(1,4):.1f} {-rnd.uniform(4,8):.1f}", fill="none", stroke="#2A1E14", stroke_width=1.6, stroke_linecap="round", opacity=".8")
+    return o
+def wild_sides(W, hc, d, bad, f):
+    """Bald on top; the side hair grows out and UP in big messy tapered tufts, greying (mad-scientist)."""
+    rnd = _rnd.Random(11)
+    light = mix(hc[1], "#F2F2F4", .92 * bad)
+    mid = mix(hc[2], "#D6D6DA", .85 * bad)
+    dark = mix(hc[3], "#A8A8AE", .7 * bad)
+    o = ""
+    for sg in (-1, 1):
+        bx = 150 + sg * (W - 6)
+        tufts = []
+        for k in range(15):
+            ang = -1.75 + k * .1 + rnd.uniform(-.1, .1)   # mostly up and out
+            ln = (26 + 70 * bad) * (1.1 - abs(k - 5) / 16) + rnd.uniform(-8, 12)
+            y0 = 112 + k * 3.2 + rnd.uniform(-2, 2)
+            tufts.append((ln, ang, y0, k))
+        for ln, ang, y0, k in sorted(tufts, key=lambda q: -q[0]):
+            wdt = 6 + rnd.uniform(0, 4)
+            x1 = bx + sg * ln * _m.cos(ang); y1 = y0 + ln * _m.sin(ang)
+            bend = rnd.uniform(-.45, .45)
+            cx = bx + sg * ln * .55 * _m.cos(ang + bend); cy = y0 + ln * .55 * _m.sin(ang + bend)
+            nx = wdt * abs(_m.sin(ang)); ny = wdt * abs(_m.cos(ang))
+            col = (light, mid, light, dark)[k % 4]
+            o += P(f"M{bx-nx*sg:.1f} {y0-ny:.1f} Q{cx-nx*sg*.4:.1f} {cy-ny*.4:.1f} {x1:.1f} {y1:.1f} Q{cx+nx*sg*.4:.1f} {cy+ny*.4:.1f} {bx+nx*sg:.1f} {y0+ny:.1f} Z", fill=col)
+    return o
+def flies_and_smell(bad, S, d):
+    o = ""
+    for k, (x, y) in enumerate([(58, 96), (246, 132), (40, 300), (262, 350), (86, 470), (230, 520), (120, 60), (196, 250), (20, 420), (280, 470)][:round(10 * bad)]):
+        o += P(f"M{x-7} {y-5} Q{x-3} {y-13} {x} {y-3} Q{x+3} {y-13} {x+7} {y-5}", fill="#DCE6F0", opacity=".85")
+        o += E(x, y, 4.5, 3.5, fill="#1C1C20")
+    for k, (x, y) in enumerate([(150 - S - 40, 330), (150 + S + 36, 300), (150 + S + 30, 430)][:round(3 * bad)]):
+        o += P(f"M{x} {y} q7 -9 0 -18 q-7 -9 0 -18 q7 -9 0 -18", fill="none", stroke="#9DBB6C", stroke_width=3, stroke_linecap="round", opacity=".75")
     return o
