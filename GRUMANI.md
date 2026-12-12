@@ -235,6 +235,10 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
   - **Days 0 to 6 use the old engine's shapes** (the rock bottom the owner approved: short, wide, no neck, round bald head, big white mad-scientist tufts, huge belly, droopy eyes, drool), **with B-style shading** added: light from the top left, shadow on the right, cheek colour, volume on the belly. Picture: `design/character/sam-day0-approved.png`.
   - **From day 7 Sam is drawn in the parts-engine look (B)**, the more 3D look of the outfit and hair boards, with the last traces of neglect fading out by day 10. The change between day 6 and day 7 is accepted.
   - **Sam is the same height every day** (day 6's height), so nothing jumps in size as he recovers.
+  - **What the group's design shows when (decided 12 Dec):** at creation the group designs Sam's finished look (face, hair, colours, clothes). That is the target.
+    - **Days 0 to 6:** the chosen face parts and skin colour are drawn on the old head, tired and messy. The chosen hair colour shows only as wild tufts, not the hairstyle. He wears the same fixed scruffy outfit (stained vest, old trousers) whatever the group picked.
+    - **Day 7:** the group's design appears for the first time. Sam switches to the B look, gets the chosen hairstyle and puts on the chosen outfit, still a bit chubby.
+    - **Days 8 to 30:** he keeps improving until he looks exactly as designed.
   - Fixed 12 Dec: no gaps between the belly and the top; the double chin is one fold joined to the jaw; on B days the belly is never wider than the legs.
   - Picture of the path: `design/character/sam-path-day0-to-10.png`. Code: `design/renderer/studio2.py` (days 0 to 6) and `design/renderer/outfit.py` (day 7 on).
 
