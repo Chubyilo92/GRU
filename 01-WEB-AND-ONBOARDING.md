@@ -279,6 +279,20 @@ On first arrival at this screen the phone asks for permission to send notificati
 - They choose: Back up with Apple, or Not now.
 - Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
 
+## 3b. Arrival edge cases (decided 12 December 2026)
+
+1. **App's first screen** (Flow 2 screen 1, replaces its single button): two equal buttons, **"Start a new Grumani"** and **"I was invited"** (opens the code box). Small links underneath: "Already backed up? Sign in." (Apple and Google).
+2. **"Already have the app? Open in Grumani"** on the web offer screen, live board and status page: opens the app with the person's code inside, so nothing is typed. Android also links automatically after install.
+3. **"Enter a code"** also lives in the Me tab and at the bottom of the Grumani switcher, for people who already use the app and built something on the web (for example on a laptop). Entering it merges that web seat into their account.
+4. **Signing in to a backup after starting fresh:** the fresh account is merged into the backed-up one; groups are combined up to the 6-group cap (the newest are dropped past 6, with a message saying which).
+5. **Web guest who lost their browser session** (in-app browsers forget): reopening the link shows "Is this you? Continue as Sara" for any seat that has not installed the app yet; choosing it takes that seat back.
+6. **Same nickname twice in a group:** "There's already a Sara here. Add a letter?" (Sara B).
+7. **Full for building:** someone opening the link after {N} people joined sees "This group is full for building. You can join once [name] is born." with the store buttons.
+8. **Creator role and the +100:** if the creator never installs, the role passes to the first member who installs; if the original creator installs later they join as a normal member. The +100 goes to whoever is creator when the first job is done.
+9. **Already in 6 groups:** their web part still counts; entering the code in the app says "You're in 6 groups. Leave one to join [group]."
+10. **Opened on a computer:** under the store buttons, "Open this link on your phone to join."
+11. **Names are checked** by the blocked-word list (nickname, group name, suggested Grumani names); a blocked one asks for another.
+
 ## 4. Things this file deliberately does not do
 
 No sign-in, no email, no extra features. If something is missing here, the simplest default applies and the owner is asked. Nothing is added by the builder.
