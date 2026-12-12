@@ -161,7 +161,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 
 **All of it lives in `01-WEB-AND-ONBOARDING.md` (Doc 1: Web and Onboarding).** The four flows, the 12 cards, the allowance rule, the 8 hours, naming, the reveal, the web status page, linking web to app and the taglines are written only there, so they cannot disagree with anything here.
 
-One line stays here because it is the point of the product: **the group builds him together.** A creator-only build feels like a job to everyone else and ruins the marketing.
+One line stays here because it is the point of the product: **the group builds him together.** After the reveal, every member makes **the promise** once (hold the button): "[name] is a symbol of our friendship. I promise to take care of him to the best of my abilities." A creator-only build feels like a job to everyone else and ruins the marketing.
 
 ---
 

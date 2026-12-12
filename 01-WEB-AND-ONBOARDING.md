@@ -163,9 +163,14 @@ On first arrival at this screen the phone asks for permission to send notificati
 **9. Birth and reveal**
 - Says: Three screens in a row. Screen 1: Sam, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Sam with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
 - They choose: Nothing, they tap through.
-- Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
+- Then: Meet [name] opens **the promise** (next screen); after it, Home, where jobs are already running today. Share his birth sends a card to the chat.
 
-**10. After their first task: back up the account**
+**10. The promise**
+- Says: Full screen, quiet, Sam in the middle (rock bottom), and the words: "[name] is a symbol of our friendship. I promise to take care of him to the best of my abilities." (her / them by base.) Under it a round button: "Hold to promise".
+- They choose: Press and hold. A ring fills around the button over about 2 seconds with a light vibration that grows stronger; letting go early empties it again ("Keep holding").
+- Then: When the ring closes, a soft burst of hearts and "Promised." Sam looks up and smiles for the first time. After 1 second it opens the Home screen. No points, no skip button, shown once per person per Grumani.
+
+**11. After their first task: back up the account**
 - Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" on iPhone, "Back up with Google" on Android, and "Not now".
 - They choose: Back up with Apple, or Not now.
 - Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
@@ -272,9 +277,14 @@ On first arrival at this screen the phone asks for permission to send notificati
 **7. Birth and reveal**
 - Says: Three screens in a row. Screen 1: Sam, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Sam with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
 - They choose: Nothing, they tap through.
-- Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
+- Then: Meet [name] opens **the promise** (next screen); after it, Home, where jobs are already running today. Share his birth sends a card to the chat.
 
-**8. After their first task: back up the account**
+**8. The promise**
+- Says: Full screen, quiet, Sam in the middle (rock bottom), and the words: "[name] is a symbol of our friendship. I promise to take care of him to the best of my abilities." (her / them by base.) Under it a round button: "Hold to promise".
+- They choose: Press and hold. A ring fills around the button over about 2 seconds with a light vibration that grows stronger; letting go early empties it again ("Keep holding").
+- Then: When the ring closes, a soft burst of hearts and "Promised." Sam looks up and smiles for the first time. After 1 second it opens the Home screen. No points, no skip button, shown once per person per Grumani.
+
+**9. After their first task: back up the account**
 - Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" on iPhone, "Back up with Google" on Android, and "Not now".
 - They choose: Back up with Apple, or Not now.
 - Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
@@ -292,6 +302,7 @@ On first arrival at this screen the phone asks for permission to send notificati
 9. **Already in 10 groups:** their web part still counts; entering the code in the app says "You're in 10 groups. Leave one to join [group]."
 10. **Opened on a computer:** under the store buttons, "Open this link on your phone to join."
 11. **Names are checked** by the blocked-word list (nickname, group name, suggested Grumani names); a blocked one asks for another.
+12. **The promise for everyone.** Anyone who reaches the app another way (built on the web and installed later, or joined after birth) sees the reveal if they missed it, then the promise, before their first Home screen of that Grumani. It cannot be skipped and appears once per person per Grumani.
 
 ## 4. Things this file deliberately does not do
 

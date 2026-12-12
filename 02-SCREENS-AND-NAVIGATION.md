@@ -122,6 +122,9 @@ Expanded, it shows the **rota**: every job of the day with who has it and its st
 ### 3.5 Big moments on Home (play over it, once each)
 Morning reveal (first open of the day), so close, slipped back, back to normal (day 10), goal reached (day 30), back to rock bottom, going to bed (first open after 9pm), opened from a nudge (Sam knocks on the glass), new outfit ("Outfit by Sara"), new member joined, away member returned, first day ever completed, 7-day streak, losing a long streak. Each has a "Share" button where it makes sense (birth, day complete, back to normal, goal reached).
 
+### 3.5b The promise (first visit to each Grumani)
+Before anyone sees a Grumani's Home for the first time, the one-time **promise** screen plays (Doc 1): "[name] is a symbol of our friendship. I promise to take care of him to the best of my abilities." Hold to promise. No points, no skip.
+
 ### 3.6 Before birth (Grumani still being built)
 Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the chat, Finish early for the creator) in place of the room. Chat, Journey and Shop tabs show a single line "Opens when [name] is born" with the countdown. After birth the reveal plays, then Home becomes the room.
 
