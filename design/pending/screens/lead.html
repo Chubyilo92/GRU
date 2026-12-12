@@ -46,31 +46,37 @@ h1{font-size:30px;font-weight:800;padding:6px 20px 8px;letter-spacing:-.5px}
 .inp div{flex:1;background:#fff;border-radius:20px;padding:11px 16px;color:#a0a0ab;font-size:15px;border:1px solid #ececf2}
 .seg{display:flex;background:#ECEBF2;border-radius:12px;padding:3px;margin:4px 18px 10px}.seg div{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#7a7a86;border-radius:10px}.seg .on{background:#fff;color:#14141A;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 
-.lb{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;margin:4px 14px;background:#fff}
-.lb.mine{outline:1.5px solid #14141A}
+.lb{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;margin:4px 0;background:#F7F6FA}
+.lb.mine{outline:1.5px solid #14141A;background:#fff}
 .rk{width:24px;font-weight:800;font-size:16px;text-align:center}
-.lv{background:#F0EFF4;color:#14141A;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;margin-left:6px}
+.pts{font-weight:800;font-size:16px;display:flex;align-items:center;gap:5px}
 .newg{background:#14141A;color:#fff;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
 .plus{display:flex;align-items:center;gap:6px;color:#FFD34D;font-weight:800;font-size:16px}
+.tro{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.08);position:relative}
+.tro i{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#FF4D5E;border:2px solid #fff}
 </style></head><body style="grid-template-columns:repeat(2,430px);width:1000px">
-<div><p class="cap">Group leaderboard</p><p class="sub">Tap the group name. Name and level only. One line underneath sells the +200.</p>
-<div class="ph"><div class="sc"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
-<div style="display:flex;align-items:center;gap:10px;padding:4px 16px 6px"><span style="font-size:24px">‹</span><div class="av" style="background-image:url(sam_d6_face.png)"></div><div><b style="font-size:18px">The Lads</b><div class="muted" style="font-size:12px">Sam · Day 6 · 5 members</div></div></div>
-<p style="font-weight:800;font-size:22px;padding:10px 20px 6px">Leaderboard</p>
-<div class="lb "><div class="rk">👑</div><div class="av" style="background-image:url(sam_goal_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Sara</b><span class="lv">Lv 9</span></div></div><div class="lb mine"><div class="rk">2</div><div class="av" style="background-image:url(sam_d6_face.png);width:42px;height:42px"></div><div style="flex:1"><b>You</b><span class="lv">Lv 7</span></div></div><div class="lb "><div class="rk">3</div><div class="av" style="background-image:url(sam_d0_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Mark</b><span class="lv">Lv 6</span></div></div><div class="lb "><div class="rk">4</div><div class="av" style="background-image:url(sam_goal_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Jon</b><span class="lv">Lv 4</span></div></div><div class="lb "><div class="rk">5</div><div class="av" style="background-image:url(sam_d0_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Luke</b><span class="lv">Lv 3</span></div></div>
-<p style="padding:16px 22px 10px;font-size:15px;color:#4b4b57;text-align:center">Start a Grumani with another group chat<br>and get <b style="color:#14141A">200 points</b>.</p>
-<div style="margin:0 14px"><div class="newg"><span>+ New Grumani</span><span class="plus"><span class="c"></span>+200</span></div></div>
-<p class="muted" style="padding:18px 20px 4px;font-weight:700">MEMBERS AND SETTINGS ›</p>
+<div><p class="cap">Home with the trophy</p><p class="sub">Trophy top right, next to your points. The red dot means #1 changed.</p>
+<div class="ph"><div class="sc">
+ <div class="room"></div><div class="wallmark">GRUMANI</div>
+ <div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
+ <div class="top"><div class="pill"><div class="av" style="background-image:url(sam_d6_face.png)"></div>Sam <span style="font-size:11px;color:#888">▾</span><div class="dot"></div></div><div style="display:flex;gap:8px;align-items:center"><div class="tro">🏆<i></i></div><div class="coin"><div class="c"></div>340</div></div></div>
+ <div class="gl">The Lads · Day 6 of 30 · 🔥 4 &nbsp;›</div>
+ <div class="bub">Mark, my armpits are writing a letter of complaint. 🤢</div>
+ <div class="pen">✏️</div>
+ <img class="sam" src="sam_d6_t.png">
+ <div class="today"><div class="grab"></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">Your job: Shower 🚿</b><span class="muted">by 9pm</span></div>
+  <div class="muted" style="margin:4px 0 12px">3 of 5 done today · Mark and Jon still to go</div>
+  <div class="btn">Do it</div></div>
+ <div class="tabs"><div class="tab on"><b></b>Home</div><div class="tab"><b></b>Chat<span class="badge">7</span></div><div class="tab"><b></b>Journey</div><div class="tab"><b></b>Shop</div><div class="tab"><b></b>Me</div></div>
 </div></div></div>
 
-<div><p class="cap">Switcher</p><p class="sub">Same sheet as before. The New Grumani button now carries +200.</p>
-<div class="ph"><div class="sc">
- <div class="room"></div><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div><img class="sam" src="sam_d6_t.png"><div class="sheetbg"></div>
- <div class="sheet"><div class="grab"></div><b style="font-size:20px;display:block;margin:4px 4px 6px">Your Grumanis</b>
-  <div class="row"><div class="av" style="background-image:url(sam_d6_face.png)"></div><div class="rt"><b>Sam</b><span>The Lads · Day 6 · <span style="color:#FF4D5E;font-weight:600">Your shower is waiting</span></span></div><span class="ub">7</span></div>
-  <div class="row"><div class="av" style="background-image:url(sam_d0_face.png)"></div><div class="rt"><b>Big Tony</b><span>Uni flat · Day 0 · <span style="color:#FF4D5E;font-weight:600">Feed him</span></span></div><span class="ub">2</span></div>
-  <div class="row"><div class="av" style="background-image:url(sam_goal_face.png)"></div><div class="rt"><b>Luca</b><span>Family · Day 30 · ✓ done today</span></div></div>
-  <div class="row" style="border:none"><div class="av" style="background:#F2F2F6;display:flex;align-items:center;justify-content:center;font-size:20px">🧩</div><div class="rt"><b>Being built</b><span>Sunday football · 3h 20m left</span></div></div>
-  <div style="margin-top:12px"><div class="newg"><span>+ New Grumani</span><span class="plus"><span class="c"></span>+200</span></div></div>
- </div></div></div></div>
-</body></html>
+<div><p class="cap">Leaderboard</p><p class="sub">Ranked by lifetime points: everything ever earned. Spending never lowers it.</p>
+<div class="ph"><div class="sc"><div class="room"></div><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div><img class="sam" src="sam_d6_t.png"><div class="sheetbg"></div>
+<div class="sheet" style="top:120px"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 4px 2px"><b style="font-size:22px">Leaderboard</b><span class="muted">The Lads</span></div>
+<p class="muted" style="margin:0 4px 10px;font-size:13px">Lifetime points</p>
+<div class="lb "><div class="rk">👑</div><div class="av" style="background-image:url(sam_d0_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Mark</b></div><div class="pts"><span class="c" style="width:15px;height:15px"></span>2,940</div></div><div class="lb mine"><div class="rk">2</div><div class="av" style="background-image:url(sam_d6_face.png);width:42px;height:42px"></div><div style="flex:1"><b>You</b></div><div class="pts"><span class="c" style="width:15px;height:15px"></span>2,710</div></div><div class="lb "><div class="rk">3</div><div class="av" style="background-image:url(sam_goal_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Sara</b></div><div class="pts"><span class="c" style="width:15px;height:15px"></span>2,180</div></div><div class="lb "><div class="rk">4</div><div class="av" style="background-image:url(sam_goal_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Jon</b></div><div class="pts"><span class="c" style="width:15px;height:15px"></span>1,420</div></div><div class="lb "><div class="rk">5</div><div class="av" style="background-image:url(sam_d0_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Luke</b></div><div class="pts"><span class="c" style="width:15px;height:15px"></span>960</div></div>
+<p style="padding:18px 6px 10px;font-size:15px;color:#4b4b57;text-align:center">Start a Grumani with another group chat<br>and get <b style="color:#14141A">200 points</b>.</p>
+<div class="newg"><span>+ New Grumani</span><span class="plus"><span class="c"></span>+200</span></div>
+</div></div></div></div></body></html>
