@@ -288,7 +288,7 @@ On first arrival at this screen the phone asks for permission to send notificati
 5. **Web guest who lost their browser session** (in-app browsers forget): reopening the link shows "Is this you? Continue as Sara" for any seat that has not installed the app yet; choosing it takes that seat back.
 6. **Same nickname twice in a group:** "There's already a Sara here. Add a letter?" (Sara B).
 7. **Full for building:** someone opening the link after {N} people joined sees "This group is full for building. You can join once [name] is born." with the store buttons.
-8. **Creator role and the +100:** if the creator never installs, the role passes to the first member who installs; if the original creator installs later they join as a normal member. The +100 goes to whoever is creator when the first job is done.
+8. **Creator role and the +200:** if the creator never installs, the role passes to the first member who installs; if the original creator installs later they join as a normal member. The +200 goes to whoever is creator when the first job is done.
 9. **Already in 10 groups:** their web part still counts; entering the code in the app says "You're in 10 groups. Leave one to join [group]."
 10. **Opened on a computer:** under the store buttons, "Open this link on your phone to join."
 11. **Names are checked** by the blocked-word list (nickname, group name, suggested Grumani names); a blocked one asks for another.

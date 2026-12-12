@@ -74,7 +74,7 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 | Green tick | Your part is done today |
 
   Order: Grumanis needing you first, then the rest by most recent activity. Long-press a row to reach that group's screen (section 4).
-- **"New Grumani +100"** at the bottom: a solid dark button with a gold coin and "+100" (no gradients), the button that stands out most on the sheet opens Doc 1 Flow 2 at screen 2. At 10 Grumanis it is greyed with "You're in 10 groups, the most allowed. Leave one to start another."
+- **"New Grumani +200"** at the bottom: a solid dark button with a gold coin and "+200" (no gradients), the button that stands out most on the sheet opens Doc 1 Flow 2 at screen 2. At 10 Grumanis it is greyed with "You're in 10 groups, the most allowed. Leave one to start another."
 - **The app always opens on** the Grumani the notification was about; otherwise the last one used.
 
 ---
@@ -134,7 +134,7 @@ Reached by tapping the group line on Home, or long-pressing a row in the switche
 | Section | Contents | Who |
 |---|---|---|
 | Header | Group name (creator can edit), Sam's face, "Born 3 Dec", the day ends "4am London time" | All |
-| **Leaderboard** (first section) | Members ranked by level (name and "Lv 9"), crown on #1, your row highlighted; under it one line: "Start a Grumani with another group chat and get 100 points" with "New Grumani +100" | All |
+| **Leaderboard** (first section) | Members ranked by level (name and "Lv 9"), crown on #1, your row highlighted; under it one line: "Start a Grumani with another group chat and get 200 points" with "New Grumani +200" | All |
 | Members | Each person: name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
 | Invite | "Invite to the group" (share sheet; after birth the link is "Join the group"); shows "8 of 12" and greys out at 12 | All |
 | Member actions | Tap a member: "Remove from group" (creator only, one confirmation), "Block" (everyone) | as shown |
@@ -161,7 +161,7 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 - **Cards in the chat** (they stay until they close, then become one line):
   - **"Who is most likely to…?"** (every 2 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 48 hours with the final tally.
   - **Group spending vote** ("Mark wants to buy the gold puffer with 400 group points"): Yes / No, live count, closes after 24 hours; a tie means no buy.
-  - **Birth card** (when shared), **creator bonus card** ("[Creator] earned 100 for starting the group. Start your own" + New Grumani).
+  - **Birth card** (when shared), **creator bonus card** ("[Creator] earned 200 for starting the group. Start your own" + New Grumani).
 - **Input:** text and emoji only, no photos or links at launch.
 - **Long-press a message:** Report, Block [name]. Report removes it for you at once and shows "Reported. Thanks, we'll look at it."
 - **Your message removed after review:** a line in the chat only you see: "A message you sent broke the rules and was removed."
@@ -205,7 +205,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 
 1. **Profile header:** your name with your level badge ("Lv 7"), a level bar to the next level, your points, your best streak.
 2. **Overall leaderboard:** people you share at least one group with, ranked by level, ranked by total points, each with a mark for Grumanis they started. If you're alone: "Start a Grumani with another group to see your friends here."
-3. **Your Grumanis:** the same list as the switcher, plus "+ New Grumani · +100". Also here: **"Enter a code"**.
+3. **Your Grumanis:** the same list as the switcher, plus "+ New Grumani · +200". Also here: **"Enter a code"**.
 4. **Settings** (gear icon, top right) → one screen:
    - Back up your account (or "Backed up with Apple ✓")
    - Notifications (on/off; if off at system level, a button to open the phone's settings)
@@ -274,7 +274,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 | Group leaderboard (by level) | Tap the group name on Home or in a chat |
 | Overall leaderboard | Me |
 | Level | Badge next to every name; bar in Me |
-| Start a Grumani (+100) | Switcher, chat list, Me, Home empty state, group leaderboard |
+| Start a Grumani (+200) | Switcher, chat list, Me, Home empty state, group leaderboard |
 | Enter a code | First app screen ("I was invited"), Me, bottom of the switcher |
 | Who is most likely vote | Chat card |
 | Group chats (all of them) | Chat tab → list → open a chat |
@@ -348,18 +348,18 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 
 Goal: every person starts as many Grumanis as possible, each with a different group chat. One reward, said clearly, everywhere it fits. No tracking of who started what, no progress bars, no personal callouts.
 
-**The reward:** starting a Grumani pays **+100 points** (outside the daily cap of 100). It pays when the group has 3 members and does its first job.
+**The reward:** starting a Grumani pays **+200 points** (outside the daily cap of 100). It pays when the group has 3 members and does its first job.
 
 **Where it shows:**
 
 | Place | What it shows |
 |---|---|
-| Switcher sheet | "New Grumani" button with a gold coin "+100" |
-| Group leaderboard | Under the ranking: "Start a Grumani with another group chat and get 100 points" + the button |
-| Chat list | Last row: "Got another group chat? New Grumani +100" |
-| Me | "New Grumani +100" under your Grumanis |
-| Home, empty state | "New Grumani +100" as the main button |
+| Switcher sheet | "New Grumani" button with a gold coin "+200" |
+| Group leaderboard | Under the ranking: "Start a Grumani with another group chat and get 200 points" + the button |
+| Chat list | Last row: "Got another group chat? New Grumani +200" |
+| Me | "New Grumani +200" under your Grumanis |
+| Home, empty state | "New Grumani +200" as the main button |
 | When it pays | The normal reward celebration, bigger (coins, level bar) |
-| The group's chat, when it pays | One general line: "Whoever starts a Grumani gets 100 points. Got another group chat?" |
+| The group's chat, when it pays | One general line: "Whoever starts a Grumani gets 200 points. Got another group chat?" |
 
-Style: the "+100" is a gold coin with the number, on a plain dark or white button. No gradients.
+Style: the "+200" is a gold coin with the number, on a plain dark or white button. No gradients.
