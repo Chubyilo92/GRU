@@ -266,6 +266,9 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 - Deferred deep links so a download joins the right group automatically.
 - Costs, scaling and moderation set-up: `BLUEPRINT.md` section 12 (D9 to D11).
 
+## 13b. Decided not to do
+- **Extra neglect penalties** (neglect costing points, repairing stained clothes, buying back teeth and hair, a "rescue mission" event). Dropped on 12 December 2026: they were meant to stop people enjoying watching him get uglier, but he is **born at rock bottom**, so there is no pretty version to ruin. The only way to change him is up.
+
 ## 14. After the MVP (not in the first version)
 
 - Day 20 new outfits, day 30 rents a room, day 40 buys a car (points and votes), day 50 gets a job, then a holiday; paid with money, points and achievements.
