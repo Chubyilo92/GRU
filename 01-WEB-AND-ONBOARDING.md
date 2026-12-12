@@ -10,6 +10,8 @@ Words used: **[name]** the mascot's name (Gary or Gina until the group names him
 2. **No sign-in to start.** The app makes an invisible account the first time it opens. The only age notice is the line on the app's start screen: "By continuing you confirm you're 13 or older." Account deletion stays in settings. After their first completed task, people are told they can lose [name] without logging in and are offered an optional backup with Apple (last screen of Flows 2 and 4). (Decided.)
 3. **Four flows, one set of rules.** Creator or invited, web or app. Everyone can start from anywhere; the care of him happens only in the app. (Decided.)
 4. **Only the app tells people when he is born.** There is no email box on the web. (Decided.)
+5. **The group builds him together.** A creator-only build feels like a job to everyone else and ruins the marketing. (Decided.)
+6. **Taglines.** Website: "Can your group chat build a human?" (the picture flips between the good-looking Gary and rock bottom). Creator's first screen: "He is born at rock bottom, can your group get him back on track?" Reveal end card: "Now can your group get [name] back on track?" (Decided.)
 
 ## 2. The rules every flow follows
 
@@ -31,6 +33,12 @@ Words used: **[name]** the mascot's name (Gary or Gina until the group names him
 - **The reveal.** Wherever a person is when he is born, they see the reveal there: first the Gary they built, then rock bottom. On the web the reveal ends on a status page; the app goes on to the Home screen.
 - **Linking web to app.** Every web guest has a short personal code, shown on the offer screen and the live board with a Copy button. Android phones link automatically after install; on an iPhone they type the code in the app (the small link "Built on the web already? Enter your code" on the app's start screen).
 - **No tracking on the web page.** It collects only the nickname and the code. A one-page privacy policy is needed for the store listing.
+- **Pronouns.** The screen text below is written with "he". After the creator chooses the base, all text uses he/his (Boy), she/her (Girl) or they/their (Neither).
+- **People who already have the app (several Grumanis).** A returning person starts another Grumani from Home with "New Grumani", which opens Flow 2 at screen 2 (Your group): no start screen, no 13+ line and no notification question. An invite link opened by someone already in the app opens Flow 4 at screen 1 and also skips the notification question. A link opened while already in another group still joins this one. [proposed: at most 5 groups per person]
+- **Link opened by someone already in that group.** Before birth it opens the live board. After birth it opens the reveal if they have not seen it, otherwise Home.
+- **A web guest who never installs.** Their part stays in him; they can claim their seat later with their code.
+- **A creator who never installs.** Their parts and the name stay, and the creator role passes to the first member who installs.
+- **Why the web ends on a status page.** Push notifications are the engine of the neglect loop and cannot reliably reach web visitors, installs are the point, and building care twice would double the work.
 
 ## 3. The four flows
 
@@ -275,8 +283,10 @@ On first arrival at this screen the phone asks for permission to send notificati
 
 No sign-in, no email, no extra features. If something is missing here, the simplest default applies and the owner is asked. Nothing is added by the builder.
 
-## 5. Open questions (small, each with a default)
+## 5. Decided defaults (12 December 2026)
 
-1. **Default name for a Neither base.** Default: Gary.
-2. **Options per card.** The earlier rule said four options per card; the catalogue has more for some cards (for example 8 skin tones in Face). Default: show the full grid the catalogue defines.
-3. **Starting number in the group stepper.** Default: 5.
+1. **Default name for a Neither base:** Gary.
+2. **Options per card:** show the full grid the catalogue defines.
+3. **Starting number in the group stepper:** 5.
+
+Open items with suggested answers (maximum groups per person, the daily vote, the leaderboard and others) are listed in `BLUEPRINT.md` section 13.

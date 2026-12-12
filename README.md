@@ -14,4 +14,4 @@ Group mascot app: a group builds a good-looking human mascot together, he's born
 - `design/images/` — check images and comparisons
 - `animations/videos/` — reference animations for the build
 - `animations/code/` — the frame-by-frame animation code
-- `archive/` — older artifacts kept as history (the 6 Dec workflow whiteboard, now outdated: GRUMANI.md wins)
+- `archive/` — boards that were never on the canvas (Preview, Squish, StickerGrime), kept in case they are wanted again

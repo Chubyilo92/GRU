@@ -3,9 +3,9 @@
 Purpose: map the whole product before any code, so every piece has one owner, one place to live and one way to be tested. This file must be understandable without any chat history.
 
 How the files fit together:
-- `GRUMANI.md` says **what** the product does (every rule, number and screen behaviour). `01-WEB-AND-ONBOARDING.md` (Doc 1) holds the exact screen text for the web page and onboarding.
+- `GRUMANI.md` says **what** the product does (every rule and number). `01-WEB-AND-ONBOARDING.md` (Doc 1) is the **only** place that describes the web page and onboarding, screen by screen.
 - `BLUEPRINT.md` (this file) says **how it is organised** to build it.
-- If the two disagree, `GRUMANI.md` wins and this file is fixed in the same commit.
+- If this file disagrees with `GRUMANI.md` (rules) or Doc 1 (onboarding), they win and this file is fixed in the same commit.
 
 Words used here: **Grumani** = the app. **Gary / Gina** = the default name of the mascot (Gary male, Gina female); the group renames him. **Group** = up to 12 people caring for one mascot. **Creator** = the person who started the group. **Guest** = someone who has built a part on the web and has not installed the app yet. **Birth** = the moment the group's build ends and he appears at rock bottom (day 0). **Day** = one care day (see section 4, time rules).
 
@@ -42,7 +42,7 @@ Status key: **[decided]** the owner has confirmed it. **[proposed]** a suggestio
 
 ```
 apps/
-  mobile/        Expo app (iOS first, Android same codebase)
+  mobile/        Expo app (iPhone and Android from the same codebase, launched together)
   web/           light page: onboarding, reveal, status. Shows Gary from ready-made layer images [decided]
 packages/
   core/          pure rules and state machines, no UI, no network
@@ -77,15 +77,16 @@ design/          boards, renderer, animation reference (already exists)
 | **Groups** | group, members, roles, creator transfer, away, remove, leave, join by link or code | points |
 | **Build** | part cards, claiming, name votes, 8h deadline, random fill, finish early | daily care |
 | **Birth and reveal** | birth event, reveal content, "who is looking after him" | care tasks |
-| **Care loop** | rota, jobs, mini-game results, caresses, rescue, deadlines | pricing |
+| **Care loop** | rota, jobs, mini-game results, caresses, rescue, deadlines, and the rule that a person in several groups gets at least one real job a day | pricing |
 | **Gary state** | needs, day count (0 to 30 and goal), neglect and recovery, "undo 2 days per full-care day" | UI |
-| **Economy** | personal wallet, group pot, 70/30 split, shop, items, colours, locks, votes on group spending | the care rules |
+| **Economy** | personal wallet, group pot, 70/30 split, daily cap of 60, creator bonus, leaderboard, shop, items, colours, locks, votes on group spending | the care rules |
 | **Content** | quiz bank, speech lines, mood rules | everything else |
 | **Notifications** | morning push, 6pm, 9pm rescue, birth, away, max 2 group pings a day | deciding who is blamed (Care loop decides, Notifications sends) |
-| **Chat** | group messages, report, block | |
+| **Chat** | group messages (deleted 24 hours after sending), Gary's lines, report, block | |
+| **Group vote** | the daily "who is most likely" question, anonymous ballots, the counts | the care rules |
 | **Room** | room state, mess level | |
 | **Share and growth** | share cards, deep links, deferred links, store redirects | |
-| **Admin and safety** | content takedown, report queue, account deletion | |
+| **Admin and safety** | hourly AI review of reported messages, report copies (kept 30 days), account deletion (the person fades out) | |
 
 ## 6. State machines [proposed, drawn from GRUMANI.md]
 
@@ -114,10 +115,11 @@ design/          boards, renderer, animation reference (already exists)
 - `wallets` (user, points) and `pots` (group, points), plus `ledger` (every point movement, append only)
 - `items`, `owned_items` (belongs to a Gary, stays if buyer leaves), `outfits`
 - `votes` (group spend proposals, 24h, majority of members active in the last 7 days)
-- `messages`, `reports`, `blocks`
+- `messages` (a scheduled job deletes each one 24 hours after it was sent), `reports` (with a copy of the reported message, deleted after 30 days), `blocks`
+- `vote_questions` (the bank), `vote_days` (today's question per group) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
 - `push_tokens`, `notification_log` (so the 2-a-day cap is enforceable)
 
-Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12.
+Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12, at most 5 groups per person [proposed].
 
 ## 8. The four flows mapped to the modules
 
@@ -132,11 +134,9 @@ Care, points, chat, shop and room exist **only in the app** [decided].
 
 ## 9. Screens to design (one list, grouped by flow)
 
-**Web:** landing (headline flip), start (group name, boy, girl or neither, skin tone), build board with part cards, pick part, name and vote, share link, countdown and download, reveal (pretty then rock bottom, name, end card), status page (locked care), store redirect, link-expired.
+**Onboarding (web and app):** every screen is listed in `01-WEB-AND-ONBOARDING.md`; this file does not repeat them.
 
-**App, entry:** welcome (with the 13+ line), enter your code, group size and name, pick parts,  join by link, build board, pick part, name and vote, countdown, birth reveal.
-
-**App, daily:** home (swipe between Garys), job screen, five mini-games, congrats and before/after card, caress, rescue, chat, room, shop with try-on and voting, wardrobe, profile, group settings (members, remove, leave, delete), settings (account deletion, notifications), widget, notification set, share cards.
+**App, daily:** home (swipe between Grumanis, with a "New Grumani" button), job screen, five mini-games, congrats and before/after card, caress, rescue, the daily vote card, chat, room, shop with try-on and voting, wardrobe, profile (with the leaderboard), group settings (members, remove, leave, delete), settings (back up your account, notifications, account deletion), widget, notification set, share cards.
 
 Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 
@@ -148,8 +148,8 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 - **M3 Build and reveal:** part cards, claiming, name votes, 8h, random fill, reveal on web and app.
 - **M4 Care loop:** rota, jobs, scoring the day, Gary state, one mini-game, then the other four.
 - **M5 Economy:** wallet, pot, shop, outfits, colours, votes.
-- **M6 Notifications, chat, room, widget.**
-- **M7 Safety and store:** reports, blocks, deletion, store assets, review.
+- **M6 Notifications, chat (messages vanish after 24 hours), room, widget, the daily vote.**
+- **M7 Safety and store:** reports with the hourly AI review, blocks, deletion, store assets, review. Both stores go live together.
 
 ## 11. Quality gates (what "done" means for any piece)
 
@@ -167,25 +167,30 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 - **D3 iOS deferred links.** iOS gives no reliable install referrer, so "download joins the right group automatically" can fail. *Suggest:* the personal code is the primary join on iOS (copied to the clipboard on the web screen, pasted in the app), and decide on a link service later only if drop-off proves it matters.
 - **D4 Web guest identity.** *Suggest:* anonymous guest id stored in the browser plus the personal code; the code is the only thing that ties the web part to the installed account. Clearing the browser before installing is recoverable with the code.
 - **D6 Quiz bank.** Maths plus general questions for any age, reused across days and members. *Suggest:* 600 questions at launch, written once and stored as data (content module), tagged by difficulty only.
-- **D8 Android timing.** *Suggest:* build in the Expo codebase for both from M0 but release iOS first, then Android after M7 with its own install-referrer join.
+- **D8 Both stores together. [decided]** iPhone and Android launch on the same day from the one Expo codebase (EAS builds the iOS app in the cloud, so no Mac is needed). Android links a download to the right group automatically; iPhone uses the personal code.
+- **D9 Cost and scaling. [proposed; prices checked 12 December 2026, re-check before paying]**
+  - **Backend:** Supabase Pro, $25 a month with one project. The free plan is not enough: free projects pause after a week unused and have no backups. Pro includes 100,000 monthly active users (anonymous accounts count; $0.00325 each beyond that), 250 GB of egress, 8 GB of database, 500 realtime connections at once, 5 million realtime messages, 2 million function calls and daily backups.
+  - **Where AWS fits:** only two jobs, both outside the core. (1) S3 with CloudFront serves the web page and the ready-made layer images: CloudFront's always-free tier is 1 TB out and 10 million requests a month, and the viral web build page will use that first. (2) AWS Budgets alerts. Nothing else runs on AWS: no servers, no containers, so a solo builder has one backend to understand.
+  - **Guard rails:** billing alerts at $50, $150 and $400 a month on both Supabase and AWS. Leave Supabase's spend cap on while testing and turn it off at public launch: with it on, going over a quota restricts the service, which would hit exactly when a post goes viral; with it off you pay by usage, which is small per unit (1,000 extra monthly users cost $3.25).
+  - **Design choices that keep the bill flat:** realtime only for chat and the live build board; everything else is fetched when the app opens or arrives by push (Expo push is free); a scheduled job deletes chat after 24 hours so the database stays small; the day close runs in batches and is safe to run twice; layer images carry a one-year cache header; moderation looks only at reported messages, once an hour.
+  - **Written triggers, so decisions are not made in a panic:** database CPU above 70% for a day means the next compute size (Small is $15 a month); realtime peak above 400 connections means buying another 1,000 ($10); egress above 200 GB means first checking that images are cached, then paying $0.09 a GB. At 500,000 monthly users the user fee alone is about $1,300 a month, so the first real revenue must arrive before that.
+  - **Builds:** Expo's free plan allows about 15 iOS and 15 Android cloud builds a month (enough to start); the Starter plan is $19 a month if you run out.
+- **D10 Moderation. [decided]** A report copies the message to a private list. Once an hour a job sends the new reports to an AI model, hides clear violations for everyone and records the result. No emails, no manual queue. Apple's rules for apps with user-generated content (as I understand them: a way to report, a way to block, filtering and published contact details) are met by report, block, this review and the support email.
+- **D11 Accounts. [decided]** Apple Developer, Google Play, Supabase and AWS exist. To create: an Expo account (free), the domain and a support email (made when the domain is bought).
 
-## 13. Open questions in onboarding, sharing and creation (each with a suggested answer)
+## 13. Open questions (each with a suggested answer)
 
-These are the gaps found when checking the four flows against `GRUMANI.md` section 6. Items marked decided are final; the rest still need a yes or no. A "card" is one slot of the mascot (for example hair, eyes or shoes) that one person claims and fills in.
+Everything about onboarding is decided and lives in Doc 1. What is still open is below; a yes or a change from the owner closes each one.
 
-- **G1 More people than part cards. [decided]** Exactly **12 cards**: face, eyes, eye colour, brows, nose, mouth, hair, hair colour, top, bottoms, shoes, and one accessory or hat. Beard or make-up is chosen by the creator together with the base. Fewer people than cards means the rest are randomised at 8 hours.
-- **G2 When the 8 hours start.** *Suggest:* from the moment the creator creates the group, shown as a countdown on every screen. Solo creator: can finish immediately. Creator can finish early once everyone who opened the link has picked.
-- **G3 "Neither" base. [decided]** The first screen offers **Boy, Girl or Neither**.
-- **G4 Display names for guests. [decided]** One required field when claiming a card, "Your name", nickname only, no email. It is pre-filled when they install.
-- **G5 Changing a pick. [simplest default]** Until birth a person can change their own card; the last change wins. Nothing else.
-- **G6 Name voting. [simplest default]** Suggest or upvote; most votes wins; a tie goes to the earliest suggestion; Gary or Gina if nobody names him.
-- **G7 Group name. [decided]** The creator names the group on the first screen (the videos show "The Lads got Gary here in 30 days"). Then the mascot's own name is suggested and voted on by everyone, as in G6. Default group name if left empty: "[Creator's name]'s group".
-- **G8 Knowing when he is born. [decided]** Only the app tells people; there is **no email box**, because an email must never replace downloading the app. Right after someone contributes (picks a part and votes on the name) the web page makes them an offer: **"Do you want to know when [name] is born?"** **Yes** sends them to the store for their phone (App Store on iPhone, Google Play on Android) with their personal code ready. **Not now** leaves them on the live countdown page, where the download button stays visible. On a computer it simply shows the same page with the store buttons. In-app push at birth for everyone who installed. The creator's "Share his birth with the group" card stays in the app.
-- **G9 First day after birth. [decided]** Jobs start **on the day he is born**, whatever the time. That first day uses the normal rules (deadline 9pm, rescue until 3:59am). Being born late costs nothing, because he cannot go below day 0 and a missed day only resets the streak, which has not started yet. [the late-birth consequence is my reading, to be confirmed]
-- **G10 Joining after birth. [decided]** The same link after birth becomes "Join the group" (needs the app). The person builds nothing, joins the rota the next day, and the 12-person cap applies.
-- **G11 Two codes or one. [proposed]** A group invite code and a personal code could confuse people. *Suggest:* **one** personal code per guest (it also names their group); no separate group code.
-- **G13 Web privacy. [simplest default]** The web page collects only the nickname and nothing else, so no cookie banner is needed. A one-page privacy policy is still required for the store listing.
-- **G14 Under-13s. [simplest default]** The "13 or older" checkbox at app sign-up is the only gate. Nothing else is added.
+- **Q1 Most groups per person.** *Suggest:* 5. The home screen still swipes cleanly and the notifications stay manageable.
+- **Q2 The daily vote.** *Suggest:* one question a day per group, only for groups of 3 or more active members, anonymous votes, counts posted by Gary the next morning, 5 points for voting, first version with 400 questions (the bank can grow to 1,000 later).
+- **Q3 The creator bonus (100 points).** *Suggest:* paid once per group when its first job is completed, and only if the group has at least 3 members at that moment, so a person cannot earn it with one-person groups.
+- **Q4 The leaderboard.** *Suggest:* one list on the profile of the people you share a group with, ranked by total points. Never strangers, which also keeps it safe for 13-year-olds.
+- **Q5 Pushes for people in several groups.** *Suggest:* one combined push per slot (morning, 6pm, 9pm) listing the Grumanis that need them.
+- **Q6 Reported messages.** *Suggest:* a reported message is copied at the moment of the report and deleted after 30 days; clear violations are hidden for everyone.
+- **Q7 Neutral default name.** Gary still reads as a boy's name. You approved Gary for a Neither base; *suggest* a neutral default (for example "Sam") for Neither only.
+- **Q8 Domain.** grumani.com is taken. *Suggest:* grumani.app (short, and web security is built in). Search the name at the UK and EU trademark offices before paying for the logo.
+- **Q9 Expo account.** Free; you create it, because I cannot make accounts for you.
 
 ## 14. What is deliberately not here
 

@@ -2,7 +2,7 @@
 
 **This file is the single source of truth for Grumani.** If anything in a board, a video, the code or a chat disagrees with this file, this file wins. Change a rule here first, then update the boards and the code.
 
-Last updated: 8 December 2026 · Status: design stage (no app code yet)
+Last updated: 12 December 2026 · Status: design stage (no app code yet)
 
 ---
 
@@ -12,7 +12,8 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 |---|---|
 | The rules (this file) | `GRUMANI.md` |
 | Design canvas (all boards, live) | https://claude.ai/artifact/9TWZWKwnx66zfsxJkMn7UJ |
-| Workflow whiteboard (6 Dec, **outdated**, kept as history) | https://claude.ai/artifact/6CQk4D8Qfyri6jio6KiBVS · `archive/workflow-map-2026-12-06.md` |
+| Web and onboarding (every screen of the four flows) | `01-WEB-AND-ONBOARDING.md` |
+| Build map (modules, states, data, build order, costs) | `BLUEPRINT.md` |
 | Pictures of every board | `design/board-images/` |
 | Board files (copy of the canvas) | `design/boards/` |
 | Drawing code that makes every Gary (Python, SVG) | `design/renderer/` |
@@ -30,7 +31,8 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 - The group is told: **"This is your goal. Get him there."** He is then born at **rock bottom (day 0)**.
 - Care makes him better; neglect sends him backwards. He never dies.
 - Tone: funny and savage, never insulting. He names whoever let him down.
-- The word **Grumani** is visible on every important screen.
+- The word **Grumani** is visible on every important screen, but never as a banner: it sits inside the scene where it cannot be cropped out (a picture on the room wall, the mark inside the picture on share cards, the logo on the starter tee). The brand, logo and icon are **gender-neutral**: nothing in them says boy or girl.
+- A group has one mascot, and a person can be in several groups, so a person can look after several mascots. Each mascot is a **Grumani** (called Gary or Gina until the group names it).
 - Keep it simple: avoid extra layers (no age settings, no complicated options).
 
 ## 2. The journey (one path, 30 steps)
@@ -40,7 +42,7 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 - **Day 30:** the look the group built (the goal).
 - Everything visual (fitness level, flies, smell, skin, acne, teeth, hair, room) comes from **Gary's day** (his step on the path).
 - **"Day" always means Gary's day**, never the calendar day. After slipping back, the header shows his day (e.g. Day 4 even on the sixth calendar day). "Days to go" counts from Gary's day.
-- After day 30 he stays at the goal. He only slips back after **2 missed days in a row**.
+- After day 30 he stays at the goal. One day under 60% is only a warning ("One more and he slips"). A **second under-60% day in a row** slips him back one step (to day 29); from then the normal rules in section 3 apply until he is back at day 30. A day at 60% or more clears the warning.
 - **Everyone away:** Gary freezes and falls asleep 💤. He never dies; the group picks up where it stopped.
 
 ### Rock bottom looks (day 0)
@@ -73,6 +75,7 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 - **Floor:** never below day 0.
 - **Kept when slipping:** points, items, colours, badges. The **streak resets**.
 - For a group of 5 this is: 5 done = +1, 3–4 = stays, 0–2 = −1.
+- **At the goal (day 30):** the first bad day in a row is a warning only; the second slips him back one step (section 2). The steps above apply while he is below day 30.
 
 ### Instant vs overnight
 - Each job fixes its **surface problem immediately** for the day (e.g. wash clears flies, smell, stains and sweat; feed clears the sunken cheeks and rumbling; brain clears the droopy, crossed eyes; tidy clears the loose rubbish in the room).
@@ -94,6 +97,7 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 - 8 people get a real job each day; anyone left over (up to 4 in a group of 12) **caresses Gary** instead.
 - **Caress today means a real job tomorrow:** nobody ever goes more than **2 days** without a real job.
 - The rota is automatic and spreads job types around. Away members are skipped and their jobs go to the active ones.
+- **People in several groups** get at least **one real job a day** in total, never only caresses. The rota first fills each group on its own. Then, for anyone whose jobs today are all caresses, it makes one of those a real job, taking that job from a member of the same group who already has a real job somewhere else today. Inside each group the "no more than 2 days without a real job" rule still applies; if both rules cannot be met, one real job a day wins.
 
 ### Timing
 - **No time windows.** Every job (even "morning shower" or "lunch") can be done any time from **7am to 9pm**. The names are flavour only.
@@ -106,6 +110,12 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 - Earns **5 points** and keeps your streak. **Does not move Gary.**
 - Anyone can caress any time, but it counts once a day.
 - Skipping a caress counts toward being marked away, but Gary **never names anyone just for skipping a caress**.
+
+### The daily vote: "Who is most likely to..." (not a job)
+- Once a day each group with **3 or more active members** gets one playful question from a bank of about 1,000 (for example "Who is most likely to oversleep their own birthday?"). Everyone votes for one member of the group, any time until the day closes at 4:00am. [proposed: one question a day]
+- Votes are **anonymous**. The counts are visible the next morning, posted by Gary in the chat ("Mark 4, Jon 4, Luke 2"). Away members cannot be voted for. [proposed: counts posted next morning]
+- Voting earns **5 points** (inside the daily points cap), is **not a job** and never moves Gary. [proposed: 5 points]
+- The questions are banter, never bullying: nothing about looks, body, weight, intelligence, family, religion or money, nothing that could single one person out. The bank is written once as data, and a question does not repeat in a group until the bank has run out.
 
 ### Mini-games and scores
 - **Any score completes a job.** A bad score earns fewer points; a **perfect score earns +50% points and a sparkle on Gary for the rest of the day**.
@@ -121,62 +131,24 @@ Last updated: 8 December 2026 · Status: design stage (no app code yet)
 
 - Groups of **1 to 12**. A solo player can still play (about 3 minutes a day).
 - **13+ at launch.** A school class splits into groups of up to 12, each with its own Gary. (A teacher-run "class mode" is a later idea, not MVP.)
-- A user can be in many groups: the home screen swipes between their Garys, and each Gary has its own widget.
+- A user can be in many groups, and **several Grumanis per person is a core design choice**: it multiplies groups (football, family, cousins, church, childhood friends), chats and engagement, and it is how the app grows (each person brings friends from another circle). The home screen swipes between their Grumanis and each has its own widget. [proposed: at most 5 groups per person]
 - **Away:** 2 days with no job and no caress → marked away 💤.
   - Missed jobs are named for the first 2 days, then the person is marked away.
   - Their jobs go to active members; they return to the rotation instantly when they come back.
   - Gary names them once when they go away, then stops.
   - One re-engagement push every 3–4 days with Gary's state.
   - Away members earn no points, their streak resets and their vote doesn't count. They are never blamed on the "So close" card.
-  - After 14 days away the creator gets a one-tap **"Remove?"** prompt. Nobody is removed automatically.
+  - The creator can remove any member at any time (one confirmation tap), and anyone can leave. After 14 days away the creator is also prompted **"Remove?"**. Nobody is removed automatically.
 - If the creator leaves, the longest-active member inherits the group. Members can leave; the creator can delete the group. Gary stays with the group.
+- **Deleting an account:** the person fades out of the rota, the chat and the member list, with no memorial and no "former member" label. The parts they added and the items they bought stay, and the Grumani stays.
 
-## 6. Building Gary together (four ways in, always finished in the app)
+## 6. Building a Grumani together (onboarding)
 
-> **The full screen-by-screen text for all four flows lives in `01-WEB-AND-ONBOARDING.md` (Doc 1: Web and Onboarding). Where this section and that file differ, that file wins.** No sign-in anywhere; the creator chooses the group size; cards are shared out by that number (allowance rule in Doc 1).
+**All of it lives in `01-WEB-AND-ONBOARDING.md` (Doc 1: Web and Onboarding).** The four flows, the 12 cards, the allowance rule, the 8 hours, naming, the reveal, the web status page, linking web to app and the taglines are written only there, so they cannot disagree with anything here.
 
-**Non-negotiable: the group builds him together.** Creator-only building feels like a job to the others and ruins the marketing.
+One line stays here because it is the point of the product: **the group builds him together.** A creator-only build feels like a job to everyone else and ruins the marketing.
 
-### The four flows
-Everyone can start from anywhere (web or app). The middle is identical in all four. Completion (care, tasks, points, everything after the reveal) is **always in the app**.
-
-| # | Who | Starts | What happens |
-|---|---|---|---|
-| 1 | Creator | Web (ad, TikTok, website) | No download, no account. Names the group, picks boy, girl or neither, picks the skin tone, picks their own part, suggests a name, gets the share link, is prompted to get the app. |
-| 2 | Creator | App | Same steps inside the app, then the share link goes to the chat. |
-| 3 | Invited | Web link, no app | Opens the link, claims a part, votes on the name, sees the birth countdown and a download prompt with their personal code. |
-| 4 | Invited | App (link opens the app) | A universal link opens the app straight to the build (never the web when the app is installed). Claims a part and votes on the name there. |
-
-### The shared middle (all four flows)
-1. **Exactly 12 cards**, one per part (face, eyes, eye colour, brows, nose, mouth, hair, hair colour, top, bottoms, shoes, accessory or hat; beard or make-up is chosen by the creator with the base). Each person **claims an unclaimed card** and picks from its options. Everyone sees him change live. (The creator chooses the group size up front and the cards are shared out by it; the allowance rule is in Doc 1.)
-2. After picking a part, each person **suggests a name or upvotes one** (no timer). The winning name is set **before the reveal**, so the reveal already uses it. **Gary / Gina only if nobody names him.**
-3. Live progress: "7/12 parts · waiting for hair and shoes", with a "Nudge the chat" button.
-4. **8 hours:** any unclaimed parts are randomised, with a joke ("Nobody picked his shoes, so he got Crocs"). If everyone who opened the link has picked, the creator can finish early.
-5. **Everyone who adds a part on the web is told to download the app**, with a birth countdown and their personal code, and is notified in the app at the birth. **Only the app tells them when he is born; there is no email box on the web**, so an email can never replace downloading the app. Right after contributing, the web asks: **"Do you want to know when [name] is born?"**; **Yes** sends them to the store for their phone (App Store or Google Play); **Not now** keeps them on the live countdown with the download button visible. Each guest types a nickname (no email) when claiming a card. We do not rely only on the creator.
-
-### Birth and reveal: wherever the person is first
-- The reveal plays **on the web or in the app, wherever the person is when he is born**, and again for each person the first time they open the app after birth (late installers still get it).
-- Sequence: the good-looking Gary they built ("Your goal"), then the twist, **born at rock bottom**, with the name on screen. End card: **"Now can your group get [name] back on track?"** Their names are already on tomorrow's rota ("Sara: breakfast. Mark: shower"). Shows who is already looking after him.
-- **Web after the reveal is a status page only**: he is at rock bottom, who neglected him, the day count. All care (tasks, points, mini-games, chat, shop, caresses) is **locked behind "Download to start caring for [name]"**. Reasons: push notifications are the engine of the neglect loop and cannot reliably reach web visitors; installs are the point; building care twice would double the work for a solo builder.
-- The creator's app offers a one-tap **"Share his birth with the group"** card for the chat; reopening the original link after the birth lands on the reveal.
-
-### First day and joining later
-- **Jobs start on the day he is born**, at whatever time, with the normal deadline (9pm) and rescue window (to 3:59am).
-- After birth the same link becomes **"Join the group"** (needs the app): no part to build, joins the rota the next day, 12-person cap.
-- The **creator names the group** on the first screen; the mascot's name is suggested and voted on by everyone.
-
-### Joining the app afterwards
-- After download you join the group automatically through a deep link (Android install referrer); on an iPhone they type the **personal code** in the app. No sign-in.
-- A web joiner has no account: the code ties their web part to them once they install.
-- **Joiner who never installs:** their part stays in him; they can claim their seat later with the code.
-- **Creator who never installs:** their part and the name stay; the creator role passes to the first member who installs.
-- **Link opened with the app installed** goes straight into the app (universal link), not the web. Opening it while already in another group still joins this one.
-- **Email is optional, never mandatory**; collected later in the app if at all.
-
-### Taglines
-- Website headline: **"Can your group chat build a human?"** (flips between the good-looking Gary and rock bottom).
-- Creator's first screen: **"He is born at rock bottom, can your group get him back on track?"** (no name yet).
-- Reveal end card: **"Now can your group get [name] back on track?"**
+---
 
 ## 7. Points, shop, outfits and colours
 
@@ -186,7 +158,9 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 - Items and colours bought for a Gary **belong to that Gary** and stay if the buyer leaves.
 - **Outfit change:** once a day per member, no vote; a **2-hour lock** after each change; the last change stands and shows **"Outfit by Sara"**. Switching colour counts as an outfit change.
 - **Colours:** each colour is bought separately. Extra colours of an owned item cost about 30% of full price. Special colours (gold, holographic, glow-in-the-dark) only come from goals or events. The shop has a **try-on preview** for any colour.
-- **Still to set (with the shop screen):** points per job, shop price tiers, a daily points cap.
+- **Numbers (set 12 December 2026):** a job earns **10 points**, a perfect score **15**, a caress **5**, the daily vote **5**. Each person earns at most **60 points a day** in total across all their groups (this counts the points that go to their own wallet). The shop has three price tiers: **50, 150 and 400 points**.
+- **Creator bonus:** when a group's first job is completed, its creator gets **100 extra points once** for that group, outside the daily cap. [proposed: only counted if the group has at least 3 members at that moment, so nobody earns it with one-person groups]
+- **Leaderboard** [proposed]: one list on the profile screen of the people you share a group with, ranked by total points, with a mark for how many Grumanis each person has created. It never shows strangers.
 - Money: free for now; point packs and premium items later.
 
 ## 8. What Gary says (moods and lines)
@@ -204,6 +178,8 @@ Everyone can start from anywhere (web or app). The middle is identical in all fo
 
 - **Notifications:** one morning push with Gary's state; one personal reminder at **6pm** if your job isn't done; one **9pm "rescue Gary"** ping to everyone if jobs are left (counts as one of the **max 2 group pings a day**). Plus the birth push and the away re-engagement push (every 3–4 days).
 - **Sound:** short effects (munching, splashing, heart pops, confetti burst), following the phone's silent switch.
+- **People in several groups** get one combined push per slot (morning, 6pm, 9pm) that lists the Grumanis that need them, never one push per group. [proposed]
+- **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Gary's lines and nudges disappear with them. Nothing is kept except reported messages (section 12).
 
 ## 10. Animations
 
@@ -237,7 +213,11 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 ## 12. Store basics
 
 - **No sign-in to start.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings. After a person's first completed task they are told "Without logging in, you can lose [name]: app deletion, phone loss" and offered an optional **Back up with Apple** (also in Settings). Full text in `01-WEB-AND-ONBOARDING.md`.
-- Chat has report and block. Account deletion is in settings.
+- **Chat safety:** report and block. A reported message is copied to a private report list at the moment of the report (the chat itself vanishes after 24 hours) and **an AI reviews all reported messages once an hour**; clear violations are hidden for everyone. No emails and no manual queue. Reported copies are deleted after 30 days. [proposed: "hidden for everyone" and 30 days]
+- The creator can remove anyone, anyone can leave, and account deletion (in settings) fades the person out (section 5).
+- **Age:** 13+ only. The App Store age rating is **13+** (Apple replaced the old 12+ rating in 2025); Google Play uses its own questionnaire.
+- **Accounts:** Apple Developer, Google Play and Supabase exist. Still to create: an Expo account (free), the domain and a support email.
+- **Launch on iPhone and Android together.**
 - Share cards carry the Grumani name.
 
 ## 13. Build notes
@@ -245,15 +225,17 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 - Stack: Expo (React Native) + TypeScript, Supabase, EAS cloud builds (no Mac needed), react-native-skia, Reanimated, Expo push; a **light separate web page** for the onboarding flow (see `BLUEPRINT.md`): it shares the rules, the part list and the backend with the app, but shows Gary by stacking ready-made layer images (one per part), not by running the app's live drawing engine, so the first screen loads fast.
 - Merge beards, make-up and ears (currently in the head-only drawing code) into the one full-body drawing engine.
 - Deferred deep links so a download joins the right group automatically.
+- Costs, scaling and moderation set-up: `BLUEPRINT.md` section 12 (D9 to D11).
 
 ## 14. After the MVP (not in the first version)
 
 - Day 20 new outfits, day 30 rents a room, day 40 buys a car (points and votes), day 50 gets a job, then a holiday; paid with money, points and achievements.
 - Room and outfits alone can carry long-term play (like Finch), with a monthly content drop.
+- **Adventures** (go to work, a relationship, a pet and more) that unlock over time; planned after launch.
 
 ## 15. Still to design
 
-1. The 17 approved animations (section 10).
+1. The 19 approved animations (section 10); going to bed, birth reveal, nudge and web build still need re-rendering.
 2. Brand: logo, app icon, colours, fonts (Grumani logo on the starter tee).
-3. Every app screen as a real iPhone mockup: onboarding and web build (all four flows, section 6), builder, birth reveal (web and app), home, the 5 mini-games, chat, shop with try-on and voting, room, profile and settings, widget, notifications.
-4. Economy numbers (with the shop screen).
+3. Every app screen as a real iPhone mockup: onboarding and web build (all four flows, Doc 1), builder, birth reveal (web and app), home, the 5 mini-games, chat, shop with try-on and voting, room, profile and settings, widget, notifications.
+4. The shop screen with the numbers now set in section 7, plus the daily vote card, the leaderboard on the profile and the "New Grumani" button on Home.
