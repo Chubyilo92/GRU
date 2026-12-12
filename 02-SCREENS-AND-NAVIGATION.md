@@ -74,7 +74,7 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 | Green tick | Your part is done today |
 
   Order: Grumanis needing you first, then the rest by most recent activity. Long-press a row to reach that group's screen (section 4).
-- **"+ New Grumani · +100"** at the bottom (big, coloured, the most visible button on the sheet) opens Doc 1 Flow 2 at screen 2. At 6 Grumanis it is greyed with "You're in 6 groups, the most allowed. Leave one to start another."
+- **"New Grumani +100"** at the bottom: a solid dark button with a gold coin and "+100" (no gradients), the button that stands out most on the sheet opens Doc 1 Flow 2 at screen 2. At 6 Grumanis it is greyed with "You're in 6 groups, the most allowed. Leave one to start another."
 - **The app always opens on** the Grumani the notification was about; otherwise the last one used.
 
 ---
@@ -134,7 +134,7 @@ Reached by tapping the group line on Home, or long-pressing a row in the switche
 | Section | Contents | Who |
 |---|---|---|
 | Header | Group name (creator can edit), Sam's face, "Born 3 Dec", the day ends "4am London time" | All |
-| **Leaderboard** (first section) | Members ranked by level: crown on #1, "Lv 9 · started 4 Grumanis", your row highlighted; under it "Start your own Grumani · +100" | All |
+| **Leaderboard** (first section) | Members ranked by level (name and "Lv 9"), crown on #1, your row highlighted; under it one line: "Start a Grumani with another group chat and get 100 points" with "New Grumani +100" | All |
 | Members | Each person: name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
 | Invite | "Invite to the group" (share sheet; after birth the link is "Join the group"); shows "8 of 12" and greys out at 12 | All |
 | Member actions | Tap a member: "Remove from group" (creator only, one confirmation), "Block" (everyone) | as shown |
@@ -203,7 +203,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 
 ## 8. Me (the person, not a Grumani)
 
-1. **Profile header:** your name with your level badge ("Lv 7"), a level bar to the next level, your points, your best streak, "Grumanis started: 3".
+1. **Profile header:** your name with your level badge ("Lv 7"), a level bar to the next level, your points, your best streak.
 2. **Overall leaderboard:** people you share at least one group with, ranked by level, ranked by total points, each with a mark for Grumanis they started. If you're alone: "Start a Grumani with another group to see your friends here."
 3. **Your Grumanis:** the same list as the switcher, plus "+ New Grumani · +100". Also here: **"Enter a code"**.
 4. **Settings** (gear icon, top right) → one screen:
@@ -346,22 +346,20 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 
 ## 16. The invitation loop (the most visible thing in the app)
 
-Goal: every person starts as many Grumanis as possible, each with a different group chat (football, family, cousins, church, school friends). Each new Grumani brings new people, who start their own.
+Goal: every person starts as many Grumanis as possible, each with a different group chat. One reward, said clearly, everywhere it fits. No tracking of who started what, no progress bars, no personal callouts.
 
-**The reward:** starting a Grumani pays **+100 points** (outside the daily cap of 60, so it beats a whole day of play). It pays when the group has 3 members and does its first job.
+**The reward:** starting a Grumani pays **+100 points** (outside the daily cap of 60). It pays when the group has 3 members and does its first job.
 
-**Where people see it (always with "+100" on it):**
+**Where it shows:**
 
 | Place | What it shows |
 |---|---|
-| Switcher sheet | The biggest button on the sheet: "+ New Grumani · +100" |
-| Chat list | A row at the bottom: "Got another group chat? Start a Grumani with them · +100" |
-| Group leaderboard | Under the ranking: "Sara is #1 because she started 4. Start yours · +100" |
-| Me | Next to the level bar: "Start a Grumani · +100 (that's 2 levels for you)" |
-| Home, empty state | "Start a Grumani · +100" as the main button |
-| After your first full day in any group (once) | A card: "You're good at this. Start one with another group chat · +100" |
-| Every Grumani you started, until it pays | A line in the switcher and on Home: "+100 when 3 of you have joined and the first job is done · 2 of 3 joined" with an Invite button |
-| When it pays | The biggest celebration in the app (coins pour in, level bar fills) and a card to the group's chat |
-| Other members of that group | A chat card: "Sara just earned +100 for starting The Lads. Start one with another group chat" |
+| Switcher sheet | "New Grumani" button with a gold coin "+100" |
+| Group leaderboard | Under the ranking: "Start a Grumani with another group chat and get 100 points" + the button |
+| Chat list | Last row: "Got another group chat? New Grumani +100" |
+| Me | "New Grumani +100" under your Grumanis |
+| Home, empty state | "New Grumani +100" as the main button |
+| When it pays | The normal reward celebration, bigger (coins, level bar) |
+| The group's chat, when it pays | One general line: "Whoever starts a Grumani gets 100 points. Got another group chat?" |
 
-**Why it does not spoil the shop:** rank is by level (lifetime points), so spending never costs rank; the bonus needs 3 real members and a real job, so fake groups pay nothing.
+Style: the "+100" is a gold coin with the number, on a plain dark or white button. No gradients.
