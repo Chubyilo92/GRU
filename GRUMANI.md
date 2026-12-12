@@ -217,6 +217,7 @@ Videos in `animations/videos/` are the reference for the build. The app draws Sa
 - Male hair grows back from bald as a buzz-cut shadow with stubble (between bald and short hair); shown on every Sam board.
 - The widget doesn't animate: it shows the latest picture of Sam and his line.
 - Before/after comparisons always show both Sams standing calmly (no hops or raised arms), so the difference reads at a glance.
+- **No vibe-coded look:** never use the sparkle emoji, no purple gradients, no decorative emoji in buttons or labels. Navigation and UI use clean line icons; the brand day sets the final icon style.
 - **Arms stay close to the body** when resting, never floating or sticking out. No Finch-style head-turn idle (tried and rejected); the idle is breathing, blinking, weight shift and glances.
 - **Rewards are earned and predictable:** every reward animation shows points the person actually earned. No spins, wheels, mystery boxes or random jackpots (keeps it clear of gambling-style design for 13 to 17 year olds).
 - **Art direction references** (Bitmoji-style 3D look, outfits, poses) are in `design/references/`; they are for style only and are never shipped or copied.

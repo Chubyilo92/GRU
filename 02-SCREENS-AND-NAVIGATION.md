@@ -105,7 +105,7 @@ Collapsed, it shows only the thing that matters to **you** right now:
 | You're marked away | "Welcome back! Do one job to wake up" | Do it |
 | Everyone away | "Sam fell asleep 💤. Do any job to wake him." | Do it |
 
-Expanded, it shows the **rota**: every job of the day with who has it and its state (to do, done ✓, perfect ✨, rescued by Mark). Undone jobs show a "Nudge" button (opens the share sheet with a ready message, max as per notification caps). After 9pm every undone job shows "Rescue".
+Expanded, it shows the **rota**: every job of the day with who has it and its state (to do, done ✓, perfect, rescued by Mark). Undone jobs show a "Nudge" button (opens the share sheet with a ready message, max as per notification caps). After 9pm every undone job shows "Rescue".
 
 ### 3.2 Doing a job
 - Tap Do it → the job's **mini-game, full screen** (feed, wash, brain quiz, gym, tidy). A close button asks "Leave? You only get one go." (one attempt per job per day).
