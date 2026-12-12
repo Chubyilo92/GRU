@@ -116,7 +116,7 @@ Who: the person starting the group. Where: the Grumani app, already installed. N
 How they arrive: they open the app for the first time.
 
 **1. App start screen**
-- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Small print: "By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy." (both linked) Button: "Start building". Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in with Apple."
+- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Small print: "By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy." (both linked) Button: "Start building". Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in." (offers Apple and Google)
 - They choose: Nothing, they tap Start building. (The first link is only for people who built on the web: it opens a one-box screen, "Your code", and a "Continue" button that attaches their web parts to this phone. The second link is only for people who backed up before: it opens Apple's own sign-in box and restores their account, their groups and their points on this phone.)
 - Then: Screen 2.
 
@@ -166,7 +166,7 @@ On first arrival at this screen the phone asks for permission to send notificati
 - Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
 
 **10. After their first task: back up the account**
-- Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" and "Not now".
+- Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" on iPhone, "Back up with Google" on Android, and "Not now".
 - They choose: Back up with Apple, or Not now.
 - Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
 
@@ -275,7 +275,7 @@ On first arrival at this screen the phone asks for permission to send notificati
 - Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
 
 **8. After their first task: back up the account**
-- Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" and "Not now".
+- Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" on iPhone, "Back up with Google" on Android, and "Not now".
 - They choose: Back up with Apple, or Not now.
 - Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
 

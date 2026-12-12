@@ -80,6 +80,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - **Catch-up bonus:** +2 per full day while he's below his best day.
 - **Floor:** never below day 0.
 - **Kept when slipping:** points, items, colours, badges. The **streak resets**.
+- **Streaks:** your streak = days in a row you did your job or caress in that group; the group streak = days in a row every job got done. The Me tab shows your best.
 - For a group of 5 this is: 5 done = +1, 3–4 = stays, 0–2 = −1.
 - **At the goal (day 30):** the first bad day in a row is a warning only; the second slips him back one step (section 2). The steps above apply while he is below day 30.
 
@@ -102,6 +103,8 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 ### Who does what
 - 8 people get a real job each day; anyone left over (up to 4 in a group of 12) **caresses Sam** instead.
 - **Caress today means a real job tomorrow:** nobody ever goes more than **2 days** without a real job.
+- **The rota is fixed at 4am** for the whole day. Someone joining starts tomorrow; someone leaving mid-day leaves their undone job open for anyone to rescue at once. An away member who comes back caresses today and gets a job from tomorrow.
+- **Away is counted per group:** being away in one group says nothing about another.
 - The rota is automatic and spreads job types around. Away members are skipped and their jobs go to the active ones.
 - **People in several groups** get at least **one real job a day** in total, never only caresses. The rota first fills each group on its own. Then, for anyone whose jobs today are all caresses, it makes one of those a real job, taking that job from a member of the same group who already has a real job somewhere else today. Inside each group the "no more than 2 days without a real job" rule still applies; if both rules cannot be met, one real job a day wins.
 
@@ -166,11 +169,13 @@ One line stays here because it is the point of the product: **the group builds h
 
 - **Personal points** are yours: spend them on any Sam in any of your groups, no vote. Earned in one group, spendable in another.
 - **Group points** belong to one Sam. **Only spending them is voted on:** majority of members active in the last 7 days, vote closes after 24h, a tie means no buy.
-- Job points split about **70% to the doer, 30% to the group pot**.
+- **One open spending vote per group at a time.** When a vote starts, its price is put on hold in the pot (the pot shows "820 · 400 on hold"). While one is open, "Ask the group" on any other item reads "A group vote is running (gold puffer, 14h left)" and opens that card in the chat. A failed vote releases the hold.
+- **The doer gets the full points and the group pot gets an extra 30% on top** (a job: 10 to the doer, 3 to the pot). The daily cap counts only the doer's own points.
 - Items and colours bought for a Sam **belong to that Sam** and stay if the buyer leaves.
 - **Outfit change:** once a day per member, no vote; a **2-hour lock** after each change; the last change stands and shows **"Outfit by Sara"**. Switching colour counts as an outfit change.
+- **Buying never dresses him.** "Wear now" (in the shop or wardrobe) is what changes the outfit and uses your one change for the day.
 - **Colours:** each colour is bought separately. Extra colours of an owned item cost about 30% of full price. Special colours (gold, holographic, glow-in-the-dark) only come from goals or events. The shop has a **try-on preview** for any colour.
-- **Numbers (set 12 December 2026):** a job earns **10 points**, a perfect score **15**, a caress **5**, the daily vote **5**. Each person earns at most **60 points a day** in total across all their groups (this counts the points that go to their own wallet). The shop has three price tiers: **50, 150 and 400 points**.
+- **Numbers (set 12 December 2026):** a job earns **10 points**, a perfect score **15**, a caress **5**, the daily vote **5**. Each person earns at most **60 points a day** (4am to 4am in their own phone's time zone) in total across all their groups (this counts the points that go to their own wallet). The shop has three price tiers: **50, 150 and 400 points**.
 - **Creator bonus:** when a group's first job is completed, its creator gets **100 extra points once** for that group, outside the daily cap, but only if the group has **at least 3 members** at that moment (so nobody farms it with tiny groups). [decided] The other members then see a card: "[Creator] just earned 100 points for starting [group]. Start your own Grumani with another group and earn yours." with a "New Grumani" button.
 - **Leaderboard** [decided]: one list on the profile screen of the people you share a group with, ranked by total points, with a mark for how many Grumanis each person has created. It never shows strangers.
 - Money: free for now; point packs and premium items later.
@@ -184,6 +189,7 @@ One line stays here because it is the point of the product: **the group builds h
 - **Naming:** the line names everyone who missed, with a different joke each, **up to 3 names**, then "4 of you ghosted me today". Away members are never named. Before 9pm lines nudge rather than blame.
 - **Tone:** aimed at the skip, never at anyone's looks, body, intelligence or family. Body wording is **"fitness level"**, never real-world weight; the visuals stay as designed.
 - Lines rotate from a big pool (about 20 per mood, written at build time); the same line never shows twice in a row in a group.
+- **Pronouns follow the base:** Boy uses he, Girl uses she, Neither uses they. Sam's own lines are written in the first person ("You forgot me again") so most need no pronoun; any text about Sam (pushes, cards, the reveal) is written as a template with he/she/they filled in from the base.
 - Lines show in the home-screen bubble, the widget (short version), notifications, and **Sam also posts his lines and nudges into the group chat**.
 
 ## 9. Notifications and sound
@@ -227,7 +233,7 @@ Videos in `animations/videos/` are the reference for the build. The app draws Sa
 
 ## 12. Store basics
 
-- **No sign-in to start.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings. After a person's first completed task they are told "Without logging in, you can lose [name]: app deletion, phone loss" and offered an optional **Back up with Apple** (also in Settings). Full text in `01-WEB-AND-ONBOARDING.md`.
+- **No sign-in to start.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings. After a person's first completed task they are told "Without logging in, you can lose [name]: app deletion, phone loss" and offered an optional **Back up with Apple** on iPhone or **Back up with Google** on Android (also in Settings; the restore link on the start screen offers both, so moving between iPhone and Android works). Full text in `01-WEB-AND-ONBOARDING.md`.
 - **Chat safety (as WhatsApp does it, plus the minimum the stores require):** nothing is filtered before it is sent and nobody reads the chat. Only **reported** messages are looked at:
   1. Anyone can long-press a message and tap Report. It disappears **for the reporter at once**, and a copy goes to a private report list (the chat itself vanishes after 24 hours).
   2. **Once an hour an AI checks new reports.** Not a violation: nothing happens. A violation: the message is hidden for everyone and the sender sees "A message you sent broke the rules and was removed."
