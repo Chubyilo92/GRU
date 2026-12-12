@@ -38,6 +38,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - Care makes him better; neglect sends him backwards. He never dies.
 - Tone: funny and savage, never insulting. He names whoever let him down.
 - The word **Grumani** is visible on every important screen, but never as a banner: it sits inside the scene where it cannot be cropped out (a picture on the room wall, the mark inside the picture on share cards, the logo on the starter tee). The brand, logo and icon are **gender-neutral**: nothing in them says boy or girl.
+- **Logo and app icon (chosen 12 Dec):** the word **grumani.** in Archivo Black on black (#111111): "gr" and the full stop in lime (#B8E62E), "umani" in white. The same mark is the app icon (black square, name in the middle). Files: `design/brand/grumani-icon.svg`, picture `design/brand/grumani-logo-chosen.png`.
 - **Built equally for girls and boys.** Every screen, job, outfit list, mini-game, line Sam says, video and ad works for a girl group as well as a boy group. The default name is **Sam** for every base, and the docs use Sam. Marketing shows girl groups and boy groups equally.
 - A group has one mascot, and a person can be in several groups, so a person can look after several mascots. Each mascot is a **Grumani** (called Sam until the group names it).
 - Keep it simple: avoid extra layers (no age settings, no complicated options).
