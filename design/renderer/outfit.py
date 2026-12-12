@@ -49,8 +49,8 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     defs += lin(d + "hairb", (0, hc[2]), (1, hc[3]))
     defs += rad(d + "iris", (0, ec[0]), (.55, ec[1]), (1, ec[2]), cx="40%", cy="35%", r="65%")
     defs += lin(d + "bg", (0, "#D9DCE2"), (.62, "#AEB2BB"), (.62, "#C3C6CD"), (1, "#9EA2AA"))
-    S = (50 if g == "m" else (44 if f else 47)) + gl * (10 if g == "m" else (3 if f else 6)) + bad * 66
-    aw = 15 + gl * (7 if g == "m" else (2 if f else 4)) + bad * 24
+    S = (50 if g == "m" else (44 if f else 47)) + gl * (22 if g == "m" else (6 if f else 12)) + bad * 66
+    aw = 15 + gl * (14 if g == "m" else (5 if f else 9)) + bad * 24
     Hh = (46 if g == "m" else (50 if f else 47)) + bad * 40
     W = (60 if g == "m" else (57 if f else 58)) + bad * 34
     o = R(0, -40, 300, 700, 0, fill=B(d + "bg")) if bg else ""
@@ -95,7 +95,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     for sg in (-1, 1):
         o_ = 150 + sg * (S + 1 + aw)
         i_ = 150 + sg * (S + 1)
-        bu = gl * (6 if g == "m" else 1.5) + bad * 9   # biceps / forearm swell (or flab)
+        bu = gl * (12 if g == "m" else 4) + bad * 9   # biceps / forearm swell (or flab)
         o += P(f"M{o_} 296 Q{o_+sg*(3+bu)} 330 {o_+sg*bu*.3} 352 Q{o_+sg*(1+bu*.6)} 372 {o_-sg*(1+bu*.4)} 398 L{i_+sg*5} 398 Q{i_+sg*(1-bu*.4)} 350 {i_} 300 Z", fill=B(d + "skinL"))
         if gl > .2:
             o += E(150 + sg * (S + 1 + aw * .55), 330, aw * .22, 18, fill=hl, opacity=f"{gl*.35:.2f}", filter=B(d + "b4"))
@@ -103,7 +103,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
         o += E(hx, 408, 9 + gl * 1.5, 14, fill=sk[1])
         o += P(f"M{hx-sg*5} 414 L{hx-sg*5} 421 M{hx} 416 L{hx} 423", fill="none", stroke=sk[2], stroke_width=2, stroke_linecap="round")
     # ---------- neck under the top ----------
-    nw = (20 if g == "m" else (16 if f else 18)) + gl * (4 if g == "m" else 1) + bad * 34
+    nw = (20 if g == "m" else (16 if f else 18)) + gl * (9 if g == "m" else 2) + bad * 34
     # human neck: wider, flares into the trapezius, shadow under the jaw
     o += P(f"M{150-nw} 206 L{150-nw} 246 Q{150-nw-3} 260 {150-nw-26} 270 L{150+nw+26} 270 Q{150+nw+3} 260 {150+nw} 246 L{150+nw} 206 Z", fill=B(d + "skinL"))
     o += E(150, 230, nw + 2, 11, fill=sk[3], opacity=".45", filter=B(d + "b4"))
@@ -141,8 +141,10 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
         o += P(f"M{150-bw} {by} Q150 {by-12} {150+bw} {by}", fill="none", stroke="#000", stroke_width=5, opacity=".12", filter=B(d + "b2"))
     if gl:
         o += E(150 - S * .45, 300, S * .3, 22, fill="#FFFFFF", opacity=f"{gl*.22:.2f}", filter=B(d + "b8"))   # crisp, fresh fabric
-        if gl > .3 and g != "f" and top in ("White tee", "Graphic tee", "Tank top"):
-            o += E(150, 336, S * .6, 26, fill="#000000", opacity=f"{gl*.08:.2f}", filter=B(d + "b8"))   # soft chest shadow
+        if gl > .2 and g != "f":   # muscle shows through the top: pecs and a V-taper
+            for sg in (-1, 1):
+                o += P(f"M{150+sg*4} {318+gl*4:.0f} Q{150+sg*S*.42:.0f} {334+gl*10:.0f} {150+sg*S*.8:.0f} {316:.0f}", fill="none", stroke="#000", stroke_width=3, opacity=f"{gl*.16:.2f}", filter=B(d + "b2"))
+                o += P(f"M{150+sg*S*.86:.0f} 344 Q{150+sg*S*.7:.0f} 380 {150+sg*S*.62:.0f} 420", fill="none", stroke="#000", stroke_width=5, opacity=f"{gl*.14:.2f}", filter=B(d + "b4"))
     # ---------- head ----------
     chinY, cw = 230 + bad * 14, (20 if g == "m" else 15) + bad * 46
     o += E(150, 236, 20, 10, fill=sk[3], opacity=".3", filter=B(d + "b4"))

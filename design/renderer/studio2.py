@@ -89,7 +89,8 @@ def posed_arm(sg, P0, H, w, skc, sk_out, sleeve=None, m=0.0, hand=9.0):
 HANDS = {}   # last posed hand positions, for props
 
 REST = {}
-def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
+def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None, hcol=None, bg=True, face=None):
+    parts = face   # the group's chosen face parts (face is reused below for the head shape)
     """fx: per-effect overrides for the recovery days: flies (int), stink (bool), acne (0..1), teeth_missing (bool), yellow (0..1)"""
     pose = pose or {}
     fx = fx or {}
@@ -111,6 +112,10 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         sk0 = ["#E9B48C", "#D69A70", "#B97A52", "#9C6240"]
         hr0 = ["#7A5136", "#5B3A25", "#3A2416", "#A77A55"]
         jean = ["#A9ADB4", "#878C94", "#666B73"]
+    if hcol is not None:   # the group's chosen hair colour (decided 12 Dec: tufts and stubble in their colour)
+        from hairkit import HAIR_COLS as _HC
+        _c = _HC[hcol][1]
+        hr0 = [_c[1], _c[2], _c[3], _c[0]]
     if tone is not None:
         from base import TONES
         sk0 = list(TONES[tone][1])
@@ -127,6 +132,8 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     grey = ["#D8D8D8", "#BDBDBD", "#9A9A9A", "#F2F2F2"]
     greasy = ["#4A3F2A", "#382F1E", "#221C11", "#8E8660"]
     hr = [mix(mix(hr0[i], greasy[i], min(1, bY * 2)), grey[i], max(0, (bY - .45) * 1.8)) for i in range(4)]
+    if hcol is not None:   # their colour stays readable, just greasy
+        hr = [mix(hr0[i], greasy[i], min(.45, bY * .6)) for i in range(4)]
     if u:
         hr[3] = mix(hr0[3], "#FFFFFF", u * .35)
     defs = blur(d + "b2", 2) + blur(d + "b4", 4) + blur(d + "b8", 8) + blur(d + "b14", 14)
@@ -134,14 +141,22 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     defs += lin(d + "skinL", (0, sk[1]), (1, sk[2]), x2="1", y2="0")
     defs += lin(d + "hair", (0, hr[3]), (.35, hr[0]), (1, hr[2]))
     defs += lin(d + "hairb", (0, hr[1]), (1, hr[2]))
-    defs += lin(d + "white", (0, "#FFFFFF"), (1, "#CFCFCF"))
-    defs += rad(d + "iris", (0, "#9A6A3E"), (.55, "#5A3517"), (1, "#24130A"), cx="40%", cy="35%", r="65%")
+    if hcol is None:
+        defs += lin(d + "white", (0, "#FFFFFF"), (1, "#CFCFCF"))
+    else:   # tufts in their colour, a little dull and dusty
+        defs += lin(d + "white", (0, mix(hr0[3], "#E8E8E8", .25)), (1, mix(hr0[1], "#9A9A9A", .25)))
+    if face and parts.get("ecol") is not None:   # the group's chosen eye colour
+        from hairkit import EYE_COLS as _EC
+        _e = _EC[parts["ecol"]][1]
+        defs += rad(d + "iris", (0, _e[0]), (.55, _e[1]), (1, _e[2]), cx="40%", cy="35%", r="65%")
+    else:
+        defs += rad(d + "iris", (0, "#9A6A3E"), (.55, "#5A3517"), (1, "#24130A"), cx="40%", cy="35%", r="65%")
     defs += lin(d + "jean", (0, jean[0]), (.5, jean[1]), (1, jean[2]), x2="1", y2="0")
     defs += lin(d + "vest", (0, mix("#FFFFFF", "#C9C6B4", bY * 1.4)), (1, mix("#D9DCE2", "#A8A48E", bY * 1.4)), x2="1", y2="1")
     defs += lin(d + "tee", (0, "#2A2B30"), (1, "#121215"), x2="1", y2="1")
     defs += lin(d + "shoe", (0, mix("#FFFFFF", "#D8D2B8", bY)), (1, mix("#D5D8DD", "#B0A98C", bY)))
     defs += lin(d + "bg", (0, "#D9DCE2"), (.62, "#AEB2BB"), (.62, "#C3C6CD"), (1, "#9EA2AA"))
-    o = R(0, 0, 300, 640, 0, fill=B(d + "bg"))
+    o = R(0, 0, 300, 640, 0, fill=B(d + "bg")) if bg else ""
     if u > .55:
         o += E(150, 330, 120, 260, fill="#FFF6D8", opacity=f"{(u - .55) * 1.1:.2f}", filter=B(d + "b14"))
     if bY > .55 and fx.get("stink", True) and not fx.get("washed", False):
@@ -196,7 +211,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     # ---------- long back hair (female, before day 30 baldness) ----------
     bald = bY >= .85
     hairlen = 1 + u * .12
-    if f and not bald:
+    if f and not bald and parts is None:
         yb = 300 * hairlen + 130 * hairlen
         back = (f"M78 150 Q70 70 150 58 Q230 70 222 150 L{226+bS*8} 300 Q{230+bS*8} 380 214 {yb:.0f} L196 {yb-14:.0f} L186 {yb+6:.0f} L176 300 "
                 f"L124 300 L114 {yb+6:.0f} L104 {yb-14:.0f} L86 {yb:.0f} Q{70-bS*8} 380 {74-bS*8} 300 Z")
@@ -327,12 +342,12 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     h = ""
     gw = max(0.0, min(1.0, (bY - .3) / .7))   # male: side hair grows out and up as hygiene neglect builds
     wet = fx.get("wet", 0.0)                   # under the shower side hair darkens and hangs flat
-    if gw > 0 and not f:
+    if gw > 0 and (not f or parts is not None):
         from hairkit import wild_sides
-        side_col = B(d + "white") if bald else mix(hr[1], "#EDEDED", gw * .7)
+        side_col = B(d + "white") if bald else (mix(hr[1], "#EDEDED", gw * .7) if hcol is None else mix(hr0[0], "#BDBDBD", .2))
         if wet > 0: side_col = mix("#EDEDED" if bald else side_col, "#8C96A3", wet * .8)
         h += wild_sides(W, d, side_col, 104 - gw * 4 + wet * 20, (.45 + gw * 1.75) * (1 - .6 * wet))
-    if bald and f:
+    if bald and f and parts is None:
         k = 1 - .75 * wet
         for sg in (-1, 1):
             X0 = 150 + sg * (W - 6)
@@ -399,6 +414,18 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
         else:
             eye = f"M{cx+18} {cy} C{cx+10} {cy-11} {cx-10} {cy-12} {cx-18} {cy-2} C{cx-10} {cy+7} {cx+10} {cy+7} {cx+18} {cy} Z"
             top_line = f"M{cx+18} {cy} C{cx+10} {cy-11} {cx-10} {cy-12} {cx-18} {cy-2}"
+        if parts:   # the group's chosen eye shape (decided 12 Dec), neglect lids and bags drawn over it
+            from facekit import eye as _keye
+            h += _keye(cx, cy, sg, parts.get("ey", 0), f, d, sk)
+            h += P(eye, fill="#E6D9A0", opacity=f"{max(bY, bB) * .35:.2f}")
+            if lid > .05:
+                yl = cy - 14 + lid * 14
+                h += P(f"M{cx-20} {cy+1} C{cx-10} {yl-2} {cx+10} {yl-2} {cx+20} {cy-1} L{cx+20} {cy-17} L{cx-20} {cy-17} Z", fill=sk[1])
+                h += P(f"M{cx-19} {cy} Q{cx} {yl-4} {cx+19} {cy-1}", fill="none", stroke="#1F130B", stroke_width=3, stroke_linecap="round")
+            bags = max(bY, bH, bB) * .8
+            if bags > .05:
+                h += P(f"M{cx-14} {cy+13} Q{cx} {cy+20+bags*4} {cx+14} {cy+13}", fill="none", stroke="#1E1218" if dark_tone else "#6E5A7A", stroke_width=2 + bags * 2, opacity=f"{.3+bags*.5:.2f}")
+            continue
         if f and b < .3:
             h += E(cx, cy - 9, 20, 9, fill="#B07A62", opacity=".35", filter=B(d + "b4"))
         h += P(eye, fill=mix("#FBFAF7", "#E6D9A0", max(bY, bB) * .9))
@@ -424,14 +451,24 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
     # brows
     bc = hr[2] if not bald else "#CFCFCF"
     tilt = bB * 8
-    h += P(f"M{104} {130+tilt*.3} Q122 {118+tilt} 142 {126+tilt*.6} L142 {130+tilt*.6} Q122 {124+tilt} 104 {134+tilt*.3} Z", fill=bc)
-    h += P(f"M158 {126-tilt*.6} Q178 {118-tilt} 196 {130-tilt*.3} L196 {134-tilt*.3} Q178 {124-tilt} 158 {130-tilt*.6} Z", fill=bc)
+    if parts:   # chosen brows in their hair colour, tilted with worry
+        from facekit import brow as _kbrow
+        bcol = hr0[2] if hcol is not None else bc
+        h += G(_kbrow(-1, parts.get("br", 0), bcol, d), f"rotate({tilt*.8:.1f} 142 126)") + G(_kbrow(1, parts.get("br", 0), bcol, d), f"rotate({-tilt*.8:.1f} 158 126)")
+    else:
+        h += P(f"M{104} {130+tilt*.3} Q122 {118+tilt} 142 {126+tilt*.6} L142 {130+tilt*.6} Q122 {124+tilt} 104 {134+tilt*.3} Z", fill=bc)
+        h += P(f"M158 {126-tilt*.6} Q178 {118-tilt} 196 {130-tilt*.3} L196 {134-tilt*.3} Q178 {124-tilt} 158 {130-tilt*.6} Z", fill=bc)
     _hb = h
     # nose
-    h += P("M156 150 Q160 176 158 186", fill="none", stroke=sk[3], stroke_width=2, opacity=".35", filter=B(d + "b2"))
-    h += E(150, 186, 9 + bS * 3, 6 + bS * 2, fill=mix(sk[1], "#D06A5A", max(0, bY - .5)))
-    h += E(150, 183, 4, 3, fill="#FFFFFF", opacity=".35", filter=B(d + "b2"))
-    h += E(144, 189, 2.6, 1.7, fill=sk[3], opacity=".7") + E(156, 189, 2.6, 1.7, fill=sk[3], opacity=".7")
+    if parts:   # chosen nose, a little red from neglect
+        from facekit import nose as _knose
+        h += _knose(parts.get("no", 0), sk, d, "#FFFFFF")
+        h += E(150, 186, 8, 5, fill="#D06A5A", opacity=f"{max(0, bY - .5) * .8:.2f}", filter=B(d + "b2"))
+    else:
+        h += P("M156 150 Q160 176 158 186", fill="none", stroke=sk[3], stroke_width=2, opacity=".35", filter=B(d + "b2"))
+        h += E(150, 186, 9 + bS * 3, 6 + bS * 2, fill=mix(sk[1], "#D06A5A", max(0, bY - .5)))
+        h += E(150, 183, 4, 3, fill="#FFFFFF", opacity=".35", filter=B(d + "b2"))
+        h += E(144, 189, 2.6, 1.7, fill=sk[3], opacity=".7") + E(156, 189, 2.6, 1.7, fill=sk[3], opacity=".7")
     _hn = h
     _h_m = h
     # mouth
@@ -486,11 +523,11 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None):
             h += C(x, y, r + 1.5, fill="#D9606A", opacity=".45") + C(x, y, r, fill="#C8434E") + C(x - .6, y - .6, r * .45, fill="#FFF3C8")
     _h_hr = h
     # ---------- hair ----------
-    stub = fx.get("stubble", True) and not f and .55 < bY < .85   # regrowth as stubble instead of a thin grey cap
+    stub = fx.get("stubble", True) and (not f or parts is not None) and .55 < bY < .85   # regrowth as stubble instead of a thin grey cap
     if stub:
         k = (.85 - bY) / .3
         h += E(128, 86, 22, 10, fill="#FFFFFF", opacity=f"{.45 * (1 - k):.2f}", filter=B(d + "b4"))
-        scol = mix("#8E8E8E", hr[2], min(1, k * 1.2))
+        scol = mix("#8E8E8E", hr[2] if hcol is None else hr0[1], min(1, k * 1.2))
         h += P("M94 138 Q92 76 150 70 Q208 76 206 138 Q200 110 184 106 Q150 98 116 106 Q100 110 94 138 Z", fill=scol, opacity=f"{.12 + .35 * k:.2f}")   # shadow of the buzz cut
         for i_ in range(int(140 + k * 420)):
             ax = (rnd(i_ + 700) - .5) * 2; ay = rnd(i_ + 900)

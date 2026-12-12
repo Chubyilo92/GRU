@@ -244,6 +244,8 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
     - **Day 7:** the group's design appears for the first time. Sam switches to the B look, gets the chosen hairstyle and puts on the chosen outfit, still a bit chubby. The shop opens the same day.
     - **Days 8 to 30:** he keeps improving until he looks exactly as designed.
   - Fixed 12 Dec: no gaps between the belly and the top; the double chin is one fold joined to the jaw; on B days the belly is never wider than the legs.
+  - **Approved 12 Dec (test with 3 male and 3 female Sams):** the group's eye shape, eye colour, brows and nose are on the old head from day 0 (the rock-bottom mouth stays until it heals); girls get the same wild tufts and stubble as boys in their colour; day 7 keeps more weight and he slims over days 8 and 9; from day 10 the glow-up adds visible muscle (male: broader shoulders, thicker arms and neck, chest showing through the top; female: toned arms), plus clear skin, smile and glow.
+  - Pictures of the full path: `design/character/sam-path-male-day0-to-30.png` and `design/character/sam-path-female-day0-to-30.png` (sheet made by `design/renderer/pathtest.py`).
   - Picture of the path: `design/character/sam-path-day0-to-10.png`. Code: `design/renderer/studio2.py` (days 0 to 6) and `design/renderer/outfit.py` (day 7 on).
 
 - Look: Bitmoji 3D-style human (stylish, studio-lit; baggy jeans, puffer vests, long hair). Realistic body proportions and a human neck. Adult faces with a cool, confident smile.
