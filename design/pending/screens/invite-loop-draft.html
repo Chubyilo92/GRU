@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#E9E9EF;padding:40px;display:grid;grid-template-columns:repeat(3,430px);gap:44px 50px;width:1490px}
+.cap{font-weight:700;font-size:20px;color:#14141A;margin:0 0 4px 6px}.sub{font-size:14px;color:#6b6b78;margin:0 0 14px 6px;height:36px}
+.ph{width:430px;height:900px;border-radius:64px;background:#0b0b0d;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.sc{width:100%;height:100%;border-radius:52px;overflow:hidden;position:relative;background:#F7F6FA;color:#14141A}
+.isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:20}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-weight:600;font-size:16px;position:relative;z-index:10}
+.sb i{font-style:normal;letter-spacing:1px;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 0;position:relative;z-index:5}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-radius:24px;padding:4px 12px 4px 4px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.av{width:34px;height:34px;border-radius:50%;background:#EDE9FF center/cover no-repeat;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#FF4D5E}
+.coin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border-radius:20px;padding:7px 12px;font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.c{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE27A,#F5B400);box-shadow:inset 0 -2px 0 #D99A00}
+.gl{padding:8px 22px;font-size:13px;color:#4b4b57;font-weight:500;position:relative;z-index:5}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid #ececf2;display:flex;justify-content:space-around;padding-top:10px;z-index:30}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#9a9aa6;position:relative}
+.tab b{width:26px;height:26px;border-radius:8px;background:#D9D9E1;display:block}
+.tab.on{color:#6A4BFF}.tab.on b{background:#6A4BFF}
+.badge{position:absolute;top:-4px;right:-10px;background:#FF4D5E;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px}
+.room{position:absolute;top:0;left:0;right:0;height:640px;background:url(room_messy.png) center 62%/cover}
+.wallmark{position:absolute;left:66.5%;top:226px;z-index:4;background:#2a2a30;color:#fff;font-size:7px;font-weight:700;padding:1px 4px;border-radius:2px;letter-spacing:.3px}
+.sam{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;height:420px}
+.bub{position:absolute;top:150px;left:22px;max-width:205px;background:#fff;border-radius:18px 18px 18px 4px;padding:10px 13px;font-size:14px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:6}
+.pen{position:absolute;right:18px;top:150px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:18px;z-index:6;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.today{position:absolute;left:12px;right:12px;bottom:96px;background:#fff;border-radius:26px;padding:10px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:8}
+.grab{width:38px;height:5px;border-radius:3px;background:#D8D8E0;margin:0 auto 10px}
+.btn{background:#6A4BFF;color:#fff;font-weight:700;border-radius:16px;padding:14px;text-align:center;font-size:16px}
+.muted{color:#7a7a86;font-size:13px}
+.sheetbg{position:absolute;inset:0;background:rgba(10,10,20,.35);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:12px 18px 34px;z-index:41}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #f0f0f4}
+.row .av{width:50px;height:50px}
+.rt{flex:1}.rt b{font-size:16px;display:block}.rt span{font-size:13px;color:#7a7a86}
+.ub{background:#6A4BFF;color:#fff;border-radius:11px;font-size:12px;font-weight:700;padding:2px 8px}
+h1{font-size:30px;font-weight:800;padding:6px 20px 8px;letter-spacing:-.5px}
+.msg{max-width:72%;padding:9px 13px;border-radius:18px;font-size:15px;margin:5px 14px;line-height:1.3}
+.me{background:#6A4BFF;color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.who{font-size:11px;color:#8a8a96;margin:8px 0 -2px 26px;font-weight:600}
+.card{margin:10px 14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.opt{border:1.5px solid #E6E3F5;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:600;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}
+.bar{position:absolute;left:0;top:0;bottom:0;background:#EFEAFF;z-index:0}.opt span{position:relative;z-index:1}
+.inp{position:absolute;bottom:84px;left:0;right:0;padding:10px 14px;background:#F7F6FA;display:flex;gap:10px;align-items:center;z-index:9}
+.inp div{flex:1;background:#fff;border-radius:20px;padding:11px 16px;color:#a0a0ab;font-size:15px;border:1px solid #ececf2}
+.seg{display:flex;background:#ECEBF2;border-radius:12px;padding:3px;margin:4px 18px 10px}.seg div{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#7a7a86;border-radius:10px}.seg .on{background:#fff;color:#14141A;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+.lb{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;margin:4px 14px;background:#fff}
+.lb.mine{background:#F1EEFF;outline:1.5px solid #6A4BFF}
+.rk{width:24px;font-weight:800;font-size:16px;text-align:center}
+.lv{background:#14141A;color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;margin-left:6px}
+.big{background:linear-gradient(135deg,#6A4BFF,#9B5CFF);color:#fff;border-radius:20px;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(106,75,255,.35)}
+.plus{background:#FFD84D;color:#5A3F00;border-radius:14px;padding:6px 10px;font-weight:900;font-size:16px;display:flex;align-items:center;gap:5px}
+</style></head><body>
+<div><p class="cap">10 · Group leaderboard</p><p class="sub">Tap the group name. Ranked by level, which never drops when you spend.</p>
+<div class="ph"><div class="sc"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
+<div style="display:flex;align-items:center;gap:10px;padding:4px 16px 6px"><span style="font-size:24px;color:#6A4BFF">‹</span><div class="av" style="background-image:url(sam_d6_face.png)"></div><div><b style="font-size:18px">The Lads</b><div class="muted" style="font-size:12px">Sam · Day 6 · 5 members</div></div></div>
+<p style="font-weight:800;font-size:22px;padding:10px 20px 6px">Leaderboard</p>
+<div class="lb "><div class="rk">👑</div><div class="av" style="background-image:url(sam_goal_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Sara</b><span class="lv">Lv 9</span><div class="muted" style="font-size:12px">started 4 Grumanis</div></div></div><div class="lb mine"><div class="rk">2</div><div class="av" style="background-image:url(sam_d6_face.png);width:42px;height:42px"></div><div style="flex:1"><b>You</b><span class="lv">Lv 7</span><div class="muted" style="font-size:12px">started 2 Grumanis</div></div></div><div class="lb "><div class="rk">3</div><div class="av" style="background-image:url(sam_d0_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Mark</b><span class="lv">Lv 6</span><div class="muted" style="font-size:12px">started 1 Grumani</div></div></div><div class="lb "><div class="rk">4</div><div class="av" style="background-image:url(sam_goal_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Jon</b><span class="lv">Lv 4</span><div class="muted" style="font-size:12px">started 0 Grumanis</div></div></div><div class="lb "><div class="rk">5</div><div class="av" style="background-image:url(sam_d0_face.png);width:42px;height:42px"></div><div style="flex:1"><b>Luke</b><span class="lv">Lv 3</span><div class="muted" style="font-size:12px">started 0 Grumanis</div></div></div>
+<div style="margin:14px 14px 0" class="big"><span>Sara is #1 because she<br>started 4. Start yours</span><span class="plus"><span class="c"></span>+100</span></div>
+<p class="muted" style="padding:16px 20px 4px;font-weight:700">MEMBERS AND SETTINGS ›</p>
+</div></div></div>
+
+<div><p class="cap">11 · Switcher</p><p class="sub">The biggest button on the sheet. Grumanis you started show how close the +100 is.</p>
+<div class="ph"><div class="sc">
+ <div class="room"></div><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div><img class="sam" src="sam_d6_t.png"><div class="sheetbg"></div>
+ <div class="sheet"><div class="grab"></div><b style="font-size:20px;display:block;margin:4px 4px 6px">Your Grumanis</b>
+  <div class="row"><div class="av" style="background-image:url(sam_d6_face.png)"></div><div class="rt"><b>Sam</b><span>The Lads · Day 6 · <span style="color:#FF4D5E;font-weight:600">Your shower is waiting</span></span></div><span class="ub">7</span></div>
+  <div class="row"><div class="av" style="background-image:url(sam_goal_face.png)"></div><div class="rt"><b>Luca</b><span>Family · Day 30 · ✓ done today</span></div></div>
+  <div class="row" style="border:none;align-items:flex-start"><div class="av" style="background:#EDE9FF;display:flex;align-items:center;justify-content:center;font-size:22px">🧩</div><div class="rt"><b>Started by you · Cousins</b><span>Being built · 5h left</span>
+   <div style="margin-top:8px;background:#FFF6D6;border-radius:12px;padding:8px 10px;font-size:12px;color:#6B4E00;font-weight:600">+100 when 3 of you have joined and the first job is done<div style="height:6px;background:#F3E3A6;border-radius:3px;margin:6px 0 4px"><div style="width:66%;height:6px;background:#F5B400;border-radius:3px"></div></div>2 of 3 joined · <span style="color:#6A4BFF">Invite</span></div></div></div>
+  <div class="big" style="margin-top:12px"><span>+ New Grumani</span><span class="plus"><span class="c"></span>+100</span></div>
+  <p class="muted" style="text-align:center;margin-top:8px;font-size:12px">More than a whole day of play. Got another group chat?</p>
+ </div></div></div></div>
+
+<div><p class="cap">12 · When it pays</p><p class="sub">The biggest celebration in the app. The rest of that group gets a card nudging them to start their own.</p>
+<div class="ph"><div class="sc" style="background:radial-gradient(circle at 50% 35%,#7C5CFF,#2A1670)"><div class="isl"></div><div class="sb" style="color:#fff"><span>9:41</span><i>●●● ◉ ▮</i></div>
+ <div style="position:absolute;inset:0;background-image:radial-gradient(circle,#FFD84D 3px,transparent 4px),radial-gradient(circle,#fff 2px,transparent 3px);background-size:70px 90px,45px 60px;opacity:.6"></div>
+ <div style="position:relative;text-align:center;color:#fff;padding-top:90px">
+  <div style="font-size:15px;font-weight:700;opacity:.85">COUSINS DID THEIR FIRST JOB</div>
+  <div style="font-size:84px;font-weight:900;color:#FFD84D;text-shadow:0 6px 30px rgba(0,0,0,.35);margin:6px 0">+100</div>
+  <div style="display:inline-flex;gap:8px"><span class="c" style="width:40px;height:40px"></span><span class="c" style="width:40px;height:40px"></span><span class="c" style="width:40px;height:40px"></span><span class="c" style="width:40px;height:40px"></span><span class="c" style="width:40px;height:40px"></span></div>
+  <div style="font-size:22px;font-weight:800;margin-top:24px">You started a Grumani!</div>
+  <div style="margin:24px 34px 0;background:rgba(255,255,255,.15);border-radius:18px;padding:14px;text-align:left"><div style="display:flex;justify-content:space-between;font-weight:800"><span>Lv 7 → Lv 8</span><span style="color:#FFD84D">Level up!</span></div><div style="height:10px;background:rgba(255,255,255,.2);border-radius:5px;margin-top:10px"><div style="width:100%;height:10px;background:#FFD84D;border-radius:5px"></div></div></div>
+  <div style="margin:22px 34px 0" class="btn">Start another · +100</div>
+  <div style="margin:10px 34px 0;font-weight:700;opacity:.8">Later</div>
+ </div></div></div></div>
+</body></html>
