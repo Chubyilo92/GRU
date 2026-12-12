@@ -34,7 +34,7 @@ Words used: **[name]** the mascot's name (Sam until the group names them). **[gr
 - **Linking web to app.** Every web guest has a short personal code, shown on the offer screen and the live board with a Copy button. Android phones link automatically after install; on an iPhone they type the code in the app (the small link "Built on the web already? Enter your code" on the app's start screen).
 - **No tracking on the web page.** It collects only the nickname and the code. A one-page privacy policy is needed for the store listing.
 - **Pronouns.** The screen text below is written with "he". After the creator chooses the base, all text uses he/his (Boy), she/her (Girl) or they/their (Neither).
-- **People who already have the app (several Grumanis).** A returning person starts another Grumani from Home with "New Grumani", which opens Flow 2 at screen 2 (Your group): no start screen, no 13+ line and no notification question. An invite link opened by someone already in the app opens Flow 4 at screen 1 and also skips the notification question. A link opened while already in another group still joins this one. [decided: at most 6 groups per person]
+- **People who already have the app (several Grumanis).** A returning person starts another Grumani from Home with "New Grumani", which opens Flow 2 at screen 2 (Your group): no start screen, no 13+ line and no notification question. An invite link opened by someone already in the app opens Flow 4 at screen 1 and also skips the notification question. A link opened while already in another group still joins this one. [decided: at most 10 groups per person]
 - **Link opened by someone already in that group.** Before birth it opens the live board. After birth it opens the reveal if they have not seen it, otherwise Home.
 - **A web guest who never installs.** Their part stays in him; they can claim their seat later with their code.
 - **A creator who never installs.** Their parts and the name stay, and the creator role passes to the first member who installs.
@@ -284,12 +284,12 @@ On first arrival at this screen the phone asks for permission to send notificati
 1. **App's first screen** (Flow 2 screen 1, replaces its single button): two equal buttons, **"Start a new Grumani"** and **"I was invited"** (opens the code box). Small links underneath: "Already backed up? Sign in." (Apple and Google).
 2. **"Already have the app? Open in Grumani"** on the web offer screen, live board and status page: opens the app with the person's code inside, so nothing is typed. Android also links automatically after install.
 3. **"Enter a code"** also lives in the Me tab and at the bottom of the Grumani switcher, for people who already use the app and built something on the web (for example on a laptop). Entering it merges that web seat into their account.
-4. **Signing in to a backup after starting fresh:** the fresh account is merged into the backed-up one; groups are combined up to the 6-group cap (the newest are dropped past 6, with a message saying which).
+4. **Signing in to a backup after starting fresh:** the fresh account is merged into the backed-up one; groups are combined up to the 10-group cap (the newest are dropped past 10, with a message saying which).
 5. **Web guest who lost their browser session** (in-app browsers forget): reopening the link shows "Is this you? Continue as Sara" for any seat that has not installed the app yet; choosing it takes that seat back.
 6. **Same nickname twice in a group:** "There's already a Sara here. Add a letter?" (Sara B).
 7. **Full for building:** someone opening the link after {N} people joined sees "This group is full for building. You can join once [name] is born." with the store buttons.
 8. **Creator role and the +100:** if the creator never installs, the role passes to the first member who installs; if the original creator installs later they join as a normal member. The +100 goes to whoever is creator when the first job is done.
-9. **Already in 6 groups:** their web part still counts; entering the code in the app says "You're in 6 groups. Leave one to join [group]."
+9. **Already in 10 groups:** their web part still counts; entering the code in the app says "You're in 10 groups. Leave one to join [group]."
 10. **Opened on a computer:** under the store buttons, "Open this link on your phone to join."
 11. **Names are checked** by the blocked-word list (nickname, group name, suggested Grumani names); a blocked one asks for another.
 

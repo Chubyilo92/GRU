@@ -21,7 +21,7 @@ Words used: **Grumani** = one mascot and its group (called Sam until named; "Sam
 - *Home as Sam's room* (Sam standing in his room, full screen, with one card at the bottom for today) keeps the character big, makes the room part of the daily loop instead of a forgotten tab, and scales: a room today, more rooms and a house later, "places" for adventures after that. **Chosen.**
 
 ### Debate on chat
-Each Grumani is a different group chat, so someone in 6 groups has 6 chats.
+Each Grumani is a different group chat, so someone in 10 groups has 10 chats.
 - *Chat tied to the current Grumani* keeps the model pure, but reading 6 chats means switching Grumani 6 times. That fights the habit everyone already has from WhatsApp.
 - *An inbox of all chats* matches that habit. **Chosen:** the Chat tab opens on a list of your Grumanis' chats; opening one also makes that Grumani the current one, so Home, Journey and Shop follow. With only one Grumani the list is skipped and the chat opens directly. This is the one deliberate exception to "every tab is about the current Grumani".
 
@@ -62,7 +62,7 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 
 - **Where:** top-left of Home, Journey and Shop, and at the top of an open chat. Shows Sam's face, his name and a small dot.
 - **Tap** opens the Grumani sheet. On Home only, **swiping left or right** on Sam also moves to the next Grumani (the order of the sheet).
-- **The Grumani sheet** lists up to 6 rows, then one button:
+- **The Grumani sheet** lists up to 10 rows (it scrolls past 5), then one button:
 
 | Row shows | Meaning |
 |---|---|
@@ -74,7 +74,7 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 | Green tick | Your part is done today |
 
   Order: Grumanis needing you first, then the rest by most recent activity. Long-press a row to reach that group's screen (section 4).
-- **"New Grumani +100"** at the bottom: a solid dark button with a gold coin and "+100" (no gradients), the button that stands out most on the sheet opens Doc 1 Flow 2 at screen 2. At 6 Grumanis it is greyed with "You're in 6 groups, the most allowed. Leave one to start another."
+- **"New Grumani +100"** at the bottom: a solid dark button with a gold coin and "+100" (no gradients), the button that stands out most on the sheet opens Doc 1 Flow 2 at screen 2. At 10 Grumanis it is greyed with "You're in 10 groups, the most allowed. Leave one to start another."
 - **The app always opens on** the Grumani the notification was about; otherwise the last one used.
 
 ---
@@ -296,7 +296,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 | Case | What the person sees |
 |---|---|
 | No Grumanis at all (left or removed from every group) | Home shows an empty room with "Start a Grumani" and "Have a link? Open it to join." |
-| Already in 6 groups and opens an invite link | "You're in 6 groups, the most allowed. Leave one to join [group]." |
+| Already in 10 groups and opens an invite link | "You're in 10 groups, the most allowed. Leave one to join [group]." |
 | Opens a link to a group they're already in | Live board before birth; otherwise Home of that Grumani |
 | Reads a chat for a Grumani that isn't the current one | Opening it from the chat list makes it the current one |
 | Two people rescue the same job at once | First to finish wins; the second sees "Mark just did it" and earns nothing for it |

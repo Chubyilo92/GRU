@@ -146,7 +146,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 
 - Groups of **1 to 12**. A solo player can still play (about 3 minutes a day).
 - **13+ at launch.** A school class splits into groups of up to 12, each with its own Sam. (A teacher-run "class mode" is a later idea, not MVP.)
-- A user can be in many groups, and **several Grumanis per person is a core design choice**: it multiplies groups (football, family, cousins, church, childhood friends), chats and engagement, and it is how the app grows (each person brings friends from another circle). The home screen swipes between their Grumanis and each has its own widget. [decided: at most 6 groups per person]
+- A user can be in many groups, and **several Grumanis per person is a core design choice**: it multiplies groups (football, family, cousins, church, childhood friends), chats and engagement, and it is how the app grows (each person brings friends from another circle). The home screen swipes between their Grumanis and each has its own widget. [decided: at most 10 groups per person]
 - **Away:** 2 days with no job and no caress → marked away 💤.
   - Missed jobs are named for the first 2 days, then the person is marked away.
   - Their jobs go to active members; they return to the rotation instantly when they come back.

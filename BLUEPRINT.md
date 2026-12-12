@@ -119,7 +119,7 @@ design/          boards, renderer, animation reference (already exists)
 - `vote_questions` (the bank), `vote_rounds` (the current question per group, every 2 days) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
 - `push_tokens`, `notification_log` (so the 2-a-day cap is enforceable)
 
-Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12, at most 6 groups per person.
+Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12, at most 10 groups per person.
 
 ## 8. The four flows mapped to the modules
 
@@ -181,7 +181,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 
 ## 13. Open questions
 
-All questions raised so far were answered on 12 December 2026 and are written into `GRUMANI.md` and Doc 1: at most 6 groups per person; the group vote every 2 days for groups of 4 or more; the creator bonus only with 3 or more members; the leaderboard of people you share a group with; one combined push per slot; the report rules; Sam as the default name; grumani.app; both stores on the same day.
+All questions raised so far were answered on 12 December 2026 and are written into `GRUMANI.md` and Doc 1: at most 10 groups per person; the group vote every 2 days for groups of 4 or more; the creator bonus only with 3 or more members; the leaderboard of people you share a group with; one combined push per slot; the report rules; Sam as the default name; grumani.app; both stores on the same day.
 
 
 ## 14. What is deliberately not here
