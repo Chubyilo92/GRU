@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#E9E9EF;padding:40px;display:grid;grid-template-columns:repeat(3,430px);gap:44px 50px;width:1490px}
+.cap{font-weight:700;font-size:20px;color:#14141A;margin:0 0 4px 6px}.sub{font-size:14px;color:#6b6b78;margin:0 0 14px 6px;height:36px}
+.ph{width:430px;height:900px;border-radius:64px;background:#0b0b0d;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.sc{width:100%;height:100%;border-radius:52px;overflow:hidden;position:relative;background:#F7F6FA;color:#14141A}
+.isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:20}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-weight:600;font-size:16px;position:relative;z-index:10}
+.sb i{font-style:normal;letter-spacing:1px;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 0;position:relative;z-index:5}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-radius:24px;padding:4px 12px 4px 4px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.av{width:34px;height:34px;border-radius:50%;background:#EDE9FF center/cover no-repeat;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#FF4D5E}
+.coin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border-radius:20px;padding:7px 12px;font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.c{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE27A,#F5B400);box-shadow:inset 0 -2px 0 #D99A00}
+.gl{padding:8px 22px;font-size:13px;color:#4b4b57;font-weight:500;position:relative;z-index:5}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid #ececf2;display:flex;justify-content:space-around;padding-top:10px;z-index:30}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#9a9aa6;position:relative}
+.tab b{width:26px;height:26px;border-radius:8px;background:#D9D9E1;display:block}
+.tab.on{color:#6A4BFF}.tab.on b{background:#6A4BFF}
+.badge{position:absolute;top:-4px;right:-10px;background:#FF4D5E;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px}
+.room{position:absolute;top:0;left:0;right:0;height:640px;background:url(room_messy.png) center 62%/cover}
+.wallmark{position:absolute;left:66.5%;top:226px;z-index:4;background:#2a2a30;color:#fff;font-size:7px;font-weight:700;padding:1px 4px;border-radius:2px;letter-spacing:.3px}
+.sam{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;height:420px}
+.bub{position:absolute;top:150px;left:22px;max-width:205px;background:#fff;border-radius:18px 18px 18px 4px;padding:10px 13px;font-size:14px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:6}
+.pen{position:absolute;right:18px;top:150px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:18px;z-index:6;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.today{position:absolute;left:12px;right:12px;bottom:96px;background:#fff;border-radius:26px;padding:10px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:8}
+.grab{width:38px;height:5px;border-radius:3px;background:#D8D8E0;margin:0 auto 10px}
+.btn{background:#6A4BFF;color:#fff;font-weight:700;border-radius:16px;padding:14px;text-align:center;font-size:16px}
+.muted{color:#7a7a86;font-size:13px}
+.sheetbg{position:absolute;inset:0;background:rgba(10,10,20,.35);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:12px 18px 34px;z-index:41}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #f0f0f4}
+.row .av{width:50px;height:50px}
+.rt{flex:1}.rt b{font-size:16px;display:block}.rt span{font-size:13px;color:#7a7a86}
+.ub{background:#6A4BFF;color:#fff;border-radius:11px;font-size:12px;font-weight:700;padding:2px 8px}
+h1{font-size:30px;font-weight:800;padding:6px 20px 8px;letter-spacing:-.5px}
+.msg{max-width:72%;padding:9px 13px;border-radius:18px;font-size:15px;margin:5px 14px;line-height:1.3}
+.me{background:#6A4BFF;color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.who{font-size:11px;color:#8a8a96;margin:8px 0 -2px 26px;font-weight:600}
+.card{margin:10px 14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.opt{border:1.5px solid #E6E3F5;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:600;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}
+.bar{position:absolute;left:0;top:0;bottom:0;background:#EFEAFF;z-index:0}.opt span{position:relative;z-index:1}
+.inp{position:absolute;bottom:84px;left:0;right:0;padding:10px 14px;background:#F7F6FA;display:flex;gap:10px;align-items:center;z-index:9}
+.inp div{flex:1;background:#fff;border-radius:20px;padding:11px 16px;color:#a0a0ab;font-size:15px;border:1px solid #ececf2}
+.seg{display:flex;background:#ECEBF2;border-radius:12px;padding:3px;margin:4px 18px 10px}.seg div{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#7a7a86;border-radius:10px}.seg .on{background:#fff;color:#14141A;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+.tiles{display:flex;gap:8px;margin:10px 0 4px}
+.tl{flex:1;border-radius:14px;background:#F2F1F6;padding:8px 2px 6px;text-align:center;position:relative;font-size:20px}
+.tl small{display:block;font-size:10px;font-weight:700;color:#4b4b57;margin-top:2px}
+.tl.done{background:#E3F7EA}.tl.miss{background:#FFE9EB}.tl.mine{outline:1.5px solid #14141A}
+.tl b.k{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#22B35E;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.rr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0f4;font-size:14px}
+.rr .ic{width:34px;height:34px;border-radius:10px;background:#F2F1F6;display:flex;align-items:center;justify-content:center;font-size:17px}
+.st{font-size:12px;font-weight:700;padding:5px 10px;border-radius:10px}
+.ok{background:#E3F7EA;color:#1F8A4C}.todo{background:#F2F1F6;color:#4b4b57}.nudge{background:#14141A;color:#fff}.res{background:#FF4D5E;color:#fff}
+.spot{position:absolute;width:46px;height:46px;border-radius:50%;border:3px dashed #fff;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.spot.cl{border:3px solid #22B35E;background:rgba(34,179,94,.15)}
+</style></head><body style="grid-template-columns:repeat(2,430px);width:1000px"><div><p class="cap">1 · Today, expanded</p><p class="sub">Swipe the card up: everyone's job today, what's done, and a Nudge for whoever hasn't.</p>
+<div class="ph"><div class="sc"><div class="room" style="height:420px"></div><div class="isl"></div><div class="sb"><span>2:15</span><i>●●● ◉ ▮</i></div><div class="top"><div class="pill"><div class="av" style="background-image:url(sam_d6_face.png)"></div>Sam ▾</div><div style="display:flex;gap:8px"><div class="coin" style="padding:7px 10px">🏆</div><div class="coin"><div class="c"></div>340</div></div></div>
+<div class="bub" style="top:120px">Two down. Who's next? 👀</div>
+<div class="today" style="top:250px;bottom:96px"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">Today</b><span class="muted">2 of 5 done · until 9pm</span></div>
+<div class="tiles"><div class="tl done mine">🍔<small>You</small><b class=k>✓</b></div><div class="tl  mine">🚿<small>You</small></div><div class="tl  ">🧠<small>Mark</small></div><div class="tl done ">💪<small>Jon</small><b class=k>✓</b></div><div class="tl  ">🧹<small>Sara</small></div></div>
+<div style="margin-top:8px">
+<div class="rr"><div class="ic">🍔</div><div style="flex:1"><b>Meal</b> <span class="muted">· You</span></div><span class="st ok">✓ Done</span></div><div class="rr"><div class="ic">🚿</div><div style="flex:1"><b>Shower</b> <span class="muted">· You</span></div><span class="st nudge">Do it</span></div><div class="rr"><div class="ic">🧠</div><div style="flex:1"><b>Brain</b> <span class="muted">· Mark</span></div><span class="st todo">Nudge</span></div><div class="rr"><div class="ic">💪</div><div style="flex:1"><b>Gym</b> <span class="muted">· Jon</span></div><span class="st ok">✨ Perfect</span></div><div class="rr"><div class="ic">🧹</div><div style="flex:1"><b>Tidy</b> <span class="muted">· Sara</span></div><span class="st todo">Nudge</span></div>
+<div class="rr" style="border:none"><div class="ic">💗</div><div style="flex:1"><b>Caress</b> <span class="muted">· Luke (no job today)</span></div><span class="st ok">✓</span></div></div>
+</div><div class="tabs"><div class="tab on"><b></b>Home</div><div class="tab"><b></b>Chat</div><div class="tab"><b></b>Journey</div><div class="tab"><b></b>Shop</div><div class="tab"><b></b>Me</div></div></div></div></div><div><p class="cap">2 · The job (wash)</p><p class="sub">Full screen mini-game. Scrub every dirty spot before time runs out. One go per day.</p>
+<div class="ph"><div class="sc" style="background:linear-gradient(#DCEBF7,#F4F8FC)"><div class="isl"></div><div class="sb"><span>2:16</span><i>●●● ◉ ▮</i></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 20px"><span style="font-size:22px">✕</span><b style="font-size:18px">Shower 🚿</b><span class="muted" style="font-weight:700">2 / 6</span></div>
+<div style="margin:6px 20px 0;height:10px;border-radius:5px;background:#D6DEE8"><div style="width:58%;height:10px;border-radius:5px;background:#14141A"></div></div>
+<div class="muted" style="text-align:center;margin-top:6px;font-size:13px;font-weight:600">0:07 left · scrub every spot</div>
+<img src="sam_dirty_t.png" style="position:absolute;left:50%;transform:translateX(-50%);top:150px;height:560px"><div class="spot cl" style="left:150px;top:250px"></div><div class="spot cl" style="left:235px;top:300px"></div><div class="spot " style="left:180px;top:390px"></div><div class="spot " style="left:255px;top:430px"></div><div class="spot " style="left:120px;top:470px"></div><div class="spot " style="left:200px;top:520px"></div>
+<div style="position:absolute;left:250px;top:330px;font-size:44px;transform:rotate(-20deg)">🧽</div>
+<div style="position:absolute;left:0;right:0;bottom:46px;text-align:center" class="muted">Perfect = every spot · +15 and a sparkle</div>
+</div></div></div><div><p class="cap">3 · Job done</p><p class="sub">Score card and celebration. Flies and smell are gone straight away; Sam says thanks.</p>
+<div class="ph"><div class="sc"><div class="room" style="height:640px"></div><div class="isl"></div><div class="sb"><span>2:17</span><i>●●● ◉ ▮</i></div><div class="top"><div class="pill"><div class="av" style="background-image:url(sam_d6_face.png)"></div>Sam ▾</div><div style="display:flex;gap:8px"><div class="coin" style="padding:7px 10px">🏆</div><div class="coin"><div class="c"></div>355</div></div></div>
+<img class="sam" src="sam_clean_t.png">
+<div class="bub" style="top:120px">You washed me. The flies have left the chat. 🫧</div>
+<div style="position:absolute;left:30px;right:30px;top:330px;background:#fff;border-radius:26px;padding:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:9">
+<div style="font-size:40px">✨</div><b style="font-size:24px;display:block">Perfect shower!</b><div class="muted">6 of 6 spots</div>
+<div style="font-size:42px;font-weight:900;margin:8px 0;display:flex;justify-content:center;align-items:center;gap:10px"><span class="c" style="width:34px;height:34px"></span>+15</div>
+<div class="muted" style="font-size:12px">+3 to the group pot · 3 of 5 done today</div>
+<div class="btn" style="margin-top:14px;background:#14141A">Nice</div></div>
+<div class="today" style="padding-top:14px"><div class="tiles"><div class="tl done mine">🍔<small>You</small><b class=k>✓</b></div><div class="tl done mine">🚿<small>You</small><b class=k>✓</b></div><div class="tl  ">🧠<small>Mark</small></div><div class="tl done ">💪<small>Jon</small><b class=k>✓</b></div><div class="tl  ">🧹<small>Sara</small></div></div><div class="muted" style="text-align:center">Mark and Sara still to go</div></div><div class="tabs"><div class="tab on"><b></b>Home</div><div class="tab"><b></b>Chat</div><div class="tab"><b></b>Journey</div><div class="tab"><b></b>Shop</div><div class="tab"><b></b>Me</div></div></div></div></div><div><p class="cap">4 · After 9pm: someone missed it</p><p class="sub">Sam names who missed. Anyone can rescue until 4am. The 9pm push sends everyone here.</p>
+<div class="ph"><div class="sc"><div class="room" style="height:640px;background-image:url(room_messy.png);filter:brightness(.72) saturate(.85)"></div><div class="isl"></div><div class="sb" style="color:#fff"><span>9:42</span><i>●●● ◉ ▮</i></div><div class="top"><div class="pill"><div class="av" style="background-image:url(sam_d6_face.png)"></div>Sam ▾</div><div style="display:flex;gap:8px"><div class="coin" style="padding:7px 10px">🏆</div><div class="coin"><div class="c"></div>355</div></div></div>
+<img class="sam" src="sam_angry_t.png">
+<div class="bub" style="top:120px;max-width:230px">Mark, my brain is still soup. Sara, I'm sleeping in rubbish. Thanks guys. 😤</div>
+<div class="today"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px;color:#E23A4E">Rescue Sam</b><span class="muted">2 jobs left · until 4am</span></div>
+<div class="tiles"><div class="tl done mine">🍔<small>You</small><b class=k>✓</b></div><div class="tl done mine">🚿<small>You</small><b class=k>✓</b></div><div class="tl miss ">🧠<small>Mark</small></div><div class="tl done ">💪<small>Jon</small><b class=k>✓</b></div><div class="tl miss ">🧹<small>Sara</small></div></div>
+<div class="rr"><div class="ic">🧠</div><div style="flex:1"><b>Brain</b> <span class="muted">· Mark missed it</span></div><span class="st res">Rescue</span></div><div class="rr"><div class="ic">🧹</div><div style="flex:1"><b>Tidy</b> <span class="muted">· Sara missed it</span></div><span class="st res">Rescue</span></div>
+<div class="muted" style="font-size:12px;margin-top:8px">If they're not done by 4am the day counts as 3 of 5: Sam stays where he is.</div></div><div class="tabs"><div class="tab on"><b></b>Home</div><div class="tab"><b></b>Chat</div><div class="tab"><b></b>Journey</div><div class="tab"><b></b>Shop</div><div class="tab"><b></b>Me</div></div></div></div></div></body></html>
