@@ -32,7 +32,8 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - Care makes him better; neglect sends him backwards. He never dies.
 - Tone: funny and savage, never insulting. He names whoever let him down.
 - The word **Grumani** is visible on every important screen, but never as a banner: it sits inside the scene where it cannot be cropped out (a picture on the room wall, the mark inside the picture on share cards, the logo on the starter tee). The brand, logo and icon are **gender-neutral**: nothing in them says boy or girl.
-- A group has one mascot, and a person can be in several groups, so a person can look after several mascots. Each mascot is a **Grumani** (called Gary or Gina until the group names it).
+- **Built equally for girls and boys.** Every screen, job, outfit list, mini-game, line Gary/Gina says, video and ad works for a girl group as well as a boy group. Examples in the docs alternate Gary and Gina. Marketing shows girl groups and boy groups equally. The default name for a Neither base is **Sam**.
+- A group has one mascot, and a person can be in several groups, so a person can look after several mascots. Each mascot is a **Grumani** (called Gary, Gina or Sam until the group names it).
 - Keep it simple: avoid extra layers (no age settings, no complicated options).
 
 ## 2. The journey (one path, 30 steps)
@@ -111,11 +112,17 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - Anyone can caress any time, but it counts once a day.
 - Skipping a caress counts toward being marked away, but Gary **never names anyone just for skipping a caress**.
 
-### The daily vote: "Who is most likely to..." (not a job)
-- Once a day each group with **3 or more active members** gets one playful question from a bank of about 1,000 (for example "Who is most likely to oversleep their own birthday?"). Everyone votes for one member of the group, any time until the day closes at 4:00am. [proposed: one question a day]
-- Votes are **anonymous**. The counts are visible the next morning, posted by Gary in the chat ("Mark 4, Jon 4, Luke 2"). Away members cannot be voted for. [proposed: counts posted next morning]
-- Voting earns **5 points** (inside the daily points cap), is **not a job** and never moves Gary. [proposed: 5 points]
-- The questions are banter, never bullying: nothing about looks, body, weight, intelligence, family, religion or money, nothing that could single one person out. The bank is written once as data, and a question does not repeat in a group until the bank has run out.
+### The group vote: "Who is most likely to..." (not a job)
+- **Every 2 days**, each group with **4 or more active members** gets one playful question from the bank (about 200 to 300 at launch, written once as data; a question does not repeat in a group until the bank has run out). [decided 12 Dec]
+- The question arrives as a **card inside the group chat**. Results are hidden until you vote. Tap a name: a celebration animation plays (points fly into your wallet) and the **live tally** appears at once ("Mark 4, Jon 4, Luke 2").
+- Votes are **anonymous**: only the counts are ever shown. Away members cannot be voted for.
+- The vote closes after 48 hours, when the next question arrives. The final result stays on the card; it is **not** posted separately and gets **no push of its own** ("Final votes are in" rides in the next morning push if that group has one).
+- Voting earns **5 points** (inside the daily cap). It never moves the Grumani.
+- The vote card is the one thing in the chat that does not vanish after 24 hours; it stays until the vote closes.
+- Questions are banter, never bullying: nothing about looks, body, weight, intelligence, family, religion, money or anything that singles one person out.
+
+### Every reward feels good
+- **Anything that earns points plays a celebration**: coins or hearts fly into the wallet, the counter rolls up, a short sound and a small vibration (references: Finch, Coin Master). Small rewards get a short burst (under 1.5 s), big ones (creator bonus, perfect score, goal reached) a bigger one. Any tap skips it.
 
 ### Mini-games and scores
 - **Any score completes a job.** A bad score earns fewer points; a **perfect score earns +50% points and a sparkle on Gary for the rest of the day**.
@@ -131,7 +138,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 
 - Groups of **1 to 12**. A solo player can still play (about 3 minutes a day).
 - **13+ at launch.** A school class splits into groups of up to 12, each with its own Gary. (A teacher-run "class mode" is a later idea, not MVP.)
-- A user can be in many groups, and **several Grumanis per person is a core design choice**: it multiplies groups (football, family, cousins, church, childhood friends), chats and engagement, and it is how the app grows (each person brings friends from another circle). The home screen swipes between their Grumanis and each has its own widget. [proposed: at most 5 groups per person]
+- A user can be in many groups, and **several Grumanis per person is a core design choice**: it multiplies groups (football, family, cousins, church, childhood friends), chats and engagement, and it is how the app grows (each person brings friends from another circle). The home screen swipes between their Grumanis and each has its own widget. [decided: at most 6 groups per person]
 - **Away:** 2 days with no job and no caress → marked away 💤.
   - Missed jobs are named for the first 2 days, then the person is marked away.
   - Their jobs go to active members; they return to the rotation instantly when they come back.
@@ -159,8 +166,8 @@ One line stays here because it is the point of the product: **the group builds h
 - **Outfit change:** once a day per member, no vote; a **2-hour lock** after each change; the last change stands and shows **"Outfit by Sara"**. Switching colour counts as an outfit change.
 - **Colours:** each colour is bought separately. Extra colours of an owned item cost about 30% of full price. Special colours (gold, holographic, glow-in-the-dark) only come from goals or events. The shop has a **try-on preview** for any colour.
 - **Numbers (set 12 December 2026):** a job earns **10 points**, a perfect score **15**, a caress **5**, the daily vote **5**. Each person earns at most **60 points a day** in total across all their groups (this counts the points that go to their own wallet). The shop has three price tiers: **50, 150 and 400 points**.
-- **Creator bonus:** when a group's first job is completed, its creator gets **100 extra points once** for that group, outside the daily cap. [proposed: only counted if the group has at least 3 members at that moment, so nobody earns it with one-person groups]
-- **Leaderboard** [proposed]: one list on the profile screen of the people you share a group with, ranked by total points, with a mark for how many Grumanis each person has created. It never shows strangers.
+- **Creator bonus:** when a group's first job is completed, its creator gets **100 extra points once** for that group, outside the daily cap, but only if the group has **at least 3 members** at that moment (so nobody farms it with tiny groups). [decided] The other members then see a card: "[Creator] just earned 100 points for starting [group]. Start your own Grumani with another group and earn yours." with a "New Grumani" button.
+- **Leaderboard** [decided]: one list on the profile screen of the people you share a group with, ranked by total points, with a mark for how many Grumanis each person has created. It never shows strangers.
 - Money: free for now; point packs and premium items later.
 
 ## 8. What Gary says (moods and lines)
@@ -178,7 +185,7 @@ One line stays here because it is the point of the product: **the group builds h
 
 - **Notifications:** one morning push with Gary's state; one personal reminder at **6pm** if your job isn't done; one **9pm "rescue Gary"** ping to everyone if jobs are left (counts as one of the **max 2 group pings a day**). Plus the birth push and the away re-engagement push (every 3–4 days).
 - **Sound:** short effects (munching, splashing, heart pops, confetti burst), following the phone's silent switch.
-- **People in several groups** get one combined push per slot (morning, 6pm, 9pm) that lists the Grumanis that need them, never one push per group. [proposed]
+- **People in several groups** get one combined push per slot (morning, 6pm, 9pm) that lists the Grumanis that need them, never one push per group. [decided]
 - **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Gary's lines and nudges disappear with them. Nothing is kept except reported messages (section 12).
 
 ## 10. Animations
@@ -213,7 +220,12 @@ Videos in `animations/videos/` are the reference for the build. The app draws Ga
 ## 12. Store basics
 
 - **No sign-in to start.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings. After a person's first completed task they are told "Without logging in, you can lose [name]: app deletion, phone loss" and offered an optional **Back up with Apple** (also in Settings). Full text in `01-WEB-AND-ONBOARDING.md`.
-- **Chat safety:** report and block. A reported message is copied to a private report list at the moment of the report (the chat itself vanishes after 24 hours) and **an AI reviews all reported messages once an hour**; clear violations are hidden for everyone. No emails and no manual queue. Reported copies are deleted after 30 days. [proposed: "hidden for everyone" and 30 days]
+- **Chat safety (as WhatsApp does it, plus the minimum the stores require):** nothing is filtered before it is sent and nobody reads the chat. Only **reported** messages are looked at:
+  1. Anyone can long-press a message and tap Report. It disappears **for the reporter at once**, and a copy goes to a private report list (the chat itself vanishes after 24 hours).
+  2. **Once an hour an AI checks new reports.** Not a violation: nothing happens. A violation: the message is hidden for everyone and the sender sees "A message you sent broke the rules and was removed."
+  3. **Three violations in 30 days:** that person cannot send chat messages for 7 days (they can still care for the Grumani).
+  4. **Serious cases** (threats, sexual content, anything involving a child, self-harm): the account is blocked from chat at once and flagged to the owner by email, the only case that ever emails.
+  5. Report copies are deleted after 30 days. Anyone can block a person, which hides their messages for them.
 - The creator can remove anyone, anyone can leave, and account deletion (in settings) fades the person out (section 5).
 - **Age:** 13+ only. The App Store age rating is **13+** (Apple replaced the old 12+ rating in 2025); Google Play uses its own questionnaire.
 - **Accounts:** Apple Developer, Google Play and Supabase exist. Still to create: an Expo account (free), the domain and a support email.

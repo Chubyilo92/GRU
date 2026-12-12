@@ -23,7 +23,7 @@ Words used: **[name]** the mascot's name (Gary or Gina until the group names him
 - **Last come, last served.** The first person to tap a card gets it. If a late joiner finds every card taken, they skip to naming him.
 - **Changing a pick.** Until he is born a person can tap their card again and change it. The last change wins. Nothing else.
 - **Nickname.** Every guest types a nickname (no email). The creator types theirs on the group screen. It appears on the job rota.
-- **Names.** Anyone can suggest one name and cast one vote. Most votes wins when he is born. A tie goes to the earliest suggestion. If nobody names him: Gary (Gina if the base is Girl).
+- **Names.** Anyone can suggest one name and cast one vote. Most votes wins when he is born. A tie goes to the earliest suggestion. If nobody names him: Gary (Gina if the base is Girl, Sam if Neither).
 - **Group name.** Chosen by the creator, optional. Empty means "[creator's name]'s group".
 - **The 8 hours.** The countdown starts when the creator finishes the group screen and presses Next. The build ends when all 12 cards are picked, or the creator presses Finish early (only offered once everyone who opened the link has picked), or 8 hours pass. At 8 hours any card nobody took is randomised with a joke line ("Nobody picked his shoes, so he got Crocs.").
 - **Birth.** At the end of the build he is born at rock bottom (day 0). Jobs start the same day, whatever the time, with the normal rules: deadline 9pm, rescue until 3:59am, the day closes at 4:00am in the creator's time zone.
@@ -34,7 +34,7 @@ Words used: **[name]** the mascot's name (Gary or Gina until the group names him
 - **Linking web to app.** Every web guest has a short personal code, shown on the offer screen and the live board with a Copy button. Android phones link automatically after install; on an iPhone they type the code in the app (the small link "Built on the web already? Enter your code" on the app's start screen).
 - **No tracking on the web page.** It collects only the nickname and the code. A one-page privacy policy is needed for the store listing.
 - **Pronouns.** The screen text below is written with "he". After the creator chooses the base, all text uses he/his (Boy), she/her (Girl) or they/their (Neither).
-- **People who already have the app (several Grumanis).** A returning person starts another Grumani from Home with "New Grumani", which opens Flow 2 at screen 2 (Your group): no start screen, no 13+ line and no notification question. An invite link opened by someone already in the app opens Flow 4 at screen 1 and also skips the notification question. A link opened while already in another group still joins this one. [proposed: at most 5 groups per person]
+- **People who already have the app (several Grumanis).** A returning person starts another Grumani from Home with "New Grumani", which opens Flow 2 at screen 2 (Your group): no start screen, no 13+ line and no notification question. An invite link opened by someone already in the app opens Flow 4 at screen 1 and also skips the notification question. A link opened while already in another group still joins this one. [decided: at most 6 groups per person]
 - **Link opened by someone already in that group.** Before birth it opens the live board. After birth it opens the reveal if they have not seen it, otherwise Home.
 - **A web guest who never installs.** Their part stays in him; they can claim their seat later with their code.
 - **A creator who never installs.** Their parts and the name stay, and the creator role passes to the first member who installs.
@@ -77,7 +77,7 @@ How they arrive: a link or the Grumani website.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **6. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
@@ -142,7 +142,7 @@ How they arrive: they open the app for the first time.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **6. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
@@ -200,7 +200,7 @@ How they arrive: the invite link from the group chat.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **5. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
@@ -256,7 +256,7 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **5. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
@@ -285,8 +285,8 @@ No sign-in, no email, no extra features. If something is missing here, the simpl
 
 ## 5. Decided defaults (12 December 2026)
 
-1. **Default name for a Neither base:** Gary.
+1. **Default name for a Neither base:** Sam.
 2. **Options per card:** show the full grid the catalogue defines.
 3. **Starting number in the group stepper:** 5.
 
-Open items with suggested answers (maximum groups per person, the daily vote, the leaderboard and others) are listed in `BLUEPRINT.md` section 13.
+Any open item is listed in `BLUEPRINT.md` section 13.

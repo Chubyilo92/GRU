@@ -83,10 +83,10 @@ design/          boards, renderer, animation reference (already exists)
 | **Content** | quiz bank, speech lines, mood rules | everything else |
 | **Notifications** | morning push, 6pm, 9pm rescue, birth, away, max 2 group pings a day | deciding who is blamed (Care loop decides, Notifications sends) |
 | **Chat** | group messages (deleted 24 hours after sending), Gary's lines, report, block | |
-| **Group vote** | the daily "who is most likely" question, anonymous ballots, the counts | the care rules |
+| **Group vote** | the "who is most likely" question every 2 days, anonymous ballots, the counts | the care rules |
 | **Room** | room state, mess level | |
 | **Share and growth** | share cards, deep links, deferred links, store redirects | |
-| **Admin and safety** | hourly AI review of reported messages, report copies (kept 30 days), account deletion (the person fades out) | |
+| **Admin and safety** | hourly AI review of reported messages, strikes (3 in 30 days = 7 days without chat), serious cases emailed to the owner, report copies (kept 30 days), account deletion (the person fades out) | |
 
 ## 6. State machines [proposed, drawn from GRUMANI.md]
 
@@ -115,11 +115,11 @@ design/          boards, renderer, animation reference (already exists)
 - `wallets` (user, points) and `pots` (group, points), plus `ledger` (every point movement, append only)
 - `items`, `owned_items` (belongs to a Gary, stays if buyer leaves), `outfits`
 - `votes` (group spend proposals, 24h, majority of members active in the last 7 days)
-- `messages` (a scheduled job deletes each one 24 hours after it was sent), `reports` (with a copy of the reported message, deleted after 30 days), `blocks`
-- `vote_questions` (the bank), `vote_days` (today's question per group) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
+- `messages` (a scheduled job deletes each one 24 hours after it was sent; an open vote card stays until its vote closes), `reports` (with a copy of the reported message, deleted after 30 days), `strikes` (violations per person, for the 3-in-30-days rule), `blocks`
+- `vote_questions` (the bank), `vote_rounds` (the current question per group, every 2 days) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
 - `push_tokens`, `notification_log` (so the 2-a-day cap is enforceable)
 
-Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12, at most 5 groups per person [proposed].
+Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12, at most 6 groups per person.
 
 ## 8. The four flows mapped to the modules
 
@@ -136,7 +136,7 @@ Care, points, chat, shop and room exist **only in the app** [decided].
 
 **Onboarding (web and app):** every screen is listed in `01-WEB-AND-ONBOARDING.md`; this file does not repeat them.
 
-**App, daily:** home (swipe between Grumanis, with a "New Grumani" button), job screen, five mini-games, congrats and before/after card, caress, rescue, the daily vote card, chat, room, shop with try-on and voting, wardrobe, profile (with the leaderboard), group settings (members, remove, leave, delete), settings (back up your account, notifications, account deletion), widget, notification set, share cards.
+**App, daily:** home (swipe between Grumanis, with a "New Grumani" button), job screen, five mini-games, congrats and before/after card, caress, rescue, the vote card in chat, chat, room, shop with try-on and voting, wardrobe, profile (with the leaderboard), group settings (members, remove, leave, delete), settings (back up your account, notifications, account deletion), widget, notification set, share cards.
 
 Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 
@@ -148,7 +148,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 - **M3 Build and reveal:** part cards, claiming, name votes, 8h, random fill, reveal on web and app.
 - **M4 Care loop:** rota, jobs, scoring the day, Gary state, one mini-game, then the other four.
 - **M5 Economy:** wallet, pot, shop, outfits, colours, votes.
-- **M6 Notifications, chat (messages vanish after 24 hours), room, widget, the daily vote.**
+- **M6 Notifications, chat (messages vanish after 24 hours), room, widget, the group vote.**
 - **M7 Safety and store:** reports with the hourly AI review, blocks, deletion, store assets, review. Both stores go live together.
 
 ## 11. Quality gates (what "done" means for any piece)
@@ -178,19 +178,11 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 - **D10 Moderation. [decided]** A report copies the message to a private list. Once an hour a job sends the new reports to an AI model, hides clear violations for everyone and records the result. No emails, no manual queue. Apple's rules for apps with user-generated content (as I understand them: a way to report, a way to block, filtering and published contact details) are met by report, block, this review and the support email.
 - **D11 Accounts. [decided]** Apple Developer, Google Play, Supabase and AWS exist. To create: an Expo account (free), the domain and a support email (made when the domain is bought).
 
-## 13. Open questions (each with a suggested answer)
+## 13. Open questions
 
-Everything about onboarding is decided and lives in Doc 1. What is still open is below; a yes or a change from the owner closes each one.
+All questions raised so far were answered on 12 December 2026 and are written into `GRUMANI.md` and Doc 1: at most 6 groups per person; the group vote every 2 days for groups of 4 or more; the creator bonus only with 3 or more members; the leaderboard of people you share a group with; one combined push per slot; the report rules; Sam for a Neither base; grumani.app; both stores on the same day.
 
-- **Q1 Most groups per person.** *Suggest:* 5. The home screen still swipes cleanly and the notifications stay manageable.
-- **Q2 The daily vote.** *Suggest:* one question a day per group, only for groups of 3 or more active members, anonymous votes, counts posted by Gary the next morning, 5 points for voting, first version with 400 questions (the bank can grow to 1,000 later).
-- **Q3 The creator bonus (100 points).** *Suggest:* paid once per group when its first job is completed, and only if the group has at least 3 members at that moment, so a person cannot earn it with one-person groups.
-- **Q4 The leaderboard.** *Suggest:* one list on the profile of the people you share a group with, ranked by total points. Never strangers, which also keeps it safe for 13-year-olds.
-- **Q5 Pushes for people in several groups.** *Suggest:* one combined push per slot (morning, 6pm, 9pm) listing the Grumanis that need them.
-- **Q6 Reported messages.** *Suggest:* a reported message is copied at the moment of the report and deleted after 30 days; clear violations are hidden for everyone.
-- **Q7 Neutral default name.** Gary still reads as a boy's name. You approved Gary for a Neither base; *suggest* a neutral default (for example "Sam") for Neither only.
-- **Q8 Domain.** grumani.com is taken. *Suggest:* grumani.app (short, and web security is built in). Search the name at the UK and EU trademark offices before paying for the logo.
-- **Q9 Expo account.** Free; you create it, because I cannot make accounts for you.
+Owner to do (cannot be done by Claude): create the free Expo account, buy grumani.app, make a support email on it, and search "Grumani" on the UK and EU trademark registers before the logo is paid for.
 
 ## 14. What is deliberately not here
 
