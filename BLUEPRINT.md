@@ -79,7 +79,7 @@ design/          boards, renderer, animation reference (already exists)
 | **Birth and reveal** | birth event, reveal content, "who is looking after him" | care tasks |
 | **Care loop** | rota, jobs, mini-game results, caresses, rescue, deadlines, and the rule that a person in several groups gets at least one real job a day | pricing |
 | **Sam state** | needs, day count (0 to 30 and goal), neglect and recovery, "undo 2 days per full-care day" | UI |
-| **Economy** | personal wallet, group pot, 70/30 split, daily cap of 60, creator bonus, leaderboard, shop, items, colours, locks, votes on group spending | the care rules |
+| **Economy** | personal wallet, group pot, doer 10 + pot 3, daily cap of 100, creator bonus, leaderboard, shop, items, colours, locks, votes on group spending | the care rules |
 | **Content** | quiz bank, speech lines, mood rules | everything else |
 | **Notifications** | morning push, 6pm, 9pm rescue, birth, away, max 2 group pings a day | deciding who is blamed (Care loop decides, Notifications sends) |
 | **Chat** | group messages (deleted 24 hours after sending), Sam's lines, report, block | |

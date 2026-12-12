@@ -196,7 +196,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 - **Group pot** shown at the top of the Shop: "Group points: 820".
 
 ### Wallet sheet (tap the coins on any tab)
-- Your points, the group pot of the current Grumani, today's progress to the daily max ("45 of 60 today"), and the last 20 movements (job, perfect, caress, vote, bonus, purchase).
+- Your points, the group pot of the current Grumani, today's progress to the daily max ("45 of 100 today"), and the last 20 movements (job, perfect, caress, vote, bonus, purchase).
 - At the daily max, rewards still celebrate but show "Daily max reached" and add nothing.
 
 ---
@@ -348,7 +348,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 
 Goal: every person starts as many Grumanis as possible, each with a different group chat. One reward, said clearly, everywhere it fits. No tracking of who started what, no progress bars, no personal callouts.
 
-**The reward:** starting a Grumani pays **+100 points** (outside the daily cap of 60). It pays when the group has 3 members and does its first job.
+**The reward:** starting a Grumani pays **+100 points** (outside the daily cap of 100). It pays when the group has 3 members and does its first job.
 
 **Where it shows:**
 
