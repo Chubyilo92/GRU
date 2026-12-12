@@ -201,7 +201,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
   - **"Buy with my points"** (instant, celebration).
   - **"Ask the group"** (spend group points): creates the spending vote card in the chat and shows "Vote started in the chat".
   - Not enough points: the button reads "Need 120 more" (no dead taps).
-- **Premium items:** a small "Premium" tag and "£1.99" on the card. On the item page: "Buy · £1.99", and under it one quiet row "Take it with Grumani+ · 1 premium item a day · £3.99 a month". Grumani+ is mentioned nowhere else.
+- **Premium items:** a small "Premium" tag on the card and **no price**; the price shows only on the item page. On the item page: "Buy · £1.99", and under it one quiet row "Take it with Grumani+ · 1 premium item a day · £3.99 a month". Grumani+ is mentioned nowhere else.
 - **Every item is shown on the user's own Grumani**, never on other people.
 - **Wardrobe:** everything this Grumani owns. Tap to dress Sam. Rules shown in place: "You can change his outfit once a day" and, during the 2-hour lock, "Locked by Sara's outfit for 1h 12m". Clashing items greyed with the reason ("No headphones with a cap").
 - **Group pot** shown at the top of the Shop: "Group points: 820".
