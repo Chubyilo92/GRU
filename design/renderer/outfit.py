@@ -110,6 +110,13 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     for sg in (-1, 1):
         o += P(f"M{150+sg*(nw-5)} 236 Q{150+sg*(nw-9)} 252 {150+sg*4} 266", fill="none", stroke=sk[3], stroke_width=2.4, opacity=".22", filter=B(d + "b2"))
     # ---------- top ----------
+    if .05 < bad <= .6:   # chubby belly for the recovery days: round, low, hanging over the waistband from under the top
+        bw2 = min(S * .82, Hh + 2)
+        top_y, low = 372, 412 + bad * 100
+        o += P(f"M{150-bw2} {top_y} C{150-bw2-8} {top_y+30} {150-bw2*.8} {low} 150 {low} C{150+bw2*.8} {low} {150+bw2+8} {top_y+30} {150+bw2} {top_y} Z", fill=B(d + "skin"))
+        o += E(150 - bw2 * .35, low - 22, bw2 * .4, 8, fill=hl, opacity=".18", filter=B(d + "b8"))
+        o += E(150, low - 14, 2.4, 3.6, fill=sk[3])
+        o += P(f"M{150-bw2*.7} {low-6} Q150 {low+6} {150+bw2*.7} {low-6}", fill="none", stroke=sk[3], stroke_width=2.4, opacity=".35", filter=B(d + "b2"))
     tl, td = top_layer(top, S, f, d)
     tl, td = recolor(tl, td, target=top_c)
     o += tl
@@ -120,7 +127,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
             o += E(150 + sg * S * .45, 326, S * .36, 26, fill="#000", opacity=f"{.10*bad:.2f}", filter=B(d + "b8"))
             o += P(f"M{150+sg*S*.12} 336 Q{150+sg*S*.45} 356 {150+sg*S*.8} 334", fill="none", stroke="#000", stroke_width=3, opacity=f"{.13*bad:.2f}", filter=B(d + "b2"))
             o += E(150 + sg * (S - 8), 300, 16, 24, fill="#C9B35A", opacity=f"{.35*bad:.2f}", filter=B(d + "b8"))
-    if bad > .15:   # belly: the top rides up and the belly hangs over the waistband
+    if bad > .6:   # belly (rock-bottom size): the top rides up and the belly hangs over the waistband
         by = 372 - bad * 14
         bw = min(S * (.86 + .2 * bad), Hh + 2)   # never wider than the legs below it
         drop = 26 + bad * 80
