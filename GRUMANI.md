@@ -232,6 +232,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 ## 11. The character
 
 - **One drawing engine, one look (decided 12 Dec):** Sam is drawn by **one engine only**, in the look of the **parts engine ("B")**: the more 3D, Bitmoji-style look of the outfit, hair and face-part boards. The older animation engine ("A", flatter and more cartoon) is retired. Everything it draws (rock bottom, the 30-day recovery, moods, flies, smell, sparkle, poses) is redrawn in B's look before the build. Until then, boards and videos made with A are references for **what happens**, not for **how Sam looks**.
+- **Rock bottom keeps who they are:** each hairstyle family decays its own way (short: bald top, wild sides; curly or afro: matted and patchy; locs or braids: frizzy and loose; long: greasy and tangled; already bald: patchy beard, flaky scalp), in their own hair colour (faded, dirty, roots showing), so a group still recognises their Grumani at day 0. Body, skin and teeth stay shared. Accessories get their own neglected look (cracked glasses, crumbs in the beard, smudged make-up, crushed cap).
 
 - Look: Bitmoji 3D-style human (stylish, studio-lit; baggy jeans, puffer vests, long hair). Realistic body proportions and a human neck. Adult faces with a cool, confident smile.
 - Bases: **male, female or neither (NA)**; one body type per base at launch.
