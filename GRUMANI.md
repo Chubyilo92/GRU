@@ -17,7 +17,9 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | Build map (modules, states, data, build order, costs) | `BLUEPRINT.md` |
 | Plan to launch (day by day) | `PLAN.md` |
 | Pictures of every board | `design/board-images/` |
+| **App screens: the look to build from** (12 Dec drafts: Home, switcher, chat, Journey, shop, wardrobe, leaderboard, jobs, rescue, promise) | `design/screens/` |
 | Boards changed but not yet on the canvas | `design/pending/` |
+| Old screen designs, replaced (do not build from) | `archive/old-screen-style/` |
 | Art direction references | `design/references/` |
 | Owner's answer sheets | `docs/` |
 | Board files (copy of the canvas) | `design/boards/` |
@@ -202,7 +204,7 @@ One line stays here because it is the point of the product: **the group builds h
 
 ## 10. Animations
 
-Videos in `animations/videos/` are the reference for the build. The app draws Sam live; the videos fix the behaviour, order and timing.
+Videos in `animations/videos/` are the reference for the build. **They fix Sam's behaviour and timing only.** The screen around him in the videos (dark purple background, the old header and task strip) is the old style; every screen layout follows `design/screens/`. The app draws Sam live; the videos fix the behaviour, order and timing.
 
 **Videos made (checked frame by frame):** opening the app; task done (wash, wash female, feed, brain with perfect score, gym, tidy); caress; day complete (with comparison against day 0 and every stat counting up); morning reveal; so close; slipped back; birth reveal; goal reached (day 30, with day 0 comparison); back to normal (day 10); back to rock bottom (when slipping lands him on day 0 again); going to bed (first open after 9pm); getting nudged (opened from a nudge: he knocks on the glass); web build (each friend's part flies on one at a time over a plain white vest and grey shorts: eyes, mouth, hair, top, trousers, shoes; then "This is the Sam you built", a dust cloud swallows him, he drops out at rock bottom, the goal card sits beside him, the 5 daily jobs, then App Store and Google Play buttons with the code).
 

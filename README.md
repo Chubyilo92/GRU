@@ -8,6 +8,7 @@ Group mascot app: a group builds a good-looking human mascot together, he's born
 - [02-SCREENS-AND-NAVIGATION.md](02-SCREENS-AND-NAVIGATION.md) — **Doc 2: Screens and navigation.** Where every feature, setting and edge case lives.
 - [BLUEPRINT.md](BLUEPRINT.md) — the build map: modules, states, data, build order, costs.
 - [PLAN.md](PLAN.md) — the day-by-day plan to launch.
+- `design/screens/` — **the app screens to build from** (layout and look)
 - `design/pending/` — boards changed but not yet on the live canvas
 - `design/references/` — art direction references (style only, never shipped)
 - `docs/` — the owner's answer sheets
@@ -19,4 +20,5 @@ Group mascot app: a group builds a good-looking human mascot together, he's born
 - `design/images/` — check images and comparisons
 - `animations/videos/` — reference animations for the build
 - `animations/code/` — the frame-by-frame animation code
+- `archive/old-screen-style/` — earlier screen designs, replaced by `design/screens/`; never build from these
 - `archive/` — boards that were never on the canvas (Preview, Squish, StickerGrime), kept in case they are wanted again
