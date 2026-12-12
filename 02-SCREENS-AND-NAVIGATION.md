@@ -196,6 +196,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 ## 7. Shop, wardrobe and the wallet
 
 ### Shop tab (segments along the top: **Shop · Wardrobe**)
+- **Before day 7:** the tab shows Sam's day-7 look, "Shop opens on day 7" and the person's points. Once open it stays open, even if Sam slips back.
 - **Shop:** sections Tops, Bottoms, Shoes, Hats, Accessories, Hair, Room. Each item shows price tier (50, 150, 400) and a lock if already owned in that colour.
 - **Item page:** big try-on preview on Sam, colour dots (owned colours ticked, extra colours at about 30% of the price, special colours marked "Earned only"), then two buttons:
   - **"Buy with my points"** (instant, celebration).

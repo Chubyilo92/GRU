@@ -168,6 +168,7 @@ One line stays here because it is the point of the product: **the group builds h
 
 ## 7. Points, shop, outfits and colours
 
+- **The shop opens on day 7 (decided 12 Dec).** Before day 7 the Shop tab shows "Shop opens on day 7" instead of the items; points keep building up. Outfit changes and Premium (£1.99 items and Grumani+) also start on day 7. Once open, the shop stays open, even if Sam slips back below day 7.
 - **Personal points** are yours: spend them on any Sam in any of your groups, no vote. Earned in one group, spendable in another.
 - **Group points** belong to one Sam. **Only spending them is voted on:** majority of members active in the last 7 days, vote closes after 24h, a tie means no buy.
 - **One open spending vote per group at a time.** When a vote starts, its price is put on hold in the pot (the pot shows "820 · 400 on hold"). While one is open, "Ask the group" on any other item reads "A group vote is running (gold puffer, 14h left)" and opens that card in the chat. A failed vote releases the hold.
@@ -240,7 +241,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
   - **Sam is the same height every day** (day 6's height), so nothing jumps in size as he recovers.
   - **What the group's design shows when (decided 12 Dec):** at creation the group designs Sam's finished look (face, hair, colours, clothes). That is the target.
     - **Days 0 to 6:** the chosen face parts and skin colour are drawn on the old head, tired and messy. The chosen hair colour shows only as wild tufts, not the hairstyle. He wears the same fixed scruffy outfit (stained vest, old trousers) whatever the group picked.
-    - **Day 7:** the group's design appears for the first time. Sam switches to the B look, gets the chosen hairstyle and puts on the chosen outfit, still a bit chubby.
+    - **Day 7:** the group's design appears for the first time. Sam switches to the B look, gets the chosen hairstyle and puts on the chosen outfit, still a bit chubby. The shop opens the same day.
     - **Days 8 to 30:** he keeps improving until he looks exactly as designed.
   - Fixed 12 Dec: no gaps between the belly and the top; the double chin is one fold joined to the jaw; on B days the belly is never wider than the legs.
   - Picture of the path: `design/character/sam-path-day0-to-10.png`. Code: `design/renderer/studio2.py` (days 0 to 6) and `design/renderer/outfit.py` (day 7 on).
