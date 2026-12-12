@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#E9E9EF;padding:40px;display:grid;grid-template-columns:repeat(3,430px);gap:44px 50px;width:1490px}
+.cap{font-weight:700;font-size:20px;color:#14141A;margin:0 0 4px 6px}.sub{font-size:14px;color:#6b6b78;margin:0 0 14px 6px;height:36px}
+.ph{width:430px;height:900px;border-radius:64px;background:#0b0b0d;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.sc{width:100%;height:100%;border-radius:52px;overflow:hidden;position:relative;background:#F7F6FA;color:#14141A}
+.isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:20}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-weight:600;font-size:16px;position:relative;z-index:10}
+.sb i{font-style:normal;letter-spacing:1px;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 0;position:relative;z-index:5}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-radius:24px;padding:4px 12px 4px 4px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.av{width:34px;height:34px;border-radius:50%;background:#EDE9FF center/cover no-repeat;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#FF4D5E}
+.coin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border-radius:20px;padding:7px 12px;font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.c{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE27A,#F5B400);box-shadow:inset 0 -2px 0 #D99A00}
+.gl{padding:8px 22px;font-size:13px;color:#4b4b57;font-weight:500;position:relative;z-index:5}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid #ececf2;display:flex;justify-content:space-around;padding-top:10px;z-index:30}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#9a9aa6;position:relative}
+.tab b{width:26px;height:26px;border-radius:8px;background:#D9D9E1;display:block}
+.tab.on{color:#14141A}.tab.on b{background:#6A4BFF}
+.badge{position:absolute;top:-4px;right:-10px;background:#FF4D5E;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px}
+.room{position:absolute;top:0;left:0;right:0;height:640px;background:url(room_messy.png) center 62%/cover}
+.wallmark{position:absolute;left:66.5%;top:226px;z-index:4;background:#2a2a30;color:#fff;font-size:7px;font-weight:700;padding:1px 4px;border-radius:2px;letter-spacing:.3px}
+.sam{position:absolute;left:50%;transform:translateX(-50%);bottom:250px;height:420px}
+.bub{position:absolute;top:150px;left:22px;max-width:205px;background:#fff;border-radius:18px 18px 18px 4px;padding:10px 13px;font-size:14px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:6}
+.pen{position:absolute;right:18px;top:150px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:18px;z-index:6;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.today{position:absolute;left:12px;right:12px;bottom:96px;background:#fff;border-radius:26px;padding:10px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:8}
+.grab{width:38px;height:5px;border-radius:3px;background:#D8D8E0;margin:0 auto 10px}
+.btn{background:#6A4BFF;color:#fff;font-weight:700;border-radius:16px;padding:14px;text-align:center;font-size:16px}
+.muted{color:#7a7a86;font-size:13px}
+.sheetbg{position:absolute;inset:0;background:rgba(10,10,20,.35);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:12px 18px 34px;z-index:41}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #f0f0f4}
+.row .av{width:50px;height:50px}
+.rt{flex:1}.rt b{font-size:16px;display:block}.rt span{font-size:13px;color:#7a7a86}
+.ub{background:#6A4BFF;color:#fff;border-radius:11px;font-size:12px;font-weight:700;padding:2px 8px}
+h1{font-size:30px;font-weight:800;padding:6px 20px 8px;letter-spacing:-.5px}
+.msg{max-width:72%;padding:9px 13px;border-radius:18px;font-size:15px;margin:5px 14px;line-height:1.3}
+.me{background:#6A4BFF;color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.who{font-size:11px;color:#8a8a96;margin:8px 0 -2px 26px;font-weight:600}
+.card{margin:10px 14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.opt{border:1.5px solid #E6E3F5;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:600;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}
+.bar{position:absolute;left:0;top:0;bottom:0;background:#EFEAFF;z-index:0}.opt span{position:relative;z-index:1}
+.inp{position:absolute;bottom:84px;left:0;right:0;padding:10px 14px;background:#F7F6FA;display:flex;gap:10px;align-items:center;z-index:9}
+.inp div{flex:1;background:#fff;border-radius:20px;padding:11px 16px;color:#a0a0ab;font-size:15px;border:1px solid #ececf2}
+.seg{display:flex;background:#ECEBF2;border-radius:12px;padding:3px;margin:4px 18px 10px}.seg div{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#7a7a86;border-radius:10px}.seg .on{background:#fff;color:#14141A;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+.chips{display:flex;gap:8px;padding:0 18px 12px;overflow:hidden}.chip{padding:8px 14px;border-radius:18px;background:#ECEBF2;font-weight:600;font-size:14px;white-space:nowrap;color:#4b4b57}.chip.on{background:#14141A;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+.it{background:#fff;border-radius:18px;padding:6px 6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:relative}
+.it .im{height:118px;border-radius:13px;background:#EEEDF3 center/cover no-repeat}
+.it .im.sq{height:96px}
+.it .n{font-size:12px;font-weight:600;margin:6px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .p{font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;margin-left:2px}
+.it .p .c{width:13px;height:13px}
+.tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
+.own{background:#E3F7EA;color:#1F8A4C}.new{background:#FFEDEF;color:#E23A4E}.earn{background:#FFF4D6;color:#A87600}
+.wear{outline:2.5px solid #6A4BFF}
+.potbar{margin:0 18px 10px;display:flex;justify-content:space-between;font-size:13px;color:#4b4b57;background:#fff;border-radius:14px;padding:9px 12px}
+.prem{background:#14141A;color:#fff}.pp{font-size:12px;font-weight:800;margin-left:2px}
+.pass{margin:0 18px 10px;background:#14141A;color:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.pass small{display:block;color:#bdbdc6;font-weight:500;font-size:12px;margin-top:2px}
+.pbtn{background:#FFD34D;color:#14141A;font-weight:800;font-size:13px;border-radius:12px;padding:8px 10px;white-space:nowrap}
+</style></head><body style="grid-template-columns:repeat(2,430px);width:1000px"><div><p class="cap">Shop</p><p class="sub">Every item is shown on your own Grumani. Free, points, or Premium.</p>
+<div class="ph"><div class="sc"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div><div class="top"><div class="pill"><div class="av" style="background-image:url(sam_items/face.png)"></div>Sam ▾</div><div class="coin"><div class="c"></div>340</div></div>
+<div class="seg" style="margin-top:10px"><div class="on">Shop</div><div>Wardrobe</div></div>
+<div class="potbar"><span>Your points <b>340</b></span><span>Group pot <b>820</b></span></div>
+<div class="chips"><div class="chip on">Tops</div><div class="chip">Bottoms</div><div class="chip">Shoes</div><div class="chip">Hats</div><div class="chip">Extras</div><div class="chip">Hair</div></div>
+<div class="grid"><div class="it"><div class="im" style="background-image:url(sam_items/t0.png);background-position:center 20%"></div><div class="n">White tee</div><div class="p" style="color:#1F8A4C">✓ In wardrobe</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t1.png);background-position:center 20%"></div><div class="n">Graphic tee</div><div class="p">Free</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t2.png);background-position:center 20%"></div><div class="n">Tank top</div><div class="p"><span class="c"></span>150</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t3.png);background-position:center 20%"></div><div class="n">Hoodie</div><div class="p"><span class="c"></span>150</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t4.png);background-position:center 20%"></div><span class="tag prem">Premium</span><div class="n">Zip hoodie</div><div class="p">£1.99</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t5.png);background-position:center 20%"></div><div class="n">Puffer vest</div><div class="p" style="color:#1F8A4C">✓ In wardrobe</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t6.png);background-position:center 20%"></div><span class="tag prem">Premium</span><div class="n">Puffer jacket</div><div class="p">£1.99</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t7.png);background-position:center 20%"></div><span class="tag prem">Premium</span><div class="n">Varsity jacket</div><div class="p">£1.99</div></div><div class="it"><div class="im" style="background-image:url(sam_items/t8.png);background-position:center 20%"></div><div class="n">Knit sweater</div><div class="p"><span class="c"></span>150</div></div></div><div class="tabs"><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Home</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Chat</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>Journey</div><div class="tab on"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14141A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Shop</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4.2-5.8 7.5-5.8s6.3 1.8 7.5 5.8"/></svg>Me</div></div></div></div></div><div><p class="cap">Premium item</p><p class="sub">Only here does Grumani+ appear, as the second option. No banners elsewhere.</p>
+<div class="ph"><div class="sc"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div><div class="top"><div class="pill"><div class="av" style="background-image:url(sam_items/face.png)"></div>Sam ▾</div><div class="coin"><div class="c"></div>340</div></div>
+<div class="seg" style="margin-top:10px"><div class="on">Shop</div><div>Wardrobe</div></div>
+<div style="margin:0 18px;height:340px;border-radius:26px;overflow:hidden;position:relative;background:#D0D2D8 url(sam_items/full.png) center/contain no-repeat"><span class="tag prem" style="top:14px;left:14px;font-size:12px">Premium</span></div>
+<div style="padding:14px 22px 0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">Varsity jacket</b><span style="font-weight:800;font-size:20px">£1.99</span></div>
+<div class="muted" style="margin-top:2px">Tops · Premium</div>
+<div style="display:flex;gap:10px;margin:14px 0;align-items:center"><span style="width:30px;height:30px;border-radius:50%;background:#2F5D3A;outline:2px solid #14141A;outline-offset:2px"></span><span style="width:30px;height:30px;border-radius:50%;background:#1C3F8F"></span><span style="width:30px;height:30px;border-radius:50%;background:#7A1F2B"></span></div>
+<div class="btn" style="background:#14141A">Buy · £1.99</div>
+<div style="margin-top:10px;border:1.5px solid #E4E3EA;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><div><b>Take it with Grumani+</b><div class="muted" style="font-size:12px">1 premium item a day · £3.99 a month</div></div><span style="font-weight:700">›</span></div>
+</div><div class="tabs"><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Home</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Chat</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>Journey</div><div class="tab on"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14141A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Shop</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3AE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4.2-5.8 7.5-5.8s6.3 1.8 7.5 5.8"/></svg>Me</div></div></div></div></div></body></html>

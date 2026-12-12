@@ -20,5 +20,4 @@ Group mascot app: a group builds a good-looking human mascot together, he's born
 - `design/images/` — check images and comparisons
 - `animations/videos/` — reference animations for the build
 - `animations/code/` — the frame-by-frame animation code
-- `archive/old-screen-style/` — earlier screen designs, replaced by `design/screens/`; never build from these
 - `archive/` — boards that were never on the canvas (Preview, Squish, StickerGrime), kept in case they are wanted again

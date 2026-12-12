@@ -17,9 +17,8 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | Build map (modules, states, data, build order, costs) | `BLUEPRINT.md` |
 | Plan to launch (day by day) | `PLAN.md` |
 | Pictures of every board | `design/board-images/` |
-| **App screens: the look to build from** (12 Dec drafts: Home, switcher, chat, Journey, shop, wardrobe, leaderboard, jobs, rescue, promise) | `design/screens/` |
+| **App screens: the look to build from** (12 Dec drafts: Home, switcher, chat, Journey, shop, premium item, wardrobe, leaderboard, jobs, rescue, promise). Every item and screen shows the user's own Grumani wearing things, never other people | `design/screens/` |
 | Boards changed but not yet on the canvas | `design/pending/` |
-| Old screen designs, replaced (do not build from) | `archive/old-screen-style/` |
 | Art direction references | `design/references/` |
 | Owner's answer sheets | `docs/` |
 | Board files (copy of the canvas) | `design/boards/` |
@@ -181,7 +180,10 @@ One line stays here because it is the point of the product: **the group builds h
 - **Creator bonus:** when a group's first job is completed, its creator gets **200 extra points once** for that group, outside the daily cap, but only if the group has **at least 3 members** at that moment (so nobody farms it with tiny groups). [decided] The rest of the group sees one general line in the chat: "Whoever starts a Grumani gets 200 points. Got another group chat?" with a New Grumani button.
 - **Leaderboard (decided 12 Dec): lifetime points.** Each group has a leaderboard ranking its members by **lifetime points**: every point they have ever earned, in any group. Spending never lowers it, so the shop never hurts anyone's rank, and the +200 for starting a Grumani counts in full. It is opened from the **trophy button at the top right of Home**, next to the points. When the #1 spot in a group changes, Sam posts one line in that group's chat ("Mark just took #1 on the leaderboard") and the trophy shows a dot until it is opened. No push, no levels.
 - **The invitation loop is the clearest thing in the app.** Starting a Grumani pays **+200 points** (outside the daily cap, twice a full day of play). Every "New Grumani" button carries a clear "+200", and a short general line repeats the offer where it fits ("Start a Grumani with another group chat and get 200 points"). No per-person tracking, no progress bars: one reward, said clearly. Placement in Doc 2 section 16.
-- Money: free for now; point packs and premium items later.
+- **Premium items (decided 12 Dec):** some items in every category are **Premium**, paid with real money (**£1.99** each, through the App Store or Google Play; no points). In the shop grid they carry a small "Premium" tag and the price; nothing else in the app advertises them.
+- **Grumani+ (decided 12 Dec):** **£3.99 a month** gives **1 premium item a day, in 1 colour**. It appears **only** on a premium item's page, as the second option under "Buy £1.99": "Take it with Grumani+ · 1 premium item a day · £3.99 a month". No banners, no pop-ups, nothing salesy.
+- **Still open (each with a suggested answer):** who owns a paid item (suggest: the buyer, usable on all their Grumanis); what happens on cancelling (suggest: keep everything already taken); how much is premium (suggest: about a third of each category). Note: at 1 item a day the pass gives about 30 items for the price of 2 single items.
+- Points can never be bought.
 
 ## 8. What Sam says (moods and lines)
 
