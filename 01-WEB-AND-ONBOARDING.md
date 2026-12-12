@@ -2,16 +2,16 @@
 
 Everything that happens from the first tap to the reveal, written so it can be built and tested without any chat history. `GRUMANI.md` is the product rulebook and `BLUEPRINT.md` is the build map; this is **Doc 1 of the rules set**. If they disagree with this file about the web page or onboarding, this file wins and the others are fixed in the same commit.
 
-Words used: **[name]** the mascot's name (Gary or Gina until the group names him). **[group]** the group's name. **{time}** the live countdown. **{k}** parts picked so far. **{N}** the number of people the creator chose. **{a}** a person's allowance (section 2). Text in quotes is the exact screen text.
+Words used: **[name]** the mascot's name (Sam until the group names them). **[group]** the group's name. **{time}** the live countdown. **{k}** parts picked so far. **{N}** the number of people the creator chose. **{a}** a person's allowance (section 2). Text in quotes is the exact screen text.
 
 ## 1. Principles
 
 1. **Everyone builds before anything else.** No sign-in, no email, no password, before or during the build. (Decided.)
-2. **No sign-in to start.** The app makes an invisible account the first time it opens. The only age notice is the line on the app's start screen: "By continuing you confirm you're 13 or older." Account deletion stays in settings. After their first completed task, people are told they can lose [name] without logging in and are offered an optional backup with Apple (last screen of Flows 2 and 4). (Decided.)
+2. **No sign-in to start.** The app makes an invisible account the first time it opens. The only age notice is the line on the app's start screen: "By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy." (both linked) Account deletion stays in settings. After their first completed task, people are told they can lose [name] without logging in and are offered an optional backup with Apple (last screen of Flows 2 and 4). (Decided.)
 3. **Four flows, one set of rules.** Creator or invited, web or app. Everyone can start from anywhere; the care of him happens only in the app. (Decided.)
 4. **Only the app tells people when he is born.** There is no email box on the web. (Decided.)
 5. **The group builds him together.** A creator-only build feels like a job to everyone else and ruins the marketing. (Decided.)
-6. **Taglines.** Website: "Can your group chat build a human?" (the picture flips between the good-looking Gary and rock bottom). Creator's first screen: "He is born at rock bottom, can your group get him back on track?" Reveal end card: "Now can your group get [name] back on track?" (Decided.)
+6. **Taglines.** Website: "Can your group chat build a human?" (the picture flips between the good-looking Sam and rock bottom). Creator's first screen: "He is born at rock bottom, can your group get him back on track?" Reveal end card: "Now can your group get [name] back on track?" (Decided.)
 
 ## 2. The rules every flow follows
 
@@ -23,14 +23,14 @@ Words used: **[name]** the mascot's name (Gary or Gina until the group names him
 - **Last come, last served.** The first person to tap a card gets it. If a late joiner finds every card taken, they skip to naming him.
 - **Changing a pick.** Until he is born a person can tap their card again and change it. The last change wins. Nothing else.
 - **Nickname.** Every guest types a nickname (no email). The creator types theirs on the group screen. It appears on the job rota.
-- **Names.** Anyone can suggest one name and cast one vote. Most votes wins when he is born. A tie goes to the earliest suggestion. If nobody names him: Gary (Gina if the base is Girl, Sam if Neither).
+- **Names.** Anyone can suggest one name and cast one vote. Most votes wins when he is born. A tie goes to the earliest suggestion. If nobody names them: Sam (for every base).
 - **Group name.** Chosen by the creator, optional. Empty means "[creator's name]'s group".
 - **The 8 hours.** The countdown starts when the creator finishes the group screen and presses Next. The build ends when all 12 cards are picked, or the creator presses Finish early (only offered once everyone who opened the link has picked), or 8 hours pass. At 8 hours any card nobody took is randomised with a joke line ("Nobody picked his shoes, so he got Crocs.").
 - **Birth.** At the end of the build he is born at rock bottom (day 0). Jobs start the same day, whatever the time, with the normal rules: deadline 9pm, rescue until 3:59am, the day closes at 4:00am in the creator's time zone.
 - **Group full.** When {N} people have joined, the invite link only says "This group is full."
 - **Link opened after birth.** It says "[name] was born. Download Grumani to join [group]." They join the group and the job rota (from the next day), up to 12 members.
 - **Link opened on a phone with the app.** It opens the app. Without the app it opens the web page.
-- **The reveal.** Wherever a person is when he is born, they see the reveal there: first the Gary they built, then rock bottom. On the web the reveal ends on a status page; the app goes on to the Home screen.
+- **The reveal.** Wherever a person is when he is born, they see the reveal there: first the Sam they built, then rock bottom. On the web the reveal ends on a status page; the app goes on to the Home screen.
 - **Linking web to app.** Every web guest has a short personal code, shown on the offer screen and the live board with a Copy button. Android phones link automatically after install; on an iPhone they type the code in the app (the small link "Built on the web already? Enter your code" on the app's start screen).
 - **No tracking on the web page.** It collects only the nickname and the code. A one-page privacy policy is needed for the store listing.
 - **Pronouns.** The screen text below is written with "he". After the creator chooses the base, all text uses he/his (Boy), she/her (Girl) or they/their (Neither).
@@ -51,7 +51,7 @@ Who: the person starting the group. Where: a browser, from an ad, TikTok or the 
 How they arrive: a link or the Grumani website.
 
 **1. Website start page**
-- Says: Headline "Can your group chat build a human?" (the picture flips between the good-looking Gary and rock-bottom Gary). Under it: "He is born at rock bottom, can your group get him back on track?" Button: "Start building". Footer shows the word Grumani.
+- Says: Headline "Can your group chat build a human?" (the picture flips between the good-looking Sam and rock-bottom Sam). Under it: "He is born at rock bottom, can your group get him back on track?" Button: "Start building". Footer shows the word Grumani.
 - They choose: Nothing, they tap Start building.
 - Then: Screen 2.
 
@@ -72,19 +72,19 @@ How they arrive: a link or the Grumani website.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **5. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Gary that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
-- They choose: One option, which shows on the live Gary straight away.
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **6. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Sam." (she's Sam for a Girl base, they're Sam for Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
 After this: screen 7.
 
 **7. Invite your group**
-- Says: Title "Invite your group". Body: "[name or Gary] is being built. {time} left." Button: "Share the link" (opens the phone's share sheet with the message "Help us build a human. [group] has {time} left. [link]"). Second button: "Copy link". Button: "Continue".
+- Says: Title "Invite your group". Body: "[name or Sam] is being built. {time} left." Button: "Share the link" (opens the phone's share sheet with the message "Help us build a human. [group] has {time} left. [link]"). Second button: "Copy link". Button: "Continue".
 - They choose: Share, copy, or just continue.
 - Then: Next screen.
 
@@ -94,12 +94,12 @@ After this: screen 7.
 - Then: Yes opens the App Store on an iPhone or Google Play on an Android phone (on a computer it shows both store buttons). Not now goes to the live board. In both cases the code stays on the live board.
 
 **9. Live board**
-- Says: Title "[Name or Gary] is being built". A live countdown "{time} left". A picture of Gary that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting". A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting". A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
 **10. Birth and reveal**
-- Says: Three screens in a row. Screen 1: Gary, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Gary with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Button: "Continue".
+- Says: Three screens in a row. Screen 1: Sam, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Sam with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Button: "Continue".
 - They choose: Nothing, they tap through.
 - Then: Continue opens the status page (next).
 
@@ -116,7 +116,7 @@ Who: the person starting the group. Where: the Grumani app, already installed. N
 How they arrive: they open the app for the first time.
 
 **1. App start screen**
-- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Small print: "By continuing you confirm you're 13 or older." Button: "Start building". Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in with Apple."
+- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Small print: "By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy." (both linked) Button: "Start building". Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in with Apple."
 - They choose: Nothing, they tap Start building. (The first link is only for people who built on the web: it opens a one-box screen, "Your code", and a "Continue" button that attaches their web parts to this phone. The second link is only for people who backed up before: it opens Apple's own sign-in box and restores their account, their groups and their points on this phone.)
 - Then: Screen 2.
 
@@ -137,31 +137,31 @@ How they arrive: they open the app for the first time.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **5. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Gary that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
-- They choose: One option, which shows on the live Gary straight away.
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **6. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Sam." (she's Sam for a Girl base, they're Sam for Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
 After this: screen 7.
 
 **7. Invite your group**
-- Says: Title "Invite your group". Body: "[name or Gary] is being built. {time} left." Button: "Share the link" (opens the phone's share sheet with the message "Help us build a human. [group] has {time} left. [link]"). Second button: "Copy link". Button: "Continue".
+- Says: Title "Invite your group". Body: "[name or Sam] is being built. {time} left." Button: "Share the link" (opens the phone's share sheet with the message "Help us build a human. [group] has {time} left. [link]"). Second button: "Copy link". Button: "Continue".
 - They choose: Share, copy, or just continue.
 - Then: Next screen.
 
 **8. Live board**
-- Says: Title "[Name or Gary] is being built". A live countdown "{time} left". A picture of Gary that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting".
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting".
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
 On first arrival at this screen the phone asks for permission to send notifications. System prompt: the phone's own notification permission box appears here ("Grumani would like to send you notifications"). Our line above it: "Allow notifications so we can tell you the moment he arrives."
 
 **9. Birth and reveal**
-- Says: Three screens in a row. Screen 1: Gary, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Gary with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
+- Says: Three screens in a row. Screen 1: Sam, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Sam with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
 - They choose: Nothing, they tap through.
 - Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
 
@@ -178,7 +178,7 @@ Who: a friend who tapped the shared link. Where: a browser (they do not have the
 How they arrive: the invite link from the group chat.
 
 **1. Invite page**
-- Says: Title "[Sara] invited you to build [group]'s human". A picture of the half-built Gary. "{k} of {N} parts picked · {time} left". Button: "Let's build".
+- Says: Title "[Sara] invited you to build [group]'s human". A picture of the half-built Sam. "{k} of {N} parts picked · {time} left". Button: "Let's build".
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
 - If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Download Grumani to join [group]." with the store button; after installing they join the group through their code, and join the job rota the next day (maximum 12 members).
@@ -195,12 +195,12 @@ How they arrive: the invite link from the group chat.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **4. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Gary that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
-- They choose: One option, which shows on the live Gary straight away.
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **5. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Sam." (she's Sam for a Girl base, they're Sam for Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
@@ -212,12 +212,12 @@ After this: screen 6.
 - Then: Yes opens the App Store on an iPhone or Google Play on an Android phone (on a computer it shows both store buttons). Not now goes to the live board. In both cases the code stays on the live board.
 
 **7. Live board**
-- Says: Title "[Name or Gary] is being built". A live countdown "{time} left". A picture of Gary that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
 **8. Birth and reveal**
-- Says: Three screens in a row. Screen 1: Gary, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Gary with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Button: "Continue".
+- Says: Three screens in a row. Screen 1: Sam, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Sam with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Button: "Continue".
 - They choose: Nothing, they tap through.
 - Then: Continue opens the status page (next).
 
@@ -234,7 +234,7 @@ Who: a friend who tapped the shared link on a phone that has the app. The link o
 How they arrive: the invite link, opened on a phone with Grumani installed.
 
 **1. Invite page**
-- Says: Title "[Sara] invited you to build [group]'s human". A picture of the half-built Gary. "{k} of {N} parts picked · {time} left". Button: "Let's build".
+- Says: Title "[Sara] invited you to build [group]'s human". A picture of the half-built Sam. "{k} of {N} parts picked · {time} left". Button: "Let's build".
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
 - If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Download Grumani to join [group]." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
@@ -251,26 +251,26 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **4. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Gary that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
-- They choose: One option, which shows on the live Gary straight away.
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **5. Name him**
-- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Gary." (Gina if the base is Girl, Sam if Neither.) Buttons: "Suggest" and "Skip".
+- Says: Title "What should we call him?" A box: "Suggest a name". Under it, the list of names suggested so far, each with a vote count and a "Vote" button. Under that: "If nobody names him, he's Sam." (she's Sam for a Girl base, they're Sam for Neither.) Buttons: "Suggest" and "Skip".
 - They choose: Either type a new name, or vote for one on the list, or skip. One suggestion and one vote each.
 - Then: Most votes wins when he is born; a tie goes to the earliest suggestion. Next screen is described below.
 
 After this: screen 6.
 
 **6. Live board**
-- Says: Title "[Name or Gary] is being built". A live countdown "{time} left". A picture of Gary that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]").
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]").
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
 On first arrival at this screen the phone asks for permission to send notifications. System prompt: the phone's own notification permission box appears here ("Grumani would like to send you notifications"). Our line above it: "Allow notifications so we can tell you the moment he arrives."
 
 **7. Birth and reveal**
-- Says: Three screens in a row. Screen 1: Gary, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Gary with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
+- Says: Three screens in a row. Screen 1: Sam, good-looking, with the words "This is [name]. This is what you built together." and the label "Your goal". Screen 2: the twist, rock-bottom Sam with the words "…but he's born at rock bottom." and the label "Day 0". Screen 3 of the reveal says: "Now can your group get [name] back on track?" Under it, the first jobs: "Sara: breakfast. Mark: shower." Buttons: "Meet [name]" and "Share his birth with the group".
 - They choose: Nothing, they tap through.
 - Then: Meet [name] opens the Home screen in the app; jobs are already running today. Share his birth sends a card to the chat.
 
@@ -285,7 +285,7 @@ No sign-in, no email, no extra features. If something is missing here, the simpl
 
 ## 5. Decided defaults (12 December 2026)
 
-1. **Default name for a Neither base:** Sam.
+1. **Default name:** Sam, for every base (decided 12 December 2026; Gary and Gina are retired).
 2. **Options per card:** show the full grid the catalogue defines.
 3. **Starting number in the group stepper:** 5.
 

@@ -7,7 +7,7 @@ How the files fit together:
 - `BLUEPRINT.md` (this file) says **how it is organised** to build it.
 - If this file disagrees with `GRUMANI.md` (rules) or Doc 1 (onboarding), they win and this file is fixed in the same commit.
 
-Words used here: **Grumani** = the app. **Gary / Gina** = the default name of the mascot (Gary male, Gina female); the group renames him. **Group** = up to 12 people caring for one mascot. **Creator** = the person who started the group. **Guest** = someone who has built a part on the web and has not installed the app yet. **Birth** = the moment the group's build ends and he appears at rock bottom (day 0). **Day** = one care day (see section 4, time rules).
+Words used here: **Grumani** = the app. **Sam** = the default name of the mascot for every base; the group renames them. **Group** = up to 12 people caring for one mascot. **Creator** = the person who started the group. **Guest** = someone who has built a part on the web and has not installed the app yet. **Birth** = the moment the group's build ends and he appears at rock bottom (day 0). **Day** = one care day (see section 4, time rules).
 
 Status key: **[decided]** the owner has confirmed it. **[proposed]** a suggestion that still needs a yes or no. **[open]** a gap with a suggested answer, listed in section 13.
 
@@ -15,9 +15,9 @@ Status key: **[decided]** the owner has confirmed it. **[proposed]** a suggestio
 
 ## 1. Principles (building hygiene)
 
-1. **The server owns the truth.** Gary's day, needs, points and votes are computed on the server. Phones only show and ask. A phone never decides what day it is or how many points a job earned. [proposed]
+1. **The server owns the truth.** Sam's day, needs, points and votes are computed on the server. Phones only show and ask. A phone never decides what day it is or how many points a job earned. [proposed]
 2. **Rules live in one pure package.** Every rule in `GRUMANI.md` (neglect, recovery, point split, rota, away) is code in `packages/core` with no screens, no network, no database. It is tested first and used by both the server and the apps. [proposed]
-3. **One art source, two renderers.** All art comes from one part catalogue. The app draws Gary live (animation, widget, share cards). The web page stacks ready-made layer images exported from that same catalogue. The part list and its numbers exist once; nobody redraws art for the web by hand. [decided]
+3. **One art source, two renderers.** All art comes from one part catalogue. The app draws Sam live (animation, widget, share cards). The web page stacks ready-made layer images exported from that same catalogue. The part list and its numbers exist once; nobody redraws art for the web by hand. [decided]
 4. **Layers only point down.** Screens call features; features call core and the API client; nothing calls upward. No screen talks to the database directly. [proposed]
 5. **Every state has a name.** No loose true/false flags. Group, member, day and job are explicit state machines (section 6). [proposed]
 6. **Everything is a migration, a test or a config.** No manual database edits, no untested rule, no hard-coded number (points, deadlines and caps live in one config file). [proposed]
@@ -43,7 +43,7 @@ Status key: **[decided]** the owner has confirmed it. **[proposed]** a suggestio
 ```
 apps/
   mobile/        Expo app (iPhone and Android from the same codebase, launched together)
-  web/           light page: onboarding, reveal, status. Shows Gary from ready-made layer images [decided]
+  web/           light page: onboarding, reveal, status. Shows Sam from ready-made layer images [decided]
 packages/
   core/          pure rules and state machines, no UI, no network
   avatar/        part catalogue (art is data) + the app's live drawing engine + a script that exports the layer images the web page uses
@@ -53,7 +53,7 @@ packages/
 backend/
   migrations/    database changes, in order, never edited after release
   functions/     server code (join, claim part, finish build, score day, send push)
-  seed/          test groups and a dev Gary
+  seed/          test groups and a dev Sam
 docs/            GRUMANI.md, this file, decision log
 design/          boards, renderer, animation reference (already exists)
 ```
@@ -64,7 +64,7 @@ design/          boards, renderer, animation reference (already exists)
 - **The day runs 4:00am to 3:59am** the next morning. [decided]
 - **7:00am to 9:00pm:** members do their own jobs. [decided]
 - **9:00pm to 3:59am:** anyone in the group can rescue any job that is still undone. [decided]
-- **4:00am:** the day closes. The server scores it **once**: it counts the jobs, applies the progress rules (`GRUMANI.md` section 3), changes Gary, awards points and starts the new day. Nothing can be done for the old day after this moment, including offline jobs that sync late. [decided]
+- **4:00am:** the day closes. The server scores it **once**: it counts the jobs, applies the progress rules (`GRUMANI.md` section 3), changes Sam, awards points and starts the new day. Nothing can be done for the old day after this moment, including offline jobs that sync late. [decided]
 - Scoring is **idempotent**: running it twice changes nothing. A day lasts 23, 24 or 25 hours when clocks change; the rule is always "4:00am local to 4:00am local". [proposed]
 - If the creator changes country, the group time zone stays as it is until the creator changes it (allowed once). [proposed]
 - Every time in the product is stored in UTC and converted for display. No screen computes its own "today". [proposed]
@@ -78,11 +78,11 @@ design/          boards, renderer, animation reference (already exists)
 | **Build** | part cards, claiming, name votes, 8h deadline, random fill, finish early | daily care |
 | **Birth and reveal** | birth event, reveal content, "who is looking after him" | care tasks |
 | **Care loop** | rota, jobs, mini-game results, caresses, rescue, deadlines, and the rule that a person in several groups gets at least one real job a day | pricing |
-| **Gary state** | needs, day count (0 to 30 and goal), neglect and recovery, "undo 2 days per full-care day" | UI |
+| **Sam state** | needs, day count (0 to 30 and goal), neglect and recovery, "undo 2 days per full-care day" | UI |
 | **Economy** | personal wallet, group pot, 70/30 split, daily cap of 60, creator bonus, leaderboard, shop, items, colours, locks, votes on group spending | the care rules |
 | **Content** | quiz bank, speech lines, mood rules | everything else |
 | **Notifications** | morning push, 6pm, 9pm rescue, birth, away, max 2 group pings a day | deciding who is blamed (Care loop decides, Notifications sends) |
-| **Chat** | group messages (deleted 24 hours after sending), Gary's lines, report, block | |
+| **Chat** | group messages (deleted 24 hours after sending), Sam's lines, report, block | |
 | **Group vote** | the "who is most likely" question every 2 days, anonymous ballots, the counts | the care rules |
 | **Room** | room state, mess level | |
 | **Share and growth** | share cards, deep links, deferred links, store redirects | |
@@ -100,7 +100,7 @@ design/          boards, renderer, animation reference (already exists)
 
 **Job (per member per day):** `assigned` -> `done` | `missed` | `rescued` (done by someone else) | `caressed` (no-job member's replacement task; never counts toward progress).
 
-**Gary:** one number, `progress`, plus four need levels. Everything visible (face, weight, flies, hair) is a pure function of those values. Locked at day 30.
+**Sam:** one number, `progress`, plus four need levels. Everything visible (face, weight, flies, hair) is a pure function of those values. Locked at day 30.
 
 ## 7. Data model (tables) [proposed]
 
@@ -113,7 +113,7 @@ design/          boards, renderer, animation reference (already exists)
 - `days` (group, date, state, outcome, progress after)
 - `jobs` (day, member, kind, state, score, completed at)
 - `wallets` (user, points) and `pots` (group, points), plus `ledger` (every point movement, append only)
-- `items`, `owned_items` (belongs to a Gary, stays if buyer leaves), `outfits`
+- `items`, `owned_items` (belongs to a Sam, stays if buyer leaves), `outfits`
 - `votes` (group spend proposals, 24h, majority of members active in the last 7 days)
 - `messages` (a scheduled job deletes each one 24 hours after it was sent; an open vote card stays until its vote closes), `reports` (with a copy of the reported message, deleted after 30 days), `strikes` (violations per person, for the 3-in-30-days rule), `blocks`
 - `vote_questions` (the bank), `vote_rounds` (the current question per group, every 2 days) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
@@ -146,7 +146,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 - **M1 Avatar:** the part catalogue, the app's live drawing engine and the layer-image export for the web, rendering every look in `GRUMANI.md` section 2 on screen.
 - **M2 Identity and groups:** invisible accounts, guests, codes, create and join, links.
 - **M3 Build and reveal:** part cards, claiming, name votes, 8h, random fill, reveal on web and app.
-- **M4 Care loop:** rota, jobs, scoring the day, Gary state, one mini-game, then the other four.
+- **M4 Care loop:** rota, jobs, scoring the day, Sam state, one mini-game, then the other four.
 - **M5 Economy:** wallet, pot, shop, outfits, colours, votes.
 - **M6 Notifications, chat (messages vanish after 24 hours), room, widget, the group vote.**
 - **M7 Safety and store:** reports with the hourly AI review, blocks, deletion, store assets, review. Both stores go live together.
@@ -177,10 +177,11 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
   - **Builds:** Expo's free plan allows about 15 iOS and 15 Android cloud builds a month (enough to start); the Starter plan is $19 a month if you run out.
 - **D10 Moderation. [decided]** A report copies the message to a private list. Once an hour a job sends the new reports to an AI model, hides clear violations for everyone and records the result. No emails, no manual queue. Apple's rules for apps with user-generated content (as I understand them: a way to report, a way to block, filtering and published contact details) are met by report, block, this review and the support email.
 - **D11 Accounts. [decided]** Apple Developer, Google Play, Supabase and AWS exist. To create: an Expo account (free), the domain and a support email (made when the domain is bought).
+- **D12 Compliance work. [decided]** Written before launch (Day 4 of the design plan drafts them; a UK lawyer checks them): illegal content risk assessment, children's access assessment, children's risk assessment, terms of service, privacy policy, child safety standards page, App Store privacy label, Google Play data-safety form. Built in M7: report and block, the hourly review, strikes, "Contact us", terms and privacy links on the start screen, account deletion that removes data within 30 days. Chat is text and emoji only at launch.
 
 ## 13. Open questions
 
-All questions raised so far were answered on 12 December 2026 and are written into `GRUMANI.md` and Doc 1: at most 6 groups per person; the group vote every 2 days for groups of 4 or more; the creator bonus only with 3 or more members; the leaderboard of people you share a group with; one combined push per slot; the report rules; Sam for a Neither base; grumani.app; both stores on the same day.
+All questions raised so far were answered on 12 December 2026 and are written into `GRUMANI.md` and Doc 1: at most 6 groups per person; the group vote every 2 days for groups of 4 or more; the creator bonus only with 3 or more members; the leaderboard of people you share a group with; one combined push per slot; the report rules; Sam as the default name; grumani.app; both stores on the same day.
 
 Owner to do (cannot be done by Claude): create the free Expo account, buy grumani.app, make a support email on it, and search "Grumani" on the UK and EU trademark registers before the logo is paid for.
 
