@@ -21,7 +21,9 @@ Words used: **Grumani** = one mascot and its group (called Sam until named; "Sam
 - *Home as Sam's room* (Sam standing in his room, full screen, with one card at the bottom for today) keeps the character big, makes the room part of the daily loop instead of a forgotten tab, and scales: a room today, more rooms and a house later, "places" for adventures after that. **Chosen.**
 
 ### Debate on chat
-- A global inbox of all group chats is familiar, but it breaks rule C (chat would be the only tab not tied to the current Grumani). **Chosen:** the Chat tab shows the current Grumani's chat; unread counts for the other Grumanis show on the switcher, so nothing is missed.
+Each Grumani is a different group chat, so someone in 6 groups has 6 chats.
+- *Chat tied to the current Grumani* keeps the model pure, but reading 6 chats means switching Grumani 6 times. That fights the habit everyone already has from WhatsApp.
+- *An inbox of all chats* matches that habit. **Chosen:** the Chat tab opens on a list of your Grumanis' chats; opening one also makes that Grumani the current one, so Home, Journey and Shop follow. With only one Grumani the list is skipped and the chat opens directly. This is the one deliberate exception to "every tab is about the current Grumani".
 
 ### The final structure
 
@@ -40,7 +42,7 @@ Words used: **Grumani** = one mascot and its group (called Sam until named; "Sam
 | Tab | What it is | Per Grumani or per person |
 |---|---|---|
 | **Home** | Sam in his room, today's jobs, caress, rescue | Per Grumani |
-| **Chat** | The group chat, Sam's lines, vote cards, spending votes | Per Grumani |
+| **Chat** | A list of all your Grumanis' group chats; each chat holds Sam's lines, vote cards and spending votes | List across all Grumanis; each chat per Grumani |
 | **Journey** | Progress: day 0 to 30, streak, before and after, badges, history; later adventures and places | Per Grumani |
 | **Shop** | Shop, wardrobe, room items, group pot | Per Grumani (personal points work everywhere) |
 | **Me** | Profile, leaderboard, all your Grumanis, settings | Per person |
@@ -58,7 +60,7 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 
 ## 2. The switcher (moving between Grumanis)
 
-- **Where:** top-left of Home, Chat, Journey and Shop. Shows Sam's face, his name and a small dot.
+- **Where:** top-left of Home, Journey and Shop, and at the top of an open chat. Shows Sam's face, his name and a small dot.
 - **Tap** opens the Grumani sheet. On Home only, **swiping left or right** on Sam also moves to the next Grumani (the order of the sheet).
 - **The Grumani sheet** lists up to 6 rows, then one button:
 
@@ -145,7 +147,15 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 
 ## 5. Chat
 
-- **Header:** switcher; tap the group name → Group screen.
+### The chat list (the Chat tab's first screen)
+- One row per Grumani: Sam's face (his current look, so a neglected Sam is visible from the list), group name, the last message, its time, and an unread count.
+- Rows that need you come first (an open vote you haven't answered, unread messages), then by latest message.
+- A row for a Grumani still being built shows "Chat opens at birth · 3h left" and opens the live board.
+- With only one Grumani, this list is skipped.
+- Opening a chat makes that Grumani the current one.
+
+### Inside a chat
+- **Header:** back to the list; Sam's face and the group name. Tap the name → Group screen.
 - **Messages** from people and from Sam (Sam's lines and nudges have his face). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours".
 - **Cards in the chat** (they stay until they close, then become one line):
   - **"Who is most likely to…?"** (every 2 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 48 hours with the final tally.
@@ -262,7 +272,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 | Points, daily max, history | Wallet sheet (coins) |
 | Leaderboard | Me |
 | Who is most likely vote | Chat card |
-| Group chat | Chat |
+| Group chats (all of them) | Chat tab → list → open a chat |
 | Report, block a message | Chat → long-press |
 | Blocked people | Me → Settings |
 | Members, invite, remove, leave, delete group, time zone | Group screen (tap group name) |
@@ -283,6 +293,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 | No Grumanis at all (left or removed from every group) | Home shows an empty room with "Start a Grumani" and "Have a link? Open it to join." |
 | Already in 6 groups and opens an invite link | "You're in 6 groups, the most allowed. Leave one to join [group]." |
 | Opens a link to a group they're already in | Live board before birth; otherwise Home of that Grumani |
+| Reads a chat for a Grumani that isn't the current one | Opening it from the chat list makes it the current one |
 | Two people rescue the same job at once | First to finish wins; the second sees "Mark just did it" and earns nothing for it |
 | Finishes a job offline | Saved and sent when back online; if it arrives after 4:00am: "Too late, that day closed at 4am" |
 | Phone time zone differs from the group's | Deadlines shown in the person's local time; Group screen shows the group's own time |
@@ -324,3 +335,4 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 2. **Nudges inside the app.** The "getting nudged" video exists, so a nudge sends a push. *Suggest:* one nudge per person per day, only to someone with an undone job, only between 7am and 9pm; the push opens Home with Sam knocking on the glass.
 3. **Chat before birth.** *Suggest:* the chat opens at birth. During the build people use their own group chat (the share link), which is also what spreads the app.
 4. **Spending vote alerts.** *Suggest:* no push; the vote card appears in the chat and the chat badge shows it.
+5. **Chat list order.** *Suggest:* chats needing you first (unanswered vote, unread), then by latest message, so the list behaves like WhatsApp.
