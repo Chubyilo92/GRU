@@ -1,4 +1,4 @@
-"""The room: Gary's home. One-point perspective box, slot-based furniture, mess overlay. viewBox 0 0 600 600."""
+"""The room: Sam's home. One-point perspective box, slot-based furniture, mess overlay. viewBox 0 0 600 600."""
 import math, re
 from gen import el, P, E, C, R, sparkle
 from studio import lin, rad, blur, B
@@ -34,7 +34,7 @@ def box(x0, x1, z0, z1, h, top, front, side, extra=""):
 def rnd(k):
     return (math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1
 
-def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0):
+def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
     """kind: 'bottom' (born here), 'normal' (day 10), 'decorated' (example after weeks of points).
     mess 0..1 is neglect piled on top of whatever is there."""
     d = s
@@ -121,7 +121,11 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0):
         o += ('<g transform="matrix(1,-0.6,0,1,0,0) translate(0 300)">' + R(500, 150, 54, 78, 3, fill="#2E2E33") + R(505, 155, 44, 68, 1, fill="#F4EFE6")
               + C(527, 182, 12, fill="#F2B84B") + P("M508 216 L522 198 L534 208 L546 194 L546 220 L508 220 Z", fill="#7FA88A") + "</g>")
     # ---------- the Grumani scarf: always there, hung in a soft arc on the back wall above the head of the bed (decided 13 Dec) ----------
-    o += grumani_scarf(d, m, scarf)
+    if mark is None:
+        o += grumani_scarf(d, m, scarf)
+    else:
+        import marks
+        o += marks.mark(d, mark, m)
     # ---------- ceiling light ----------
     if st["bulb"]:
         o += P("M300 0 L300 40", fill="none", stroke="#333", stroke_width=2) + C(300, 48, 9, fill="#E8E2B0", opacity=".7")

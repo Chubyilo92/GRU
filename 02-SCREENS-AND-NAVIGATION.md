@@ -18,7 +18,7 @@ Words used: **Grumani** = one mascot and its group (called Sam until named; "Sam
 
 ### Debate on the home screen
 - *Home as a dashboard* (cards for jobs, chat preview, votes, progress) is the fast-to-build default, but it is the congested look you asked to avoid and it pushes Sam into a box.
-- *Home as Sam's room* (Sam standing in his room, full screen, with one card at the bottom for today) keeps the character big, makes the room part of the daily loop instead of a forgotten tab, and scales: a room today, more rooms and a house later, "places" for adventures after that. **Chosen.**
+- *Home as Sam's room* (Sam standing in his room, with one card at the bottom for today; the room is now the top half and the job list the bottom half, see section 3) keeps the character big, makes the room part of the daily loop instead of a forgotten tab, and scales: a room today, more rooms and a house later, "places" for adventures after that. **Chosen.**
 
 ### Debate on chat
 Each Grumani is a different group chat, so someone in 10 groups has 10 chats.
@@ -122,7 +122,7 @@ When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the 
 - On Home, stroke Sam. Hearts, vibration, love meter. After about 10 seconds: celebration, +5. Counts once a day; later strokes still animate but say "Sam loves it (already counted today)".
 
 ### 3.4 Decorate mode
-- Pencil icon → the room's 9 slots light up (wall art, window, ceiling, bed, desk, seat, floor, corner, wall colour). Tap a slot → a tray of **owned** items for that slot; tap to place. "Get more" at the end of the tray opens Shop filtered to that slot. Done leaves the mode.
+- Pencil icon → the room's 9 slots light up (wall art, window, ceiling, bed, desk, seat, floor, corner, wall colour), plus the **Grumani mark** above the bed (section 3, never empty). Tap a slot → a tray of **owned** items for that slot; tap to place. "Get more" at the end of the tray opens Shop filtered to that slot. Done leaves the mode.
 - Room items belong to that Grumani. Decorating is not an outfit change and has no lock.
 
 ### 3.5 Big moments on Home (play over it, once each)
@@ -253,7 +253,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 | Notification | Opens |
 |---|---|
 | Morning: Sam's state (combined across Grumanis if several) | Home of the first Grumani that needs you |
-| 6pm: your job isn't done | Home of that Grumani, Today card expanded |
+| 6pm: your job isn't done | Home of that Grumani (your row in Today's jobs) |
 | 9pm: rescue Sam | Home, rescue state |
 | Birth | The reveal, then Home |
 | Vote final (rides in the morning push) | Chat, scrolled to the card |
@@ -275,11 +275,11 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 |---|---|
 | Switch Grumani | Switcher (top-left) or swipe on Home |
 | Start another Grumani | Switcher sheet → + New Grumani; also Me |
-| Today's jobs, rota | Home → Today card |
+| Today's jobs, rota | Home → Today's jobs (bottom half) |
 | Do a job, mini-games | Home → Today card → Do it |
 | Rescue | Home → Today card (after 9pm) |
 | Caress | Stroke Sam on Home |
-| Nudge someone | Home → Today card expanded → Nudge |
+| Nudge someone | Home → Today's jobs → Nudge |
 | Sam's mood and line | Home speech bubble; widget; chat |
 | Room and decorating | Home → pencil (room chips once there are several rooms) |
 | Buy room items | Shop → Room (or Decorate → Get more) |
