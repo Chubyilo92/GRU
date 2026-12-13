@@ -12,7 +12,10 @@ def to_png(sv, w, h, key):
     sv = sv.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace("border-radius:16px", "").replace("border-radius:14px", "")
     open(f"/tmp/{key}.svg", "w").write(sv)
     subprocess.run(["rsvg-convert", "-w", str(w), "-h", str(h), f"/tmp/{key}.svg", "-o", f"/tmp/{key}.png"], check=True)
-    return Image.open(f"/tmp/{key}.png").convert("RGBA")
+    im = Image.open(f"/tmp/{key}.png").convert("RGBA")
+    a = im.getchannel("A").point(lambda v: 0 if v < 10 else v)   # drop faint blur haze so nothing tints the room behind
+    im.putalpha(a)
+    return im
 
 def early(dd, key, expr=None, clean=False, w=700):
     """days 0-6 (engine A, same call as pathtest); clean = washed, no flies or smell"""
@@ -23,8 +26,7 @@ def early(dd, key, expr=None, clean=False, w=700):
     inner, defs = avatar("m", -1, key, needs={"hunger": h, "hygiene": y, "brain": b_, "fitness": f_}, fx=fx, tone=SAM["tone"], hcol=SAM["hcol"], bg=False, expr=expr,
                          face=dict(ey=SAM["ey"], br=SAM["br"], no=SAM["no"], ecol=SAM["ecol"]))
     s = svgA(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
-    im = to_png(s, round(w * 1.4), round(w * 640 / 300), key)
-    return im.crop(im.getbbox())
+    return to_png(s, round(w * 1.4), round(w * 640 / 300), key)   # fixed frame: feet always at the same spot
 
 def late(dd, key, w=700, **kw):
     cfg = dict(SAM); cfg.update(kw)
@@ -33,15 +35,25 @@ def late(dd, key, w=700, **kw):
     k = (632 - 96) / (632 - 68)
     inner = f'<g transform="translate(150 632) scale({k:.3f}) translate(-150 -632)">{inner}</g>'
     s = svg(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
-    im = to_png(s, round(w * 1.4), round(w * 640 / 300), key)
-    return im.crop(im.getbbox())
+    return to_png(s, round(w * 1.4), round(w * 640 / 300), key)   # fixed frame
 
-def face(im, frac_top=0.0, side=0.62):
-    """square head crop from the top of a full-body picture"""
-    w, h = im.size
-    s = int(w * side)
-    x0 = (w - s) // 2
-    return im.crop((x0, int(h * frac_top), x0 + s, int(h * frac_top) + s)).resize((280, 280))
+def face(im, box):
+    """square head crop; box = (x0, y0, size) in the 300x640 drawing's units"""
+    k = im.size[1] / 640
+    x0, y0, sz = box
+    return im.crop((int((x0 + 60) * k), int(y0 * k), int((x0 + 60 + sz) * k), int((y0 + sz) * k))).resize((280, 280))
+
+def posed(name, key, dd=6, expr=None, w=700):
+    """days 0-6 Sam in a game pose (feed: mouth open looking up; gym; celebrate; tidy)"""
+    import poses
+    poses.confetti = lambda *a, **k: ""   # the app draws its own confetti in brand colours
+    pose = poses.pose
+    _, _, (h, y, b_, f_), fx = REC[dd]
+    kw = dict(needs={"hunger": h, "hygiene": y, "brain": b_, "fitness": f_}, fx=dict(fx, flies=0), tone=SAM["tone"], hcol=SAM["hcol"], bg=False, expr=expr,
+              face=dict(ey=SAM["ey"], br=SAM["br"], no=SAM["no"], ecol=SAM["ecol"]))
+    inner, defs = avatar("m", -1, key, **kw) if name == "stand" else pose("m", -1, key, name, **kw)
+    s = svgA(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
+    return to_png(s, round(w * 1.4), round(w * 640 / 300), key)
 
 def fixed(g, key, crop, size, **kw):
     """fixed-frame render (300x640 viewbox) cropped to the same area every time; used for shop thumbnails"""
@@ -55,12 +67,18 @@ def fixed(g, key, crop, size, **kw):
 
 def main():
     # --- journey pictures ---
-    d0 = early(0, "a0"); d0.save(OUT + "sam_d0_t.png"); face(d0, 0.09, .5).save(OUT + "sam_d0_face.png")
-    d6 = early(6, "a6"); d6.save(OUT + "sam_d6_t.png"); face(d6, 0.04, .5).save(OUT + "sam_d6_face.png")
+    d0 = early(0, "a0"); d0.save(OUT + "sam_d0_t.png"); face(d0, (45, 145, 210)).save(OUT + "sam_d0_face.png")
+    d6 = early(6, "a6"); d6.save(OUT + "sam_d6_t.png"); face(d6, (58, 122, 185)).save(OUT + "sam_d6_face.png")
     early(4, "a4").save(OUT + "sam_dirty_t.png")
     early(4, "a4c", clean=True).save(OUT + "sam_clean_t.png")
     early(4, "a4a", expr="Angry").save(OUT + "sam_angry_t.png")
-    goal = late(30, "g30"); goal.save(OUT + "sam_goal_t.png"); face(goal, 0.0, .5).save(OUT + "sam_goal_face.png")
+    goal = late(30, "g30"); goal.save(OUT + "sam_goal_t.png"); face(goal, (76, 100, 150)).save(OUT + "sam_goal_face.png")
+    # --- game poses (day 6) ---
+    posed("stand", "gs", expr="Starving").save(OUT + "sam_g_feed.png")
+    posed("gym", "gg").save(OUT + "sam_g_gym.png")
+    posed("celebrate", "gc", expr="Happy").save(OUT + "sam_g_yay.png")
+    posed("tidy", "gt").save(OUT + "sam_g_tidy.png")
+    early(6, "gw").save(OUT + "sam_g_wash.png")
     # --- shop pictures ---
     os.makedirs(OUT + "sam_items", exist_ok=True)
     I = OUT + "sam_items/"

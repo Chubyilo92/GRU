@@ -138,15 +138,23 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 
 ### Every reward feels good
 - **Anything that earns points plays a celebration**: coins or hearts fly into the wallet, the counter rolls up, a short sound and a small vibration (references: Finch, Coin Master). Small rewards get a short burst (under 1.5 s), big ones (creator bonus, perfect score, goal reached) a bigger one. Any tap skips it.
+- **The reward moment (decided 13 Dec), three beats, about 2 seconds, any tap skips to the end:**
+  1. **The stamp (0 to 0.6 s, perfect and big rewards only):** the room dims, a lime spotlight with soft rays pops in behind Sam, he cheers (arms up), "PERFECT!" drops in big Archivo Black and bounces, confetti in the app's colours (black, lime, white, gold). Sound: a bright 3-note chime. Vibration: one firm tap.
+  2. **Coins to the wallet (0.6 to 1.8 s):** gold coins stamped with a "g" pop out of Sam and arc into the wallet at the top; each coin clinks, a little higher than the last; the wallet glows lime and counts up. Vibration: a light tick per coin.
+  3. **The summary (from 1.8 s):** a card slides up: the title ("Perfect meal!"), one line from Sam, and tiles with a black header (Points, Caught, Bonus) in big type. A soft "ta-da" as it lands. Button "Nice".
+  - Not perfect: no stamp and no spotlight, fewer coins, same clinks and summary, with a hint ("Catch them all for +50%").
+  - The same three beats apply to every reward; only the size changes. Pictures: `design/screens/Grumani-reward.png`. Draft sounds: `design/sounds/` (to be replaced by properly produced sounds with a commercial licence).
+- **Sam in his room never moves between screens:** the room fills the screen, Sam's feet stand on the same spot of the floor at the same size; cards and sheets slide over him.
 
 ### Mini-games and scores
 - **Any score completes a job.** A bad score earns fewer points; a **perfect score earns +50% points and a sparkle on Sam for the rest of the day**.
 - Perfect means **no mistakes** in that job's mini-game:
-  - **Feed:** food falls, slide the plate to catch it. Perfect: nothing dropped.
+  - **Feed (decided 13 Dec):** food falls from the top; drag Sam left and right and he catches it in his open mouth. One minute; in the last 20 seconds a "Faster" tag shows and more food falls at once. Perfect: nothing dropped.
   - **Wash:** scrub every dirty spot before the timer ends. Perfect: every spot.
-  - **Brain:** 3 questions. Perfect: 3/3.
-  - **Gym:** tap on the beat for each rep. Perfect: every rep on the beat.
+  - **Brain:** 3 questions, **10 seconds each** (decided 13 Dec). Perfect: 3/3.
+  - **Gym (decided 13 Dec):** a marker slides back and forth along a bar with a green zone in the middle; tap the big "Lift" button when the marker is in the green and Sam does one rep. 8 reps. Perfect: all 8 in the green.
   - **Tidy:** flick the rubbish into the bin. Perfect: no misses.
+- **Every game uses one frame:** Sam in his room, close button top left, the game's name in the middle, a timer or count top right, and the score card at the end. Pictures: `design/screens/Grumani-games.png`.
 - **Quiz:** maths plus general questions suitable for any age. Different questions per member; a question can come back on a later day but **never twice on the same day in one group**.
 
 ## 5. Members and groups

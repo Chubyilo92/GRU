@@ -86,5 +86,5 @@ def pose(g, level, s, name, **kw):
         extra += P("M222 120 q8 -8 16 0 q8 8 16 0", fill="none", stroke="#5E7BEA", stroke_width=3, stroke_linecap="round", opacity=".7")
     inner = _lift(inner, lift)
     m = re.match(r'(<rect[^>]*></rect>)', inner)
-    inner = m.group(1) + extra_back + inner[m.end():] + extra
+    inner = (m.group(1) + extra_back + inner[m.end():] + extra) if m else (extra_back + inner + extra)
     return inner, defs
