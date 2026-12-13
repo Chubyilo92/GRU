@@ -140,6 +140,7 @@ Reached by tapping the group line on Home, or long-pressing a row in the switche
 | Members | Each person: name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
 | Invite | "Invite to the group" button **below the member list** (share sheet; after birth the link is "Join the group"); the header shows "8 of 12" and the button greys out at 12. **Anyone in the group can invite.** | All |
 | Member actions | Tap ⋯ next to a member: "Remove from group" (creator only, one confirmation: "They won't be able to rejoin with the invite link"), "Block" (everyone) | as shown |
+| Mute chat | A switch in the group sheet. On: this group's chat messages stop sending pushes (the badge still counts them). Jobs, nudges and spending-vote pushes still arrive. Each person mutes for themselves. | All |
 | Reset invite link | "Reset invite link" (one confirmation): the old link stops working, everyone already in stays, and the share sheet opens with the new link. For a link posted somewhere public. | Creator |
 | Time zone | "Change the group's time zone" (creator, once ever) | Creator |
 | Leave | "Leave [group]" with confirmation; creator sees "Leaving passes the group to [longest-active member]" | All |
@@ -346,7 +347,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 
 ## 15. Decided (13 Dec)
 
-1. **Push for chat messages: yes.** A new message in a group chat sends a push. It behaves like any chat app (WhatsApp): every message pushes, at any hour, with no quiet hours.
+1. **Push for chat messages: yes.** A new message in a group chat sends a push. It behaves like any chat app (WhatsApp): every message pushes, at any hour, with no quiet hours. Each person can mute a single group's chat from its group sheet (see the Group screen).
 2. **Nudges:** one nudge per person per day, only to someone with an undone job, only between 7am and 9pm; the push opens Home with Sam knocking on the glass.
 3. **At birth:** the group's chat is created at birth but does not open. The app opens Home with the jobs, so the group starts caring for Sam straight away; people reach the chat through the Chat tab as they explore. During the build, people use their own group chat (the share link).
 4. **Spending vote: push yes.** Example: "Mark wants to spend 300 points on a hoodie. Do you approve?" Tapping it opens the vote card in the chat.
