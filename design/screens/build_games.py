@@ -83,12 +83,41 @@ tidy = phone('<div class="room"></div>' + top("tidy", "Tidy", '<span class="gb">
 def smudge(x, y, w, h, r=0, clean=False):
     if clean:
         return "".join(f'<i style="position:absolute;left:{x+dx}px;top:{y+dy}px;width:{s}px;height:{s}px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:inset -2px -2px 0 rgba(160,200,230,.6);z-index:8"></i>' for dx, dy, s in ((0, 6, 16), (12, 0, 20), (26, 8, 14), (10, 18, 12)))
-    return f'<i style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;background:rgba(110,84,40,.55);transform:rotate({r}deg);z-index:8;filter:blur(.6px)"></i>'
+    return f'<i style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;background:rgba(96,70,30,.7);transform:rotate({r}deg);z-index:8;filter:blur(.6px)"></i>'
 SPONGE = '<svg width="78" height="58" viewBox="0 0 78 58" style="position:absolute;left:282px;top:500px;z-index:10;transform:rotate(-14deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))"><rect x="2" y="12" width="74" height="44" rx="12" fill="#F7CF45"/><rect x="2" y="2" width="74" height="18" rx="9" fill="#5BB84A"/><circle cx="20" cy="36" r="3" fill="#D9A92A"/><circle cx="38" cy="44" r="2.5" fill="#D9A92A"/><circle cx="56" cy="34" r="3" fill="#D9A92A"/><circle cx="46" cy="28" r="2" fill="#D9A92A"/></svg>'
 wash = phone('<div class="room"></div><div class="veil" style="background:rgba(220,232,240,.6)"></div>' + top("", "Shower", timer("0:07", .35, True)) + '<div class="gsub"><span class="chip w">Spots 4 / 6</span></div>'
     + '<img class="gs" src="sam_g_wash.png" style="bottom:-300px;height:1000px">'
     + smudge(184, 362, 0, 0, 0, True) + smudge(136, 470, 0, 0, 0, True) + smudge(184, 660, 0, 0, 0, True) + smudge(240, 560, 0, 0, 0, True)
-    + smudge(236, 470, 34, 24, -12) + smudge(66, 680, 40, 30, 10) + smudge(252, 812, 48, 32, -8) + SPONGE, bg="#F6F6F7")
+    + smudge(236, 470, 34, 24, -12) + smudge(66, 680, 40, 30, 10) + smudge(252, 812, 48, 32, -8) + smudge(110, 760, 44, 30, 14) + SPONGE, bg="#F6F6F7")
+
+# ---------- shower: rinse and clean (after the scrub) ----------
+def streams():
+    import random
+    r = random.Random(4); o = ""
+    for i in range(34):
+        x = 70 + i * 8 + r.uniform(-3, 3); y0 = 150 + r.uniform(0, 40); h = r.uniform(120, 520)
+        o += f'<i style="position:absolute;left:{x:.0f}px;top:{y0:.0f}px;width:3px;height:{h:.0f}px;border-radius:2px;background:rgba(150,205,240,{r.uniform(.45,.8):.2f});z-index:7"></i>'
+    for i in range(26):
+        x = r.uniform(70, 340); y = r.uniform(200, 760)
+        o += f'<i style="position:absolute;left:{x:.0f}px;top:{y:.0f}px;width:7px;height:11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:rgba(150,205,240,.85);z-index:8"></i>'
+    return o
+HEAD = ('<svg width="402" height="190" viewBox="0 0 402 190" style="position:absolute;left:0;top:40px;z-index:9">'
+        '<path d="M402 40H250q-20 0-20 20v40" stroke="#B9BDC4" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        '<path d="M120 112q81-44 222 0v10H120z" fill="#D4D7DC"/><rect x="120" y="118" width="222" height="12" rx="6" fill="#9CA1AA"/>'
+        + "".join(f'<circle cx="{140+i*16}" cy="124" r="2.4" fill="#6E737C"/>' for i in range(12)) + '</svg>')
+def suds(x, y, drip=0):
+    o = "".join(f'<i style="position:absolute;left:{x+dx}px;top:{y+dy}px;width:{s}px;height:{s}px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:inset -2px -2px 0 rgba(150,205,240,.6);z-index:8"></i>' for dx, dy, s in ((0, 6, 16), (12, 0, 20), (26, 8, 14), (10, 18, 12)))
+    if drip: o += f'<i style="position:absolute;left:{x+14}px;top:{y+28}px;width:6px;height:{drip}px;border-radius:3px;background:rgba(255,255,255,.8);z-index:8"></i>'
+    return o
+rinse = phone('<div class="room"></div><div class="veil" style="background:rgba(220,232,240,.6)"></div>' + top("", "Shower", '<span class="gb">Rinsing</span>')
+    + HEAD + '<img class="gs" src="sam_g_rinse.png" style="bottom:20px;height:640px">' + streams()
+    + suds(150, 470, 40) + suds(230, 520, 60) + suds(120, 620, 30) + suds(250, 690, 50)
+    + '<div style="position:absolute;left:0;right:0;bottom:30px;text-align:center;z-index:10"><span class="chip w">The suds wash off</span></div>', bg="#F6F6F7")
+clean = phone('<div class="room" style="background-image:url(room_normal.png)"></div><div class="veil" style="background:rgba(220,232,240,.35)"></div>' + top("", "Shower", '<span class="gb">Done</span>')
+    + '<img class="gs" src="sam_g_clean.png" style="bottom:20px;height:640px">'
+    + "".join(f'<i style="position:absolute;left:{x}px;top:{y}px;width:6px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:rgba(170,215,245,.9);box-shadow:inset 1px 1px 0 #fff;z-index:8"></i>' for x, y in ((150,470),(250,500),(130,600),(270,640),(200,700),(160,760),(240,560))) + '<div class="bub" style="top:170px;left:auto;right:20px;max-width:180px;z-index:9;border-radius:18px 18px 4px 18px">I smell like a person again.</div>'
+    + '<div style="position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:8px;z-index:10"><span class="chip l">Fresh</span><span class="chip w">Flies gone</span><span class="chip w">Smell gone</span></div>', bg="#F6F6F7")
+
 def result(title, sub, pts, extra, face="sam_g_yay.png"):
     return phone('<div class="room" style="background-image:url(room_normal.png)"></div><img class="sam" src="' + face + '">'
         + '<div style="position:absolute;left:22px;right:22px;top:420px;background:#fff;border-radius:28px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:9">'
@@ -103,7 +132,9 @@ games = page("Grumani mini-games", [
     cell("2 · Brain", "3 questions, maths and general, 10 seconds each. Perfect: 3 out of 3.", brain),
     cell("3 · Gym", "A marker slides along the bar. Tap Lift when it is in the green: Sam does one rep. 8 reps.", gym),
     cell("4 · Tidy", "Flick each piece of rubbish into the bin. Perfect: no misses.", tidy),
-    cell("5 · Shower", "Scrub every dirty spot before the time runs out. Perfect: every spot.", wash),
+    cell("5 · Shower: scrub", "Scrub every dirty spot before the time runs out. Perfect: every spot.", wash),
+    cell("5b · Shower: rinse", "Automatic, about 2 seconds, no tapping. The water comes on and washes the suds and dirt off him.", rinse),
+    cell("5c · Shower: clean", "He comes out clean: flies and smell gone. Then the reward moment plays.", clean),
     cell("Score: perfect", "Any score completes the job. Perfect earns +50%.", res1),
     cell("Score: not perfect", "Fewer points, same celebration. One go a day.", res2)])
 open("games.html", "w").write(games.replace(f"<style>{CSS}</style>", f"<style>{CSS2}</style>"))

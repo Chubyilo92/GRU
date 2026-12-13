@@ -17,12 +17,14 @@ def to_png(sv, w, h, key):
     im.putalpha(a)
     return im
 
-def early(dd, key, expr=None, clean=False, w=700):
+def early(dd, key, expr=None, clean=False, w=700, washed=False):
     """days 0-6 (engine A, same call as pathtest); clean = washed, no flies or smell"""
     _, _, (h, y, b_, f_), fx = REC[dd]
     fx = dict(fx)
     if clean:
         y = 0.0; fx["flies"] = 0; fx["stink"] = False
+    if washed:   # straight after a shower: same Sam, the smell and flies are gone
+        fx["flies"] = 0; fx["stink"] = False; fx["washed"] = True
     inner, defs = avatar("m", -1, key, needs={"hunger": h, "hygiene": y, "brain": b_, "fitness": f_}, fx=fx, tone=SAM["tone"], hcol=SAM["hcol"], bg=False, expr=expr,
                          face=dict(ey=SAM["ey"], br=SAM["br"], no=SAM["no"], ecol=SAM["ecol"]))
     s = svgA(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
@@ -51,7 +53,10 @@ def posed(name, key, dd=6, expr=None, w=700):
     _, _, (h, y, b_, f_), fx = REC[dd]
     kw = dict(needs={"hunger": h, "hygiene": y, "brain": b_, "fitness": f_}, fx=dict(fx, flies=0), tone=SAM["tone"], hcol=SAM["hcol"], bg=False, expr=expr,
               face=dict(ey=SAM["ey"], br=SAM["br"], no=SAM["no"], ecol=SAM["ecol"]))
-    inner, defs = avatar("m", -1, key, **kw) if name == "stand" else pose("m", -1, key, name, **kw)
+    if name == "rinse":   # hands in his hair under the water (the game draws the shower itself)
+        inner, defs = avatar("m", -1, key, pose={"L": (100, 146, True), "R": (200, 146, True), "head": (0, 2, 0)}, **kw)
+    else:
+        inner, defs = avatar("m", -1, key, **kw) if name == "stand" else pose("m", -1, key, name, **kw)
     s = svgA(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
     return to_png(s, round(w * 1.4), round(w * 640 / 300), key)
 
@@ -79,6 +84,8 @@ def main():
     posed("celebrate", "gc", expr="Happy").save(OUT + "sam_g_yay.png")
     posed("tidy", "gt").save(OUT + "sam_g_tidy.png")
     early(6, "gw").save(OUT + "sam_g_wash.png")
+    posed("rinse", "gr").save(OUT + "sam_g_rinse.png")
+    early(6, "gcl", expr="Happy", washed=True).save(OUT + "sam_g_clean.png")
     # --- shop pictures ---
     os.makedirs(OUT + "sam_items", exist_ok=True)
     I = OUT + "sam_items/"
