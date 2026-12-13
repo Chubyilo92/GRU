@@ -203,7 +203,7 @@ def styleC(rot):
         o += E(178, 176, 7, 9, fill="#1b1b2b") + C(180, 173, 2.5, fill="#fff")
         o += E(106, 198, 14, 8, fill="#FF8FA3", opacity=".55") + E(194, 198, 14, 8, fill="#FF8FA3", opacity=".55")
         o += P("M140 200 Q145 207 150 200 Q155 207 160 200", fill="none", stroke="#1b1b2b", stroke_width=3, stroke_linecap="round")
-        o += sparkle(52, 90, 10, "#B07CFF") + sparkle(250, 110, 8, "#B07CFF") + sparkle(244, 50, 11, "#B07CFF")
+        o += sparkle(52, 90, 10, "#FFE9B0") + sparkle(250, 110, 8, "#FFE9B0") + sparkle(244, 50, 11, "#FFE9B0")
     return svg(o, defs, "Bo, Squish style, " + ("neglected" if rot else "looked after"))
 
 def board(title, h1, bg, panel, ink, font_h, char_fn, name, fresh_line, rot_line):

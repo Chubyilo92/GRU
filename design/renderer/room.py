@@ -64,8 +64,8 @@ def room(s, kind="normal", mess=0.0, gary=None):
         o += P(f"M{xa:.1f} {y1} L{xb:.1f} 600", fill="none", stroke="#000", stroke_width=1.2, opacity=".12")
     o += P(f"M{x0} {y1} L{x1} {y1}", fill="none", stroke="#000", stroke_width=2, opacity=".15")
     if dec:   # skirting + LED strip
-        o += P(f"M{x0} {y0+2} L{x1} {y0+2}", fill="none", stroke="#B07CFF", stroke_width=4, opacity=".9")
-        o += R(x0, y0, x1 - x0, 30, 0, fill="#B07CFF", opacity=".18", filter=B(d + "b8"))
+        o += P(f"M{x0} {y0+2} L{x1} {y0+2}", fill="none", stroke="#FFE9B0", stroke_width=4, opacity=".9")
+        o += R(x0, y0, x1 - x0, 30, 0, fill="#FFE9B0", opacity=".18", filter=B(d + "b8"))
     if m > .3:   # damp stains and cracks on the walls
         for k in range(round(m * 5)):
             cx, cy = [(150, 120), (430, 110), (60, 200), (540, 240), (300, 96)][k]

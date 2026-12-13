@@ -137,7 +137,7 @@ Reached by tapping the group line on Home, or long-pressing a row in the switche
 | Section | Contents | Who |
 |---|---|---|
 | Header | Group name (creator can edit), Sam's face, "Born 3 Dec", the day ends "4am London time" | All |
-| Members | Each person: name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
+| Members | Each person: initial circle, name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
 | Invite | "Invite to the group" button **below the member list** (share sheet; after birth the link is "Join the group"); the header shows "8 of 12" and the button greys out at 12. **Anyone in the group can invite.** | All |
 | Member actions | Tap ⋯ next to a member: "Remove from group" (creator only, one confirmation: "They won't be able to rejoin with the invite link"), "Block" (everyone) | as shown |
 | Mute chat | A switch in the group sheet. On: this group's chat messages stop sending pushes (the badge still counts them). Jobs, nudges and spending-vote pushes still arrive. Each person mutes for themselves. | All |
@@ -153,7 +153,7 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 ## 4b. Leaderboard (trophy on Home)
 
 - Opened by the **trophy** at the top right of Home. A sheet: "Leaderboard · The Lads".
-- Members ranked by **lifetime points** (every point ever earned, in any group; spending never lowers it). Each row: face, name, lifetime points ("2,340"). Crown on #1, your row outlined.
+- Members ranked by **lifetime points** (every point ever earned, in any group; spending never lowers it). Each row: the member's initial in a grey circle, name, lifetime points ("2,340"). Crown on #1, your row outlined.
 - Under the list, one line: "Start a Grumani with another group chat and get 200 points." and the "New Grumani +200" button.
 - When #1 changes, Sam posts one line in the chat ("Mark just took #1 on the leaderboard") and the trophy shows a dot until opened. No push.
 
