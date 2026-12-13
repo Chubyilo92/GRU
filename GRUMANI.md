@@ -39,6 +39,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - Tone: funny and savage, never insulting. He names whoever let him down.
 - The word **Grumani** is visible on every important screen, but never as a banner: it sits inside the scene where it cannot be cropped out (a picture on the room wall, the mark inside the picture on share cards, the logo on the starter tee). The brand, logo and icon are **gender-neutral**: nothing in them says boy or girl.
 - **Logo and app icon (chosen 12 Dec):** the word **grumani.** in Archivo Black on black (#111111): "gr" and the full stop in lime (#B8E62E), "umani" in white. The same mark is the app icon (black square, name in the middle). Files: `design/brand/grumani-icon.svg`, picture `design/brand/grumani-logo-chosen.png`.
+- **App colours (chosen 13 Dec, option A):** black **#111111** for buttons, your own chat messages, the active tab icon and the dark bars; white screens; lime **#B8E62E** only as a small accent (your row on the leaderboard, count badges, the "gr" and full stop of the logo) with a soft lime tint **#EEF7CF** behind highlights and vote bars. Greys are neutral (no purple or blue tint). Red **#FF4D5E** for warnings and "needs you". Sam and his room stay the loudest thing on screen. There is **no purple** anywhere in the app. All approved screens in `design/screens/` use these colours.
 - **Built equally for girls and boys.** Every screen, job, outfit list, mini-game, line Sam says, video and ad works for a girl group as well as a boy group. The default name is **Sam** for every base, and the docs use Sam. Marketing shows girl groups and boy groups equally.
 - A group has one mascot, and a person can be in several groups, so a person can look after several mascots. Each mascot is a **Grumani** (called Sam until the group names it).
 - Keep it simple: avoid extra layers (no age settings, no complicated options).
@@ -215,7 +216,7 @@ One line stays here because it is the point of the product: **the group builds h
 
 ## 10. Animations
 
-Videos in `animations/videos/` are the reference for the build. **They fix Sam's behaviour and timing only.** The screen around him in the videos (dark purple background, the old header and task strip) is the old style; every screen layout follows `design/screens/`. The app draws Sam live; the videos fix the behaviour, order and timing.
+Videos in `animations/videos/` are the reference for the build. **They fix Sam's behaviour and timing only.** The screen around him in the videos (the old dark background, header and task strip) is the old style; every screen layout follows `design/screens/`. The app draws Sam live; the videos fix the behaviour, order and timing.
 
 **Videos made (checked frame by frame):** opening the app; task done (wash, wash female, feed, brain with perfect score, gym, tidy); caress; day complete (with comparison against day 0 and every stat counting up); morning reveal; so close; slipped back; birth reveal; goal reached (day 30, with day 0 comparison); back to normal (day 10); back to rock bottom (when slipping lands him on day 0 again); going to bed (first open after 9pm); getting nudged (opened from a nudge: he knocks on the glass); web build (each friend's part flies on one at a time over a plain white vest and grey shorts: eyes, mouth, hair, top, trousers, shoes; then "This is the Sam you built", a dust cloud swallows him, he drops out at rock bottom, the goal card sits beside him, the 5 daily jobs, then App Store and Google Play buttons with the code).
 
@@ -230,7 +231,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 - Male hair grows back from bald as a buzz-cut shadow with stubble (between bald and short hair); shown on every Sam board.
 - The widget doesn't animate: it shows the latest picture of Sam and his line.
 - Before/after comparisons always show both Sams standing calmly (no hops or raised arms), so the difference reads at a glance.
-- **No vibe-coded look:** never use the sparkle emoji, no purple gradients, no decorative emoji in buttons or labels. Navigation and UI use clean line icons; the brand day sets the final icon style.
+- **No vibe-coded look:** never use the sparkle emoji, no gradients, no purple anywhere, no decorative emoji in buttons or labels. Navigation and UI use clean line icons; the brand day sets the final icon style.
 - **Arms stay close to the body** when resting, never floating or sticking out. No Finch-style head-turn idle (tried and rejected); the idle is breathing, blinking, weight shift and glances.
 - **Rewards are earned and predictable:** every reward animation shows points the person actually earned. No spins, wheels, mystery boxes or random jackpots (keeps it clear of gambling-style design for 13 to 17 year olds).
 - **Art direction references** (Bitmoji-style 3D look, outfits, poses) are in `design/references/`; they are for style only and are never shipped or copied.
