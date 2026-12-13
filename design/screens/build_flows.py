@@ -75,7 +75,7 @@ plist = (retake(rows[0], "Sara") + retake(rows[1], "Mark") + openrow(rows[2]) + 
          + openrow(rows[5]) + retake(rows[6], "Sara") + openrow(rows[7]) + retake(rows[8], "Dan"))
 inv = phone(WBAR + '<div class="pg"><div class="t">Sara invited you to build a Grumani</div>' + half(330)
     + '<b style="font-size:16px">4 of 12 parts picked · 7h 12m left</b><p class="hint" style="margin-top:4px">Takes a minute. No email, no sign-up.</p></div>'
-    + f'<div class="foot" {FOOTW}><div class="btn">Let\'s build</div></div>', web=True)
+    + f'<div class="foot" {FOOTW}><div class="btn">I\'m 13 or older · Let\'s build</div><p class="hint" style="text-align:center;margin-top:8px">By continuing you agree to the Terms and Privacy Policy.</p></div>', web=True)
 nick = phone('<div class="pg"><span class="back">‹</span><div class="t">What\'s your nickname?</div><p class="lead">That\'s all we need.</p>'
     + '<div class="lab" style="margin-top:4px">Your nickname</div><div class="fld">Jon</div><p class="hint">This is you in the group, not his name. You\'ll name him later.</p></div>'
     + '<div class="foot"><div class="btn">Continue</div></div>')
@@ -88,7 +88,7 @@ def state(title, body, btn, img="sam_goal_t.png", grey=False):
         + f'<div class="t">{title}</div><p class="lead">{body}</p></div>' + (f'<div class="foot"><div class="btn">{btn}</div></div>' if btn else ""))
 alltaken = phone('<div class="pg"><span class="back">‹</span><div class="t">All parts are taken</div><p class="lead">The Lads were quick. You will see him at the reveal. You can still help name him.</p>' + half(380)
     + '</div><div class="foot"><div class="btn">Name him</div></div>')
-full = state("This group is full.", "The Lads already have all their builders.", "", grey=True)
+full = state("This group is full (12 of 12).", "Start your own Grumani with your friends.", "Start a Grumani · +200", img="sam_silhouette.png")
 born = state("Sam was born.", "Join The Lads to help look after him. Your first job starts tomorrow.", "Join the group", img="sam_d0_t.png")
 iboard = phone('<div class="pg"><div class="t" style="margin-top:10px">Sam is being built</div><p class="lead" style="margin-bottom:8px">7h 12m left</p><div class="prog" style="margin-bottom:12px"><div style="width:50%"></div></div>'
     + half(190) + '<b style="font-size:15px">5 of 12 parts picked · waiting for Luke</b><div style="margin-top:8px">' + grid({"Face": "Sara", "Hair": "Sara", "Brows": "Mark", "Nose": "You", "Top": "Dan"}, ("Nose",)) + '</div></div>'
@@ -99,7 +99,7 @@ invited = page("Grumani onboarding: invited person", [
     cell("3 · Pick your parts", "Taken rows are greyed with who took them. Joiners get the smaller share when 12 doesn't divide evenly.", pick),
     cell("6 · Live board (app)", "Same as the creator's, without Finish early. On the web it also shows the code and Get the app.", iboard),
     cell("If all parts are taken", "They skip straight to naming him.", alltaken),
-    cell("If the group is full", "Nothing else on the page.", full),
+    cell("If the group has 12", "The only time anyone is turned away. It ends on Start your own, so it still grows the app. More people than the creator chose are never turned away.", full),
     cell("If he's already born (app)", "One tap joins; the rota starts tomorrow. On the web the button is Download Grumani, and the code joins them after installing.", born)])
 open("onboarding-invited.html", "w").write(invited)
 print("flows ok")

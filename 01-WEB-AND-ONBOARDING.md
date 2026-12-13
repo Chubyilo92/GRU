@@ -27,7 +27,7 @@ Words used: **[name]** the mascot's name (Sam until the group names them). **[gr
 - **Group name.** Chosen by the creator, optional. Empty means "[creator's name]'s group".
 - **The 8 hours.** The countdown starts when the creator finishes the group screen and presses Next. The build ends when all 12 cards are picked, or the creator presses Finish early (only offered once everyone who opened the link has picked), or 8 hours pass. At 8 hours any card nobody took is randomised with a joke line ("Nobody picked his shoes, so he got Crocs.").
 - **Birth.** At the end of the build he is born at rock bottom (day 0). Jobs start the same day, whatever the time, with the normal rules: deadline 9pm, rescue until 3:59am, the day closes at 4:00am in the creator's time zone.
-- **Group full.** When {N} people have joined, the invite link only says "This group is full."
+- **More people than {N} (13 Dec, never turn anyone away).** {N} only sets how the 12 cards are shared. Anyone else who opens the link before birth joins straight away, up to 12 members: they take any card still open (up to the smaller share), or if none are left they see "All parts are taken. You can still name him." They are on the first job rota at birth like everyone else.
 - **Link opened after birth.** It says "[name] was born. Download Grumani to join [group]." They join the group and the job rota (from the next day), up to 12 members.
 - **Link opened on a phone with the app.** It opens the app. Without the app it opens the web page.
 - **The reveal.** Wherever a person is when he is born, they see the reveal there: first the Sam they built, then rock bottom. On the web the reveal ends on a status page; the app goes on to the Home screen.
@@ -193,10 +193,10 @@ Who: a friend who tapped the shared link. Where: a browser (they do not have the
 How they arrive: the invite link from the group chat.
 
 **1. Invite page**
-- Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "Let's build".
+- Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "I'm 13 or older · Let's build" with "By continuing you agree to the Terms and Privacy Policy." under it.
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
-- If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Download Grumani to join [group]." with the store button; after installing they join the group through their code, and join the job rota the next day (maximum 12 members).
+- If not: If the group already has 12 members: "This group is full (12 of 12). Start your own Grumani with your friends." with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Download Grumani to join [group]." with the store button; after installing they join the group through their code, and join the job rota the next day (maximum 12 members).
 
 **2. Your name**
 - Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not his name. You'll name him later.". Button: "Continue".
@@ -249,10 +249,10 @@ Who: a friend who tapped the shared link on a phone that has the app. The link o
 How they arrive: the invite link, opened on a phone with Grumani installed.
 
 **1. Invite page**
-- Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "Let's build".
+- Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "I'm 13 or older · Let's build" with "By continuing you agree to the Terms and Privacy Policy." under it.
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
-- If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Join [group] to help look after him." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
+- If not: If the group already has 12 members: "This group is full (12 of 12). Start your own Grumani with your friends." with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Join [group] to help look after him." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
 
 **2. Your name**
 - Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not his name. You'll name him later.". Button: "Continue".
@@ -307,12 +307,28 @@ On first arrival at this screen the phone asks for permission to send notificati
 4. **Signing in to a backup after starting fresh:** the fresh account is merged into the backed-up one; groups are combined up to the 10-group cap (the newest are dropped past 10, with a message saying which).
 5. **Web guest who lost their browser session** (in-app browsers forget): reopening the link shows "Is this you? Continue as Sara" for any seat that has not installed the app yet; choosing it takes that seat back.
 6. **Same nickname twice in a group:** "There's already a Sara here. Add a letter?" (Sara B).
-7. **Full for building:** someone opening the link after {N} people joined sees "This group is full for building. You can join once [name] is born." with the store buttons.
+7. **More people than {N}:** they join straight away (see section 2, "More people than {N}"). Nobody is ever told to wait.
 8. **Creator role and the +200:** if the creator never installs, the role passes to the first member who installs; if the original creator installs later they join as a normal member. The +200 goes to whoever is creator when the first job is done.
 9. **Already in 10 groups:** their web part still counts; entering the code in the app says "You're in 10 groups. Leave one to join [group]."
 10. **Opened on a computer:** under the store buttons, "Open this link on your phone to join."
 11. **Names are checked** by the blocked-word list (nickname, group name, suggested Grumani names); a blocked one asks for another.
 12. **The promise for everyone.** Anyone who reaches the app another way (built on the web and installed later, or joined after birth) sees the reveal if they missed it, then the promise, before their first Home screen of that Grumani. It cannot be skipped and appears once per person per Grumani.
+
+## 3c. Joining and creating: every other case (checked 13 Dec)
+
+Every dead end ends on "Start your own Grumani", so a refusal still grows the app.
+
+1. **Age line for invited people.** The invite page's button reads "I'm 13 or older · Let's build", with "By continuing you agree to the Terms and Privacy Policy." under it (web and app), the same as the creator's start screen.
+2. **Group has 12 members** (before or after birth): "This group is full (12 of 12). Start your own Grumani with your friends." Button "Start a Grumani · +200".
+3. **Old link after "Reset invite link":** "This invite link has been changed. Ask the group for the new one." Button "Start a Grumani · +200".
+4. **Group deleted:** "This group doesn't exist any more." Button "Start a Grumani · +200".
+5. **Someone the creator removed opens the link:** "You can't join this group." Button "Start a Grumani · +200". No reason is given.
+6. **Starting a new Grumani at 10 groups:** "You're in 10 groups. Leave one to start a new Grumani." with the list of groups and Leave next to each.
+7. **Two people tap the same card at once:** the server gives it to the first; the other sees "Just taken by Sara" and picks another.
+8. **The creator leaves during the build:** the build carries on; the creator role (Finish early, the +200) passes to the next person who joined.
+9. **Someone joins after the 8 hours but before the reveal finishes:** they count as joining after birth (reveal, promise, jobs from the next day).
+10. **Group size set too high (or played with):** the number can't be changed once the build starts. Any card nobody takes is filled automatically at the 8-hour limit, as the 8-hours rule says (decided 13 Dec).
+11. **The 10-group limit stays** (decided 13 Dec).
 
 ## 4. Things this file deliberately does not do
 
