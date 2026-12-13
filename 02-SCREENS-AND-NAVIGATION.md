@@ -344,13 +344,13 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 
 ---
 
-## 15. Open questions (each with a suggested answer)
+## 15. Decided (13 Dec)
 
-1. **Push for chat messages.** *Suggest:* none. New messages show as a badge on the Chat tab, the switcher and the app icon. This keeps pushes to the morning, 6pm, 9pm and birth ones, and respects the no-pushes-at-night rule for teenagers.
-2. **Nudges inside the app.** The "getting nudged" video exists, so a nudge sends a push. *Suggest:* one nudge per person per day, only to someone with an undone job, only between 7am and 9pm; the push opens Home with Sam knocking on the glass.
-3. **Chat before birth.** *Suggest:* the chat opens at birth. During the build people use their own group chat (the share link), which is also what spreads the app.
-4. **Spending vote alerts.** *Suggest:* no push; the vote card appears in the chat and the chat badge shows it.
-5. **Chat list order.** *Suggest:* chats needing you first (unanswered vote, unread), then by latest message, so the list behaves like WhatsApp.
+1. **Push for chat messages: yes.** A new message in a group chat sends a push.
+2. **Nudges:** one nudge per person per day, only to someone with an undone job, only between 7am and 9pm; the push opens Home with Sam knocking on the glass.
+3. **At birth:** the group's chat is created at birth but does not open. The app opens Home with the jobs, so the group starts caring for Sam straight away; people reach the chat through the Chat tab as they explore. During the build, people use their own group chat (the share link).
+4. **Spending vote: push yes.** Example: "Mark wants to spend 300 points on a hoodie. Do you approve?" Tapping it opens the vote card in the chat.
+5. **Chat list order: like WhatsApp.** Latest activity first. A new chat counts as activity from the moment it is created, so a group created at 2pm sits below a chat that got a message at 3pm.
 
 ---
 
