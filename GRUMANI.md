@@ -129,13 +129,12 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - Skipping a caress counts toward being marked away, but Sam **never names anyone just for skipping a caress**.
 
 ### The group vote: "Who is most likely to..." (not a job)
-- **Every 2 days**, each group with **4 or more active members** gets one playful question from the bank (about 200 to 300 at launch, written once as data; a question does not repeat in a group until the bank has run out). [decided 12 Dec]
+- **Every 3 days** (decided 13 Dec), each group with **4 or more active members** gets one question from the owner's bank, `content/who-is-most-likely.txt` (180 questions, used exactly as written), in a different order for each group; a question does not repeat in a group until the bank has run out.
 - The question arrives as a **card inside the group chat**. Results are hidden until you vote. Tap a name: a celebration animation plays (points fly into your wallet) and the **live tally** appears at once ("Mark 4, Jon 4, Luke 2").
 - Votes are **anonymous**: only the counts are ever shown. Away members cannot be voted for.
-- The vote closes after 48 hours, when the next question arrives. The final result stays on the card; it is **not** posted separately and gets **no push of its own** ("Final votes are in" rides in the next morning push if that group has one).
+- The vote closes after 72 hours, when the next question arrives. The final result stays on the card; it is **not** posted separately and gets **no push of its own** ("Final votes are in" rides in the next morning push if that group has one).
 - Voting earns **5 points** (inside the daily cap). It never moves the Grumani.
 - The vote card is the one thing in the chat that does not vanish after 24 hours; it stays until the vote closes.
-- Questions are banter, never bullying: nothing about looks, body, weight, intelligence, family, religion, money or anything that singles one person out.
 
 ### Every reward feels good
 - **Anything that earns points plays a celebration**: coins or hearts fly into the wallet, the counter rolls up, a short sound and a small vibration (references: Finch, Coin Master). Small rewards get a short burst (under 1.5 s), big ones (creator bonus, perfect score, goal reached) a bigger one. Any tap skips it.
