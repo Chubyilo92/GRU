@@ -51,10 +51,10 @@ feed2 = phone(ROOMBG + top("meal", "Meal", timer("0:12", .2, True)) + '<div clas
     + food("apple", 70, 330, 52, 8, 70) + food("pizza", 240, 428, 54, -8, 80)
     + f'<img class="gs" src="sam_g_feed.png" {SAMW.format(l=66)}>' + track(262), bg="#F6F6F7")
 opts = [("54", 0), ("56", 1), ("48", 0), ("64", 0)]
-brain = phone('<div class="room"></div><div class="veil" style="background:rgba(246,246,247,.86)"></div>' + top("brain", "Brain", '<span class="gb">2 / 3</span>')
+brain = phone('<div class="room"></div><div class="veil" style="background:rgba(246,246,247,.86)"></div>' + top("brain", "Brain", timer("0:24", .8))
     + '<div style="position:absolute;top:120px;left:18px;right:18px;z-index:5;background:#fff;border-radius:26px;padding:20px 20px 18px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.08)">'
     + '<span class="chip" style="font-size:12px;letter-spacing:.6px">MATHS</span><div style="font-size:52px;font-weight:900;letter-spacing:-1.5px;margin:14px 0 6px">7 × 8</div>'
-    + '<div style="height:8px;border-radius:4px;background:#E6E6EA;margin-top:12px"><i style="display:block;width:64%;height:8px;border-radius:4px;background:#111111"></i></div><div class="muted" style="margin-top:6px;font-weight:600">6 seconds</div></div>'
+    + '<div class="muted" style="margin-top:8px;font-weight:600">Question 1 of 3</div></div>'
     + '<div style="position:absolute;top:360px;left:18px;right:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;z-index:5">' + "".join(
         f'<div style="border-radius:22px;padding:24px 0;text-align:center;font-size:30px;font-weight:900;background:{"#B8E62E" if k else "#fff"};box-shadow:0 2px 8px rgba(0,0,0,.06)">{n}</div>' for n, k in opts) + '</div>'
     + '<img class="gs" src="sam_g_yay.png" style="bottom:-210px;height:600px">'
@@ -129,7 +129,7 @@ res2 = result("Good meal", "31 of 36 caught", "+9", '<span class="muted">Catch t
 games = page("Grumani mini-games", [
     cell("1 · Meal", "Food falls from the top. Drag Sam left and right; he catches it in his mouth. One minute.", feed1),
     cell("1b · Meal, last 20 seconds", "It speeds up and more food falls at once. Perfect: nothing dropped.", feed2),
-    cell("2 · Brain", "3 questions, maths and general, 10 seconds each. Perfect: 3 out of 3.", brain),
+    cell("2 · Brain", "1 maths and 2 trivia questions, one 30-second timer for all three. Perfect: 3 out of 3.", brain),
     cell("3 · Gym", "A marker slides along the bar. Tap Lift when it is in the green: Sam does one rep. 8 reps.", gym),
     cell("4 · Tidy", "Flick each piece of rubbish into the bin. Perfect: no misses.", tidy),
     cell("5 · Shower: scrub", "Scrub every dirty spot before the time runs out. Perfect: every spot.", wash),
