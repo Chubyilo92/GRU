@@ -4,9 +4,12 @@ About 3 hours a day, 2 to 3 things a day. Days are work-days, not dates: a misse
 
 **Estimate:** about 16 work-days of design, then about 13 to 14 weeks of building at 3 hours a day. Roughly 4 to 5 months, give or take 40%.
 
-## Done (as of 12 December 2026)
-- Rules (`GRUMANI.md`), onboarding (`01-WEB-AND-ONBOARDING.md`) and build map (`BLUEPRINT.md`) agree with each other; every open question has been answered.
-- 19 reference animation videos; 29 design boards.
+## Done (as of 13 December 2026)
+- Rules (`GRUMANI.md`), onboarding (`01-WEB-AND-ONBOARDING.md`), screens (`02-SCREENS-AND-NAVIGATION.md`) and build map (`BLUEPRINT.md`) agree with each other; every open question has been answered.
+- Brand, colours (scheme A), font (Inter) and line icons are locked.
+- Sam's look: days 0 to 30 on the approved path, with the fixed body (shoulders and arms joined, no extra muscle at day 30). 65 items, 22 of them new premium items, drawn.
+- Screens drawn: Home, switcher, chat list, chat, journey, shop and wardrobe, jobs, rescue, leaderboard, group and invite, the promise, and the creator-in-the-app onboarding (14 screens).
+- 19 reference animation videos and 29 design boards (these still show the old Gary; see Day 12).
 
 ## Phase 1: finish design
 | Day | Work | Owner decides |

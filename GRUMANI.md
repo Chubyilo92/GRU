@@ -74,7 +74,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | 6–10 | Teeth return (day 7), yellow fades (day 9), hair grows to the chosen style, back to normal at 10 |
 
 - **Hair regrowth is stubble:** a faint shadow on day 4, a buzz cut that thickens on days 5–6, then the chosen style grows back. (Replaces the old "thin grey cap".)
-- **Glow-up (day 10 → 30):** better skin, whiter smile, more muscle, sparkle; the outfit he's wearing **stays on** (the puffer vest opens over the tee as the muscles grow; it is never removed).
+- **Glow-up (day 10 → 30):** better skin, a whiter smile, a warm glow and a glossy hair shine. **Same build as day 10: no added muscle and no sparkle stars** (the shoulders and arms are one connected body on every day). The outfit he's wearing **stays on** and is never removed.
 
 ## 3. Progress rules
 
