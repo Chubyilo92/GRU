@@ -83,7 +83,7 @@ design/          boards, renderer, animation reference (already exists)
 | **Content** | quiz bank, speech lines, mood rules | everything else |
 | **Notifications** | morning push, 6pm, 9pm rescue, birth, away, max 2 group pings a day | deciding who is blamed (Care loop decides, Notifications sends) |
 | **Chat** | group messages (deleted 24 hours after sending), Sam's lines, report, block | |
-| **Group vote** | the "who is most likely" question every 2 days, anonymous ballots, the counts | the care rules |
+| **Group vote** | the "who is most likely" question every 3 days, anonymous ballots, the counts | the care rules |
 | **Room** | room state, mess level | |
 | **Share and growth** | share cards, deep links, deferred links, store redirects | |
 | **Admin and safety** | hourly AI review of reported messages, strikes (3 in 30 days = 7 days without chat), serious cases emailed to the owner, report copies (kept 30 days), account deletion (the person fades out) | |
@@ -116,7 +116,7 @@ design/          boards, renderer, animation reference (already exists)
 - `items`, `owned_items` (belongs to a Sam, stays if buyer leaves), `outfits`
 - `votes` (group spend proposals, 24h, majority of members active in the last 7 days)
 - `messages` (a scheduled job deletes each one 24 hours after it was sent; an open vote card stays until its vote closes), `reports` (with a copy of the reported message, deleted after 30 days), `strikes` (violations per person, for the 3-in-30-days rule), `blocks`
-- `vote_questions` (the bank), `vote_rounds` (the current question per group, every 2 days) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
+- `vote_questions` (the bank), `vote_rounds` (the current question per group, every 3 days) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
 - `push_tokens`, `notification_log` (so the 2-a-day cap is enforceable)
 
 Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12, at most 10 groups per person.
