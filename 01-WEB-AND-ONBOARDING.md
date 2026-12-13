@@ -99,7 +99,7 @@ After this: screen 7.
 - Then: Yes opens the App Store on an iPhone or Google Play on an Android phone (on a computer it shows both store buttons). Not now goes to the live board. In both cases the code stays on the live board.
 
 **9. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting". A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting". A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
@@ -164,7 +164,7 @@ After this: screen 7.
 - Then: Next screen.
 
 **8. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting".
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting".
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
@@ -227,7 +227,7 @@ After this: screen 6.
 - Then: Yes opens the App Store on an iPhone or Google Play on an Android phone (on a computer it shows both store buttons). Not now goes to the live board. In both cases the code stays on the live board.
 
 **7. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
@@ -252,7 +252,7 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 - Says: Title "[Sara] invited you to build [group]'s human". A picture of the half-built Sam. "{k} of {N} parts picked · {time} left". Button: "Let's build".
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
-- If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Download Grumani to join [group]." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
+- If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Join [group] to help look after him." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
 
 **2. Your name**
 - Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not his name. You'll name him later.". Button: "Continue".
@@ -278,7 +278,7 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 After this: screen 6.
 
 **6. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam that fills in as people choose parts. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]").
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]").
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
