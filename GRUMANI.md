@@ -196,8 +196,8 @@ One line stays here because it is the point of the product: **the group builds h
   - **50 points:** White tee, Tank top, Open shirt, Graphic tee, Crop top, Baggy light jeans, Joggers, Shorts, Dark jeans, Mini skirt, White trainers, Black trainers, Slides and socks, Running shoes, Cap, Beanie, Headband, Backwards cap, Hijab, Turban, Kippah, Durag, Glasses, Watch, Hoops. (Hijab, turban, kippah and durag stay in the cheapest tier on purpose.)
   - **150 points:** Hoodie, Knit sweater, Baggy grey jeans, Bunny slippers, Headphones, Sunglasses.
   - **400 points:** Denim jacket, Boots.
-  - **Premium (£1.99, or Grumani+), 29 items:** Zip hoodie, Puffer vest, Puffer jacket, Varsity jacket, Cargo pants, Pink sweatpants, High-tops, Monster slippers, Bucket hat, Gold chain, plus 19 new: Satin bomber jacket, Leather biker jacket, Retro tracksuit jacket, Football shirt, Shearling coat, Parachute pants, Leather trousers, Pleated tennis skirt, Platform boots, Chunky designer trainers, Cowboy boots, Cowboy hat, Fur trapper hat, Gold crown, Beret, Heart sunglasses, Cuban gold chain, Fluffy scarf, Backpack.
-  - **Monthly drop:** about 4 to 8 new premium items a month are needed to keep Grumani+ worth having (the 29 last about 3.5 months at 2 a week).
+  - **Premium (£1.99, or Grumani+), 32 items:** Zip hoodie, Puffer vest, Puffer jacket, Varsity jacket, Cargo pants, Pink sweatpants, High-tops, Monster slippers, Bucket hat, Gold chain, plus 22 new: Satin bomber jacket, Leather biker jacket, Retro tracksuit jacket, Football shirt, Shearling coat, Basketball jersey, Parachute pants, Leather trousers, Pleated tennis skirt, Platform boots, Chunky designer trainers, Cowboy boots, Cowboy hat, Fur trapper hat, Gold crown, Beret, Bandana, Heart sunglasses, Cuban gold chain, Diamond chain, Fluffy scarf, Backpack.
+  - **Monthly drop:** about 4 to 8 new premium items a month are needed to keep Grumani+ worth having (the 32 last about 4 months at 2 a week).
 - **Prices in other countries:** £3.99 and £1.99 are the UK prices; every other country gets the stores' matching local price tier.
 - **How much is premium (default until changed):** about a third of each category.
 - Points can never be bought.
@@ -263,7 +263,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 - Parts: 8 skin tones; 6 eye shapes; 6 eye colours; 6 brows, noses, mouths; 6 ears; 6 facial hair (beard colour matches hair unless changed); 5 face details; 6 make-up; 6 lip colours.
 - Hair: 22 male, 20 female (all available to neither); 13 hair colours incl. pink, lilac, blue, mint, cherry red; fun colours in the shop; other-gender styles buyable.
 - Faith headwear in the hat slot: hijab (covers the neck, pinned under the chin, fabric behind the shoulders), turban, kippah.
-- Outfits: 62 items (12 tops, 8 bottoms, 8 shoes, 9 hats, 6 accessories, plus 19 new premium pieces: 5 tops, 3 bottoms, 3 shoes, 4 hats, 4 accessories). Full list and prices in the "Item list" below. Wear limit: 1 top, 1 bottom, 1 shoes, 1 hat, up to 2 accessories.
+- Outfits: 65 items (12 tops, 8 bottoms, 8 shoes, 9 hats, 6 accessories, plus 22 new premium pieces: 6 tops, 3 bottoms, 3 shoes, 5 hats, 5 accessories). Full list and prices in the "Item list" below. Wear limit: 1 top, 1 bottom, 1 shoes, 1 hat, up to 2 accessories.
 - Clashes greyed out in the builder: no headphones with a cap, backwards cap, bucket hat, hijab or turban; no hoops with a hijab.
 - **The room:** follows Sam's day (same path, same slip-backs); 9 slots (wall art, window, ceiling, bed, desk, seat, floor, corner, wall colour). Tidying clears the loose rubbish for that day.
 
