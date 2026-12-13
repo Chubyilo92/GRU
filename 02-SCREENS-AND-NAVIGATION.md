@@ -346,7 +346,7 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 
 ## 15. Decided (13 Dec)
 
-1. **Push for chat messages: yes.** A new message in a group chat sends a push.
+1. **Push for chat messages: yes.** A new message in a group chat sends a push. It behaves like any chat app (WhatsApp): every message pushes, at any hour, with no quiet hours.
 2. **Nudges:** one nudge per person per day, only to someone with an undone job, only between 7am and 9pm; the push opens Home with Sam knocking on the glass.
 3. **At birth:** the group's chat is created at birth but does not open. The app opens Home with the jobs, so the group starts caring for Sam straight away; people reach the chat through the Chat tab as they explore. During the build, people use their own group chat (the share link).
 4. **Spending vote: push yes.** Example: "Mark wants to spend 300 points on a hoodie. Do you approve?" Tapping it opens the vote card in the chat.
