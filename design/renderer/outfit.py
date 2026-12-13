@@ -6,6 +6,7 @@ from base import TONES
 from facekit import eye, brow, nose, mouth
 from colours import recolor
 from hairkit import hair, HAIR_COLS, EYE_COLS, brow_col, LONG, TEXTURED, ROPES
+import premium
 
 TOPS = ["White tee", "Graphic tee", "Tank top", "Hoodie", "Zip hoodie", "Puffer vest", "Puffer jacket", "Varsity jacket",
         "Knit sweater", "Crop top", "Open shirt", "Denim jacket"]
@@ -73,7 +74,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     o += back_hair
 
     # ---------- skin legs (shown by shorts / skirt) ----------
-    bare_legs = bottom in ("Shorts", "Mini skirt")
+    bare_legs = bottom in ("Shorts", "Mini skirt", "Pleated tennis skirt")
     if bare_legs:
         for sg in (-1, 1):
             x = 150 + sg * 32
@@ -202,6 +203,8 @@ def glow_smile(sk, f, d, u):
 
 # ---------------- tops ----------------
 def top_layer(kind, S, f, d):
+    if kind in premium.TOPS:
+        return premium.top(kind, S, f, d)
     defs = ""
     waist = S - (6 if f else 2)
     body = f"M{150-S} 266 Q150 254 {150+S} 266 L{150+waist+4} 396 Q150 406 {150-waist-4} 396 Z"
@@ -320,6 +323,8 @@ def top_layer(kind, S, f, d):
 
 # ---------------- bottoms ----------------
 def bottom_layer(kind, Hh, d, defs_out):
+    if kind in premium.BOTTOMS:
+        return premium.bottom(kind, Hh, d, defs_out)
     def jean(c1, c2, c3, baggy=True):
         defs_out.append(lin(d + "j", (0, c1), (.5, c2), (1, c3), x2="1", y2="0"))
         H = Hh + (8 if baggy else 0)
@@ -371,6 +376,8 @@ def bottom_layer(kind, Hh, d, defs_out):
 
 # ---------------- shoes ----------------
 def shoe_layer(kind, d, defs_out):
+    if kind in premium.SHOES:
+        return premium.shoes(kind, d, defs_out)
     o = ""
     for cx in (118, 182):
         sg = -1 if cx < 150 else 1
@@ -406,6 +413,8 @@ def shoe_layer(kind, d, defs_out):
 
 # ---------------- hats ----------------
 def hat_layer(kind, W, d):
+    if kind in premium.HATS:
+        return premium.hat(kind, W, d)
     L, Rr = 150 - W, 150 + W
     o = ""
     if kind == "Hijab":
@@ -445,6 +454,8 @@ def hat_layer(kind, W, d):
 
 # ---------------- accessories ----------------
 def acc_layer(kind, W, S, d):
+    if kind in premium.ACCS:
+        return premium.acc(kind, W, S, d)
     o = ""
     if kind in ("Glasses", "Sunglasses"):
         fill = "none" if kind == "Glasses" else "#1A1A1E"
