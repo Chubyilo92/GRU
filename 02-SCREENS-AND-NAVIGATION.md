@@ -122,7 +122,7 @@ When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the 
 - On Home, stroke Sam. Hearts, vibration, love meter. After about 10 seconds: celebration, +5. Counts once a day; later strokes still animate but say "Sam loves it (already counted today)".
 
 ### 3.4 Decorate mode
-- Pencil icon → the room's 9 slots light up (wall art, window, ceiling, bed, desk, seat, floor, corner, wall colour), plus the **Grumani mark** above the bed (section 3, never empty). Tap a slot → a tray of **owned** items for that slot; tap to place. "Get more" at the end of the tray opens Shop filtered to that slot. Done leaves the mode.
+- Pencil icon → the room's 9 slots light up (the 11 spots: back wall, left wall, right wall, window, ceiling, bed, desk, seat, floor, corner, wall colour), plus the **Grumani mark** above the bed (never empty) Tap a slot → a tray of **owned** items for that slot; tap to place. "Get more" at the end of the tray opens Shop filtered to that slot. Done leaves the mode.
 - Room items belong to that Grumani. Decorating is not an outfit change and has no lock.
 
 ### 3.5 Big moments on Home (play over it, once each)

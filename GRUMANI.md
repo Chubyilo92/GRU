@@ -277,10 +277,41 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 - Faith headwear in the hat slot: hijab (covers the neck, pinned under the chin, fabric behind the shoulders), turban, kippah.
 - Outfits: 65 items (12 tops, 8 bottoms, 8 shoes, 9 hats, 6 accessories, plus 22 new premium pieces: 6 tops, 3 bottoms, 3 shoes, 5 hats, 5 accessories). Full list and prices in the "Item list" below. Wear limit: 1 top, 1 bottom, 1 shoes, 1 hat, up to 2 accessories.
 - Clashes greyed out in the builder: no headphones with a cap, backwards cap, bucket hat, hijab or turban; no hoops with a hijab.
-- **The room:** follows Sam's day (same path, same slip-backs); 9 slots (wall art, window, ceiling, bed, desk, seat, floor, corner, wall colour) plus the Grumani mark spot above the bed (below). Tidying clears the loose rubbish for that day.
+- **The room:** follows Sam's day (same path, same slip-backs); **11 spots** (back wall, left wall, right wall, window, ceiling, bed, desk, seat, floor, corner, wall colour) plus the Grumani mark spot above the bed (below). Full list and rules in "Room items (approved 13 Dec)" below. Tidying clears the loose rubbish for that day.
 - **The room changes in two ways (13 Dec):** from day 0 to day 10 it cleans itself as Sam recovers (mould, rubbish, the board on the window and the bare mattress go; the bed, rug and TV come back). After day 10 nothing new appears by itself: everything else is bought by the group with points in the shop. Slipping back makes it dirty again; recovering restores it. Nothing bought is lost.
 - **The Grumani scarf (13 Dec):** a football-style scarf with GRUMANI knitted in ("GR" in the accent colour), hung in a soft symmetrical arc just above the bed, pinned at both ends, fringed ends hanging down. It is always there and **cannot be removed**, only recoloured: **20 colours, 12 for points and 8 Premium** (list in `design/renderer/room.py` SCARVES, picture `design/screens/Grumani-scarf-colours.png`). On bad days it is grimy, never crooked. It is the only Grumani mark in the room.
 - **Ten softer Grumani marks (drawn 13 Dec, saved with the scarf colours):** bunting, pink neon script, fairy-light wire, letter board, embroidery hoop, wooden script letters, flower garland, macrame hanging, ribbon banner and polaroid string. They hang in the same spot above the bed as alternatives to the scarf, so the spot is never empty and the Grumani mark stays visible. Code `design/renderer/marks.py`, picture `design/screens/Grumani-marks.png`. Still to decide: which are for points and which Premium.
+
+### Room items (approved 13 Dec)
+- **Every spot has a free starter** (what he owns at day 10), then **4 pieces for points** (one at 50, two at 150, one at 400) and **4 Premium** (same Premium rule as outfits: £1.99 or Grumani+). The room is **50/50 points and Premium**: 88 pieces plus starters. Every points piece comes in **3 colours**. Premium pieces are the gold and flashy ones.
+- **Wall colour:** 12 paints and 4 wallpapers for points; 4 Premium (gold wallpaper, marble walls, galaxy wallpaper, neon-strip walls).
+
+| Spot | For points | Premium |
+|---|---|---|
+| Back wall | Football poster, Photo wall, Map print, Neon sign | Gold record, Street-art mural, Diamond-framed portrait, Gold neon "gr." |
+| Left wall | Clock, Floating shelves, Mirror, Guitar on a stand | Big TV on the wall, Gold-framed mirror, Signed shirt in a gold frame, Shark-tank wall |
+| Right wall | Cork board, Bookshelf, Fairy-light net, Trophy shelf | Aquarium wall, Graffiti wall, Gold trophy cabinet, Platinum-disc wall |
+| Window | Blinds, Fairy-light curtains, Plants on the sill, City view | Beach sunset, Space view, Velvet gold curtains, Penthouse skyline |
+| Ceiling | Paper lantern, Disco ball, Star stickers, Fan with lights | Galaxy projector, Crystal chandelier, Gold chandelier, Neon ring |
+| Bed | Striped duvet, Gaming duvet, Fluffy throw, Double bed | Race-car bed, Round bed, Gold four-poster, Silk sheets |
+| Desk | Lamp and books, Gaming setup, Record player, Big monitor | DJ decks, Golden desk, Triple-screen setup, Gold laptop |
+| Seat | Bean bag, Gaming chair, Floor cushions, Egg chair | Throne, Massage chair, Gold gaming chair, Leather sofa |
+| Floor | Round rug, Fluffy rug, Football-pitch rug, Basketball-court rug | Glowing LED floor, Gold rug, Zebra rug, Marble floor |
+| Corner | Plant, Punch bag, Lava lamp, Arcade machine | Mini fridge, Claw machine, Gold statue, Golden palm tree |
+
+- **No purple in any piece** (colour rule in section 2). Pieces are drawn in the room's perspective, one per spot, as the next drawing step.
+
+### The room from day 0 to day 10 (approved 13 Dec)
+It cleans itself as Sam recovers; each stage is the day's room, and slipping back brings the earlier stage back.
+| Day | What changes |
+|---|---|
+| 0 to 2 | Worst: black mould and peeling wallpaper, boarded and cracked window, stained mattress on the floor, bin bags, mouldy plates, flies, a mouse, bare bulb, torn poster, dead plant |
+| 3 | Mould fading, poster still torn, mattress and cardboard-box table remain |
+| 4 | Box table still there, poster gone (bare patch), the bed arrives |
+| 5 | Window still cracked, old frame, bulb |
+| 6 | Window mended and clean, bulb replaced, rug arrives, mess smaller |
+| 7 to 9 | TV arrives, framed print on the right wall, rubbish and flies thin out day by day |
+| 10 | Clean, plain, bright room: the starter pieces and nothing else |
 
 ## 12. Store basics
 
