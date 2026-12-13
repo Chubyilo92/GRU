@@ -72,7 +72,7 @@ How they arrive: a link or the Grumani website.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **5. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a full, plain body (white tee, grey joggers, white trainers) showing only this person's choice as they tap, marked "Only you see this"; other people's parts are never shown before the reveal. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
 - They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
@@ -99,7 +99,7 @@ After this: screen 7.
 - Then: Yes opens the App Store on an iPhone or Google Play on an Android phone (on a computer it shows both store buttons). Not now goes to the live board. In both cases the code stays on the live board.
 
 **9. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting". A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A dark silhouette of Sam with "Revealed at birth" (nobody sees him before the reveal), and the 12 cards: a picked card shows a tick and who picked it, never what they chose; the person's own cards are lime. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting". A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
@@ -142,7 +142,7 @@ How they arrive: they open the app for the first time.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **5. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a full, plain body (white tee, grey joggers, white trainers) showing only this person's choice as they tap, marked "Only you see this"; other people's parts are never shown before the reveal. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
 - They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
@@ -164,7 +164,7 @@ After this: screen 7.
 - Then: Next screen.
 
 **8. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting".
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A dark silhouette of Sam with "Revealed at birth" (nobody sees him before the reveal), and the 12 cards: a picked card shows a tick and who picked it, never what they chose; the person's own cards are lime. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). Creator only: a "Finish early" button appears once everyone who opened the link has picked; tapping it asks "Finish now? Unpicked parts are randomised." with "Finish" and "Keep waiting".
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
@@ -193,7 +193,7 @@ Who: a friend who tapped the shared link. Where: a browser (they do not have the
 How they arrive: the invite link from the group chat.
 
 **1. Invite page**
-- Says: Title "[Sara] invited you to build [group]'s human". A picture of the half-built Sam. "{k} of {N} parts picked · {time} left". Button: "Let's build".
+- Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "Let's build".
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
 - If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Download Grumani to join [group]." with the store button; after installing they join the group through their code, and join the job rota the next day (maximum 12 members).
@@ -210,7 +210,7 @@ How they arrive: the invite link from the group chat.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **4. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a full, plain body (white tee, grey joggers, white trainers) showing only this person's choice as they tap, marked "Only you see this"; other people's parts are never shown before the reveal. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
 - They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
@@ -227,7 +227,7 @@ After this: screen 6.
 - Then: Yes opens the App Store on an iPhone or Google Play on an Android phone (on a computer it shows both store buttons). Not now goes to the live board. In both cases the code stays on the live board.
 
 **7. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A dark silhouette of Sam with "Revealed at birth" (nobody sees him before the reveal), and the 12 cards: a picked card shows a tick and who picked it, never what they chose; the person's own cards are lime. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]"). A "Get the Grumani app" button is always visible. At the bottom, the person's code: "Your code: [code]" with a "Copy" button.
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 
@@ -249,7 +249,7 @@ Who: a friend who tapped the shared link on a phone that has the app. The link o
 How they arrive: the invite link, opened on a phone with Grumani installed.
 
 **1. Invite page**
-- Says: Title "[Sara] invited you to build [group]'s human". A picture of the half-built Sam. "{k} of {N} parts picked · {time} left". Button: "Let's build".
+- Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "Let's build".
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
 - If not: If {N} people have already joined: the page says only "This group is full." If he is already born: it says "[name] was born. Join [group] to help look after him." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
@@ -266,7 +266,7 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 - If not: If all 12 cards are already taken when they arrive, this screen is skipped and they see: "All parts are taken. You can still name him." with a button "Name him".
 
 **4. Options for one card**
-- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a live picture of Sam that changes as they tap. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
+- Says: Title "Pick his [card name]" (for example "Pick his hair"). At the top, a full, plain body (white tee, grey joggers, white trainers) showing only this person's choice as they tap, marked "Only you see this"; other people's parts are never shown before the reveal. Below, a grid of the options for that card (the part catalogue in `GRUMANI.md` section 11 defines what is in each grid). Button: "Choose this". Link: "Back".
 - They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
@@ -278,7 +278,7 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 After this: screen 6.
 
 **6. Live board**
-- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A picture of Sam built piece by piece: each picked part appears in colour on a light grey mannequin, in whatever order they are picked (never top-down). A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]").
+- Says: Title "[Name or Sam] is being built". A live countdown "{time} left". A dark silhouette of Sam with "Revealed at birth" (nobody sees him before the reveal), and the 12 cards: a picked card shows a tick and who picked it, never what they chose; the person's own cards are lime. A line "{k} of 12 parts picked · waiting for {people}". Short lines as things happen ("Sara added his hair"). Button: "Nudge the chat" (opens the share sheet with "Still waiting on your part, [group]. {time} left. [link]").
 - They choose: Nothing is required. They can wait here or leave and come back through the link.
 - Then: When all cards are picked, or the creator finishes early, or 8 hours pass, he is born (see Birth). At 8 hours any unpicked cards are randomised with a joke line such as "Nobody picked his shoes, so he got Crocs."
 

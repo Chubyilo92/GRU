@@ -110,3 +110,35 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ---- Sam while he is being built: only the picked parts in colour, the rest a light grey mannequin.
+# Never a top-down reveal: any part can be picked first (shoes before hair is normal).
+def _look(key, w=700, **over):
+    cfg = dict(SAM); cfg.update(over)
+    inner, defs = dress("m", cfg["tone"], key, top=cfg["top"], bottom=cfg["bottom"], shoes=cfg["shoes"], style=cfg["style"], hcol=cfg["hcol"], ecol=cfg["ecol"],
+                        ey=cfg["ey"], br=cfg["br"], no=cfg["no"], mo=cfg["mo"], bg=False, top_c=cfg.get("top_c"), bottom_c=cfg.get("bottom_c"), shoes_c=cfg.get("shoes_c"))
+    k = (632 - 96) / (632 - 68)
+    inner = f'<g transform="translate(150 632) scale({k:.3f}) translate(-150 -632)">{inner}</g>'
+    s = svg(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
+    return to_png(s, round(w * 1.4), round(w * 640 / 300), key)
+
+def partial(picked, out):
+    from PIL import ImageChops
+    full = _look("pf")
+    def diff(**over):   # exact pixels of one part: what changes when only that part changes
+        d = ImageChops.difference(full.convert("RGB"), _look("pd" + "".join(over), **over).convert("RGB")).convert("L")
+        a = ImageChops.difference(full.getchannel("A"), _look("pa" + "".join(over), **over).getchannel("A"))
+        return ImageChops.lighter(d, a).point(lambda v: 255 if v > 18 else 0)
+    face = diff(tone=7)
+    regions = {"hair": ImageChops.subtract(diff(style="Bald"), face), "face": face, "top": diff(top_c="#C0392B"),
+               "bottoms": diff(bottom_c="#C0392B"), "shoes": diff(shoes_c="#C0392B")}
+    L = full.convert("L").point(lambda v: int(v * .18 + 168))
+    out_im = Image.merge("RGBA", (L, L, L, full.getchannel("A")))
+    mask = Image.new("L", full.size, 0)
+    for p in picked:
+        mask = ImageChops.lighter(mask, regions[p])
+    from PIL import ImageFilter
+    mask = mask.filter(ImageFilter.MaxFilter(5))
+    out_im.paste(full, (0, 0), ImageChops.multiply(mask, full.getchannel("A")))
+    out_im.save(OUT + out)
