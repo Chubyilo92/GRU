@@ -76,8 +76,8 @@ How they arrive: a link or the Grumani website.
 - They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
-**5b. What kind of group? (creator only, skippable)**
-- Says: Shown once, as a card over the "Pick your parts" list right after the creator has chosen their first part (so they have had some fun first). Title "What kind of group is this?" Seven choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
+**5b. What kind of group? (creator only, skippable, after their last part)**
+- Says: Shown once, as a card over the "Pick your parts" list at the moment the creator has chosen all the parts their group size gives them (or taps Done with fewer), so they have had the fun of building first, however many parts they get. Title "What kind of group is this?" Seven choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
 - They choose: One type, or Skip. Skipping is fine and is never asked again; the type can be set later in the group sheet.
 - Then: Back to the Pick your parts list. Invited people are never asked this; it belongs to the group.
 
@@ -146,8 +146,8 @@ How they arrive: they open the app for the first time.
 - They choose: One option, which shows on the live Sam straight away.
 - Then: Back to the Pick your parts list with that card ticked.
 
-**5b. What kind of group? (creator only, skippable)**
-- Says: Shown once, as a card over the "Pick your parts" list right after the creator has chosen their first part (so they have had some fun first). Title "What kind of group is this?" Seven choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
+**5b. What kind of group? (creator only, skippable, after their last part)**
+- Says: Shown once, as a card over the "Pick your parts" list at the moment the creator has chosen all the parts their group size gives them (or taps Done with fewer), so they have had the fun of building first, however many parts they get. Title "What kind of group is this?" Seven choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
 - They choose: One type, or Skip. Skipping is fine and is never asked again; the type can be set later in the group sheet.
 - Then: Back to the Pick your parts list. Invited people are never asked this; it belongs to the group.
 
