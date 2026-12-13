@@ -197,6 +197,7 @@ One line stays here because it is the point of the product: **the group builds h
   - **150 points:** Hoodie, Knit sweater, Baggy grey jeans, Bunny slippers, Headphones, Sunglasses.
   - **400 points:** Denim jacket, Boots.
   - **Premium (£1.99, or Grumani+), 32 items:** Zip hoodie, Puffer vest, Puffer jacket, Varsity jacket, Cargo pants, Pink sweatpants, High-tops, Monster slippers, Bucket hat, Gold chain, plus 22 new: Satin bomber jacket, Leather biker jacket, Retro tracksuit jacket, Football shirt, Shearling coat, Basketball jersey, Parachute pants, Leather trousers, Pleated tennis skirt, Platform boots, Chunky designer trainers, Cowboy boots, Cowboy hat, Fur trapper hat, Gold crown, Beret, Bandana, Heart sunglasses, Cuban gold chain, Diamond chain, Fluffy scarf, Backpack.
+  - **Showing premium items (decided 13 Dec):** all premium items are always visible in their normal category, with no rotation and no timers. Items dropped recently carry a small "New" tag for about two weeks. A rotating or "featured this week" slot is a possible later addition once there are real sales numbers; it is not in the first version.
   - **Monthly drop:** about 4 to 8 new premium items a month are needed to keep Grumani+ worth having (the 32 last about 4 months at 2 a week).
 - **Prices in other countries:** £3.99 and £1.99 are the UK prices; every other country gets the stores' matching local price tier.
 - **How much is premium (default until changed):** about a third of each category.
