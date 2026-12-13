@@ -132,14 +132,15 @@ Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the
 
 ## 4. Group screen (one per Grumani)
 
-Reached by tapping the group line on Home, or long-pressing a row in the switcher.
+Reached by tapping the group line on Home, or long-pressing a row in the switcher. It **slides up as a sheet over Home** (like the switcher and leaderboard), not a separate page. Picture: `design/screens/Grumani-invite-draft.png`.
 
 | Section | Contents | Who |
 |---|---|---|
 | Header | Group name (creator can edit), Sam's face, "Born 3 Dec", the day ends "4am London time" | All |
 | Members | Each person: name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
-| Invite | "Invite to the group" (share sheet; after birth the link is "Join the group"); shows "8 of 12" and greys out at 12 | All |
-| Member actions | Tap a member: "Remove from group" (creator only, one confirmation), "Block" (everyone) | as shown |
+| Invite | "Invite to the group" button **below the member list** (share sheet; after birth the link is "Join the group"); the header shows "8 of 12" and the button greys out at 12. **Anyone in the group can invite.** | All |
+| Member actions | Tap ⋯ next to a member: "Remove from group" (creator only, one confirmation: "They won't be able to rejoin with the invite link"), "Block" (everyone) | as shown |
+| Reset invite link | "Reset invite link" (one confirmation): the old link stops working, everyone already in stays, and the share sheet opens with the new link. For a link posted somewhere public. | Creator |
 | Time zone | "Change the group's time zone" (creator, once ever) | Creator |
 | Leave | "Leave [group]" with confirmation; creator sees "Leaving passes the group to [longest-active member]" | All |
 | Delete | "Delete group" with typed confirmation (the group name) | Creator |
@@ -165,7 +166,7 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 - Opening a chat makes that Grumani the current one.
 
 ### Inside a chat
-- **Header:** back to the list; Sam's face and the group name. Tap the name → Group screen.
+- **Header:** back to the list; Sam's face, the group name and "Sam · Day 6 · 5 of 12"; an **"Invite" button** on the right (opens the share sheet with the group's link). Tap the name → Group screen.
 - **Messages** from people and from Sam (Sam's lines and nudges have his face). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours".
 - **Cards in the chat** (they stay until they close, then become one line):
   - **"Who is most likely to…?"** (every 2 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 48 hours with the final tally.

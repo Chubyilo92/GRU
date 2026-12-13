@@ -17,7 +17,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | Build map (modules, states, data, build order, costs) | `BLUEPRINT.md` |
 | Plan to launch (day by day) | `PLAN.md` |
 | Pictures of every board | `design/board-images/` |
-| **App screens: the look to build from** (12 Dec drafts: Home, switcher, chat, Journey, shop, premium item, wardrobe, leaderboard, jobs, rescue, promise). Every item and screen shows the user's own Grumani wearing things, never other people | `design/screens/` |
+| **App screens: the look to build from** (12 Dec drafts: Home, switcher, chat, Journey, shop, premium item, wardrobe, leaderboard, jobs, rescue, promise; 13 Dec: invite and Group screen). Every item and screen shows the user's own Grumani wearing things, never other people | `design/screens/` |
 | Boards changed but not yet on the canvas | `design/pending/` |
 | Art direction references | `design/references/` |
 | Owner's answer sheets | `docs/` |
@@ -156,6 +156,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
   - One re-engagement push every 3–4 days with Sam's state.
   - Away members earn no points, their streak resets and their vote doesn't count. They are never blamed on the "So close" card.
   - The creator can remove any member at any time (one confirmation tap), and anyone can leave. After 14 days away the creator is also prompted **"Remove?"**. Nobody is removed automatically.
+- **Adding people after creation (decided 13 Dec):** anyone in the group can invite, from "Invite" in the chat's top bar or "Invite to the group" on the Group screen (below the members). Up to 12 members; people joining after birth make the promise and join the rota the next day. Someone the creator removed **cannot rejoin with the old link**. The creator can **reset the invite link**: the old link stops working, members stay, the new link is shared.
 - If the creator leaves, the longest-active member inherits the group. Members can leave; the creator can delete the group. Sam stays with the group.
 - **Deleting an account:** the person fades out of the rota, the chat and the member list, with no memorial and no "former member" label. The parts they added and the items they bought stay, and the Grumani stays.
 
