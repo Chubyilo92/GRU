@@ -110,7 +110,7 @@ Expanded, it shows the **rota**: every job of the day with who has it and its st
 ### 3.2 Doing a job
 - Tap Do it → the job's **mini-game, full screen** (feed, wash, brain quiz, gym, tidy). A close button asks "Leave? You only get one go." (one attempt per job per day).
 - End of game → **score card** with the celebration (points fly to the wallet), then back to Home where Sam's surface problem clears immediately (flies gone after wash, and so on).
-- If that completes the day → **Day complete** sequence (before/after, stats counting up, tomorrow's preview) plays over Home.
+- If that completes the day → **Day complete** sequence (before/after, stats counting up, tomorrow's preview) plays over Home. Drawn 13 Dec (`design/screens/Grumani-journey.png`): beat 1 "DAY 6 DONE!" with yesterday's Sam next to today's and one line saying what changed (chime, confetti, firm vibration); beat 2 a card with Jobs, Streak and Group pot counting up with coin clinks, then a greyed, locked peek at tomorrow's change ("His two missing teeth come back") and the button "See you tomorrow".
 
 ### 3.3 Caress
 - On Home, stroke Sam. Hearts, vibration, love meter. After about 10 seconds: celebration, +5. Counts once a day; later strokes still animate but say "Sam loves it (already counted today)".
@@ -187,7 +187,7 @@ The progress home. Today it covers day 0 to 30; it is where adventures, places a
 
 1. **The path:** a vertical path from Day 0 (rock bottom) to Day 30 (the goal look), Sam's current face on his step, the goal look pinned at the top. Day 10 "Back to normal" marked. Tap any passed step → that day's before/after.
 2. **This week:** a strip of the last 7 days (full ✓, so close ~, slipped ↓) with tomorrow's step: "Tomorrow: acne half gone (if all jobs are done)".
-3. **Before and after:** Day 0 next to today, side by side, both standing calmly. Share button (share card with the Grumani mark).
+3. **Before and after:** Day 0 next to today, side by side, both standing calmly. Share button (share card with the Grumani mark). Under them: days, jobs done, flies gone. Drawn 13 Dec: `design/screens/Grumani-journey.png` (the path and before and after).
 4. **Streak and badges:** group streak, your streak, badges earned (first full day, 7-day streak, back to normal, goal reached, perfect scores).
 5. **Coming next (locked tiles):** after day 30, locked tiles show what unlocks over time (new outfits, his own place, a job, a pet). At launch these are "Coming soon"; this is where the post-launch roadmap lands.
 

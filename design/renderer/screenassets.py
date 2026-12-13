@@ -30,10 +30,17 @@ def early(dd, key, expr=None, clean=False, w=700, washed=False):
     s = svgA(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
     return to_png(s, round(w * 1.4), round(w * 640 / 300), key)   # fixed frame: feet always at the same spot
 
+def day(dd, key, w=700):
+    """any day 0-30 on the approved path (same engines as pathtest), fixed frame"""
+    if dd <= 6:
+        return early(dd, key, w=w)
+    bad = {7: .55, 8: .38, 9: .2}.get(dd, 0.0)
+    return late(dd, key, w=w, bad=bad)
+
 def late(dd, key, w=700, **kw):
     cfg = dict(SAM); cfg.update(kw)
     inner, defs = dress("m", cfg["tone"], key, top=cfg["top"], bottom=cfg["bottom"], shoes=cfg["shoes"], style=cfg["style"], hcol=cfg["hcol"], ecol=cfg["ecol"],
-                        ey=cfg["ey"], br=cfg["br"], no=cfg["no"], mo=cfg["mo"], bg=False, bad=0.0, glow=max(0.0, (dd - 10) / 20), hat=cfg.get("hat", "None"))
+                        ey=cfg["ey"], br=cfg["br"], no=cfg["no"], mo=cfg["mo"], bg=False, bad=cfg.get("bad", 0.0), glow=max(0.0, (dd - 10) / 20), hat=cfg.get("hat", "None"))
     k = (632 - 96) / (632 - 68)
     inner = f'<g transform="translate(150 632) scale({k:.3f}) translate(-150 -632)">{inner}</g>'
     s = svg(inner, defs, "x", 300).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"', 1)
@@ -84,6 +91,8 @@ def main():
     posed("celebrate", "gc", expr="Happy").save(OUT + "sam_g_yay.png")
     posed("tidy", "gt").save(OUT + "sam_g_tidy.png")
     early(6, "gw").save(OUT + "sam_g_wash.png")
+    for dd in (5, 7):
+        day(dd, f"dy{dd}").save(OUT + f"sam_d{dd}_t.png")
     posed("rinse", "gr").save(OUT + "sam_g_rinse.png")
     early(6, "gcl", expr="Happy", washed=True).save(OUT + "sam_g_clean.png")
     # --- shop pictures ---
