@@ -30,7 +30,7 @@ def _old_half(height=330, img="sam_build_b.png"):
             f'<img src="{img}" style="position:absolute;left:50%;transform:translateX(-50%);bottom:-4px;height:104%"></div>')
 
 # ================= Flow 1: creator on the web =================
-w1 = phone('<div class="room" style="position:absolute;inset:0;background:url(room_messy.png) center/cover"></div>'
+w1 = phone('<div class="room" style="position:absolute;inset:0;background:url(room_day0.png) center/cover"></div>'
     + '<img src="sam_d0_t.png" style="position:absolute;left:50%;transform:translateX(-50%);bottom:226px;height:478px;z-index:2">'
     + '<div style="position:absolute;top:56px;left:0;right:0;text-align:center;z-index:3"><span class="logo"><s>gr</s>umani<s>.</s></span></div>'
     + '<div style="position:absolute;left:12px;right:12px;bottom:104px;background:#fff;border-radius:30px;padding:22px 20px 18px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.2)">'
@@ -44,7 +44,7 @@ board = phone(WBAR + '<div class="pg"><div class="t" style="margin-top:2px">Sam 
     + '<div style="display:flex;gap:8px;margin-top:12px"><div class="btn" style="flex:1;padding:12px">Nudge the chat</div><div class="btn2" style="flex:1;padding:12px">Finish early</div></div>'
     + '<div style="display:flex;gap:8px;align-items:center;margin-top:12px"><div style="flex:1">' + code() + '</div></div></div>'
     + f'<div class="foot" {FOOTW}><div class="btn2" style="padding:12px">Get the Grumani app</div></div>', web=True)
-status = phone(WBAR + '<div style="position:relative;height:330px;margin:0 16px;border-radius:26px;overflow:hidden;background:url(room_messy.png) center 70%/cover">'
+status = phone(WBAR + '<div style="position:relative;height:330px;margin:0 16px;border-radius:26px;overflow:hidden;background:url(room_day0.png) center 70%/cover">'
     + '<img src="sam_d0_t.png" style="position:absolute;left:50%;transform:translateX(-50%);bottom:-40px;height:390px"></div>'
     + '<div class="pg"><div class="t">Sam is at rock bottom.</div><p class="lead" style="margin-bottom:8px">Day 0. His jobs are waiting.</p>'
     + '<div class="lab" style="margin-top:4px">Who\'s looking after him</div>'

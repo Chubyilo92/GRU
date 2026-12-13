@@ -82,17 +82,18 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 ## 3. Home: Sam in his room
 
 ### Layout (top to bottom)
-1. **Top bar:** switcher (left); on the right, the **trophy** (leaderboard, section 4b; a dot when the #1 spot changed) and the **wallet** (coin count). Tap the wallet → Wallet sheet (section 7).
+Home is split in two (picture: `design/screens/Grumani-home.png`). The room fills the top half and runs up behind the status bar; the top bar and group line sit on his ceiling. The bottom half is a sheet with your job and the day's list.
+1. **Top bar (on the ceiling):** switcher (left); on the right, the **trophy** (leaderboard, section 4b; a dot when the #1 spot changed) and the **wallet** (coin count). Tap the wallet → Wallet sheet (section 7).
 2. **Group line** under the switcher: "The Lads · Day 12 of 30 · 🔥 5". Tap → Group screen (section 4).
-3. **The room, full width,** with Sam standing in it. The room shows the day's state (rubbish if untidy, flies, smell lines). A framed picture on the wall carries the **Grumani** logo (brand on every screen, cannot be cropped out of screenshots).
-4. **Sam's speech bubble** with the current mood line. Tap Sam: he reacts (small idle animation and a fresh line). Stroke Sam: caress (if available).
-5. **Decorate** (a pencil icon in the room's corner) enters **Decorate mode** (section 3.4). At launch there is one room, so no room chips show. When more rooms or a house arrive, a row of chips appears here ("Bedroom · Kitchen"); nothing else moves.
-6. **The Today card** (bottom, above the tab bar). Collapsed by default; swipe up to expand.
+3. **The room, top half,** with Sam standing on the floor in front of his bed. The window sits below the top bar. The room shows the day's state (rubbish if untidy, flies, smell lines). The **Grumani scarf** hangs above the bed (brand on every screen, cannot be cropped out of screenshots).
+4. **Sam's speech bubble** to the right of his head, with the current mood line. Tap Sam: he reacts (small idle animation and a fresh line). Stroke Sam: caress (if available).
+5. **Decorate** (a pencil button in the room's bottom-left corner) enters **Decorate mode** (section 3.4). At launch there is one room, so no room chips show. When more rooms or a house arrive, a row of chips appears here ("Bedroom · Kitchen"); nothing else moves.
+6. **The bottom half:** the **Today card** (one short row) and under it **Today's jobs**, always open and scrolling (section 3.1).
 
 ### 3.1 The Today card
-Collapsed, it shows only the thing that matters to **you** right now:
+One short row that shows only the thing that matters to **you** right now, with its points ("by 9pm · +10, perfect +15"):
 
-| Situation | Collapsed card says | Main button |
+| Situation | Card says | Main button |
 |---|---|---|
 | 4:00am to 7:00am | "Sam's asleep. Jobs open at 7am." | none |
 | You have a job, not done | "Your job: Shower" + deadline "by 9pm" | Do it |
@@ -105,7 +106,12 @@ Collapsed, it shows only the thing that matters to **you** right now:
 | You're marked away | "Welcome back! Do one job to wake up" | Do it |
 | Everyone away | "Sam fell asleep 💤. Do any job to wake him." | Do it |
 
-Expanded, it shows the **rota**: every job of the day with who has it and its state (to do, done ✓, perfect, rescued by Mark). Undone jobs show a "Nudge" button (opens the share sheet with a ready message, max as per notification caps). After 9pm every undone job shows "Rescue".
+**Today's jobs** sits under the card, always open, never collapsed, and scrolls when the group is big. Heading "Today's jobs" (Archivo Black) with "2 of 5 done" on the right. One row per job, then one row per person caressing, each with:
+- initials in a grey circle, the job and who has it ("Feed · Jon"); **your own row has the lime tint and a lime circle**;
+- the points: grey while not done (+10, caress +5); green when done (+10), and lime tint for a perfect score ("+15 perfect");
+- the state: "To do" (grey), "by 9pm" (red, your own job), "Done ✓" (green), "rescued by Mark". Once your own job is done, every undone row shows a **Nudge** button (opens the share sheet with a ready message, max as per notification caps). After 9pm every undone row shows "Rescue".
+
+When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the Day complete sequence plays first (section 3.2), then Home shows Sam happy and clean with a thank-you line, the card "All done. See you tomorrow" with the points you earned, every row ticked, no buttons, and no red dot on the switcher.
 
 ### 3.2 Doing a job
 - Tap Do it → the job's **mini-game, full screen** (feed, wash, brain quiz, gym, tidy). A close button asks "Leave? You only get one go." (one attempt per job per day).

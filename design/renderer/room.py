@@ -34,12 +34,22 @@ def box(x0, x1, z0, z1, h, top, front, side, extra=""):
 def rnd(k):
     return (math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1
 
-def room(s, kind="normal", mess=0.0, gary=None):
+def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0):
     """kind: 'bottom' (born here), 'normal' (day 10), 'decorated' (example after weeks of points).
     mess 0..1 is neglect piled on top of whatever is there."""
     d = s
     bot, dec = kind == "bottom", kind == "decorated"
     m = max(mess, 1.0 if bot else 0)
+    # what the room looks like on each day 0-10 (day 0 = rock bottom, day 10 = clean and basic)
+    if day is not None:
+        bot = day == 0
+        m = max(mess, (10 - day) / 10)
+        st = dict(board=day <= 2, crack=day <= 5, oldframe=day <= 5, poster=day <= 3, bare_wall=4 <= day <= 6, bulb=day <= 5,
+                  mattress=day <= 3, box=day <= 4, tv=day >= 7, rug=day >= 6, dead_plant=day <= 6, filth=max(0, (3 - day) / 3))
+    else:
+        st = dict(board=bot, crack=bot, oldframe=bot, poster=bot, bare_wall=False, bulb=bot, mattress=bot, box=bot, tv=not bot, rug=not bot,
+                  dead_plant=bot or m > .5, filth=1.0 if bot else 0.0)
+    f_ = st["filth"]
     defs = blur(d + "b2", 2) + blur(d + "b4", 4) + blur(d + "b8", 8) + blur(d + "b14", 14)
     wall = "#E9E4DA" if not dec else "#EDE6DA"
     wall = mix(wall, "#A89E78", m * .55)
@@ -74,9 +84,9 @@ def room(s, kind="normal", mess=0.0, gary=None):
         o += P(f"M{x0} {y0} l18 4 l-4 12 M{x0} {y0} l4 18 M{x0} {y0} l14 14", fill="none", stroke="#FFFFFF", stroke_width=1, opacity=f"{m*.7:.2f}")   # cobweb
         o += P(f"M{x1} {y0} l-18 4 l4 12 M{x1} {y0} l-4 18 M{x1} {y0} l-14 14", fill="none", stroke="#FFFFFF", stroke_width=1, opacity=f"{m*.7:.2f}")
     # ---------- window (back wall) ----------
-    wx, wy, ww, wh = 160, 120, 130, 120
-    o += R(wx - 6, wy - 6, ww + 12, wh + 12, 6, fill="#F7F5F0" if not bot else "#9A9070")
-    defs += lin(d + "sky", (0, "#9FD3F5" if not dec else "#2B2F66"), (1, "#E2F3FF" if not dec else "#7A5EA8"), x2="0", y2="1")
+    wx, wy, ww, wh = 300, 118, 136, 122   # window on the right of the back wall (the scarf hangs on the left)
+    o += R(wx - 6, wy - 6, ww + 12, wh + 12, 6, fill="#F7F5F0" if not st["oldframe"] else "#9A9070")
+    defs += lin(d + "sky", (0, "#9FD3F5" if not dec else "#2B2F66"), (1, "#E2F3FF" if not dec else "#4A6296"), x2="0", y2="1")
     o += R(wx, wy, ww, wh, 2, fill=B(d + "sky"))
     if dec:
         for k in range(6):
@@ -84,11 +94,12 @@ def room(s, kind="normal", mess=0.0, gary=None):
         o += C(wx + 100, wy + 30, 12, fill="#FFF3C4")
     else:
         o += E(wx + 40, wy + 80, 30, 10, fill="#FFFFFF", opacity=".8") + E(wx + 64, wy + 74, 24, 9, fill="#FFFFFF", opacity=".8")
-    o += P(f"M{wx+ww/2} {wy} L{wx+ww/2} {wy+wh} M{wx} {wy+wh/2} L{wx+ww} {wy+wh/2}", fill="none", stroke="#F7F5F0" if not bot else "#9A9070", stroke_width=6)
+    o += P(f"M{wx+ww/2} {wy} L{wx+ww/2} {wy+wh} M{wx} {wy+wh/2} L{wx+ww} {wy+wh/2}", fill="none", stroke="#F7F5F0" if not st["oldframe"] else "#9A9070", stroke_width=6)
     if m > .2:   # grime on the glass
         o += R(wx, wy, ww, wh, 2, fill="#7A6A3A", opacity=f"{m*.45:.2f}")
-    if bot:      # cracked pane + a board nailed across
+    if st["crack"]:      # cracked pane
         o += P(f"M{wx+20} {wy+10} l14 22 l-6 14 l18 20 M{wx+34} {wy+32} l16 -8", fill="none", stroke="#FFFFFF", stroke_width=1.6)
+    if st["board"]:      # a board nailed across
         o += P(f"M{wx-14} {wy+wh-30} L{wx+ww+14} {wy+30} L{wx+ww+16} {wy+48} L{wx-12} {wy+wh-12} Z", fill="#8A6A40")
         o += C(wx - 4, wy + wh - 20, 2.5, fill="#444") + C(wx + ww + 4, wy + 40, 2.5, fill="#444")
     if dec:      # curtains
@@ -96,22 +107,23 @@ def room(s, kind="normal", mess=0.0, gary=None):
             o += P(f"M{cx-sg*2} {wy-14} Q{cx+sg*18} {wy+60} {cx+sg*6} {wy+wh+24} L{cx-sg*22} {wy+wh+24} Q{cx-sg*14} {wy+60} {cx-sg*22} {wy-14} Z", fill="#E8C07A")
         o += R(wx - 30, wy - 18, ww + 60, 6, 3, fill="#B8954E")
     # ---------- wall art slot ----------
-    if dec:   # neon Grumani sign
-        o += el("text", {"x": 390, "y": 172, "text-anchor": "middle", "font-family": "Fredoka, system-ui, sans-serif", "font-weight": "700",
-                         "font-size": "34", "fill": "#FF7AD9", "opacity": ".6", "filter": f"url(#{d}b4)"}, "Grumani")
-        o += el("text", {"x": 390, "y": 172, "text-anchor": "middle", "font-family": "Fredoka, system-ui, sans-serif", "font-weight": "700",
-                         "font-size": "34", "fill": "#FFE3F6"}, "Grumani")
-        for k, (px, py, col) in enumerate(((340, 200, "#F2C14E"), (392, 196, "#7FD39B"), (436, 204, "#78B8F0"))):
-            o += R(px, py, 34, 46, 2, fill="#F7F5F0") + R(px + 3, py + 3, 28, 40, 1, fill=col)
-    elif bot:  # torn poster hanging off one pin
-        o += P("M350 140 L420 132 L428 206 L372 214 Z", fill="#D8CDB0", opacity=".95")
-        o += P("M372 214 L360 196 L366 184 L354 168", fill="none", stroke="#BDB090", stroke_width=2)
-        o += C(352, 142, 3, fill="#C0392B")
-    else:      # one simple framed print
-        o += R(350, 136, 74, 92, 3, fill="#2E2E33") + R(356, 142, 62, 80, 1, fill="#F4EFE6")
-        o += C(387, 172, 16, fill="#F2B84B") + P("M360 214 L380 190 L396 204 L414 184 L414 220 L360 220 Z", fill="#7FA88A")
+    if dec:   # a small gallery of framed prints on the right wall (the scarf is the only Grumani mark in the room)
+        g = ""
+        for k, (px, py, w_, h_, col) in enumerate(((496, 128, 40, 54, "#F2C14E"), (544, 136, 34, 44, "#7FD39B"), (500, 196, 34, 44, "#78B8F0"), (542, 192, 40, 54, "#E8836B"))):
+            g += R(px, py, w_, h_, 2, fill="#2E2E33") + R(px + 3, py + 3, w_ - 6, h_ - 6, 1, fill=col)
+        o += '<g transform="matrix(1,-0.6,0,1,0,0) translate(0 300)">' + g + "</g>"
+    elif st["bare_wall"]:   # poster gone: a paler patch and an empty pin
+        o += '<g transform="matrix(1,-0.6,0,1,0,0) translate(0 300)">' + R(500, 150, 54, 78, 2, fill="#FFFFFF", opacity=".14") + C(502, 156, 2.4, fill="#777") + "</g>"
+    elif st["poster"]:  # torn poster hanging off one pin
+        o += ('<g transform="matrix(1,-0.6,0,1,0,0) translate(0 300)">' + P("M500 152 L552 148 L556 214 L516 220 Z", fill="#D8CDB0", opacity=".95")
+              + P("M516 220 L506 204 L512 192 L502 178", fill="none", stroke="#BDB090", stroke_width=2) + C(502, 154, 3, fill="#C0392B") + "</g>")
+    else:      # one simple framed print, on the right wall
+        o += ('<g transform="matrix(1,-0.6,0,1,0,0) translate(0 300)">' + R(500, 150, 54, 78, 3, fill="#2E2E33") + R(505, 155, 44, 68, 1, fill="#F4EFE6")
+              + C(527, 182, 12, fill="#F2B84B") + P("M508 216 L522 198 L534 208 L546 194 L546 220 L508 220 Z", fill="#7FA88A") + "</g>")
+    # ---------- the Grumani scarf: always there, hung in a soft arc on the back wall above the head of the bed (decided 13 Dec) ----------
+    o += grumani_scarf(d, m, scarf)
     # ---------- ceiling light ----------
-    if bot:
+    if st["bulb"]:
         o += P("M300 0 L300 40", fill="none", stroke="#333", stroke_width=2) + C(300, 48, 9, fill="#E8E2B0", opacity=".7")
     else:
         o += E(300, 18, 46, 10, fill="#F5F2EA") + E(300, 120, 260, 170, fill=B(d + "light"), opacity=".22" if not dec else ".08", filter=B(d + "b14"))
@@ -119,11 +131,11 @@ def room(s, kind="normal", mess=0.0, gary=None):
     if dec:
         rx, ry = fp(0, .42)
         o += E(rx, ry, 150, 36, fill="#E7B7C8") + E(rx, ry, 120, 26, fill="none", stroke="#C98AA2", stroke_width=4)
-    elif not bot:
+    elif st["rug"]:
         rx, ry = fp(0, .42)
-        o += E(rx, ry, 110, 26, fill="#B9BFC9")
+        o += E(rx, ry, 110, 26, fill=mix("#B9BFC9", "#7A6A3A", m * .7))
     # ---------- bed (left, against back wall) ----------
-    if bot:   # bare stained mattress on the floor
+    if st["mattress"]:   # bare stained mattress on the floor
         o += box(-.98, -.5, .62, .98, 24, "#CFC6A0", "#B8AE88", "#A89E78")
         bx, by = fp(-.74, .8)
         o += E(bx, by - 12, 34, 9, fill="#8E7A3A", opacity=".55") + E(bx + 20, by - 6, 18, 6, fill="#7A6A30", opacity=".5")
@@ -142,7 +154,7 @@ def room(s, kind="normal", mess=0.0, gary=None):
         if m > .4:   # unmade: duvet thrown half off
             o += P(f"M{b2[0]-10} {b2[1]-h0+4} Q{b2[0]+18} {b2[1]-10} {b2[0]+4} {b2[1]+8} L{b2[0]-30} {b2[1]+4} Z", fill=duvet)
     # ---------- desk / TV (right, against back wall) ----------
-    if bot:   # a cardboard box as a table, old phone on it
+    if st["box"]:   # a cardboard box as a table, old phone on it
         o += box(.55, .85, .78, .98, 34, "#C9A46A", "#B08A50", "#9C7A44")
         tx, ty = fp(.7, .88)
         o += R(tx - 10, ty - 40, 20, 8, 2, fill="#333")
@@ -150,15 +162,17 @@ def room(s, kind="normal", mess=0.0, gary=None):
         o += box(.5, .96, .8, .99, 52, "#E7E2D8" if not dec else "#2E2E36", "#D2CCC0" if not dec else "#232329", "#C2BCB0" if not dec else "#1B1B20")
         tx, ty = fp(.73, .9)
         tvw = 70 if dec else 44
-        o += R(tx - tvw / 2, ty - 52 * sc(.9) - 50, tvw, 44, 3, fill="#1A1A1E")
+        if st["tv"] or dec:
+            o += R(tx - tvw / 2, ty - 52 * sc(.9) - 50, tvw, 44, 3, fill="#1A1A1E")
         if dec:
             o += R(tx - tvw / 2 + 4, ty - 52 * sc(.9) - 46, tvw - 8, 36, 2, fill="#5E7BEA", opacity=".85")
             o += C(tx, ty - 52 * sc(.9) - 28, 8, fill="#FFFFFF", opacity=".7")   # a game on screen
-        o += R(tx - 3, ty - 52 * sc(.9) - 8, 6, 8, 0, fill="#1A1A1E")
+        if st["tv"] or dec:
+            o += R(tx - 3, ty - 52 * sc(.9) - 8, 6, 8, 0, fill="#1A1A1E")
     # ---------- plant (front right) ----------
     px, py = fp(.9, .3)
-    o += P(f"M{px-18} {py-34} L{px+18} {py-34} L{px+13} {py} L{px-13} {py} Z", fill="#D86F4A" if not bot else "#8A6A50")
-    if m > .5 or bot:   # dead and drooping
+    o += P(f"M{px-18} {py-34} L{px+18} {py-34} L{px+13} {py} L{px-13} {py} Z", fill="#D86F4A" if not st["dead_plant"] else "#8A6A50")
+    if st["dead_plant"]:   # dead and drooping
         for k in range(4):
             o += P(f"M{px} {py-34} Q{px-20+k*12} {py-60} {px-28+k*18} {py-30}", fill="none", stroke="#8A6A3A", stroke_width=3, stroke_linecap="round")
     else:
@@ -178,9 +192,29 @@ def room(s, kind="normal", mess=0.0, gary=None):
         o += P("M130 96 Q166 108 202 96 Q238 108 274 96 Q310 108 346 96 Q382 108 418 96 Q454 108 470 96", fill="none", stroke="#555", stroke_width=1)
         bx, by = fp(-.55, .25)
         o += E(bx, by - 22, 50, 34, fill="#F2C14E") + E(bx - 10, by - 34, 22, 10, fill="#FFFFFF", opacity=".3", filter=B(d + "b4"))
+    # ---------- day 0 filth: mould, stains, bin bags, mouldy plates, a mouse ----------
+    if f_:
+        for k, (cx, cy, rx_, ry_) in enumerate(((20, 40, 70, 50), (580, 60, 60, 70), (300, 6, 120, 18), (40, 560, 60, 40), (565, 420, 40, 80), (128, 360, 30, 22), (470, 368, 34, 20))):
+            o += E(cx, cy, rx_, ry_, fill="#2F3A22", opacity=f"{.55*f_:.2f}", filter=B(d + "b8"))   # black mould
+            for j in range(5):
+                o += C(cx + (rnd(k * 9 + j) - .5) * rx_ * 1.4, cy + (rnd(k * 7 + j + 3) - .5) * ry_ * 1.2, 2 + rnd(j + k) * 4, fill="#1E2616", opacity=f"{.7*f_:.2f}")
+        for k in range(3):   # peeling wallpaper strips
+            px_, py_ = [(60, 150), (540, 170), (210, 92)][k]
+            o += P(f"M{px_} {py_} l12 0 l-4 46 q-6 10 -14 4 Z", fill="#D8CFAE", opacity=f"{.9*f_:.2f}") + P(f"M{px_} {py_} l12 0", fill="none", stroke="#8E8566", stroke_width=2, opacity=f"{f_:.2f}")
+        for k in range(5):   # sticky stains on the floor
+            X, Y = fp(-.7 + k * .35, .15 + rnd(k + 40) * .55)
+            o += E(X, Y, 36 * sc(.4), 10, fill="#4A3A1E", opacity=f"{.45*f_:.2f}", filter=B(d + "b2"))
+        bx, by = fp(-.78, .2)   # bin bags piled in the front-left corner
+        for k, (dx, dy, r1, r2) in enumerate(((0, 0, 34, 28), (40, 8, 30, 26), (18, -26, 28, 24))):
+            o += E(bx + dx, by + dy - r2, r1, r2, fill="#24262B", opacity=f"{min(1, f_*1.5):.2f}") + E(bx + dx - 8, by + dy - r2 - 10, 9, 5, fill="#FFFFFF", opacity=f"{.18*f_:.2f}")
+        for k in range(3):   # dirty plates with mould
+            X, Y = fp(-.3 + k * .32, .62 + k * .05)
+            o += E(X, Y - 4, 20 * sc(.6), 7, fill="#EDE9DD", opacity=f"{f_:.2f}") + E(X, Y - 5, 11 * sc(.6), 4, fill="#7E9A3A", opacity=f"{f_:.2f}")
+        X, Y = fp(.25, .18)   # a mouse
+        o += f'<g opacity="{f_:.2f}">' + E(X, Y - 8, 14, 9, fill="#6E6A66") + C(X + 13, Y - 13, 6, fill="#6E6A66") + C(X + 11, Y - 19, 4, fill="#9C8A86") + C(X + 16, Y - 14, 1.3, fill="#111") + P(f"M{X-14} {Y-6} q-16 4 -22 -6", fill="none", stroke="#6E6A66", stroke_width=2, stroke_linecap="round") + "</g>"
     # ---------- the mess ----------
     rubbish = []
-    n = round(m * 18)
+    n = round(m * 18 + f_ * 16)
     for k in range(n):
         x = -.85 + rnd(k + 10) * 1.7
         z = .1 + rnd(k + 20) * .75
@@ -204,14 +238,14 @@ def room(s, kind="normal", mess=0.0, gary=None):
         bx, by = fp(.42, .9)
         o += P(f"M{bx-14} {by-34} L{bx+14} {by-34} L{bx+11} {by} L{bx-11} {by} Z", fill="#6A6A70")
         o += E(bx, by - 36, 18, 8, fill="#D9B57A") + E(bx + 10, by - 40, 8, 6, fill="#B9BFC9")
-    for k in range(round(m * 8)):   # flies and smell
+    for k in range(round(m * 8 + f_ * 8)):   # flies and smell
         fx, fy = 60 + rnd(k + 70) * 480, 140 + rnd(k + 80) * 320
         o += E(fx, fy, 3, 2.2, fill="#222") + E(fx - 2, fy - 3, 3, 2, fill="#FFFFFF", opacity=".7") + E(fx + 2, fy - 3, 3, 2, fill="#FFFFFF", opacity=".7")
     for k in range(round(m * 4)):
         sx = [90, 520, 200, 420][k]
         o += P(f"M{sx} 520 q10 -14 0 -28 q-10 -14 0 -28 q10 -14 0 -28", fill="none", stroke="#9CC23A", stroke_width=4, stroke_linecap="round", opacity=f"{.4+m*.4:.2f}")
     if m > .2:
-        o += R(0, 0, 600, 600, 0, fill="#6E6136", opacity=f"{m*.12:.2f}")    # dingy light
+        o += R(0, 0, 600, 600, 0, fill="#6E6136", opacity=f"{m*.12 + f_*.06:.2f}")    # dingy light
     # ---------- Gary ----------
     if gary is not None:
         g_, lvl = gary
@@ -225,6 +259,85 @@ def room(s, kind="normal", mess=0.0, gary=None):
         for k in range(5):
             o += sparkle([110, 500, 80, 520, 300][k], [300, 280, 470, 480, 60][k], 7, "#FFE680" if k % 2 else "#FFFFFF")
     return o, defs
+
+# Scarf colours (proposal 13 Dec): 12 for points, 8 Premium. (name, scarf, edge stripes, "GR", "UMANI", premium)
+SCARVES = [
+    ("Black and lime", "#141414", "#B8E62E", "#B8E62E", "#FFFFFF", 0),
+    ("Red and white", "#C8102E", "#FFFFFF", "#FFFFFF", "#FFFFFF", 0),
+    ("Blue and white", "#1D4FA8", "#FFFFFF", "#FFFFFF", "#FFFFFF", 0),
+    ("Navy and yellow", "#16223F", "#F2C230", "#F2C230", "#FFFFFF", 0),
+    ("Green and white", "#1F7A3E", "#FFFFFF", "#FFFFFF", "#FFFFFF", 0),
+    ("Sky blue and white", "#6CB4E4", "#FFFFFF", "#FFFFFF", "#16223F", 0),
+    ("Claret and blue", "#7A1E34", "#8FC6EA", "#8FC6EA", "#FFFFFF", 0),
+    ("Orange and black", "#F07A1A", "#141414", "#141414", "#141414", 0),
+    ("Yellow and black", "#F2C230", "#141414", "#141414", "#141414", 0),
+    ("Pink and white", "#EE7FA8", "#FFFFFF", "#FFFFFF", "#FFFFFF", 0),
+    ("Grey and white", "#6E7178", "#FFFFFF", "#FFFFFF", "#FFFFFF", 0),
+    ("White and black", "#F4F2EC", "#141414", "#141414", "#141414", 0),
+    ("Gold", "#C9A227", "#FFF1B8", "#141414", "#141414", 1),
+    ("Silver", "#B8BCC4", "#FFFFFF", "#141414", "#141414", 1),
+    ("Black and gold", "#141414", "#D4AF37", "#D4AF37", "#D4AF37", 1),
+    ("Neon green", "#39FF6A", "#141414", "#141414", "#141414", 1),
+    ("Velvet red and gold", "#8E0F1F", "#D4AF37", "#D4AF37", "#D4AF37", 1),
+    ("Royal blue and gold", "#1C2F8C", "#D4AF37", "#D4AF37", "#D4AF37", 1),
+    ("Camo", "#5A6B3A", "#2F3A1E", "#E8E2C8", "#E8E2C8", 1),
+    ("Diamond white", "#EEF2F6", "#9FB4C8", "#5C7A96", "#5C7A96", 1),
+]
+
+def grumani_scarf(d, m=0.0, c=0):
+    """A football-style scarf pinned at both ends: black, lime stripes along the edges, GRUMANI knitted in, fringed ends hanging down.
+    Symmetrical; on bad days it is grimy (never crooked)."""
+    import math as _m
+    L, Rr, top, sag, wdt = 140, 276, 262, 22, 26
+    _, base, edge, c1, c2, prem = SCARVES[c]
+    mid = (L + Rr) / 2
+    def q(t, off=0.0):   # point on the arc (quadratic), offset along the normal
+        x = (1 - t) ** 2 * L + 2 * (1 - t) * t * mid + t * t * Rr
+        y = (1 - t) ** 2 * top + 2 * (1 - t) * t * (top + sag * 2) + t * t * top
+        dx = 2 * (1 - t) * (mid - L) + 2 * t * (Rr - mid)
+        dy = 2 * (1 - t) * (sag * 2) + 2 * t * (-sag * 2)
+        n = _m.hypot(dx, dy)
+        return x - dy / n * off, y + dx / n * off, _m.degrees(_m.atan2(dy, dx))
+    def band(off0, off1, steps=40):
+        pts = [q(k / steps, off0)[:2] for k in range(steps + 1)] + [q(1 - k / steps, off1)[:2] for k in range(steps + 1)]
+        return "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + " Z"
+    o = f'<path d="{band(-wdt/2, wdt/2)}" fill="#000" opacity=".16" transform="translate(2 5)" filter="url(#{d}b2)"/>'
+    o += f'<path d="{band(-wdt/2, wdt/2)}" fill="{base}"/>'
+    o += f'<path d="{band(-wdt/2+2.5, -wdt/2+5)}" fill="{edge}"/><path d="{band(wdt/2-5, wdt/2-2.5)}" fill="{edge}"/>'
+    word = [("G", c1), ("R", c1), ("U", c2), ("M", c2), ("A", c2), ("N", c2), ("I", c2)]
+    samples = [q(k / 400)[:2] for k in range(401)]   # place letters by distance along the arc, so the spacing is even
+    acc = [0.0]
+    for k in range(1, 401):
+        acc.append(acc[-1] + _m.hypot(samples[k][0] - samples[k - 1][0], samples[k][1] - samples[k - 1][1]))
+    widths = {"G": 13, "R": 12, "U": 12, "M": 15, "A": 12, "N": 12, "I": 6}
+    gap = 2.2
+    total = sum(widths[c] for c, _ in word) + gap * (len(word) - 1)
+    pos = acc[-1] / 2 - total / 2
+    for k, (ch, col) in enumerate(word):
+        centre = pos + widths[ch] / 2
+        pos += widths[ch] + gap
+        idx = min(range(401), key=lambda i: abs(acc[i] - centre))
+        x, y, ang = q(idx / 400)
+        o += f'<text x="{x:.1f}" y="{y:.1f}" transform="rotate({ang:.1f} {x:.1f} {y:.1f})" font-family="Archivo Black" font-size="15" text-anchor="middle" dy="5.3" fill="{col}">{ch}</text>'
+    for x in (L, Rr):   # hanging ends, folded over the pins
+        x0 = x - wdt / 2
+        o += f'<rect x="{x0}" y="{top-6}" width="{wdt}" height="70" rx="3" fill="{base}"/>'
+        for k, (yy, hh, col) in enumerate(((top + 16, 5, edge), (top + 27, 7, c2 if c2 != base else edge), (top + 40, 5, edge))):
+            o += f'<rect x="{x0}" y="{yy}" width="{wdt}" height="{hh}" fill="{col}"/>'
+        o += f'<rect x="{x0}" y="{top-6}" width="{wdt}" height="6" rx="3" fill="#000" opacity=".25"/>'
+        for f in range(8):   # fringe
+            fx = x0 + 2 + f * (wdt - 4) / 7
+            o += f'<path d="M{fx:.1f} {top+63} l{(f-3.5)*.35:.1f} 12" stroke="{base}" stroke-width="2.2" stroke-linecap="round"/>'
+        o += f'<circle cx="{x}" cy="{top-1}" r="2.6" fill="#9A9AA2"/>'   # pin
+    o += f'<path d="{band(-wdt/2, wdt/2)}" fill="none" stroke="#FFFFFF" stroke-opacity=".06" stroke-width="1"/>'
+    if prem:   # Premium: a soft sheen along the scarf
+        o += f'<path d="{band(-wdt/2+1, -wdt/2+4)}" fill="#FFFFFF" opacity=".28"/>'
+    if m > .05:   # grime
+        o += f'<path d="{band(-wdt/2, wdt/2)}" fill="#6E5A2E" opacity="{m*.42:.2f}"/>'
+        for x in (L, Rr):
+            o += f'<rect x="{x-wdt/2}" y="{top-6}" width="{wdt}" height="70" fill="#6E5A2E" opacity="{m*.42:.2f}"/>'
+        o += f'<ellipse cx="{mid-24}" cy="{top+sag+8}" rx="14" ry="6" fill="#4A3A1E" opacity="{m*.4:.2f}"/>'
+    return o
 
 def svg(inner, defs, label, w=360):
     return (f'<svg viewBox="0 0 600 600" width="{w}" height="{w}" role="img" aria-label="{label}" style="display:block;border-radius:18px">'
