@@ -25,7 +25,7 @@ def g3(d, name, c1, c2):
 
 def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White trainers", hat="None", acc="None",
           style=None, hcol=1, ecol=0, bg=True, neg=0.0, glow=0.0, ey=0, br=0, no=0, mo=0,
-          top_c=None, bottom_c=None, shoes_c=None, hat_c=None, acc_c=None, bad=0.0):
+          top_c=None, bottom_c=None, shoes_c=None, hat_c=None, acc_c=None, bad=0.0, expr=None, pose=None, _core=False):
     sk = TONES[ti][1]
     if bad:   # neglect: sallow skin that keeps the tone's own lightness
         def _sal(c):
@@ -59,6 +59,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     if gl > .55:
         o += E(150, 330, 124, 270, fill="#FFF6D8", opacity=f"{(gl - .55) * 1.1:.2f}", filter=B(d + "b14"))
         defs += blur(d + "b14", 14)
+    under, o = o, ""   # background, floor shadow and glow stay put when the arms move
     if clashes(hat, acc):
         acc = "None"
     back_hair, front_hair = hair(style, W, d, hc)
@@ -173,13 +174,17 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
             o += E(150 + sg * 42, 166, 12, 6, fill=hl, opacity=f"{gl*.35:.2f}", filter=B(d + "b4"))
         o += P(f"M{150-W+6} 176 Q{150-cw-10} {chinY-8} 150 {chinY-2} Q{150+cw+10} {chinY-8} {150+W-6} 176", fill="none", stroke=sk[3], stroke_width=3, opacity=f"{gl*.3:.2f}", filter=B(d + "b2"))
         o += E(150, 176, 3, 8, fill=hl, opacity=f"{gl*.4:.2f}", filter=B(d + "b2"))
-    o += eye(124, 152, -1, ey, f, d, sk) + eye(176, 152, 1, ey, f, d, sk)
     bc = brow_col(hcol, hc)
-    o += brow(-1, br, bc, d) + brow(1, br, bc, d) + nose(no, sk, d, hl)
-    if bad > .55:
-        o += bad_mouth(sk, d, bad)
+    if expr:   # mood face (same eye and mouth places as days 0-6): replaces eyes, brows and mouth; the nose stays
+        from extras import expression, expr_mouth
+        o += expression(expr, f, d, sk, [bc] * 4, 0, None) + nose(no, sk, d, hl) + expr_mouth(expr, sk, f)
     else:
-        o += glow_smile(sk, f, d, gl) if gl >= .6 else mouth(mo, sk, f, d)
+        o += eye(124, 152, -1, ey, f, d, sk) + eye(176, 152, 1, ey, f, d, sk)
+        o += brow(-1, br, bc, d) + brow(1, br, bc, d) + nose(no, sk, d, hl)
+        if bad > .55:
+            o += bad_mouth(sk, d, bad)
+        else:
+            o += glow_smile(sk, f, d, gl) if gl >= .6 else mouth(mo, sk, f, d)
     if bad:
         o += neglect_face(W, chinY, cw, sk, d, bad)
     o += front_hair
@@ -194,7 +199,85 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     o += recolor(acc_layer(acc, W, S, d), target=acc_c)
     if bad:
         o += flies_and_smell(bad, S, d)
-    return o, defs
+    if _core:
+        return o, defs
+    if pose:   # the arms are cut from a copy without hair, so long hair stays on the head and does not swing with the arms
+        src, _ = dress(g, ti, s, top=top, bottom=bottom, shoes=shoes, hat="None", acc="None", style="Bald", hcol=hcol, ecol=ecol, bg=False,
+                       neg=neg, glow=glow, ey=ey, br=br, no=no, mo=mo, top_c=top_c, bottom_c=bottom_c, shoes_c=shoes_c, bad=bad, _core=True)
+        o, extra_defs = pose_arms(o, pose, S, aw, d, src)
+        defs += extra_defs
+    return under + o, defs
+
+# ---------------- poses: cut each arm at the shoulder and elbow and turn it, so any top works ----------------
+import math as _m
+def _rot(px, py, cx, cy, deg):
+    a = _m.radians(deg); dx, dy = px - cx, py - cy
+    return cx + dx * _m.cos(a) - dy * _m.sin(a), cy + dx * _m.sin(a) + dy * _m.cos(a)
+
+def pose_arms(o, pose, S, aw, d, src=None):
+    src = src or o
+    """pose = {"L": (upper_deg, fore_deg), "R": (...), "prop": name}. L is the viewer's left arm.
+    Positive degrees turn clockwise on screen. Returns (svg, defs) and stores the hand points in pose["hands"]."""
+    defs = ""
+    holes = ""
+    parts = ""
+    hands = {}
+    sy, ey_, hy = 298, 352, 412          # shoulder pivot, elbow, hand
+    for side, sg in (("L", -1), ("R", 1)):
+        up, fo = pose.get(side, (0, 0))
+        cx = 150 + sg * (S + 1 + aw / 2)
+        x_in, x_out = 150 + sg * (S + 1), 150 + sg * (S + aw + 30)
+        lo, hi = min(x_in, x_out), max(x_in, x_out)
+        if not (up or fo):
+            hands[side] = (cx, hy)
+            continue
+        holes += f"M{lo} {sy} H{hi} V426 H{lo} Z "
+        cu, cf = f"{d}cu{side}", f"{d}cf{side}"
+        defs += f'<clipPath id="{cu}"><path d="M{lo} {sy} H{hi} V{ey_} H{lo} Z"/></clipPath>'
+        defs += f'<clipPath id="{cf}"><path d="M{lo} {ey_-2} H{hi} V426 H{lo} Z"/></clipPath>'
+        ex, eyy = _rot(cx, ey_, cx, sy, up)
+        fore = f'<g transform="rotate({up} {cx:.1f} {sy}) rotate({fo} {cx:.1f} {ey_})"><g clip-path="url(#{cf})">{src}</g></g>'
+        upper = f'<g transform="rotate({up} {cx:.1f} {sy})"><g clip-path="url(#{cu})">{src}</g></g>'
+        joint = f'<circle cx="{cx:.1f}" cy="{ey_}" r="{aw*.5+2:.1f}"/>'
+        defs += f'<clipPath id="{cf}j">{joint}</clipPath>'
+        elbow = f'<g transform="rotate({up} {cx:.1f} {sy})"><g clip-path="url(#{cf}j)">{src}</g></g>'
+        parts += fore + upper + elbow
+        hx, hyy = _rot(cx, hy, cx, ey_, fo)
+        hands[side] = _rot(hx, hyy, cx, sy, up)
+    pose["hands"] = hands
+    if not parts:
+        return o, defs
+    body_clip = f"{d}body"
+    defs += f'<clipPath id="{body_clip}"><path clip-rule="evenodd" d="M-200 -200 H600 V900 H-200 Z {holes}"/></clipPath>'
+    shoulder = f"{d}sh"
+    caps = "".join(f'<circle cx="{150 + sg * (S + 1 + aw / 2):.1f}" cy="{sy}" r="{aw*.62+3:.1f}"/>' for side, sg in (("L", -1), ("R", 1)) if pose.get(side, (0, 0)) != (0, 0))
+    defs += f'<clipPath id="{shoulder}">{caps}</clipPath>'
+    out = f'<g clip-path="url(#{body_clip})">{o}</g>' + parts + f'<g clip-path="url(#{shoulder})">{o}</g>'
+    return out + props(pose, d), defs
+
+def props(pose, d):
+    name = pose.get("prop"); hands = pose["hands"]
+    o = ""
+    if name == "dumbbells":
+        for side in ("L", "R"):
+            x, y = hands[side]
+            o += (f'<g transform="translate({x:.1f} {y:.1f}) rotate(0)"><rect x="-22" y="-4" width="44" height="8" rx="3" fill="#5C6068"/>'
+                  '<rect x="-30" y="-13" width="11" height="26" rx="3" fill="#2E3138"/><rect x="19" y="-13" width="11" height="26" rx="3" fill="#2E3138"/>'
+                  '<rect x="-28" y="-11" width="3" height="22" rx="1.5" fill="#5C6068"/><rect x="21" y="-11" width="3" height="22" rx="1.5" fill="#5C6068"/></g>')
+    if name == "binbag":
+        x, y = hands["R"]
+        o += (f'<g transform="translate({x:.1f} {y-4:.1f})"><path d="M-6 0 Q-30 18 -34 60 Q-30 96 0 100 Q30 96 34 60 Q30 18 6 0 Z" fill="#2B2D33"/>'
+              '<path d="M-6 0 Q-10 -10 0 -12 Q10 -10 6 0" fill="none" stroke="#2B2D33" stroke-width="6" stroke-linecap="round"/>'
+              '<path d="M-18 40 Q-22 70 -10 88" stroke="#4A4D55" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>')
+    return o
+
+POSES = {
+    "celebrate": {"L": (150, -25), "R": (-150, 25)},
+    "gym": {"L": (40, -150), "R": (-40, 150), "prop": "dumbbells"},
+    "rinse": {"L": (95, 85), "R": (-95, -85)},
+    "tidy": {"L": (0, 0), "R": (-8, 0), "prop": "binbag"},
+    "wave": {"L": (0, 0), "R": (-150, -20)},
+}
 
 def glow_smile(sk, f, d, u):
     from studio2 import cool_smile

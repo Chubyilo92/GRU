@@ -151,7 +151,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - Perfect means **no mistakes** in that job's mini-game:
   - **Feed (decided 13 Dec):** food falls from the top; drag Sam left and right and he catches it in his open mouth. One minute; in the last 20 seconds a "Faster" tag shows and more food falls at once. Perfect: nothing dropped.
   - **Wash (decided 13 Dec):** scrub every dirty spot with the sponge before the timer ends; then the shower turns on by itself for about 2 seconds and rinses the suds and dirt off, and he comes out clean (flies and smell gone); then the reward moment. Perfect: every spot.
-  - **Brain:** 3 questions, **10 seconds each** (decided 13 Dec). Perfect: 3/3.
+  - **Brain:** 3 questions, **10 seconds each** (decided 13 Dec): 1 maths question made by the app, then 2 trivia questions from `content/brain-quiz.json` (615 questions), from two different categories picked at random. A person never sees the same trivia question twice until they have seen all of them. Perfect: 3/3.
   - **Gym (decided 13 Dec):** a marker slides back and forth along a bar with a green zone in the middle; tap the big "Lift" button when the marker is in the green and Sam does one rep. 8 reps. Perfect: all 8 in the green.
   - **Tidy:** flick the rubbish into the bin. Perfect: no misses.
 - **Every game uses one frame:** Sam in his room, close button top left, the game's name in the middle, a timer or count top right, and the score card at the end. Pictures: `design/screens/Grumani-games.png`.
