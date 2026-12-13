@@ -40,6 +40,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - The word **Grumani** is visible on every important screen, but never as a banner: it sits inside the scene where it cannot be cropped out (a picture on the room wall, the mark inside the picture on share cards, the logo on the starter tee). The brand, logo and icon are **gender-neutral**: nothing in them says boy or girl.
 - **Logo and app icon (chosen 12 Dec):** the word **grumani.** in Archivo Black on black (#111111): "gr" and the full stop in lime (#B8E62E), "umani" in white. The same mark is the app icon (black square, name in the middle). Files: `design/brand/grumani-icon.svg`, picture `design/brand/grumani-logo-chosen.png`.
 - **App colours (chosen 13 Dec, option A):** black **#111111** for buttons, your own chat messages, the active tab icon and the dark bars; white screens; lime **#B8E62E** only as a small accent (your row on the leaderboard, count badges, the "gr" and full stop of the logo) with a soft lime tint **#EEF7CF** behind highlights and vote bars. Greys are neutral (no purple or blue tint). Red **#FF4D5E** for warnings and "needs you". Sam and his room stay the loudest thing on screen. There is **no purple** anywhere in the app. All approved screens in `design/screens/` use these colours.
+- **App text font and icons (chosen 13 Dec):** all app text is **Inter**; Archivo Black is used only for the logo and big titles. Icons are thin rounded line icons, black when active and grey when not, as in `design/screens/`.
 - **Built equally for girls and boys.** Every screen, job, outfit list, mini-game, line Sam says, video and ad works for a girl group as well as a boy group. The default name is **Sam** for every base, and the docs use Sam. Marketing shows girl groups and boy groups equally.
 - A group has one mascot, and a person can be in several groups, so a person can look after several mascots. Each mascot is a **Grumani** (called Sam until the group names it).
 - Keep it simple: avoid extra layers (no age settings, no complicated options).
@@ -315,6 +316,6 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 ## 15. Still to design
 
 1. The 19 approved animations (section 10); going to bed, birth reveal, nudge and web build still need re-rendering.
-2. Brand: logo, app icon, colours, fonts (Grumani logo on the starter tee).
+2. Brand: logo, app icon, colours, fonts (done 13 Dec). Still to do: the Grumani logo on the starter tee.
 3. Every app screen as a real iPhone mockup: onboarding and web build (all four flows, Doc 1), builder, birth reveal (web and app), home, the 5 mini-games, chat, shop with try-on and voting, room, profile and settings, widget, notifications.
 4. The shop screen with the numbers now set in section 7, plus the daily vote card, the leaderboard (trophy on Home) and the "New Grumani" button.
