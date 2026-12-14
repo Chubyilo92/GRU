@@ -1,0 +1,33 @@
+# Grumani: instructions for the coding session
+
+You are building Grumani for a solo owner who is **not a developer**. He designs and decides; you write all the code. He works on a **Windows PC with no Mac**. Everything must be buildable and testable from there (Expo Go for most work, an EAS cloud build when a feature needs one, never Xcode).
+
+## What to read, in this order
+1. `GRUMANI.md`: the rules. **Single source of truth** for every number and behaviour.
+2. `01-WEB-AND-ONBOARDING.md`: every web and onboarding screen, written out.
+3. `02-SCREENS-AND-NAVIGATION.md`: where every feature, setting and edge case lives, plus the navigation rule (section 8b).
+4. `BLUEPRINT.md`: how to organise the code (modules, state machines, tables, build order).
+5. `docs/BUILD-GUIDE.md` and your milestone brief in `docs/build/`; also `docs/ARCHITECTURE-RULES.md` (layers, sealed features, adapters, the Youmani seam), `docs/TECH-COMPLIANCE.md` (store technical rules) and `docs/PROGRESS.md` (read first, update last). One chat per milestone.
+6. `design/screens/*.png`: the look of every screen. Build to these pictures. `design/tokens.json`: the only colours and fonts.
+
+If two files disagree, the order above wins, and you fix the weaker file in the same commit and tell the owner.
+
+## Non-negotiables
+- **Do not invent.** If the docs and pictures do not answer something, take the simplest default, write it in `docs/DECISIONS.md` (one line: what, why, date) and mention it in your summary. **Never add a feature.** The owner has said many times: no new features, keep it manageable, no limits he did not ask for.
+- **Copy text exactly** as written in the docs and shown in the pictures.
+- **The server owns the truth** (day, needs, points, votes). Phones only show and ask. Rules live in `packages/core` as pure code with tests; no number is hard-coded (everything in `packages/config`).
+- **Look:** black #111111 buttons, white screens, lime only as a small accent, neutral greys, Inter for text, Archivo Black for the logo and big titles only. No purple, no gradients in the UI, no sparkle emoji, no decorative emoji in buttons or labels, thin line icons.
+- **Navigation rule** (02 section 8b) applies to every screen: full pages have a back arrow top left; information sheets have a close top right; decision sheets have Cancel or "Not now"; mini-games have a close top left that asks "Leave the game?"; the promise has no skip; reveal, day-complete and reward are forward only; Home banners have a close that hides them for 7 days.
+- **Mockups and screenshots show Sam**, never other people. People in lists are a grey circle with the first letter of the nickname.
+- Chat is text, emoji and GIFs (GIPHY, rated PG at most, "Powered by GIPHY" shown); never photos, uploads or links. Messages and vote cards are wiped 24 hours after sending. Votes close after 8 hours at most.
+- No ads, no random rewards, no spins or mystery boxes. Every reward shows points the person actually earned.
+
+## How to work with the owner
+- He only does account steps (Expo, Apple, Google, Supabase, AWS, domain, support email) and pastes keys where you tell him. Give him the exact click-by-click steps and the exact file or setting to paste into. Never ask him to read or edit code.
+- Ask **at most one short question at a time**, and always with your suggested answer. If it is not blocking, decide, log it in `docs/DECISIONS.md` and keep going.
+- Work in small steps. Every milestone ends with something he can open on his phone (QR code in Expo Go). Tell him how to open it and what to tap to check it.
+- Time is testable: the server clock must be mockable so a day, a neglect and a recovery can be tested in seconds.
+- Commit small, with a plain-English message. Never commit secrets (`.env`). Never delete or rewrite anything in `design/`.
+
+## The one hard part: drawing Sam
+The art is drawn by Python code in `design/renderer/` (SVG). The app and the web page need the same drawings in TypeScript. **Port it, do not redraw it.** `design/golden/` holds 216 reference SVGs (both bases, days 0 to 30, every top, bottom, shoe, hat and accessory) with `manifest.json`. The port is correct when each of its drawings renders to the same pixels as the matching golden file (a script in `packages/avatar` compares them and fails the build if not). See M1 in `docs/BUILD-GUIDE.md`.

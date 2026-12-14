@@ -327,7 +327,7 @@ It cleans itself as Sam recovers; each stage is the day's room, and slipping bac
   5. Report copies are deleted after 30 days. Anyone can block a person, which hides their messages for them.
 - The creator can remove anyone, anyone can leave, and account deletion (in settings) fades the person out (section 5).
 - **Age:** 13+ only. The App Store age rating is **13+** (Apple replaced the old 12+ rating in 2025); Google Play uses its own questionnaire.
-- **Accounts:** Apple Developer, Google Play and Supabase exist. Still to create: an Expo account (free), the domain and a support email.
+- **Accounts:** Apple Developer, Google Play and Supabase exist. Still to create: an Expo account (free), the domain and the support email (**info@grumani.app**, decided 14 Dec).
 - **Launch on iPhone and Android together.**
 
 ### Compliance (must be done before launch) [decided 12 Dec; owner gets a UK lawyer to check before launch]
@@ -337,11 +337,11 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 - Written **illegal content risk assessment** and **children's access assessment**; because 13 to 17 year olds use it, also a **children's risk assessment**. Each follows Ofcom's four-step method, is reviewed yearly and whenever a feature changes, and is kept as a record.
 - **Terms of service** that say plainly what is not allowed and what happens (the report and strike rules above).
 - **Easy reporting** of any message or person, and a **complaints route** (an in-app "Contact us" plus the support email) that is answered.
-- Safety by design for under-18s: no strangers (you only ever see people in your groups), no public profiles, no search for other users, no photos or links in chat at launch (text and emoji only), block works instantly.
+- Safety by design for under-18s: no strangers (you only ever see people in your groups), no public profiles, no search for other users, no photos or links in chat at launch (text, emoji and GIFs only; GIFs are picked from a rated library, never uploaded or pasted, decided 14 Dec), block works instantly.
 
 **UK GDPR and the ICO Children's Code**
 - Privacy policy written for teenagers in plain words; collect only what is needed (nickname, the groups, the care data; no email, no phone number, no location, no contacts).
-- **High privacy by default:** no tracking or advertising SDKs, no selling or sharing data, analytics only on our own server without identifiers from other companies.
+- **High privacy by default (changed 14 Dec):** no advertising SDKs, no cross-app tracking (so no tracking-permission prompt), no selling data. Product analytics with **PostHog** (EU cloud, no session recording, no advertising ID, never any chat content) and crash reports with **Sentry** (no personal data); both are named in the privacy policy and the store privacy answers.
 - **Engagement features must not harm young users:** Sam names who missed with jokes aimed at the skip, never at the person; pushes are capped (max 2 group pings a day, nothing between 9pm and 7am except the single 9pm rescue ping); streak loss is never shamed; points cannot be bought at launch.
 - Account deletion in settings removes the person's data within 30 days (the parts and items they gave the Grumani stay, without their name).
 
@@ -372,4 +372,4 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 1. The 19 approved animations (section 10); going to bed, birth reveal, nudge and web build still need re-rendering.
 2. Brand: logo, app icon, colours, fonts (done 13 Dec). Still to do: the Grumani logo on the starter tee.
 3. Every app screen as a real iPhone mockup: onboarding and web build (all four flows, Doc 1), builder, birth reveal (web and app), home, the 5 mini-games, chat, shop with try-on and voting, room, profile and settings, widget, notifications.
-4. The shop screen with the numbers now set in section 7, plus the daily vote card, the leaderboard (trophy on Home) and the "New Grumani" button.
+4. The GIF search sheet for chat (decided 14 Dec). The shop screen with the numbers now set in section 7, plus the daily vote card, the leaderboard (trophy on Home) and the "New Grumani" button.

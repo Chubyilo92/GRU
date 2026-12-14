@@ -179,7 +179,7 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
   - **"Who is most likely to…?"** (every 3 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 8 hours with the final tally.
   - **Group spending vote** ("Mark wants to buy the gold puffer with 400 group points"): Yes / No, live count, closes after 8 hours; a tie means no buy.
   - **Birth card** (when shared), **creator bonus card** ("[Creator] earned 200 for starting the group. Start your own" + New Grumani).
-- **Input:** text and emoji only, no photos or links at launch.
+- **Input (changed 14 Dec):** text, emoji and **GIFs**. A GIF button beside the input opens a search sheet (information sheet, × top right) over GIPHY, rated PG at most, with the "Powered by GIPHY" mark; picking one sends it. No uploads, no pasted links, no photos. A GIF is wiped after 24 hours like any message, and long-press Report and Block work on it the same way. (The GIF sheet still needs drawing.)
 - **Long-press a message:** Report, Block [name]. Report removes it for you at once and shows "Reported. Thanks, we'll look at it."
 - **Your message removed after review:** a line in the chat only you see: "A message you sent broke the rules and was removed."
 - **Chat muted (3 strikes):** the input is replaced by "You can't send messages until 21 Dec. You can still look after Sam."

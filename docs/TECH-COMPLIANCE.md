@@ -1,0 +1,57 @@
+# Technical compliance: the stack and the store rules
+
+Purpose: the app must never be rejected, delisted or blocked because of old technology, a missing technical requirement, a sign-in rule or hosting. This file fixes the tech choices and lists the store requirements that are technical. It does not cover moral or grey areas.
+
+**Checked 14 December 2026** against the live Expo, Apple, Google, GIPHY, Sentry and RevenueCat pages. Store rules change every year, so **each build chat re-checks its own rows (marked "re-check") with a web search before it builds**, and fixes this file if something moved.
+
+## 1. The stack (fixed choices)
+| Part | Choice | Why and rules |
+|---|---|---|
+| App | Expo (React Native) with TypeScript, **the newest stable Expo SDK when M0 starts** (never older than SDK 55) | Run `npx create-expo-app@latest`. SDK 54 was the last with the Old Architecture; from React Native 0.82 the **New Architecture** cannot be turned off. Reanimated 4 and FlashList 4 support only the New Architecture. |
+| Libraries | Add a library only if it supports the New Architecture, is a current version, and was updated in the last 12 months | Never use deprecated packages (for example `sentry-expo`; the old `expo-file-system` API now lives at `expo-file-system/legacy`). |
+| Native config | Only through Expo config plugins and `app.json`. **Never hand-edit the `ios/` or `android/` folders.** | Keeps upgrades safe: the native projects are regenerated each build. |
+| Test builds | Expo Go at first, an **EAS development build** from the end of M0 | Purchases, widgets and push need a development build; Expo Go cannot run them. EAS builds in the cloud, no Mac needed. |
+| Drawing Sam | react-native-skia, ported from `design/renderer/` (see `design/golden/`) | One drawing path. |
+| Backend | Supabase Pro: Postgres with row-level security, Edge Functions (TypeScript), scheduled jobs, Realtime | Server owns the truth. Migrations are additive (see ARCHITECTURE-RULES). |
+| Purchases | **RevenueCat** (`react-native-purchases`) plus a webhook into our database | Handles receipt checks, restore, renewals, refunds for both stores. Premium items are non-consumable (kept forever); Grumani+ is an auto-renewing subscription. Needs a development build for real purchases. |
+| Push | `expo-notifications` through Expo's push service | Android needs Firebase Cloud Messaging credentials (the owner makes a free Firebase project in M6a, step by step). |
+| Analytics | **PostHog**, EU cloud, through our adapter | Autocapture off, session recording off, no advertising ID, no tracking prompt, never chat content. Events listed in `docs/build/M6b.md`. |
+| Crash reports | **Sentry** (`@sentry/react-native` with its Expo plugin) through our adapter | `sendDefaultPii` stays false (its default), replay off, no names or chat text in any report, source maps uploaded by EAS. Add Sentry's privacy manifest entries. Also catches the server's failed jobs. |
+| GIFs | **GIPHY** API through our own Edge Function (the key never ships in the app) | Google shut the Tenor API on 30 June 2026, so Tenor is not an option. GIPHY needs "Powered by GIPHY" shown where used, one key per section per platform, and an upgrade from the rate-limited beta key to a production key before launch. Search is forced to rating **pg** (a config value). A message stores only the GIF id and a small picture address. |
+| Email | AWS SES from info@grumani.app (domain verified with SPF and DKIM; leave the SES sandbox before launch) | Sends "Contact us" mail, serious-case alerts and job-failure alerts. |
+| Widgets | `expo-widgets` (stable for iOS since SDK 56; Android supported in newer SDKs) | No hand-written Swift or Kotlin. Needs a development build. Re-check at M6b. |
+| Web | Static pages on S3 plus CloudFront (grumani.app) | Must be public, HTTPS, no login: start page, privacy policy, terms, child safety, support, **account and data deletion request page**, store verification files (`apple-app-site-association`, `assetlinks.json`). |
+| Sign-in | **None to start** (invisible account). Optional backup with **Sign in with Apple** and **Google** | No passwords anywhere. See section 3. |
+
+## 2. Apple App Store (technical rules)
+- **Xcode 26 and the iOS 26 SDK** are required for every upload since 28 April 2026. Expo SDK 54 or 55 and newer build with Xcode 26 by default on EAS. Re-check the EAS image in `eas.json` at M0 and M7.
+- **Privacy manifests and "required reason" APIs:** every SDK that touches those APIs needs a privacy manifest and approved reasons, or the upload is rejected. Expo, Sentry (its docs say to add the manifest), RevenueCat and PostHog supply them; the build chat checks the build output for warnings.
+- **Age rating:** Apple's updated age-rating questions must be answered in App Store Connect. Answer them truthfully for chat, user-generated content and GIFs (the app is 13+).
+- **Account deletion** inside the app is required, and when the account used Sign in with Apple the Apple token must be revoked at deletion. Re-check at M7.
+- **Sign-in rules:** because Google sign-in is offered, Sign in with Apple must be offered too (it is). Nothing forces a sign-in before use. Re-check at M7.
+- **User-generated content:** a report path, a block path, a way to filter or remove objectionable content and published contact details (info@grumani.app). Covered by report, block, the GIPHY rating filter, the hourly review and the support email. **Open question for the owner: see the end of this file.**
+- **In-app purchases:** a visible Restore purchases button (drawn), the price and renewal wording on the Grumani+ sheet with links to the Terms and Privacy Policy. Re-check at M5.
+- **No tracking:** no advertising SDKs and no cross-app tracking, so no tracking-permission prompt. Privacy labels must list exactly what Sentry, PostHog, RevenueCat and GIPHY collect.
+- **Metadata:** privacy policy URL, support URL, review notes with a way in (a seeded demo group), screenshots at current sizes. Re-check at M7.
+
+## 3. Google Play (technical rules)
+- **Target Android 16 (API level 36) or higher:** required for new apps and updates since 31 August 2026. Set `compileSdkVersion` and `targetSdkVersion` to 36 through `expo-build-properties` if the SDK default is lower. Android edge-to-edge is on by default, so layouts must respect system bars.
+- **Closed testing before launch:** a personal developer account created after 13 November 2023 must run a closed test with at least 12 testers opted in continuously for 14 days before it can apply for production. Organization accounts are exempt. **The owner confirms the account type in M0**; if personal, the closed test starts at the end of M6b (see `docs/DAILY-PLAN.md`).
+- **Data safety form** including the data-deletion questions, a **web link where a person can request account and data deletion** (our deletion page on grumani.app) **and** an in-app deletion path. Both are required for apps that let people create accounts, and invisible accounts count.
+- **Content rating** questionnaire completed (unrated apps are not allowed).
+- **Billing:** through RevenueCat, which keeps the Play Billing Library current. Re-check the minimum Billing Library version at M5.
+- **Push permission** (Android 13 and up) asked in context, FCM credentials uploaded to Expo.
+- Complete any **developer verification** step Play Console asks for.
+
+## 4. Never ship obsolete tech
+1. Dependabot or Renovate opens a weekly update pull request; CI (tests, golden drawings, the boundary check) must be green before it is merged.
+2. Upgrade the Expo SDK within 8 weeks of each new release, one SDK at a time (never an SDK upgrade and a library overhaul together).
+3. Yearly store dates go on the calendar in `docs/PROGRESS.md`: Apple's SDK minimum (April), Google's target API (31 August), Google's closed-test and policy updates.
+4. Every adapter in `packages/adapters` has a "version and last checked" comment, updated whenever a store or vendor rule is re-checked.
+5. Secrets live only in EAS secrets, Supabase secrets and the owner's password manager, never in git.
+
+## 5. Open question for the owner (decide before M6a)
+Apple's user-generated-content rule asks for a way to filter objectionable material. The design says nothing in chat is filtered before sending. **Suggested default (small, not a feature):** keep chat unfiltered, but run a simple block-word check on the three public names (nickname, group name, Sam's name) when they are entered, with GIFs already limited to rating pg. Say yes or no.
+
+## Sources checked 14 Dec 2026
+Expo New Architecture guide and SDK 55 to 57 changelogs; Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the GIPHY developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.

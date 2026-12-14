@@ -2,7 +2,7 @@
 
 About 3 hours a day, 2 to 3 things a day. Days are work-days, not dates: a missed day shifts everything.
 
-**Estimate:** about 16 work-days of design, then about 13 to 14 weeks of building at 3 hours a day. Roughly 4 to 5 months, give or take 40%.
+**Build order and daily checklist now live in `docs/DAILY-PLAN.md` (11 chats, one per milestone).** **Estimate:** about 16 work-days of design, then about 13 to 14 weeks of building at 3 hours a day. Roughly 4 to 5 months, give or take 40%.
 
 ## Done (as of 13 December 2026)
 - Rules (`GRUMANI.md`), onboarding (`01-WEB-AND-ONBOARDING.md`), screens (`02-SCREENS-AND-NAVIGATION.md`) and build map (`BLUEPRINT.md`) agree with each other; every open question has been answered.
