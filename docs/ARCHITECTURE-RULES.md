@@ -56,3 +56,22 @@ The room must therefore never belong to one journey. Rules to keep that possible
 4. **Who may visit whom** is a rule in one place (`domain/engine/visits`), empty today (nobody visits). When Youmani is designed, the owner decides it; the seam only guarantees it is one function to change.
 5. **Check:** the boundary rule forbids `features/room` importing any `grumani-*` or `youmani-*` folder, and forbids those importing the room's internals.
 Cost now: the M6b room is built against the occupant card instead of directly against a Grumani. No new screen, no new feature.
+
+## 9. No blank screens, ever (decided 14 Dec), including crashes
+Every screen must always show something useful. A white or empty screen is a bug that fails the build.
+1. **Show the last known state first.** Home, group, chat list, Journey and Shop keep a saved copy of their last data on the phone. The app paints that at once and refreshes behind it. First ever open has nothing saved, so it shows the screen's skeleton (grey shapes in the layout, never a lone spinner).
+2. **Every screen has four states, all drawn or specified:** loading (skeleton), empty (a line saying what to do), error ("Something went wrong. Try again." with the tab bar still working) and offline (thin grey "No connection" bar; saved data stays visible). A screen is not done until all four exist.
+3. **Every screen sits in its own error boundary.** If one screen's code fails, only that screen shows the error state; the other tabs keep working. A top-level boundary catches anything else.
+4. **Sam can always be drawn.** If the drawing engine fails, a bundled flat picture of Sam for that day and base is shown instead. These pictures ship inside the app (they are small; made by the golden-drawing script in M1b).
+5. **Startup never hangs white.** The native splash (white, GRUMANI logo) stays until the first screen is ready. If the server has not answered after 8 seconds, show the last known Home with the "Grumani is taking a break" card and retry every 30 seconds by itself.
+6. **After a crash** the app reopens on Home with saved data and says nothing. Crash loop guard: three crashes within five minutes clears the saved screen data (never the sign-in or the account) and reopens on a fresh load. Every crash goes to Sentry with its screen name; no personal data.
+7. **The server being down is not an error for the player.** Jobs are saved on the phone and sent later (already the rule in 02 section 13). Chat shows "You're offline" in its box.
+8. **Bad releases can be pulled back.** Updates to the JavaScript part go out with EAS Update to a small share first and can be rolled back. Re-check this against Expo's current docs at M7.
+9. **Tests that enforce it:** each screen test renders all four states; a "chaos" test makes every request fail, time out or return nothing and asserts that no screen renders empty; a test throws inside each screen and checks the error state appears with the tab bar intact. CI fails if any of these fail.
+
+## 10. Online and offline status (decided 14 Dec)
+- **Online** means the person has the app open in the foreground right now (Supabase Realtime presence). A small green dot on their circle in the group screen, and "3 online" under the group name in the chat header and on the group screen.
+- **No last-seen times, no typing indicators, no "seen" ticks.** Offline simply shows no dot. Presence is visible only to people in the same group.
+- Presence lives in its own module (`features/presence`) behind an adapter. If it fails, the dots vanish and nothing else changes (fail open).
+- Privacy policy names it. **Open point for the UK lawyer:** presence for 13 to 17 year olds in the Children's Code assessment.
+- **Your own connection:** thin grey "No connection" bar under the clock; Home keeps showing the saved room; jobs say "Saved. Sends when you are back online."; the chat box says "You're offline. Messages send when you're back."

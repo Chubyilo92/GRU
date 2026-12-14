@@ -10,6 +10,7 @@
 - Port every top, bottom, shoe, hat and accessory including the shoulder and neck rules, premium items and the female variants.
 - A single `renderSam(state)` API that both phone and web use; no screen draws Sam any other way.
 - Export the ready-made layer images (WebP, 640 px) the web page stacks; size budget in 01 section on speed.
+- Bundled flat fallback pictures of Sam (both bases, days 0 to 30) for the no-blank-screens rule.
 - Item preview screen in the test app (all items on both bases).
 
 ## Owner steps in this chat

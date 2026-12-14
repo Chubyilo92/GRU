@@ -7,6 +7,7 @@
 **Then read:** GRUMANI.md sections 4 (group vote every 3 days for groups of 4+, closes after 8 hours), 9, 10; room and widget pictures.
 
 ## Build
+- Presence (online dots and counts) as `features/presence`, rules in ARCHITECTURE-RULES section 10.
 - The room, built as a shared feature that shows "occupants" through the public card in ARCHITECTURE-RULES 8b (today the only occupant is the Grumani; no visiting is built), the group vote cards and closing, the home screen widget with `expo-widgets` (development build), PostHog events list.
 
 ## Owner steps in this chat
