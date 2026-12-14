@@ -1,0 +1,1 @@
+export { grumaniRuleset } from './ruleset';

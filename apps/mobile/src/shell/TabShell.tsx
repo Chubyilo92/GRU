@@ -1,0 +1,20 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { TabBar } from '@grumani/ui';
+import { ScreenHost } from './ScreenHost';
+import { screens as defaultScreens, type ScreenDefinition } from './screens';
+import { journeyRouter } from './journeyRouter';
+
+/** Tab bar always visible (it sits outside every screen's error boundary), one screen per tab. */
+export function TabShell({ screens = defaultScreens }: { screens?: readonly ScreenDefinition[] }) {
+  const [active, setActive] = useState(screens[0]?.key ?? 'home');
+  const current = screens.find((s) => s.key === active) ?? screens[0];
+  // The journey router has exactly one entry today and draws nothing extra (ARCHITECTURE-RULES 8.3).
+  journeyRouter.current();
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>{current ? <ScreenHost key={current.key} definition={current} /> : null}</View>
+      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} />
+    </View>
+  );
+}

@@ -1,0 +1,36 @@
+{
+  "name": "grumani",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Grumani monorepo (see CLAUDE.md and BLUEPRINT.md section 3)",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "npm run test:node && npm run test:rn",
+    "test:node": "vitest run",
+    "test:rn": "jest",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "boundary": "depcruise --config .dependency-cruiser.cjs apps packages backend",
+    "boundary:selftest": "node scripts/boundary-selftest.mjs",
+    "ci": "npm run lint && npm run typecheck && node scripts/sync-edge-shared.mjs --check && npm run boundary && npm run boundary:selftest && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/jest": "^29.5.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.3.0",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.0.0",
+    "globals": "^16.5.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}

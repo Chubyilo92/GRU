@@ -1,0 +1,27 @@
+name: EAS development build
+# Manual. Builds the development client for both phones in Expo's cloud (no Mac needed).
+# Needs the GitHub secret EXPO_TOKEN (Expo account > Access tokens). First run also needs the store credentials set up once.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which phones
+        type: choice
+        options: [all, android, ios]
+        default: all
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: cd apps/mobile && eas build --profile development --platform ${{ inputs.platform }} --non-interactive --no-wait

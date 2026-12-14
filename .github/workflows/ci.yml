@@ -1,0 +1,38 @@
+name: CI
+# A green CI is the only definition of "didn't break anything" (docs/ARCHITECTURE-RULES.md section 7).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check (strict)
+        run: npm run typecheck
+      - name: Edge Function shared code is in sync with the packages
+        run: node scripts/sync-edge-shared.mjs --check
+      - name: Boundary check (layers, sealed features, journey seam)
+        run: npm run boundary
+      - name: Boundary check fails on a deliberate bad import
+        run: npm run boundary:selftest
+      - name: Migrations already released are never edited or removed
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-status "origin/${{ github.base_ref }}...HEAD" -- backend/supabase/migrations | grep -E '^(M|D|R)' || true)
+          if [ -n "$changed" ]; then echo "A shipped migration was changed:"; echo "$changed"; exit 1; fi
+      - name: Tests (rules, adapters, API contract, row-level security, screens, chaos)
+        run: npm test
+      - name: The Expo app config resolves (plugins, SDK 58)
+        run: cd apps/mobile && npx expo config --type public > /dev/null
