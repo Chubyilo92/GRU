@@ -288,3 +288,5 @@ import pieces_b as _pb
 SPOTS.update(_pb.SPOTS)
 import pieces_c as _pc
 SPOTS.update(_pc.SPOTS)
+import pieces_d as _pd
+SPOTS.update(_pd.SPOTS)

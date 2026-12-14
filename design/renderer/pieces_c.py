@@ -334,7 +334,7 @@ SPOTS = {
         premium=[("Throne", throne, None), ("Massage chair", massagechair, None), ("Gold gaming chair", goldgamingchair, None), ("Leather sofa", leathersofa, None)]),
     "floor": dict(label="Floor", crop=(20, 360, 580, 600), hide=("rug",),
         points=[("Round rug", roundrug, ("Pink", "Blue", "Green")), ("Fluffy rug", fluffyrug, ("White", "Pink", "Black")), ("Football-pitch rug", pitchrug, ("Green", "Blue", "Red")), ("Basketball-court rug", courtrug, ("Orange", "Blue", "Red"))],
-        premium=[("Glowing LED floor", ledfloor, None), ("Gold rug", goldrug, None), ("Zebra rug", zebrarug, None), ("Marble floor", marble, None)]),
+        premium=[("Gold rug", goldrug, None), ("Zebra rug", zebrarug, None)]),
     "corner": dict(label="Corner", crop=(380, 300, 600, 600), hide=("plant",),
         points=[("Floor speaker", speaker, ("Black", "White", "Red")), ("Punch bag", punchbag, ("Red", "Black", "Blue")), ("Lava lamp", lavalamp, ("Red", "Teal", "Amber")), ("Arcade machine", arcade, ("Blue", "Red", "Teal"))],
         premium=[("Mini fridge", minifridge, None), ("Claw machine", claw, None), ("Gold statue", goldstatue, None), ("Golden palm tree", goldpalm, None), ("Gold speaker", goldspeaker, None)]),
