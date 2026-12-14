@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset=utf-8><link rel=preload as=image href=web_sam_d0.webp><link rel=preload as=font type=font/woff2 href=../brand/archivo-black-latin-400-normal.woff2 crossorigin><style>
+@font-face{font-family:Archivo;font-display:swap;src:url(../brand/archivo-black-latin-400-normal.woff2) format('woff2')}
+@property --day{syntax:'<integer>';initial-value:0;inherits:true}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;background:#F5F5F5;color:#111;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.logo{font-family:Archivo;letter-spacing:-.045em;line-height:.9;color:#111;white-space:nowrap}
+.logo i{font-style:normal;color:#B8E62E;-webkit-text-stroke:.06em #111;paint-order:stroke fill}
+.logo u{text-decoration:none;color:#B8E62E}
+.h{font-family:Archivo;letter-spacing:-.035em;line-height:1.0}
+.lead{color:#555;line-height:1.45}
+.cta{display:inline-flex;align-items:center;gap:18px;background:#111;color:#fff;font-weight:700;border-radius:22px;box-shadow:0 18px 40px -14px rgba(17,17,17,.55),0 0 0 1px #111}
+.cta .ar{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#B8E62E}
+.cta .ar svg{stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fine{color:#777;font-size:13px}
+.stage{position:relative;background:#0A0A0A;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px rgba(184,230,46,.25),0 40px 120px -20px rgba(184,230,46,.45),0 20px 60px -30px rgba(0,0,0,.6)}
+.vig{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.65))}
+.aura{position:absolute;left:50%;top:54%;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(184,230,46,.5),rgba(184,230,46,.14) 38%,transparent 66%);animation:pulse 3s ease-in-out infinite}
+.ring{position:absolute;left:50%;top:54%;width:70%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(184,230,46,.55);animation:ring 6s linear infinite;opacity:0}
+.floor{position:absolute;left:50%;bottom:7%;width:62%;height:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(184,230,46,.75),rgba(184,230,46,.2) 55%,transparent 72%);filter:blur(6px);animation:pulse2 3s ease-in-out infinite}
+.layer{position:absolute;inset:0}
+.layer img{width:auto;position:absolute;left:50%;bottom:1%;height:94%;transform:translateX(-50%);max-width:none;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
+.layer.d30{animation:wipe 6s ease-in-out infinite alternate}
+.layer.d0{animation:wipe0 6s ease-in-out infinite alternate}
+.beam{position:absolute;left:-5%;right:-5%;height:4px;z-index:4;top:0;border-radius:3px;animation:sweep 6s ease-in-out infinite alternate,flicker .16s steps(2) infinite;
+ background:linear-gradient(90deg,rgba(255,255,255,0),#fff 14%,#fff 86%,rgba(255,255,255,0));
+ box-shadow:0 0 6px 2px #fff,0 0 20px 7px #DFFF7A,0 0 50px 18px rgba(184,230,46,.9),0 0 130px 50px rgba(184,230,46,.45)}
+.flare{position:absolute;left:50%;width:34%;height:2px;margin-left:-17%;background:#fff;filter:blur(1px);box-shadow:0 0 30px 14px rgba(255,255,255,.9);z-index:4;top:0;animation:sweep 6s ease-in-out infinite alternate}
+.glowbar{position:absolute;left:0;right:0;height:240px;margin-top:-120px;z-index:3;top:0;background:linear-gradient(transparent,rgba(184,230,46,.3),transparent);animation:sweep 6s ease-in-out infinite alternate}
+.spark{position:absolute;border-radius:50%;background:#EEFFB0;box-shadow:0 0 10px 3px #B8E62E;z-index:4;animation:rise 4s linear infinite;opacity:0}
+.dayc{position:absolute;left:28px;top:26px;z-index:6;color:#fff;font-family:Archivo;line-height:1;letter-spacing:-.02em;animation:day 6s ease-in-out infinite alternate}
+.dayc small{display:block;font-family:Inter;font-weight:800;font-size:12px;letter-spacing:.18em;color:#B8E62E;margin-bottom:8px}
+.dayc:after{counter-reset:d var(--day);content:counter(d);font-size:64px}
+.bar{position:absolute;right:28px;top:28px;bottom:28px;width:3px;border-radius:2px;background:rgba(255,255,255,.14);z-index:6}
+.bar i{position:absolute;left:-5px;width:13px;height:13px;border-radius:50%;background:#B8E62E;box-shadow:0 0 14px 4px rgba(184,230,46,.8);animation:dot 6s ease-in-out infinite alternate;top:0;margin-top:-6px}
+@keyframes dot{from{top:0}to{top:100%}}
+@keyframes day{from{--day:0}to{--day:30}}
+@keyframes sweep{from{top:0}to{top:100%}}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wipe0{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
+@keyframes pulse{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.93)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes pulse2{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.35);opacity:.0}12%{opacity:.7}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+@keyframes flicker{from{opacity:1}to{opacity:.88}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-160px);opacity:0}}
+.store{display:inline-flex;align-items:center;gap:14px;background:#fff;color:#111;border-radius:22px;text-align:left}
+.store svg{fill:#111;flex:none}
+.store small{display:block;font-size:12px;font-weight:600;color:#777;letter-spacing:.02em;margin-bottom:2px}
+.store b{display:block;font-weight:800;letter-spacing:-.01em}
+.roommate{position:relative;background:#0A0A0A;overflow:hidden;box-shadow:0 0 0 1px rgba(184,230,46,.25),0 30px 80px -30px rgba(184,230,46,.5)}
+.roommate:before{content:"";position:absolute;right:-8%;top:-60%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(184,230,46,.35),transparent 65%)}
+.roommate>*{position:relative}
+.foot{display:flex;gap:28px;color:#777;font-size:14px}
+body{width:1440px}</style></head><body>
+<div style="display:grid;grid-template-columns:1fr 640px;gap:72px;padding:32px 32px 32px 88px;align-items:center;height:860px">
+ <div><div class="logo" style="font-size:132px"><i>gr</i>umani<u>.</u></div><div class="h" style="font-size:68px;margin-top:56px;max-width:660px">Can your group chat build a human?</div>
+ <p class="lead" style="font-size:24px;margin:24px 0 40px;max-width:520px">He's born at rock bottom. Can your group get him back on track?</p><a class="cta" style="padding:14px 14px 14px 34px;font-size:20px;">I'm 13 or older · Start building<span class="ar" style="width:56px;height:56px"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><div class="fine" style="margin-top:16px">By continuing you agree to the <u>Terms</u> and <u>Privacy Policy</u>.</div></div>
+ <div class="stage" style="width:640px;height:796px;border-radius:44px"><div class="aura"></div><span class="ring" style="animation-delay:0s"></span><span class="ring" style="animation-delay:2s"></span><span class="ring" style="animation-delay:4s"></span><div class="floor"></div><div class="layer d0"><img src="web_sam_d0.webp" width="640" height="975" fetchpriority="high" decoding="async"></div><div class="layer d30"><img src="web_sam_d30.webp" width="640" height="975" decoding="async"></div><div class="glowbar"></div><div class="beam"></div><div class="flare"></div><span class="spark" style="left:18%;bottom:14%;width:4px;height:4px;animation-delay:0s"></span><span class="spark" style="left:74%;bottom:26%;width:3px;height:3px;animation-delay:0.7s"></span><span class="spark" style="left:36%;bottom:48%;width:5px;height:5px;animation-delay:1.4s"></span><span class="spark" style="left:86%;bottom:58%;width:3px;height:3px;animation-delay:2.1s"></span><span class="spark" style="left:12%;bottom:66%;width:4px;height:4px;animation-delay:0.4s"></span><span class="spark" style="left:60%;bottom:10%;width:3px;height:3px;animation-delay:1.8s"></span><span class="spark" style="left:28%;bottom:34%;width:3px;height:3px;animation-delay:2.5s"></span><span class="spark" style="left:80%;bottom:40%;width:5px;height:5px;animation-delay:3.1s"></span><span class="spark" style="left:48%;bottom:70%;width:3px;height:3px;animation-delay:0.9s"></span><span class="spark" style="left:8%;bottom:30%;width:3px;height:3px;animation-delay:3.4s"></span><span class="spark" style="left:66%;bottom:64%;width:4px;height:4px;animation-delay:2.8s"></span><span class="spark" style="left:92%;bottom:18%;width:3px;height:3px;animation-delay:1.2s"></span><div class="vig"></div><div class="dayc"><small>DAY</small></div><div class="bar"><i></i></div></div></div>
+<div class="roommate" style="margin:8px 32px 28px;border-radius:44px;padding:56px 72px;display:flex;justify-content:space-between;align-items:center;gap:40px"><div class="h" style="font-size:52px;color:#fff;max-width:640px">Your group chat will have a new roommate.</div>
+ <div style="display:flex;gap:16px"><span class="store" style="padding:16px 30px 16px 24px"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Download for</small><b style="font-size:24px">iPhone</b></span></span><span class="store" style="padding:16px 30px 16px 24px"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><span><small>Download for</small><b style="font-size:24px">Android</b></span></span></div></div>
+<div style="padding:0 88px 40px"><div class="foot" style=""><span>Terms</span><span>Privacy Policy</span><span>Child safety</span><span>© 2026 Grumani</span></div></div></body></html>

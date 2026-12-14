@@ -330,6 +330,12 @@ Every dead end ends on "Start your own Grumani", so a refusal still grows the ap
 10. **Group size set too high (or played with):** the number can't be changed once the build starts. Any card nobody takes is filled automatically at the 8-hour limit, as the 8-hours rule says (decided 13 Dec).
 11. **The 10-group limit stays** (decided 13 Dec).
 
+## 3d. The website (grumani.app): one short page, built to load fast (14 Dec 2026)
+- **What it is:** one short page, drawn in `design/screens/Grumani-website.png` and `.mp4` (desktop) and `Grumani-website-mobile.mp4` and `.png` (phone). Big Grumani logo (the "gr" lime with a black outline), the tagline, one line under it, one "I'm 13 or older · Start building" button, then a black box "Your group chat will have a new roommate." with iPhone and Android buttons (no start button there), then a small footer (Terms, Privacy Policy, Child safety). The start button appears in one place only; on the phone it stays fixed at the bottom of the screen.
+- **The animation:** one picture of Sam. A glowing lime beam sweeps down and back up, turning rock-bottom Sam into Day 30 Sam and back, with a day counter from 0 to 30. Built with CSS only, no video file and no animation library.
+- **Speed budget (phone first, most visits are on a phone):** the first screen shows in under 1.5 seconds on a mid-range phone on 4G. The whole first load is under 150 KB: two Sam pictures as WebP at 640 px wide (about 100 KB together; the PNG originals are 750 KB), the one Archivo font file (about 19 KB, `font-display: swap`), and the page itself (about 12 KB) with its styles inline in the page. No JavaScript is needed to show or animate it. Inter falls back to the phone's own font, so no second font is downloaded. The Day 0 picture is preloaded. Nothing is loaded from other sites. Never add a tracking script that delays the first screen.
+- **The iPhone and Android buttons** open the App Store and Google Play pages once those exist.
+
 ## 4. Things this file deliberately does not do
 
 No sign-in, no email, no extra features. If something is missing here, the simplest default applies and the owner is asked. Nothing is added by the builder.
