@@ -223,6 +223,11 @@ def plant(c):
         o += f'<path d="M0 -36 Q{a*40:.0f} {-36-l*.6:.0f} {a*46:.0f} {-36-l:.0f} Q{a*10:.0f} {-36-l*.5:.0f} 0 -36 Z" fill="#4E9A5A"/>'
     return _cn(o, 1.1)
 
+def speaker(c):
+    col = ["#26262C", "#F4F2EC", "#C8323C"][c]
+    o = E(0, 2, 26, 6, "#000", 'opacity=".2"') + Rc(-22, -92, 44, 92, 5, col) + E(0, -66, 14, 14, shade(col, .7)) + E(0, -66, 7, 7, shade(col, .5)) + E(0, -28, 9, 9, shade(col, .7)) + E(0, -28, 4, 4, shade(col, .5)) + Rc(-16, -86, 32, 3, 1, "#FFF", 'opacity=".25"')
+    return _cn(o, 1.25)
+
 def punchbag(c):
     col = ["#C8323C", "#26262C", "#2F6FD0"][c]
     o = E(0, 2, 22, 6, "#000", 'opacity=".2"') + Rc(-20, -96, 40, 90, 10, col) + Rc(-20, -72, 40, 6, 0, shade(col, .75)) + Rc(-20, -40, 40, 6, 0, shade(col, .75)) + Rc(-13, -92, 7, 80, 3, "#FFF", 'opacity=".25"')
@@ -254,6 +259,12 @@ def claw():
         o += f'<circle cx="{x}" cy="{y}" r="9" fill="{col}"/>'
     o += '<path d="M0 -118 L0 -80 M-8 -72 Q0 -82 8 -72" stroke="#555" stroke-width="2.4" fill="none"/><circle cx="-14" cy="-14" r="3.4" fill="#FFF"/><circle cx="2" cy="-14" r="3.4" fill="#F2C230"/>'
     return prem(_cn(o, .95), fp(.9, .3)[0], fp(.9, .3)[1] - 56, 38, 60)
+
+def goldspeaker():
+    i = uid()
+    o = f'<defs>{gold_def(i)}</defs>' + E(0, 2, 26, 6, "#000", 'opacity=".2"') + Rc(-22, -92, 44, 92, 5, G(i)) + E(0, -66, 14, 14, "#1A1A1E") + E(0, -66, 9, 9, G(i)) + E(0, -66, 3.4, 3.4, "#1A1A1E") + E(0, -28, 9, 9, "#1A1A1E") + E(0, -28, 5, 5, G(i)) + Rc(-16, -86, 32, 3, 1, "#FFF", 'opacity=".5"')
+    x, y = fp(.9, .3)
+    return prem(_cn(o, 1.25), x, y - 56, 36, 62)
 
 def goldstatue():
     i = uid()
@@ -325,8 +336,8 @@ SPOTS = {
         points=[("Round rug", roundrug, ("Pink", "Blue", "Green")), ("Fluffy rug", fluffyrug, ("White", "Pink", "Black")), ("Football-pitch rug", pitchrug, ("Green", "Blue", "Red")), ("Basketball-court rug", courtrug, ("Orange", "Blue", "Red"))],
         premium=[("Glowing LED floor", ledfloor, None), ("Gold rug", goldrug, None), ("Zebra rug", zebrarug, None), ("Marble floor", marble, None)]),
     "corner": dict(label="Corner", crop=(380, 300, 600, 600), hide=("plant",),
-        points=[("Plant", plant, ("Terracotta", "White", "Black")), ("Punch bag", punchbag, ("Red", "Black", "Blue")), ("Lava lamp", lavalamp, ("Red", "Teal", "Amber")), ("Arcade machine", arcade, ("Blue", "Red", "Teal"))],
-        premium=[("Mini fridge", minifridge, None), ("Claw machine", claw, None), ("Gold statue", goldstatue, None), ("Golden palm tree", goldpalm, None)]),
+        points=[("Floor speaker", speaker, ("Black", "White", "Red")), ("Punch bag", punchbag, ("Red", "Black", "Blue")), ("Lava lamp", lavalamp, ("Red", "Teal", "Amber")), ("Arcade machine", arcade, ("Blue", "Red", "Teal"))],
+        premium=[("Mini fridge", minifridge, None), ("Claw machine", claw, None), ("Gold statue", goldstatue, None), ("Golden palm tree", goldpalm, None), ("Gold speaker", goldspeaker, None)]),
     "walls": dict(label="Wall covering", crop=(0, 0, 600, 480), hide=("print",),
         points=[("Stripes", wp_stripes, ("Blue", "Pink", "Green")), ("Dots", wp_dots, ("Sand", "Sky", "Rose")), ("Leaves", wp_leaves, ("Sage", "Sand", "Mist")), ("Checks", wp_checks, ("Black", "Red", "Blue"))],
         premium=[]),

@@ -21,7 +21,7 @@ def sheet(spot, out):
     th = tile(spot, "").height
     lab = 150; gap = 12
     nr = 3 + ((3 if any(c for _, _, c in S['premium']) else 1) if S['premium'] else 0)
-    W = lab + 4 * (tw + gap) + gap; H = 70 + nr * (th + 36 + gap) + 20
+    W = lab + max(4, len(S['premium'])) * (tw + gap) + gap; H = 70 + nr * (th + 36 + gap) + 20
     im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im)
     d.text((gap, 18), f"{S['label']}: 4 pieces for points (3 colours each) and 4 Premium", fill="#111", font=F)
     for r in range(3):

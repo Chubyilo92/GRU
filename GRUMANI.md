@@ -283,7 +283,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 - **Ten softer Grumani marks (drawn 13 Dec, saved with the scarf colours):** bunting, pink neon script, fairy-light wire, letter board, embroidery hoop, wooden script letters, flower garland, macrame hanging, ribbon banner and polaroid string. They hang in the same spot above the bed as alternatives to the scarf, so the spot is never empty and the Grumani mark stays visible. Code `design/renderer/marks.py`, picture `design/screens/Grumani-marks.png`. Still to decide: which are for points and which Premium.
 
 ### Room items (approved 13 Dec)
-- **Every spot has a free starter** (what he owns at day 10), then **4 pieces for points** (one at 50, two at 150, one at 400) and **4 Premium** (same Premium rule as outfits: £1.99 or Grumani+). The room is **50/50 points and Premium**: 88 pieces plus starters. Every points piece comes in **3 colours**. Premium pieces are the gold and flashy ones.
+- **Every spot has a free starter** (what he owns at day 10), then **4 pieces for points** (one at 50, two at 150, one at 400) and **as many Premium as we want, no fixed limit** (same Premium rule as outfits: £1.99 or Grumani+). The room is **50/50 points and Premium**: 88 pieces plus starters. Every points piece comes in **3 colours**. Premium pieces are the gold and flashy ones.
 - **Premium pieces can come in colours too** (decided 14 Dec): the four Premium beds come in 3 colours each (race-car red, blue, yellow; round bed red, blue, black; gold four-poster red velvet, royal blue, emerald; silk sheets champagne, black, silver).
 - **Wall colour:** 12 paints and 4 wallpapers (stripes, dots, leaves, checks, 3 colours each) for points; 4 Premium metallic paints (metallic gold, rose gold, midnight metallic, emerald metallic) with gold trim. The patterned Premium coverings were dropped.
 
@@ -298,7 +298,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 | Desk | Lamp and books, Gaming setup, Record player, Big monitor | DJ decks, Golden desk, Triple-screen setup, Gold laptop |
 | Seat | Bean bag, Gaming chair, Floor cushions, Egg chair | Throne, Massage chair, Gold gaming chair, Leather sofa |
 | Floor | Round rug, Fluffy rug, Football-pitch rug, Basketball-court rug | Glowing LED floor, Gold rug, Zebra rug, Marble floor |
-| Corner | Plant, Punch bag, Lava lamp, Arcade machine | Mini fridge, Claw machine, Gold statue, Golden palm tree |
+| Corner | Floor speaker, Punch bag, Lava lamp, Arcade machine | Mini fridge, Claw machine, Gold statue, Golden palm tree, Gold speaker |
 
 - **No purple in any piece** (colour rule in section 2). **All pieces are drawn (14 Dec)** in the room's perspective: code `design/renderer/pieces.py`, `pieces_b.py`, `pieces_c.py`, contact sheets from `piecessheet.py` and `paintssheet.py` (pictures in `design/pieces/`), where the spots sit from `spotsmap.py`. Premium pieces carry a gold glow and light sweep. Furniture sits flush against the walls (floor geometry fixed 14 Dec).
 
