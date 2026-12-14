@@ -132,7 +132,7 @@ Morning reveal (first open of the day), so close, slipped back, back to normal (
 Before anyone sees a Grumani's Home for the first time, the one-time **promise** screen plays (Doc 1): "[name] is a symbol of our friendship. I promise to take care of him to the best of my abilities." Hold to promise. No points, no skip.
 
 ### 3.6 Before birth (Grumani still being built)
-Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the chat, Finish early for the creator) in place of the room. Chat, Journey and Shop tabs show a single line "Opens when [name] is born" with the countdown. After birth the reveal plays, then Home becomes the room.
+Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the chat, Finish early for the creator) in place of the room. Chat, Journey and Shop tabs show a single line "Opens when [name] is born" with the countdown. The Chat tab also shows the privacy line under it: "The group chat that never leaks. Messages are wiped every 24 hours." (decided 14 Dec). After birth the reveal plays, then Home becomes the room.
 
 ---
 
@@ -174,10 +174,10 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 
 ### Inside a chat
 - **Header:** back to the list; Sam's face, the group name and "Sam · Day 6 · 5 of 12"; an **"Invite" button** on the right (opens the share sheet with the group's link). Tap the name → Group screen.
-- **Messages** from people and from Sam (Sam's lines and nudges have his face). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours".
+- **Messages** from people and from Sam (Sam's lines and nudges have his face). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours". The first time a person opens the chat, a one-time sheet (× and "Got it") says "The group chat that never leaks." / "Messages are wiped every 24 hours. What you say here doesn't stay."; never shown again (decided 14 Dec).
 - **Cards in the chat** (they stay until they close, then become one line):
-  - **"Who is most likely to…?"** (every 3 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 72 hours with the final tally.
-  - **Group spending vote** ("Mark wants to buy the gold puffer with 400 group points"): Yes / No, live count, closes after 24 hours; a tie means no buy.
+  - **"Who is most likely to…?"** (every 3 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 8 hours with the final tally.
+  - **Group spending vote** ("Mark wants to buy the gold puffer with 400 group points"): Yes / No, live count, closes after 8 hours; a tie means no buy.
   - **Birth card** (when shared), **creator bonus card** ("[Creator] earned 200 for starting the group. Start your own" + New Grumani).
 - **Input:** text and emoji only, no photos or links at launch.
 - **Long-press a message:** Report, Block [name]. Report removes it for you at once and shows "Reported. Thanks, we'll look at it."

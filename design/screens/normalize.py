@@ -5,7 +5,7 @@ ROOM = ".room{position:absolute;inset:0;background:url(home/room_d6.png) 30% cen
 SAM = ".sam{position:absolute;left:50%;transform:translateX(-50%);bottom:226px;height:478px;z-index:3}"
 # Home behind a sheet (Today, Rescue, Switcher, Leaderboard, Group, notifications banner) is the SAME Home as the Home screen:
 # the whole room in the top half, Sam small on his floor spot, a job panel under it. Full-screen Sam is only for games, rewards and onboarding.
-HOME_PAGES = ("jobs", "chats", "invite", "leaderboard", "notifications", "decorate")
+HOME_PAGES = ("jobs", "chats", "invite", "leaderboard", "notifications", "decorate", "chat-more", "sheets", "arrival", "states-more", "chat-vote", "shop-need", "chat-privacy")
 HROOM = ".room{position:absolute;left:0;top:0;width:402px;height:452px;background:url(home/c_d6.png) 0 0/402px 452px}"
 HSAM = ".sam{position:absolute;left:236px;top:183px;height:255px;transform:translateX(-50%);z-index:3}"
 for f in glob.glob("*.html"):

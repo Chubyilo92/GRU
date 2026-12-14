@@ -17,7 +17,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | Build map (modules, states, data, build order, costs) | `BLUEPRINT.md` |
 | Plan to launch (day by day) | `PLAN.md` |
 | Pictures of every board | `design/board-images/` |
-| **App screens: the look to build from** (Home (with the after-9pm Rescue state), switcher and chats, leaderboard, invite and group, promise, onboarding, mini-games, reward, Journey, Me and Settings, notifications, and the Shop with its item pages and the Grumani+ sheet. Also drawn: the other Shop categories (`Grumani-shop-more.png`), every Today-card state (`Grumani-today-states.png`), Wardrobe (`Grumani-wardrobe.png`) and Decorate (`Grumani-decorate.png`); all follow the navigation rule in `02-SCREENS-AND-NAVIGATION.md` section 8b). Every item and screen shows the user's own Grumani wearing things, never other people | `design/screens/` |
+| **App screens: the look to build from** (Home (with the after-9pm Rescue state), switcher and chats, leaderboard, invite and group, promise, onboarding, mini-games, reward, Journey, Me and Settings, notifications, and the Shop with its item pages and the Grumani+ sheet. Also drawn: the other Shop categories (`Grumani-shop-more.png`), every Today-card state (`Grumani-today-states.png`), Wardrobe (`Grumani-wardrobe.png`), Decorate (`Grumani-decorate.png`), chat extras (`Grumani-chat-more.png`), the "Who is most likely" vote (`Grumani-chat-vote.png`), the first-time chat privacy sheet (`Grumani-chat-privacy.png`), sheets and banners (`Grumani-sheets.png`), arrival and codes (`Grumani-arrival.png`), settings pages and edge states (`Grumani-states-more.png`) and "Need X more" (`Grumani-shop-need.png`); all follow the navigation rule in `02-SCREENS-AND-NAVIGATION.md` section 8b). Every item and screen shows the user's own Grumani wearing things, never other people | `design/screens/` |
 | Boards changed but not yet on the canvas | `design/pending/` |
 | Art direction references | `design/references/` |
 | Owner's answer sheets | `docs/` |
@@ -132,9 +132,9 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - **Every 3 days** (decided 13 Dec), each group with **4 or more active members** gets one question from the owner's bank, `content/who-is-most-likely.txt` (180 questions, used exactly as written), in a different order for each group; a question does not repeat in a group until the bank has run out.
 - The question arrives as a **card inside the group chat**. Results are hidden until you vote. Tap a name: a celebration animation plays (points fly into your wallet) and the **live tally** appears at once ("Mark 4, Jon 4, Luke 2").
 - Votes are **anonymous**: only the counts are ever shown. Away members cannot be voted for.
-- The vote closes after 72 hours, when the next question arrives. The final result stays on the card; it is **not** posted separately and gets **no push of its own** ("Final votes are in" rides in the next morning push if that group has one).
+- Every vote closes after 8 hours at most (decided 14 Dec). The final result stays on the card; it is **not** posted separately and gets **no push of its own** ("Final votes are in" rides in the next morning push if that group has one).
 - Voting earns **5 points** (inside the daily cap). It never moves the Grumani.
-- The vote card is the one thing in the chat that does not vanish after 24 hours; it stays until the vote closes.
+- Votes follow the chat: the card is wiped with everything else 24 hours after it was sent (a vote closes after 8 hours at most, so the result is always final before it goes). Decided 14 Dec.
 
 ### Every reward feels good
 - **Anything that earns points plays a celebration**: coins or hearts fly into the wallet, the counter rolls up, a short sound and a small vibration (references: Finch, Coin Master). Small rewards get a short burst (under 1.5 s), big ones (creator bonus, perfect score, goal reached) a bigger one. Any tap skips it.
@@ -185,7 +185,7 @@ One line stays here because it is the point of the product: **the group builds h
 
 - **The shop opens on day 7 (decided 12 Dec).** Before day 7 the Shop tab shows "Shop opens on day 7" instead of the items; points keep building up. Outfit changes and Premium (£1.99 items and Grumani+) also start on day 7. Once open, the shop stays open, even if Sam slips back below day 7.
 - **Personal points** are yours: spend them on any Sam in any of your groups, no vote. Earned in one group, spendable in another.
-- **Group points** belong to one Sam. **Only spending them is voted on:** majority of members active in the last 7 days, vote closes after 24h, a tie means no buy.
+- **Group points** belong to one Sam. **Only spending them is voted on:** majority of members active in the last 7 days, vote closes after 8h, a tie means no buy.
 - **One open spending vote per group at a time.** When a vote starts, its price is put on hold in the pot (the pot shows "820 · 400 on hold"). While one is open, "Ask the group" on any other item reads "A group vote is running (gold puffer, 14h left)" and opens that card in the chat. A failed vote releases the hold.
 - **The doer gets the full points and the group pot gets an extra 30% on top** (a job: 10 to the doer, 3 to the pot). The daily cap counts only the doer's own points.
 - Items and colours bought for a Sam **belong to that Sam** and stay if the buyer leaves.

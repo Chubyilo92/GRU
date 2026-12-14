@@ -114,8 +114,8 @@ design/          boards, renderer, animation reference (already exists)
 - `jobs` (day, member, kind, state, score, completed at)
 - `wallets` (user, points) and `pots` (group, points), plus `ledger` (every point movement, append only)
 - `items`, `owned_items` (belongs to a Sam, stays if buyer leaves), `outfits`
-- `votes` (group spend proposals, 24h, majority of members active in the last 7 days)
-- `messages` (a scheduled job deletes each one 24 hours after it was sent; an open vote card stays until its vote closes), `reports` (with a copy of the reported message, deleted after 30 days), `strikes` (violations per person, for the 3-in-30-days rule), `blocks`
+- `votes` (group spend proposals, 8h, majority of members active in the last 7 days)
+- `messages` (a scheduled job deletes each one 24 hours after it was sent; vote cards are deleted the same way), `reports` (with a copy of the reported message, deleted after 30 days), `strikes` (violations per person, for the 3-in-30-days rule), `blocks`
 - `vote_questions` (the bank), `vote_rounds` (the current question per group, every 3 days) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
 - `push_tokens`, `notification_log` (so the 2-a-day cap is enforceable)
 
