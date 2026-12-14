@@ -69,9 +69,7 @@ Every screen must always show something useful. A white or empty screen is a bug
 8. **Bad releases can be pulled back.** Updates to the JavaScript part go out with EAS Update to a small share first and can be rolled back. Re-check this against Expo's current docs at M7.
 9. **Tests that enforce it:** each screen test renders all four states; a "chaos" test makes every request fail, time out or return nothing and asserts that no screen renders empty; a test throws inside each screen and checks the error state appears with the tab bar intact. CI fails if any of these fail.
 
-## 10. Online and offline status (decided 14 Dec)
-- **Online** means the person has the app open in the foreground right now (Supabase Realtime presence). A small green dot on their circle in the group screen, and "3 online" under the group name in the chat header and on the group screen.
-- **No last-seen times, no typing indicators, no "seen" ticks.** Offline simply shows no dot. Presence is visible only to people in the same group.
-- Presence lives in its own module (`features/presence`) behind an adapter. If it fails, the dots vanish and nothing else changes (fail open).
-- Privacy policy names it. **Open point for the UK lawyer:** presence for 13 to 17 year olds in the Children's Code assessment.
-- **Your own connection:** thin grey "No connection" bar under the clock; Home keeps showing the saved room; jobs say "Saved. Sends when you are back online."; the chat box says "You're offline. Messages send when you're back."
+## 10. Connection status (decided 14 Dec)
+- There is **no online or offline status for other people** (no green dots, no "3 online", no last-seen). Decided against: it needs a live connection per open app (cost and battery), adds a children's-privacy question, and pushes the live pressure the daily game avoids. It can be added later behind an adapter without touching anything else.
+- **Your own connection** is shown: thin grey "No connection" bar under the clock; Home keeps showing the saved room; jobs say "Saved. Sends when you are back online."; the chat box says "You're offline. Messages send when you're back."
+- Every other "why is this not working" message is listed in `docs/ERROR-MESSAGES.md`.

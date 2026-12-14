@@ -12,5 +12,5 @@ One line each: what was decided, why, date. The coding session adds a line whene
 | Google Play account is an organization account: the 12-tester closed test does not apply | Owner confirmed | 14 Dec 2026 |
 | New screens drawn: GIF sheet, force-update, blocked people, widget (medium only), Terms and Privacy as sheets | Owner yes | 14 Dec 2026 |
 | Powered by GIPHY shows only inside the GIF search sheet (where GIPHY results appear) | Attribution is required where the API is used | 14 Dec 2026 |
-| Online dot and count, no last-seen; offline bar | Owner asked for online and offline states | 14 Dec 2026 |
+| No online status for other people; own "No connection" bar only | Cost, battery, children's privacy, off-concept; can be added later | 14 Dec 2026 |
 | No blank screens ever, crashes planned (ARCHITECTURE-RULES 9) | Owner decision | 14 Dec 2026 |
