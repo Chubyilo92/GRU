@@ -287,7 +287,7 @@ Added 14 Dec, placed by urgency: our-side outage or maintenance first (above 1),
 
 ---
 
-## 11. Widget
+## 11. Widget (version 1.1, not in the first release; decided 14 Dec)
 
 - One widget per Grumani; when adding it, the phone asks which Grumani. It shows Sam's latest picture, his short line and "Day 12". Tap → that Grumani's Home. It does not animate.
 

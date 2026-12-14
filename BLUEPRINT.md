@@ -151,7 +151,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 - **M3 Build and reveal:** part cards, claiming, name votes, 8h, random fill, reveal on web and app.
 - **M4 Care loop:** rota, jobs, scoring the day, Sam state, one mini-game, then the other four.
 - **M5 Economy:** wallet, pot, shop, outfits, colours, votes.
-- **M6 Notifications, chat (messages vanish after 24 hours), room, widget, the group vote.**
+- **M6 Notifications, chat (messages vanish after 24 hours), room, the group vote.** The widget ships in version 1.1.
 - **M7 Safety and store:** reports with the hourly AI review, blocks, deletion, store assets, review. Both stores go live together.
 
 ## 11. Quality gates (what "done" means for any piece)

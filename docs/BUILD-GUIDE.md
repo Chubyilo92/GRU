@@ -61,10 +61,10 @@ Each ends on his real phone. For each: build it, write the tests described, then
 - Build: wallet and group pot, doer 10 plus pot 3, daily cap 100, creator bonus (3 or more members), the leaderboard, the shop (opens on day 7), items and colours, premium items and Grumani+ through the stores (RevenueCat is suggested, see BLUEPRINT), wardrobe, decorate, group spending votes (8 hours, majority of members active in the last 7 days), the append-only ledger.
 - Done when: tests prove the ledger cannot be edited and the caps and splits match the rules; items bought stay with Sam if the buyer leaves.
 
-### M6 Notifications, chat, room, widget, group vote
+### M6 Notifications, chat, room, group vote (widget is version 1.1)
 - Read: GRUMANI.md sections 4 (group vote), 9, 10; chat pictures.
 - Build: the morning push, 6pm, 9pm rescue, birth and away pushes (max 2 group pings a day, one combined push per slot), chat with Sam's lines (text, emoji and GIFs), the 24 hour wipe job, the first-open privacy sheet, the "Who is most likely to" vote every 3 days for groups of 4 or more (anonymous, closes after 8 hours), the room and its mess, the widget (shows the latest picture and Sam's line, no animation). Animations follow `animations/videos/` and the timing rules in GRUMANI.md section 10.
-- Done when: the notification log proves the cap, a message disappears 24 hours after sending (mocked clock), and the widget works in an EAS development build.
+- Done when: the notification log proves the cap, a message disappears 24 hours after sending (mocked clock), (the widget is not in version 1).
 
 ### M7 Safety and store
 - Read: GRUMANI.md section 12 and BLUEPRINT D10 to D12.

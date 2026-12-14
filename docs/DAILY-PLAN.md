@@ -19,8 +19,8 @@
 | 13 | Chat 8 continued | Add sandbox testers, test buy and restore | Purchase works on both phones |
 | 14 | Chat 9: M6a Notifications, chat, GIFs (start) | Firebase project, Klipy test key, approve the GIF sheet picture | Pushes arrive |
 | 15 | Chat 9 continued | Send chat and GIF messages | Messages wipe after 24 h (mocked) |
-| 16 | Chat 10: M6b Room, widget, vote | Nothing | Widget on home screen, vote closes |
-| 17 | Chat 10 continued | Test the widget on both phones | Widget works |
+| 16 | Chat 10: M6b Room, vote | Nothing | Room works, vote closes |
+| 17 | Chat 10 continued | Test the vote on both phones | Vote closes after 8 hours (mocked) |
 | 18 | Chat 11: M7 Safety and legal (start) | Send legal pages to your UK lawyer | Report is hidden by the hourly job |
 | 19 | Chat 11 continued | SES out of sandbox, Klipy production key application | Contact us email arrives |
 | 20 | Chat 11 continued | Store listings and screenshots from `design/store` | Both builds pass the stores' automatic checks |

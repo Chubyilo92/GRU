@@ -11,7 +11,7 @@
 | 7 | M4b Care loop: jobs, mini-games and Home | not started | | | |
 | 8 | M5 Economy and purchases | not started | | | |
 | 9 | M6a Notifications, chat and GIFs | not started | | | |
-| 10 | M6b Room, widget and group vote | not started | | | |
+| 10 | M6b Room and group vote | not started | | | |
 | 11 | M7 Safety, legal and store launch | not started | | | |
 
 ## Store dates to watch
