@@ -51,7 +51,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     defs += rad(d + "iris", (0, ec[0]), (.55, ec[1]), (1, ec[2]), cx="40%", cy="35%", r="65%")
     defs += lin(d + "bg", (0, "#D9DCE2"), (.62, "#AEB2BB"), (.62, "#C3C6CD"), (1, "#9EA2AA"))
     S = (50 if g == "m" else (44 if f else 47)) + gl * (6 if g == "m" else (3 if f else 4)) + bad * 66
-    aw = 15 + gl * (0 if g == "m" else (0 if f else 0)) + bad * 24
+    aw = 15 + gl * (0 if g == "m" else (0 if f else 0)) + bad * 33
     Hh = (46 if g == "m" else (50 if f else 47)) + bad * 40
     W = (60 if g == "m" else (57 if f else 58)) + bad * 34
     o = R(0, -40, 300, 700, 0, fill=B(d + "bg")) if bg else ""
@@ -77,10 +77,16 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     # ---------- skin legs (shown by shorts / skirt) ----------
     bare_legs = bottom in ("Shorts", "Mini skirt", "Pleated tennis skirt")
     if bare_legs:
+        th = 19 if f else 18   # thigh half-width at the top
         for sg in (-1, 1):
             x = 150 + sg * 32
-            o += P(f"M{x-15} 440 Q{x-17} 520 {x-11} 600 L{x+11} 600 Q{x+15} 520 {x+15} 440 Z", fill=B(d + "skinL"))
-            o += E(x - 4, 520, 4, 26, fill=hl, opacity=".2", filter=B(d + "b4"))
+            lw = lambda dx: x + dx   # keeps the path readable
+            o += P(f"M{x-th} 436 C{x-th-1} 470 {x-th+4} 496 {x-12} 520 C{x-14} 532 {x-15} 548 {x-14} 562 C{x-12} 580 {x-10} 592 {x-9} 604 L{x+9} 604 "
+                   f"C{x+10} 592 {x+12} 580 {x+14} 562 C{x+15} 548 {x+14} 532 {x+12} 520 C{x+th-4} 496 {x+th+1} 470 {x+th} 436 Z", fill=B(d + "skinL"))
+            o += E(x - 5 * sg * -1 if False else x - 4, 478, 5, 30, fill=hl, opacity=".2", filter=B(d + "b4"))
+            o += E(x, 523, 9, 4, fill=sk[3], opacity=".22", filter=B(d + "b2"))                      # knee
+            o += E(x + sg * 8, 560, 4, 22, fill=sk[3], opacity=".16", filter=B(d + "b4"))           # calf shade
+            o += E(x - 4, 556, 4, 16, fill=hl, opacity=".16", filter=B(d + "b4"))
     # ---------- shoes ----------
     _sl = shoe_layer(shoes, d, defs_add := [])
     _sl, _sd = recolor(_sl, "".join(defs_add), target=shoes_c)
@@ -102,7 +108,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     for sg in (-1, 1):
         o_ = 150 + sg * (S + 1 + aw)
         i_ = 150 + sg * (S + 1)
-        bu = gl * (4 if g == "m" else 2) + bad * 9   # biceps / forearm swell (or flab)
+        bu = gl * (4 if g == "m" else 3.4) + bad * 9   # biceps / forearm swell (or flab)
         # arm grows out of the shoulder: rounded deltoid cap, then upper arm, elbow, forearm
         o += P(f"M{i_-sg*aw*.55:.1f} 292 Q{i_-sg*aw*.2:.1f} 270 {i_+sg*aw*.55:.1f} 273 Q{o_} 280 {o_} 306 Q{o_+sg*(3+bu)} 330 {o_+sg*bu*.3} 352 Q{o_+sg*(1+bu*.6)} 372 {o_-sg*(1+bu*.4)} 398 L{i_+sg*5} 398 Q{i_+sg*(1-bu*.4)} 350 {i_-sg*aw*.2:.1f} 310 Z", fill=B(d + "skinL"))
         o += P(f"M{i_-sg*aw*.3:.1f} 300 Q{i_+sg*aw*.4:.1f} 288 {o_+sg*1} 300", fill="none", stroke=sk[3], stroke_width=1.6, opacity=".25", filter=B(d + "b2"))
@@ -122,10 +128,15 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     if .05 < bad <= .6:   # chubby belly for the recovery days: round, low, hanging over the waistband from under the top
         bw2 = min(S * .82, Hh + 2)
         top_y, low = 372, 412 + bad * 100
-        o += P(f"M{150-bw2} {top_y} C{150-bw2-8} {top_y+30} {150-bw2*.8} {low} 150 {low} C{150+bw2*.8} {low} {150+bw2+8} {top_y+30} {150+bw2} {top_y} Z", fill=B(d + "skin"))
-        o += E(150 - bw2 * .35, low - 22, bw2 * .4, 8, fill=hl, opacity=".18", filter=B(d + "b8"))
+        wt = S - 6
+        o += P(f"M{150-wt} 330 C{150-wt} 350 {150-bw2+2} 360 {150-bw2} {top_y+4} C{150-bw2-9} {top_y+30} {150-bw2*.8} {low} 150 {low} "
+               f"C{150+bw2*.8} {low} {150+bw2+9} {top_y+30} {150+bw2} {top_y+4} C{150+bw2-2} 360 {150+wt} 350 {150+wt} 330 Z", fill=B(d + "skinL"))
+        o += E(150 - bw2 * .3, low - 26, bw2 * .38, 9, fill=hl, opacity=".16", filter=B(d + "b8"))
         o += E(150, low - 14, 2.4, 3.6, fill=sk[3])
-        o += P(f"M{150-bw2*.7} {low-6} Q150 {low+6} {150+bw2*.7} {low-6}", fill="none", stroke=sk[3], stroke_width=2.4, opacity=".35", filter=B(d + "b2"))
+        o += P(f"M{150-bw2*.7} {low-6} Q150 {low+6} {150+bw2*.7} {low-6}", fill="none", stroke=sk[3], stroke_width=2.4, opacity=".3", filter=B(d + "b2"))
+    global _AWX, _NWX
+    _AWX = max(0, aw - 15); premium.AWX = _AWX
+    _NWX = _nw0 - (20 if g == "m" else (16 if f else 18)); premium.NWX = _NWX
     tl, td = top_layer(top, S, f, d)
     tl, td = recolor(tl, td, target=top_c)
     o += tl
@@ -284,25 +295,30 @@ def glow_smile(sk, f, d, u):
     return cool_smile(sk, f, d, 206, u)
 
 # ---------------- tops ----------------
+_NWX = 0
+_AWX = 0   # extra arm width (chubby days): sleeves grow with the arms so the shoulders never poke out
 def top_layer(kind, S, f, d):
     if kind in premium.TOPS:
         return premium.top(kind, S, f, d)
     defs = ""
     waist = S - (6 if f else 2)
-    body = f"M{150-S} 266 Q150 254 {150+S} 266 L{150+waist+4} 396 Q150 406 {150-waist-4} 396 Z"
-    long_body = f"M{150-S-2} 266 Q150 252 {150+S+2} 266 L{150+waist+10} 412 Q150 422 {150-waist-10} 412 Z"
+    _nw = (16 if f else 20) + _NWX
+    body = (f"M{150-S-1} 290 C{150-S} 268 {150-_nw-26} 256 {150-_nw-4} 247 Q150 262 {150+_nw+4} 247 C{150+_nw+26} 256 {150+S} 268 {150+S+1} 290 "
+            f"L{150+waist+4} 396 Q150 406 {150-waist-4} 396 Z")
+    long_body = (f"M{150-S-2} 290 C{150-S} 268 {150-_nw-26} 256 {150-_nw-4} 247 Q150 262 {150+_nw+4} 247 C{150+_nw+26} 256 {150+S+2} 268 {150+S+3} 290 "
+                 f"L{150+waist+10} 412 Q150 422 {150-waist-10} 412 Z")
     def short_sleeves(fill):
         o = ""
         for sg in (-1, 1):
             x = 150 + sg * S
-            o += P(f"M{x-sg*4} 264 Q{x+sg*16} 270 {x+sg*20} 304 L{x-sg*2} 308 Q{x-sg*6} 286 {x-sg*12} 274 Z", fill=fill)
+            o += P(f"M{x-sg*8} 258 C{x+sg*(10+_AWX)} 258 {x+sg*(19+_AWX)} 272 {x+sg*(20+_AWX)} 304 L{x-sg*2} 308 Q{x-sg*6} 286 {x-sg*12} 274 Z", fill=fill)
         return o
     def long_sleeves(fill, cuff):
         o = ""
         for sg in (-1, 1):
-            o_ = 150 + sg * (S + 19)
+            o_ = 150 + sg * (S + 19 + _AWX)
             i_ = 150 + sg * (S - 2)
-            o += P(f"M{150+sg*(S-6)} 264 Q{o_+sg*2} 280 {o_+sg*2} 330 Q{o_+sg*3} 370 {o_} 396 L{i_+sg*7} 396 Q{i_+sg*2} 350 {i_} 300 Z", fill=fill)
+            o += P(f"M{150+sg*(S-8)} 258 C{150+sg*(S+12+_AWX)} 258 {o_+sg*3} 276 {o_+sg*2} 322 Q{o_+sg*3} 370 {o_} 396 L{i_+sg*7} 396 Q{i_+sg*2} 350 {i_} 300 Z", fill=fill)
             o += R(min(o_, i_ + sg * 7) - 1 if sg < 0 else i_ + 7 - 1, 390, abs(o_ - (i_ + sg * 7)) + 2, 10, 4, fill=cuff)
         return o
     shine = lambda: E(132, 320, 12, 36, fill="#FFFFFF", opacity=".3", filter=B(d + "b8")) + E(172, 340, 10, 40, fill="#000", opacity=".12", filter=B(d + "b8"))
@@ -324,7 +340,7 @@ def top_layer(kind, S, f, d):
             defs += g3(d, "t", "#F4F5F7", "#CDD1D8")
             o += P(body, fill=B(d + "t"))
             for sg in (-1, 1):
-                o += P(f"M{150+sg*(S+2)} 266 Q{150+sg*(S+6)} 330 {150+sg*(waist+10)} 412 L{150+sg*20} 416 Q{150+sg*16} 330 {150+sg*14} 262 Z", fill=B(d + "h"))
+                o += P(f"M{150+sg*(S+1)} 290 Q{150+sg*(S+6)} 330 {150+sg*(waist+10)} 412 L{150+sg*20} 416 Q{150+sg*16} 330 {150+sg*14} 262 L{150+sg*(_nw+4)} 247 C{150+sg*(_nw+26)} 256 {150+sg*S} 268 {150+sg*(S+1)} 290 Z", fill=B(d + "h"))
         else:
             o += P(long_body, fill=B(d + "h"))
             o += P("M118 350 L182 350 L188 396 L112 396 Z", fill=col[1], opacity=".55")
@@ -345,7 +361,7 @@ def top_layer(kind, S, f, d):
                 for y in (300, 330, 360):
                     o += P(f"M{150+sg*(S+2)} {y} Q{150+sg*(S+10)} {y+5} {150+sg*(S+18)} {y}", fill="none", stroke=line, stroke_width=2)
         for sg in (-1, 1):
-            o += P(f"M{150+sg*(S+4)} 262 Q{150+sg*(S+10)} 330 {150+sg*(waist+12)} 410 L{150+sg*4} 414 Q{150+sg*4} 330 {150+sg*6} 260 Z", fill=V)
+            o += P(f"M{150+sg*(S+1)} 290 Q{150+sg*(S+10)} 330 {150+sg*(waist+12)} 410 L{150+sg*4} 414 Q{150+sg*4} 330 {150+sg*6} 260 L{150+sg*(_nw+4)} 247 C{150+sg*(_nw+26)} 256 {150+sg*S} 268 {150+sg*(S+1)} 290 Z", fill=V)
             for y in (296, 330, 364, 396):
                 o += P(f"M{150+sg*(S+8)} {y} Q{150+sg*((S+8)/2+3)} {y+6} {150+sg*5} {y}", fill="none", stroke=line, stroke_width=2.2)
         if kind == "Puffer jacket":   # stand-up collar zipped round the neck
@@ -363,7 +379,7 @@ def top_layer(kind, S, f, d):
         o += P(body, fill=B(d + "t"))
         o += long_sleeves(B(d + "vs"), "#264D38")
         for sg in (-1, 1):
-            o += P(f"M{150+sg*(S+2)} 264 Q{150+sg*(S+6)} 330 {150+sg*(waist+10)} 408 L{150+sg*18} 410 Q{150+sg*14} 330 {150+sg*12} 262 Z", fill=B(d + "vb"))
+            o += P(f"M{150+sg*(S+1)} 290 Q{150+sg*(S+6)} 330 {150+sg*(waist+10)} 408 L{150+sg*18} 410 Q{150+sg*14} 330 {150+sg*12} 262 L{150+sg*(_nw+4)} 247 C{150+sg*(_nw+26)} 256 {150+sg*S} 268 {150+sg*(S+1)} 290 Z", fill=B(d + "vb"))
         o += P(f"M{150-waist-10} 398 L{150-18} 400 L{150-18} 410 L{150-waist-10} 408 Z M{150+waist+10} 398 L{150+18} 400 L{150+18} 410 L{150+waist+10} 408 Z", fill="#F2EBDD")
         o += P("M116 256 Q150 272 184 256 L186 266 Q150 284 114 266 Z", fill="#F2EBDD")
         sx, sy = 150 + S - 18, 312
@@ -380,7 +396,7 @@ def top_layer(kind, S, f, d):
         o += P("M104 404 L196 404", fill="none", stroke="#62202C", stroke_width=7)
         o += shine()
     elif kind == "Crop top":
-        o += P(f"M{150-S} 266 Q150 254 {150+S} 266 L{150+waist+2} 330 Q150 338 {150-waist-2} 330 Z", fill="#F2A6B8")
+        o += P(f"M{150-S-1} 290 C{150-S} 268 {150-_nw-26} 256 {150-_nw-4} 247 Q150 262 {150+_nw+4} 247 C{150+_nw+26} 256 {150+S} 268 {150+S+1} 290 L{150+waist+2} 330 Q150 338 {150-waist-2} 330 Z", fill="#F2A6B8")
         o += short_sleeves("#F2A6B8")
         o += P(f"M{150-waist-2} 330 Q150 338 {150+waist+2} 330 L{150+waist+4} 396 Q150 406 {150-waist-4} 396 Z", fill=B(d + "skin"))
         o += P("M146 362 q4 5 8 0", fill="none", stroke="#000", stroke_width=1.5, opacity=".25")
@@ -390,14 +406,14 @@ def top_layer(kind, S, f, d):
         o += P(body, fill=B(d + "t"))
         o += long_sleeves(B(d + "sh"), "#C9CDD4")
         for sg in (-1, 1):
-            o += P(f"M{150+sg*(S+2)} 264 Q{150+sg*(S+6)} 330 {150+sg*(waist+8)} 404 L{150+sg*16} 406 Q{150+sg*12} 330 {150+sg*10} 262 Z", fill=B(d + "sh"))
-            o += P(f"M{150+sg*10} 262 L{150+sg*26} 252 L{150+sg*30} 276 Z", fill="#E6E8EC")
+            o += P(f"M{150+sg*(S+1)} 290 Q{150+sg*(S+6)} 330 {150+sg*(waist+8)} 404 L{150+sg*16} 406 Q{150+sg*12} 330 {150+sg*10} 262 L{150+sg*(_nw+4)} 247 C{150+sg*(_nw+26)} 256 {150+sg*S} 268 {150+sg*(S+1)} 290 Z", fill=B(d + "sh"))
+            o += P(f"M{150+sg*10} 262 L{150+sg*(_nw+4)} 247 L{150+sg*(_nw+10)} 256 L{150+sg*(30+_NWX)} 276 Z", fill="#E6E8EC")
     elif kind == "Denim jacket":
         defs += g3(d, "t", "#F4F5F7", "#CDD1D8") + g3(d, "dj", "#6F95C2", "#3E6496")
         o += P(body, fill=B(d + "t"))
         o += long_sleeves(B(d + "dj"), "#3E6496")
         for sg in (-1, 1):
-            o += P(f"M{150+sg*(S+2)} 264 Q{150+sg*(S+6)} 330 {150+sg*(waist+8)} 400 L{150+sg*16} 402 Q{150+sg*12} 330 {150+sg*10} 262 Z", fill=B(d + "dj"))
+            o += P(f"M{150+sg*(S+1)} 290 Q{150+sg*(S+6)} 330 {150+sg*(waist+8)} 400 L{150+sg*16} 402 Q{150+sg*12} 330 {150+sg*10} 262 L{150+sg*(_nw+4)} 247 C{150+sg*(_nw+26)} 256 {150+sg*S} 268 {150+sg*(S+1)} 290 Z", fill=B(d + "dj"))
             o += R(150 + sg * 30 - 10, 300, 20, 16, 3, fill="none", stroke="#E8C88A", stroke_width=1.6)
             o += P(f"M{150+sg*10} 262 L{150+sg*28} 252 L{150+sg*32} 280 Z", fill="#3E6496")
         o += P(f"M{150-waist-8} 380 L{150+waist+8} 380", fill="none", stroke="#E8C88A", stroke_width=1.4, stroke_dasharray="4 3")
@@ -475,7 +491,8 @@ def shoe_layer(kind, d, defs_out):
             o += P(f"M{cx-4} 584 l6 0 M{cx-4} 592 l6 0 M{cx-4} 600 l6 0", fill="none", stroke="#C8323C", stroke_width=2)
         elif kind == "Slides and socks":
             o += R(cx - 13, 560, 26, 52, 10, fill="#FFFFFF") + P(f"M{cx-13} 572 L{cx+13} 572", fill="none", stroke="#D0D3DA", stroke_width=3)
-            o += E(cx, 624, 30, 7, fill="#2A2B30") + P(f"M{cx-24} 612 Q{cx} 600 {cx+24} 612 L{cx+22} 620 L{cx-22} 620 Z", fill="#2A2B30")
+            o += E(cx, 614, 21, 10, fill="#FFFFFF") + E(cx, 624, 29, 7, fill="#2A2B30")
+            o += P(f"M{cx-23} 611 Q{cx} 599 {cx+23} 611 L{cx+22} 617 Q{cx} 606 {cx-22} 617 Z", fill="#2A2B30")
         elif kind == "Boots":
             o += P(f"M{cx-20} 560 L{cx+16} 560 L{cx+18} 606 Q{cx+34} 610 {cx+32} 624 L{cx-24} 624 Z", fill="#A0744A")
             o += R(cx - 26, 618, 60, 8, 3, fill="#4A3424") + P(f"M{cx-20} 572 L{cx+16} 572", fill="none", stroke="#7A5634", stroke_width=3)

@@ -27,16 +27,20 @@ def _fur(cx, cy, n, r, col, shade, spread=0):
     return o
 
 
+AWX = 0
+NWX = 0
 def _geo(S, f):
     waist = S - (6 if f else 2)
-    body = f"M{150-S} 266 Q150 254 {150+S} 266 L{150+waist+4} 396 Q150 406 {150-waist-4} 396 Z"
+    _nw = (16 if f else 20) + NWX
+    body = (f"M{150-S-1} 290 C{150-S} 268 {150-_nw-26} 256 {150-_nw-4} 247 Q150 262 {150+_nw+4} 247 C{150+_nw+26} 256 {150+S} 268 {150+S+1} 290 "
+            f"L{150+waist+4} 396 Q150 406 {150-waist-4} 396 Z")
 
     def long_sleeves(fill, cuff):
         o = ""
         for sg in (-1, 1):
-            o_ = 150 + sg * (S + 19)
+            o_ = 150 + sg * (S + 19 + AWX)
             i_ = 150 + sg * (S - 2)
-            o += P(f"M{150+sg*(S-6)} 264 Q{o_+sg*2} 280 {o_+sg*2} 330 Q{o_+sg*3} 370 {o_} 396 L{i_+sg*7} 396 Q{i_+sg*2} 350 {i_} 300 Z", fill=fill)
+            o += P(f"M{150+sg*(S-8)} 258 C{150+sg*(S+12+AWX)} 258 {o_+sg*3} 276 {o_+sg*2} 322 Q{o_+sg*3} 370 {o_} 396 L{i_+sg*7} 396 Q{i_+sg*2} 350 {i_} 300 Z", fill=fill)
             o += R(min(o_, i_ + sg * 7) - 1 if sg < 0 else i_ + 7 - 1, 390, abs(o_ - (i_ + sg * 7)) + 2, 10, 4, fill=cuff)
         return o
 
@@ -44,7 +48,7 @@ def _geo(S, f):
         o = ""
         for sg in (-1, 1):
             x = 150 + sg * S
-            o += P(f"M{x-sg*4} 264 Q{x+sg*16} 270 {x+sg*20} 304 L{x-sg*2} 308 Q{x-sg*6} 286 {x-sg*12} 274 Z", fill=fill)
+            o += P(f"M{x-sg*8} 258 C{x+sg*(10+AWX)} 258 {x+sg*(19+AWX)} 272 {x+sg*(20+AWX)} 304 L{x-sg*2} 308 Q{x-sg*6} 286 {x-sg*12} 274 Z", fill=fill)
         return o
     return waist, body, long_sleeves, short_sleeves
 
@@ -52,7 +56,7 @@ def _geo(S, f):
 def _panels(S, waist, fill, bottom=404, inner=14):
     o = ""
     for sg in (-1, 1):
-        o += P(f"M{150+sg*(S+2)} 264 Q{150+sg*(S+6)} 330 {150+sg*(waist+10)} {bottom} L{150+sg*inner} {bottom+2} Q{150+sg*(inner-2)} 330 {150+sg*(inner-4)} 262 Z", fill=fill)
+        o += P(f"M{150+sg*(S+1)} 290 Q{150+sg*(S+6)} 330 {150+sg*(waist+10)} {bottom} L{150+sg*inner} {bottom+2} Q{150+sg*(inner-2)} 330 {150+sg*(inner-4)} 262 L{150+sg*22} 247 C{150+sg*44} 256 {150+sg*S} 268 {150+sg*(S+1)} 290 Z", fill=fill)
     return o
 
 
