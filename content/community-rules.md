@@ -8,9 +8,8 @@ Grumani is for people who care about the same Sam. Tease each other, not hurt ea
 **Not allowed**
 - Bullying, threats or hate towards a person or a group of people.
 - Sexual content, nudity or asking others for it.
-- Sharing anyone's private details: real names, addresses, numbers or accounts.
 - Pretending to be someone else.
-- Promoting drugs, weapons, self-harm or anything illegal.
+- Anything illegal, or promoting drugs, weapons or self-harm.
 - Spam, scams or advertising.
 - Names (group, Grumani or nickname) that break any of the above.
 
