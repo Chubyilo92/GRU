@@ -410,5 +410,6 @@ Style: the "+200" is a gold coin with the number, on a plain dark or white butto
 - **Offline:** a thin grey "No connection" bar; failures show "Something went wrong. Try again."
 - **Splash:** white with the GRUMANI logo.
 - **Community rules text:** written by Claude, approved by the owner, same text on the web.
-- **Online dot and count (14 Dec):** green dot on a member's circle when the app is open; "3 online" under the group name. No last-seen. Own connection: grey "No connection" bar.
-- **No blank screens:** see ARCHITECTURE-RULES section 9. Pictures: `Grumani-online-offline.png`, `Grumani-never-blank.png`.
+- **Own connection (14 Dec):** grey "No connection" bar. No online status for other people.
+- **All error and "why not" messages:** `docs/ERROR-MESSAGES.md`.
+- **No blank screens:** see ARCHITECTURE-RULES section 9. Pictures: `Grumani-messages-1.png and -3.png`, `Grumani-never-blank.png`.
