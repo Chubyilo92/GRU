@@ -88,7 +88,12 @@ def state(title, body, btn, img="sam_goal_t.png", grey=False):
         + f'<div class="t">{title}</div><p class="lead">{body}</p></div>' + (f'<div class="foot"><div class="btn">{btn}</div></div>' if btn else ""))
 alltaken = phone('<div class="pg"><span class="back">‹</span><div class="t">All parts are taken</div><p class="lead">The Lads were quick. You will see him at the reveal. You can still help name him.</p>' + half(380)
     + '</div><div class="foot"><div class="btn">Name him</div></div>')
-full = state("This group is full (12 of 12).", "Start your own Grumani with your friends.", "Start a Grumani · +200", img="sam_silhouette.png")
+full = phone('<div class="pg" style="padding-top:40px;text-align:center"><div style="height:330px;border-radius:24px;background:#EEF7CF;position:relative;overflow:hidden;margin-bottom:20px">'
+    + '<img src="sam_goal_t.png" style="position:absolute;left:50%;transform:translateX(-50%);bottom:-4px;height:104%">'
+    + '<span style="position:absolute;right:14px;top:14px;background:#111;color:#B8E62E;font-weight:800;font-size:13px;border-radius:12px;padding:6px 11px">12 of 12 · full house</span></div>'
+    + '<div class="t" style="font-size:30px;line-height:1.1">You\'re a bit late to this one.</div>'
+    + '<p class="lead" style="margin-top:8px">The Lads have all 12 spots taken. Bring your friends and build your own Grumani.</p></div>'
+    + '<div class="foot"><div class="btn">Start your own · +200</div></div>')
 born = state("Sam was born.", "Join The Lads to help look after him. Your first job starts tomorrow.", "Join the group", img="sam_d0_t.png")
 iboard = phone('<div class="pg"><div class="t" style="margin-top:10px">Sam is being built</div><p class="lead" style="margin-bottom:8px">7h 12m left</p><div class="prog" style="margin-bottom:12px"><div style="width:50%"></div></div>'
     + half(190) + '<b style="font-size:15px">5 of 12 parts picked · waiting for Luke</b><div style="margin-top:8px">' + grid({"Face": "Sara", "Hair": "Sara", "Brows": "Mark", "Nose": "You", "Top": "Dan"}, ("Nose",)) + '</div></div>'
@@ -99,7 +104,7 @@ invited = page("Grumani onboarding: invited person", [
     cell("3 · Pick your parts", "Taken rows are greyed with who took them. Joiners get the smaller share when 12 doesn't divide evenly.", pick),
     cell("6 · Live board (app)", "Same as the creator's, without Finish early. On the web it also shows the code and Get the app.", iboard),
     cell("If all parts are taken", "They skip straight to naming him.", alltaken),
-    cell("If the group has 12", "The only time anyone is turned away. It ends on Start your own, so it still grows the app. More people than the creator chose are never turned away.", full),
+    cell("If the group has 12", "The only time anyone cannot join. It ends on Start your own, so it still grows the app. More people than the creator chose are never turned away.", full),
     cell("If he's already born (app)", "One tap joins; the rota starts tomorrow. On the web the button is Download Grumani, and the code joins them after installing.", born)])
 open("onboarding-invited.html", "w").write(invited)
 print("flows ok")

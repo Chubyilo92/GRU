@@ -252,7 +252,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 - Home banners have a small × that hides them for 7 days.
 - **Home looks the same everywhere.** Tapping Home always shows the whole room in the top half (Sam small, standing on his floor spot) with the job panel under it. Sheets and banners that open over Home (Switcher, Leaderboard, Group, the notifications banner) sit on that same Home, never on a zoomed or full-screen Sam. Full-screen Sam is only for the mini-games, the reward moment and onboarding.
 - Terms and Privacy open in the system web view with its own "Done".
-- Wardrobe and the edit-room screen are not drawn yet; when drawn they follow this rule.
+- Wardrobe (`Grumani-wardrobe.png`) and Decorate (`Grumani-decorate.png`) are drawn and follow this rule: Decorate has **‹ Done** top left.
 
 ---
 

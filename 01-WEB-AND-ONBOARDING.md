@@ -77,7 +77,7 @@ How they arrive: a link or the Grumani website.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **5b. What kind of group? (creator only, skippable, after their last part)**
-- Says: Shown once, as a card over the "Pick your parts" list at the moment the creator has chosen all the parts their group size gives them (or taps Done with fewer), so they have had the fun of building first, however many parts they get. Title "What kind of group is this?" Seven choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
+- Says: Shown once, as a card over the "Pick your parts" list at the moment the creator has chosen all the parts their group size gives them (or taps Done with fewer), so they have had the fun of building first, however many parts they get. Title "What kind of group is this?" Eight choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Work, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
 - They choose: One type, or Skip. Skipping is fine and is never asked again; the type can be set later in the group sheet.
 - Then: Back to the Pick your parts list. Invited people are never asked this; it belongs to the group.
 
@@ -147,7 +147,7 @@ How they arrive: they open the app for the first time.
 - Then: Back to the Pick your parts list with that card ticked.
 
 **5b. What kind of group? (creator only, skippable, after their last part)**
-- Says: Shown once, as a card over the "Pick your parts" list at the moment the creator has chosen all the parts their group size gives them (or taps Done with fewer), so they have had the fun of building first, however many parts they get. Title "What kind of group is this?" Seven choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
+- Says: Shown once, as a card over the "Pick your parts" list at the moment the creator has chosen all the parts their group size gives them (or taps Done with fewer), so they have had the fun of building first, however many parts they get. Title "What kind of group is this?" Eight choices: Close friends, Family, School or class, Sports team, Housemates, Club or hobby group, Work, Other. Choosing Other opens one small box: "What would you call it?" (optional). A "Skip" link is always visible.
 - They choose: One type, or Skip. Skipping is fine and is never asked again; the type can be set later in the group sheet.
 - Then: Back to the Pick your parts list. Invited people are never asked this; it belongs to the group.
 
@@ -196,7 +196,7 @@ How they arrive: the invite link from the group chat.
 - Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "I'm 13 or older · Let's build" with "By continuing you agree to the Terms and Privacy Policy." under it.
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
-- If not: If the group already has 12 members: "This group is full (12 of 12). Start your own Grumani with your friends." with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Download Grumani to join [group]." with the store button; after installing they join the group through their code, and join the job rota the next day (maximum 12 members).
+- If not: If the group already has 12 members: headline "You're a bit late to this one.", line "[group] have all 12 spots taken. Bring your friends and build your own Grumani.", a lime picture panel with the good-looking Sam and a "12 of 12 · full house" tag with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Download Grumani to join [group]." with the store button; after installing they join the group through their code, and join the job rota the next day (maximum 12 members).
 
 **2. Your name**
 - Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not his name. You'll name him later.". Button: "Continue".
@@ -252,7 +252,7 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 - Says: Title "[Sara] invited you to build a Grumani". A dark silhouette of Sam with "Revealed at birth". "{k} of {N} parts picked · {time} left". Button: "I'm 13 or older · Let's build" with "By continuing you agree to the Terms and Privacy Policy." under it.
 - They choose: Nothing, they tap the button.
 - Then: Next screen.
-- If not: If the group already has 12 members: "This group is full (12 of 12). Start your own Grumani with your friends." with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Join [group] to help look after him." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
+- If not: If the group already has 12 members: headline "You're a bit late to this one.", line "[group] have all 12 spots taken. Bring your friends and build your own Grumani.", a lime picture panel with the good-looking Sam and a "12 of 12 · full house" tag with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Join [group] to help look after him." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
 
 **2. Your name**
 - Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not his name. You'll name him later.". Button: "Continue".
@@ -319,10 +319,10 @@ On first arrival at this screen the phone asks for permission to send notificati
 Every dead end ends on "Start your own Grumani", so a refusal still grows the app.
 
 1. **Age line for invited people.** The invite page's button reads "I'm 13 or older · Let's build", with "By continuing you agree to the Terms and Privacy Policy." under it (web and app), the same as the creator's start screen.
-2. **Group has 12 members** (before or after birth): "This group is full (12 of 12). Start your own Grumani with your friends." Button "Start a Grumani · +200".
-3. **Old link after "Reset invite link":** "This invite link has been changed. Ask the group for the new one." Button "Start a Grumani · +200".
-4. **Group deleted:** "This group doesn't exist any more." Button "Start a Grumani · +200".
-5. **Someone the creator removed opens the link:** "You can't join this group." Button "Start a Grumani · +200". No reason is given.
+2. **Group has 12 members** (before or after birth): headline "You're a bit late to this one.", line "[group] have all 12 spots taken. Bring your friends and build your own Grumani.", a lime picture panel with the good-looking Sam and a "12 of 12 · full house" tag Button "Start your own · +200".
+3. **Old link after "Reset invite link":** "This invite link has been changed. Ask the group for the new one." Button "Start your own · +200".
+4. **Group deleted:** "This group doesn't exist any more." Button "Start your own · +200".
+5. **Someone the creator removed opens the link:** "You can't join this group." Button "Start your own · +200". No reason is given.
 6. **Starting a new Grumani at 10 groups:** "You're in 10 groups. Leave one to start a new Grumani." with the list of groups and Leave next to each.
 7. **Two people tap the same card at once:** the server gives it to the first; the other sees "Just taken by Sara" and picks another.
 8. **The creator leaves during the build:** the build carries on; the creator role (Finish early, the +200) passes to the next person who joined.

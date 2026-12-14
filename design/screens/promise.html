@@ -1,9 +1,9 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,sans-serif;background:#E9E9EF;padding:40px;display:grid;grid-template-columns:repeat(3,430px);gap:44px 50px;width:1490px}
-.cap{font-weight:700;font-size:20px;color:#111111;margin:0 0 4px 6px}.sub{font-size:14px;color:#6b6b78;margin:0 0 14px 6px;height:36px}
-.ph{width:430px;height:900px;border-radius:64px;background:#0b0b0d;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
-.sc{width:100%;height:100%;border-radius:52px;overflow:hidden;position:relative;background:#F6F6F7;color:#111111}
+body{font-family:Inter,sans-serif;background:#E9E9E9;padding:40px;display:grid;grid-template-columns:repeat(3,430px);gap:44px 50px;width:1490px}
+.cap{font-weight:700;font-size:20px;color:#111111;margin:0 0 4px 6px}.sub{font-size:14px;color:#6B6B6B;margin:0 0 14px 6px;height:36px}
+.ph{width:430px;height:900px;border-radius:64px;background:#0B0B0B;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.sc{width:100%;height:100%;border-radius:52px;overflow:hidden;position:relative;background:#F5F5F5;color:#111111}
 .isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:20}
 .sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-weight:600;font-size:16px;position:relative;z-index:10}
 .sb i{font-style:normal;letter-spacing:1px;font-size:13px}
@@ -13,10 +13,10 @@ body{font-family:Inter,sans-serif;background:#E9E9EF;padding:40px;display:grid;g
 .dot{width:8px;height:8px;border-radius:50%;background:#FF4D5E}
 .coin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border-radius:20px;padding:7px 12px;font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .c{width:18px;height:18px;border-radius:50%;background:#F5B400;box-shadow:inset 0 0 0 1.5px #D99A00;box-shadow:inset 0 -2px 0 #D99A00}
-.gl{padding:8px 22px;font-size:13px;color:#4b4b57;font-weight:500;position:relative;z-index:5}
-.tabs{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid #ECECEE;display:flex;justify-content:space-around;padding-top:10px;z-index:30}
-.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#9a9aa6;position:relative}
-.tab b{width:26px;height:26px;border-radius:8px;background:#D9D9E1;display:block}
+.gl{padding:8px 22px;font-size:13px;color:#4B4B4B;font-weight:500;position:relative;z-index:5}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid #ECECEC;display:flex;justify-content:space-around;padding-top:10px;z-index:30}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#9A9A9A;position:relative}
+.tab b{width:26px;height:26px;border-radius:8px;background:#D9D9D9;display:block}
 .tab.on{color:#111111}.tab.on b{background:#111111}
 .badge{position:absolute;top:-4px;right:-10px;background:#FF4D5E;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px}
 .room{position:absolute;inset:0;background:url(home/room_d6.png) 30% center/cover}
@@ -25,40 +25,40 @@ body{font-family:Inter,sans-serif;background:#E9E9EF;padding:40px;display:grid;g
 .bub{position:absolute;top:296px;right:12px;max-width:132px;background:#fff;border-radius:18px 18px 4px 18px;padding:10px 13px;font-size:14px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:6}
 .pen{position:absolute;right:18px;top:150px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:18px;z-index:6;box-shadow:0 2px 10px rgba(0,0,0,.1)}
 .today{position:absolute;left:12px;right:12px;bottom:96px;background:#fff;border-radius:26px;padding:10px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:8}
-.grab{width:38px;height:5px;border-radius:3px;background:#D8D8E0;margin:0 auto 10px}
+.grab{width:38px;height:5px;border-radius:3px;background:#D8D8D8;margin:0 auto 10px}
 .btn{background:#111111;color:#fff;font-weight:700;border-radius:16px;padding:14px;text-align:center;font-size:16px}
-.muted{color:#7a7a86;font-size:13px}
+.muted{color:#777777;font-size:13px}
 .sheetbg{position:absolute;inset:0;background:rgba(10,10,20,.35);z-index:40}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:12px 18px 34px;z-index:41}
-.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #F0F0F1}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #F0F0F0}
 .row .av{width:50px;height:50px}
-.rt{flex:1}.rt b{font-size:16px;display:block}.rt span{font-size:13px;color:#7a7a86}
+.rt{flex:1}.rt b{font-size:16px;display:block}.rt span{font-size:13px;color:#777777}
 .ub{background:#B8E62E;color:#111111;border-radius:11px;font-size:12px;font-weight:700;padding:2px 8px}
 h1{font-size:30px;font-weight:800;padding:6px 20px 8px;letter-spacing:-.5px}
 .msg{max-width:72%;padding:9px 13px;border-radius:18px;font-size:15px;margin:5px 14px;line-height:1.3}
 .me{background:#111111;color:#fff;margin-left:auto;border-bottom-right-radius:5px}
 .them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.who{font-size:11px;color:#8a8a96;margin:8px 0 -2px 26px;font-weight:600}
+.who{font-size:11px;color:#8A8A8A;margin:8px 0 -2px 26px;font-weight:600}
 .card{margin:10px 14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
-.opt{border:1.5px solid #E6E6EA;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:600;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}
+.opt{border:1.5px solid #E6E6E6;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:600;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}
 .bar{position:absolute;left:0;top:0;bottom:0;background:#EEF7CF;z-index:0}.opt span{position:relative;z-index:1}
-.inp{position:absolute;bottom:84px;left:0;right:0;padding:10px 14px;background:#F6F6F7;display:flex;gap:10px;align-items:center;z-index:9}
-.inp div{flex:1;background:#fff;border-radius:20px;padding:11px 16px;color:#a0a0ab;font-size:15px;border:1px solid #ECECEE}
-.seg{display:flex;background:#E6E6EA;border-radius:12px;padding:3px;margin:4px 18px 10px}.seg div{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#7a7a86;border-radius:10px}.seg .on{background:#fff;color:#111111;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-</style></head><body style="grid-template-columns:repeat(2,430px);width:1000px"><div><p class="cap">The promise · holding</p><p class="sub">Once per person per Grumani, after the reveal. Hold: the ring fills, the phone buzzes harder.</p><div class="ph"><div class="sc" style="background:#F6F6F7"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
+.inp{position:absolute;bottom:84px;left:0;right:0;padding:10px 14px;background:#F5F5F5;display:flex;gap:10px;align-items:center;z-index:9}
+.inp div{flex:1;background:#fff;border-radius:20px;padding:11px 16px;color:#A0A0A0;font-size:15px;border:1px solid #ECECEC}
+.seg{display:flex;background:#E6E6E6;border-radius:12px;padding:3px;margin:4px 18px 10px}.seg div{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#777777;border-radius:10px}.seg .on{background:#fff;color:#111111;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+</style></head><body style="grid-template-columns:repeat(2,430px);width:1000px"><div><p class="cap">The promise · holding</p><p class="sub">Once per person per Grumani, after the reveal. Hold: the ring fills, the phone buzzes harder.</p><div class="ph"><div class="sc" style="background:#F5F5F5"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
 <div style="text-align:center;padding:40px 34px 0"><div class="muted" style="font-weight:700;letter-spacing:1px;font-size:12px">THE LADS</div></div>
 <div style="display:flex;justify-content:center;margin-top:10px"><img src="sam_d0_t.png" style="height:390px;margin:-30px 0 -10px"></div>
 <p style="text-align:center;font-size:22px;font-weight:700;line-height:1.35;padding:18px 36px 0">Sam is a symbol of our friendship.</p>
-<p style="text-align:center;font-size:17px;color:#4b4b57;line-height:1.45;padding:10px 40px 0">I promise to take care of him to the best of my abilities.</p>
+<p style="text-align:center;font-size:17px;color:#4B4B4B;line-height:1.45;padding:10px 40px 0">I promise to take care of him to the best of my abilities.</p>
 <div style="display:flex;justify-content:center;margin-top:34px"><div style="width:118px;height:118px;border-radius:50%;background:conic-gradient(#111111 62%, #E4E3EA 0);display:flex;align-items:center;justify-content:center">
 <div style="width:100px;height:100px;border-radius:50%;background:#fff;color:#111111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;text-align:center;line-height:1.2">Keep<br>holding</div></div></div>
 <p class="muted" style="text-align:center;margin-top:14px;font-size:13px">Hold to promise</p>
 </div></div></div>
-<div><p class="cap">The promise · done</p><p class="sub">Hearts burst, Sam smiles for the first time, then Home.</p><div class="ph"><div class="sc" style="background:#F6F6F7"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
+<div><p class="cap">The promise · done</p><p class="sub">Hearts burst, Sam smiles for the first time, then Home.</p><div class="ph"><div class="sc" style="background:#F5F5F5"><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
 <div style="text-align:center;padding:40px 34px 0"><div class="muted" style="font-weight:700;letter-spacing:1px;font-size:12px">THE LADS</div></div>
 <div style="display:flex;justify-content:center;margin-top:10px"><img src="sam_d0_t.png" style="height:390px;margin:-30px 0 -10px"></div>
 <p style="text-align:center;font-size:22px;font-weight:700;line-height:1.35;padding:18px 36px 0">Sam is a symbol of our friendship.</p>
-<p style="text-align:center;font-size:17px;color:#4b4b57;line-height:1.45;padding:10px 40px 0">I promise to take care of him to the best of my abilities.</p>
+<p style="text-align:center;font-size:17px;color:#4B4B4B;line-height:1.45;padding:10px 40px 0">I promise to take care of him to the best of my abilities.</p>
 <div style="display:flex;justify-content:center;margin-top:34px"><div style="width:118px;height:118px;border-radius:50%;background:conic-gradient(#111111 100%, #E4E3EA 0);display:flex;align-items:center;justify-content:center">
 <div style="width:100px;height:100px;border-radius:50%;background:#111111;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px;text-align:center;line-height:1.2">❤</div></div></div>
 <p class="muted" style="text-align:center;margin-top:14px;font-size:13px">Promised.</p>
