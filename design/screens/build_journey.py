@@ -12,7 +12,7 @@ CSS3 = RCSS + """
 .ba span{position:absolute;left:10px;top:10px;z-index:2}
 .stat3{flex:1;background:#fff;border-radius:18px;padding:12px 6px;text-align:center}.stat3 b{display:block;font-family:Archivo;font-size:26px}.stat3 span{font-size:12px;color:#7a7a86;font-weight:600}
 """
-TOPBAR = '<div class="top"><div class="pill2"><div class="av" style="background-image:url(sam_d6_face.png)"></div>Sam ▾</div><div class="coin"><div class="c"></div>340</div></div>'
+TOPBAR = '<div class="top"><div class="pill2"><div class="av" style="background-image:url(sam_d6_face.png)"></div>Sam ▾</div><div class="coin"><div class="c"></div>620</div></div>'
 # ---------- 1 · the path ----------
 def path_screen():
     today = 6
@@ -62,7 +62,7 @@ dc1 = phone(ROOM + '<div class="dim"></div>' + rays(201, 470, 560, 14, "#FFFFFF"
     + '<div style="position:absolute;left:0;right:0;bottom:60px;text-align:center;z-index:7"><span class="chip w" style="font-size:15px;padding:9px 16px">Teeth whiter · the stubble is thicker</span></div>' + confetti(5, 24, 200, 700), bg="#111")
 # ---------- 4 · day complete: the numbers and tomorrow ----------
 dc2 = phone(ROOM + '<div class="dim" style="background:rgba(17,17,17,.45)"></div><img class="sam" src="sam_d6_t.png">'
-    + '<div class="sheet" style="z-index:10;padding:22px 18px 30px;border-radius:34px 34px 0 0;top:250px">'
+    + '<div class="sheet" style="z-index:10;padding:22px 18px 30px;border-radius:34px 34px 0 0">'
     + '<div class="big" style="font-size:32px;text-align:center">Day 6 done</div><div class="muted" style="text-align:center;font-size:15px;margin:6px 0 16px">Sam: "I can almost see my feet."</div>'
     + '<div style="display:flex;gap:8px">' + "".join(f'<div class="tile2"><div class="h">{h}</div><div class="v big" style="font-size:24px">{v}</div></div>' for h, v in (("JOBS", "5/5"), ("STREAK", "4"), ("GROUP POT", coin(24) + "+10"))) + '</div>'
     + '<div style="margin-top:14px;border-radius:22px;background:#F6F6F7;display:flex;align-items:center;gap:12px;padding:10px 14px 0;overflow:hidden;height:150px">'
@@ -74,5 +74,10 @@ html = page("Grumani journey and day complete", [
     cell("2 · Journey: before and after", "Further down the same tab. Day 0 next to today, both standing calmly. Share makes a card with the Grumani mark.", ba),
     cell("3 · Day complete: the change", "Plays over Home when the last job of the day is done. Yesterday turns into today; one line says what changed. Chime, confetti, firm vibration.", dc1),
     cell("4 · Day complete: the numbers", "The numbers count up with coin clinks, then a peek at tomorrow's change (greyed until it's earned).", dc2)])
-open("journey.html", "w").write(html.replace(f"<style>{CSS}</style>", f"<style>{CSS3}</style>"))
+NEUT = {"#F6F6F7": "#F5F5F5", "#7a7a86": "#777777", "#E2E2E6": "#E2E2E2", "#EDEDEF": "#EDEDED", "#E6E6EA": "#E6E6E6", "#A3A3AE": "#A3A3A3",
+        "#ECECF0": "#ECECEC", "#55555F": "#555555", "#4b4b57": "#4B4B4B", "#C9C9D2": "#C9C9C9", "#E4E4EA": "#E4E4E4", "#DCE8F0": "#E2E2E2"}
+out = html.replace(f"<style>{CSS}</style>", f"<style>{CSS3}</style>")
+for a, b in NEUT.items():
+    out = out.replace(a, b).replace(a.lower(), b)
+open("journey.html", "w").write(out)
 print("journey ok")
