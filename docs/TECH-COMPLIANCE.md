@@ -50,8 +50,11 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 4. Every adapter in `packages/adapters` has a "version and last checked" comment, updated whenever a store or vendor rule is re-checked.
 5. Secrets live only in EAS secrets, Supabase secrets and the owner's password manager, never in git.
 
+## 4b. US app store age laws (launch is worldwide)
+Texas enforces its law since 4 June 2026; California starts 1 January 2027; Utah and Louisiana in 2027. Apps must read the store's age category and ask for a parent's consent before a significant change where the law requires it. Built in M2 as one adapter. Re-check at M7.
+
 ## 5. Filtering decision (14 Dec)
-The owner decided: no name or message word filter, as WhatsApp does. GIFs are limited to rating pg, and report, block and the hourly review stay. **Risk, stated plainly:** Apple's rule for user-generated content mentions a filtering method, so a reviewer could ask for one. If that happens in review, the answer is a small block-word check on the three names, added then. Not built now.
+The owner decided: no name or message word filter, as WhatsApp does. GIFs are limited to rating pg, and report, block and the hourly review stay. **Risk, stated plainly:** Apple's rule for user-generated content mentions a filtering method, so a reviewer could ask for one. Names are also report-only. If a reviewer asks, the answer is a small block-word check on the three names, added then through the moderation service. Not built now.
 
 ## Sources checked 14 Dec 2026
 Expo New Architecture guide and SDK 55 to 57 changelogs; Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the GIPHY developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.

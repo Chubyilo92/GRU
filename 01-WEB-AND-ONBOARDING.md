@@ -311,7 +311,7 @@ On first arrival at this screen the phone asks for permission to send notificati
 8. **Creator role and the +200:** if the creator never installs, the role passes to the first member who installs; if the original creator installs later they join as a normal member. The +200 goes to whoever is creator when the first job is done.
 9. **Already in 10 groups:** their web part still counts; entering the code in the app says "You're in 10 groups. Leave one to join [group]."
 10. **Opened on a computer:** under the store buttons, "Open this link on your phone to join."
-11. **Names are checked** by the blocked-word list (nickname, group name, suggested Grumani names); a blocked one asks for another.
+11. **Names are not checked automatically** (decided 14 Dec). Any name can be reported; a reported name is reviewed by the hourly check.
 12. **The promise for everyone.** Anyone who reaches the app another way (built on the web and installed later, or joined after birth) sees the reveal if they missed it, then the promise, before their first Home screen of that Grumani. It cannot be skipped and appears once per person per Grumani.
 
 ## 3c. Joining and creating: every other case (checked 13 Dec)

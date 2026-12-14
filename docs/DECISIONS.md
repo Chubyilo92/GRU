@@ -14,3 +14,4 @@ One line each: what was decided, why, date. The coding session adds a line whene
 | Powered by GIPHY shows only inside the GIF search sheet (where GIPHY results appear) | Attribution is required where the API is used | 14 Dec 2026 |
 | No online status for other people; own "No connection" bar only | Cost, battery, children's privacy, off-concept; can be added later | 14 Dec 2026 |
 | No blank screens ever, crashes planned (ARCHITECTURE-RULES 9) | Owner decision | 14 Dec 2026 |
+| Final audit decisions 1 to 19 | See GRUMANI.md section 16 | 14 Dec 2026 |

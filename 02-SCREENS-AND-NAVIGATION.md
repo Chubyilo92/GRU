@@ -114,7 +114,7 @@ One short row that shows only the thing that matters to **you** right now, with 
 When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the Day complete sequence plays first (section 3.2), then Home shows Sam happy and clean with a thank-you line, the card "All done. See you tomorrow" with the points you earned, every row ticked, no buttons, and no red dot on the switcher.
 
 ### 3.2 Doing a job
-- Tap Do it → the job's **mini-game, full screen** (feed, wash, brain quiz, gym, tidy). A close button asks "Leave? You only get one go." (one attempt per job per day).
+- Tap Do it → the job's **mini-game, full screen** (feed, wash, brain quiz, gym, tidy). A close button asks "Leave the game? Your go is not used up." before the first scoring move; after it, "Leave the game? Your score so far counts." (14 Dec) (one attempt per job per day).
 - End of game → **score card** with the celebration (points fly to the wallet), then back to Home where Sam's surface problem clears immediately (flies gone after wash, and so on).
 - If that completes the day → **Day complete** sequence (before/after, stats counting up, tomorrow's preview) plays over Home. Drawn 13 Dec (`design/screens/Grumani-journey.png`): beat 1 "DAY 6 DONE!" with yesterday's Sam next to today's and one line saying what changed (chime, confetti, firm vibration); beat 2 a card with Jobs, Streak and Group pot counting up with coin clinks, then a greyed, locked peek at tomorrow's change ("His two missing teeth come back") and the button "See you tomorrow".
 
@@ -149,6 +149,7 @@ Reached by tapping the group line on Home, or long-pressing a row in the switche
 | Mute chat | A switch in the group sheet. On: this group's chat messages stop sending pushes (the badge still counts them). Jobs, nudges and spending-vote pushes still arrive. Each person mutes for themselves. | All |
 | Reset invite link | "Reset invite link" (one confirmation): the old link stops working, everyone already in stays, and the share sheet opens with the new link. For a link posted somewhere public. | Creator |
 | Time zone | "Change the group's time zone" (creator, once ever) | Creator |
+| Group type | "Group type" shows the type or "Not set"; tap opens the same type card as onboarding (added 14 Dec) | Creator |
 | Leave | "Leave [group]" with confirmation; creator sees "Leaving passes the group to [longest-active member]" | All |
 | Delete | "Delete group" with typed confirmation (the group name) | Creator |
 
