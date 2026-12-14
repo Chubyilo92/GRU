@@ -181,7 +181,7 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
   - **"Who is most likely to…?"** (every 3 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 8 hours with the final tally.
   - **Group spending vote** ("Mark wants to buy the gold puffer with 400 group points"): Yes / No, live count, closes after 8 hours; a tie means no buy.
   - **Birth card** (when shared), **creator bonus card** ("[Creator] earned 200 for starting the group. Start your own" + New Grumani).
-- **Input (changed 14 Dec):** text, emoji and **GIFs**. A GIF button beside the input opens a search sheet (information sheet, × top right) over GIPHY, rated PG at most, with the "Powered by GIPHY" mark; picking one sends it. No uploads, no pasted links, no photos. A GIF is wiped after 24 hours like any message, and long-press Report and Block work on it the same way. (The GIF sheet still needs drawing.)
+- **Input (changed 14 Dec):** text, emoji and **GIFs**. A GIF button beside the input opens a search sheet (information sheet, × top right) over Klipy, rated PG at most, with the "Powered by KLIPY" mark; picking one sends it. No uploads, no pasted links, no photos. A GIF is wiped after 24 hours like any message, and long-press Report and Block work on it the same way. (The GIF sheet still needs drawing.)
 - **Long-press a message:** Report, Block [name]. Report removes it for you at once and shows "Reported. Thanks, we'll look at it."
 - **Your message removed after review:** a line in the chat only you see: "A message you sent broke the rules and was removed."
 - **Chat muted (3 strikes):** the input is replaced by "You can't send messages until 21 Dec. You can still look after Sam."
@@ -406,7 +406,7 @@ Goal: every person starts as many Grumanis as possible, each with a different gr
 Style: the "+200" is a gold coin with the number, on a plain dark or white button. No gradients.
 
 ## 17. Added 14 Dec
-- **GIF sheet:** information sheet over Chat, search field, grid of GIFs, "Powered by GIPHY" inside the sheet, × top right. Tap a GIF to send.
+- **GIF sheet:** information sheet over Chat, search field, grid of GIFs, "Powered by KLIPY" inside the sheet, × top right. Tap a GIF to send.
 - **Update required:** full screen, "Update Grumani", one button to the store, no close.
 - **Blocked people:** full page, back arrow top left, rows with an Unblock button.
 - **Widget:** medium size only.

@@ -20,7 +20,7 @@ packages/avatar, ui, config, api   shared, no feature knowledge
 - **Check:** the same boundary rule, plus one test per feature that boots it alone with fake adapters.
 
 ## 3. Every outside service sits behind an adapter
-- RevenueCat, PostHog, Sentry, GIPHY, Expo push, SES, Supabase auth: each has one adapter with a small interface (`purchases.buy()`, `analytics.track()`, `crash.report()`, `gifs.search()`).
+- RevenueCat, PostHog, Sentry, Klipy, Expo push, SES, Supabase auth: each has one adapter with a small interface (`purchases.buy()`, `analytics.track()`, `crash.report()`, `gifs.search()`).
 - **Fail open:** analytics, crash reporting and GIF search can fail or be removed and **gameplay still works**. Purchases failing never touches points or Sam.
 - Swapping a vendor means editing one adapter. Tests use a fake adapter, so no test needs the internet.
 

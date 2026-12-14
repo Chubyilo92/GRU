@@ -17,12 +17,12 @@
 | 11 | Chat 7 continued | Play every game | Quiz, games, rewards pass |
 | 12 | Chat 8: M5 Economy and purchases (start) | RevenueCat project, products in both stores | Shop and ledger work |
 | 13 | Chat 8 continued | Add sandbox testers, test buy and restore | Purchase works on both phones |
-| 14 | Chat 9: M6a Notifications, chat, GIFs (start) | Firebase project, GIPHY beta key, approve the GIF sheet picture | Pushes arrive |
+| 14 | Chat 9: M6a Notifications, chat, GIFs (start) | Firebase project, Klipy test key, approve the GIF sheet picture | Pushes arrive |
 | 15 | Chat 9 continued | Send chat and GIF messages | Messages wipe after 24 h (mocked) |
 | 16 | Chat 10: M6b Room, widget, vote | Nothing | Widget on home screen, vote closes |
 | 17 | Chat 10 continued | Test the widget on both phones | Widget works |
 | 18 | Chat 11: M7 Safety and legal (start) | Send legal pages to your UK lawyer | Report is hidden by the hourly job |
-| 19 | Chat 11 continued | SES out of sandbox, GIPHY production key application | Contact us email arrives |
+| 19 | Chat 11 continued | SES out of sandbox, Klipy production key application | Contact us email arrives |
 | 20 | Chat 11 continued | Store listings and screenshots from `design/store` | Both builds pass the stores' automatic checks |
 | 21+ | Chat 11 continued | Submit to both stores | Submitted; wait for review |
 

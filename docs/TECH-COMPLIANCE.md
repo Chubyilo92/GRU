@@ -2,7 +2,7 @@
 
 Purpose: the app must never be rejected, delisted or blocked because of old technology, a missing technical requirement, a sign-in rule or hosting. This file fixes the tech choices and lists the store requirements that are technical. It does not cover moral or grey areas.
 
-**Checked 14 December 2026** against the live Expo, Apple, Google, GIPHY, Sentry and RevenueCat pages. Store rules change every year, so **each build chat re-checks its own rows (marked "re-check") with a web search before it builds**, and fixes this file if something moved.
+**Checked 14 December 2026** against the live Expo, Apple, Google, Klipy, Sentry and RevenueCat pages. Store rules change every year, so **each build chat re-checks its own rows (marked "re-check") with a web search before it builds**, and fixes this file if something moved.
 
 ## 1. The stack (fixed choices)
 | Part | Choice | Why and rules |
@@ -17,7 +17,7 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 | Push | `expo-notifications` through Expo's push service | Android needs Firebase Cloud Messaging credentials (the owner makes a free Firebase project in M6a, step by step). |
 | Analytics | **PostHog**, EU cloud, through our adapter | Autocapture off, session recording off, no advertising ID, no tracking prompt, never chat content. Events listed in `docs/build/M6b.md`. |
 | Crash reports | **Sentry** (`@sentry/react-native` with its Expo plugin) through our adapter | `sendDefaultPii` stays false (its default), replay off, no names or chat text in any report, source maps uploaded by EAS. Add Sentry's privacy manifest entries. Also catches the server's failed jobs. |
-| GIFs | **GIPHY** API through our own Edge Function (the key never ships in the app) | Google shut the Tenor API on 30 June 2026, so Tenor is not an option. GIPHY needs "Powered by GIPHY" shown where used, one key per section per platform, and an upgrade from the rate-limited beta key to a production key before launch. Search is forced to rating **pg** (a config value). A message stores only the GIF id and a small picture address. |
+| GIFs | **Klipy** API through our own Edge Function (the key never ships in the app) | Google shut the Tenor API on 30 June 2026, so Tenor is not an option. Klipy needs "Powered by KLIPY" shown where used, one key per section per platform, and an upgrade from the rate-limited beta key to a production key before launch. Search is forced to rating **pg** (a config value). A message stores only the GIF id and a small picture address. |
 | Email | AWS SES from info@grumani.app (domain verified with SPF and DKIM; leave the SES sandbox before launch) | Sends "Contact us" mail, serious-case alerts and job-failure alerts. |
 | Widgets | `expo-widgets` (stable for iOS since SDK 56; Android supported in newer SDKs) | No hand-written Swift or Kotlin. Needs a development build. Re-check at M6b. |
 | Web | Static pages on S3 plus CloudFront (grumani.app) | Must be public, HTTPS, no login: start page, privacy policy, terms, child safety, support, **account and data deletion request page**, store verification files (`apple-app-site-association`, `assetlinks.json`). |
@@ -29,9 +29,9 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 - **Age rating:** Apple's updated age-rating questions must be answered in App Store Connect. Answer them truthfully for chat, user-generated content and GIFs (the app is 13+).
 - **Account deletion** inside the app is required, and when the account used Sign in with Apple the Apple token must be revoked at deletion. Re-check at M7.
 - **Sign-in rules:** because Google sign-in is offered, Sign in with Apple must be offered too (it is). Nothing forces a sign-in before use. Re-check at M7.
-- **User-generated content:** a report path, a block path, a way to filter or remove objectionable content and published contact details (info@grumani.app). Covered by report, block, the GIPHY rating filter, the hourly review and the support email. **Open question for the owner: see the end of this file.**
+- **User-generated content:** a report path, a block path, a way to filter or remove objectionable content and published contact details (info@grumani.app). Covered by report, block, the Klipy rating filter, the hourly review and the support email. **Open question for the owner: see the end of this file.**
 - **In-app purchases:** a visible Restore purchases button (drawn), the price and renewal wording on the Grumani+ sheet with links to the Terms and Privacy Policy. Re-check at M5.
-- **No tracking:** no advertising SDKs and no cross-app tracking, so no tracking-permission prompt. Privacy labels must list exactly what Sentry, PostHog, RevenueCat and GIPHY collect.
+- **No tracking:** no advertising SDKs and no cross-app tracking, so no tracking-permission prompt. Privacy labels must list exactly what Sentry, PostHog, RevenueCat and Klipy collect.
 - **Metadata:** privacy policy URL, support URL, review notes with a way in (a seeded demo group), screenshots at current sizes. Re-check at M7.
 
 ## 3. Google Play (technical rules)
@@ -57,4 +57,7 @@ Texas enforces its law since 4 June 2026; California starts 1 January 2027; Utah
 The owner decided: no name or message word filter, as WhatsApp does. GIFs are limited to rating pg, and report, block and the hourly review stay. **Risk, stated plainly:** Apple's rule for user-generated content mentions a filtering method, so a reviewer could ask for one. Names are also report-only. If a reviewer asks, the answer is a small block-word check on the three names, added then through the moderation service. Not built now.
 
 ## Sources checked 14 Dec 2026
-Expo New Architecture guide and SDK 55 to 57 changelogs; Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the GIPHY developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.
+Expo New Architecture guide and SDK 55 to 57 changelogs; Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the Klipy developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.
+
+## GIF provider and fallback (decided 14 Dec)
+GIFs come from **Klipy** (free API, rating filter pg, attribution shown in the GIF sheet only, in-feed ads off). Klipy replaces GIPHY (paid production key). Tenor is shut. **Backup plan:** a `gifs_enabled` switch in `app_config` (server side) hides the GIF button everywhere. If Klipy refuses a production key, or is down for good, the app launches with text and emoji only, with no update needed. Chat must never depend on GIFs. Klipy rules are re-checked in M6a and M7.

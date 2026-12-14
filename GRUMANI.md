@@ -395,5 +395,5 @@ These win over any older line that says otherwise.
 17. **Sam's lines and push texts:** Claude writes them (M4a, M6a), the owner approves each doc.
 18. **Launch everywhere**, including the US: M2 adds a small age-signal adapter (Apple Declared Age Range, Google Play Age Signals) for states that require it.
 19. **Names and chat:** no automatic checks; report-only (section 12).
-20. **Company:** Coupling Limited publishes Grumani as a second app under the existing store accounts and trading company; Terms, Privacy, ICO and store details reuse CoupleIn's. Old store drafts stay in the repo for now.
+20. **Company:** CoupleIn Limited publishes Grumani as a second app under the existing store accounts and trading company; Terms, Privacy, ICO and store details reuse CoupleIn's. Old store drafts stay in the repo for now.
 21. **Community rules:** Claude writes them (M2), the owner approves.

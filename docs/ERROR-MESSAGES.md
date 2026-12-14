@@ -38,7 +38,7 @@ Rules for every message here
 | 25 | Purchase failed or store not available | Store | Sheet | The store couldn't complete that. You haven't been charged. Try again later. | Try again |
 | 26 | Restore purchases found nothing | Store | Sheet | We couldn't find any purchases on this account. | OK |
 | 27 | Paid but item not showing yet (our webhook is late) | Us | Shop | Your purchase went through. It can take a minute to show. If it doesn't, Contact us. | Contact us |
-| 28 | GIF search can't load (GIPHY down or limit) | Third party | In the GIF sheet | GIFs aren't loading right now. Text and emoji still work. | Try again |
+| 28 | GIF search can't load (Klipy down or limit) | Third party | In the GIF sheet | GIFs aren't loading right now. Text and emoji still work. | Try again |
 | 29 | GIF itself fails to load in chat | Third party | In the message | GIF unavailable | none |
 | 30 | Message removed after review | Rules | Chat (already specified) | A message you sent broke the rules and was removed. | none |
 | 31 | Chat muted (3 strikes) | Rules | Chat (already specified) | You can't send messages until 21 Dec. You can still look after Sam. | none |
