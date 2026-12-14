@@ -24,6 +24,9 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - No ads, no random rewards, no spins or mystery boxes. Every reward shows points the person actually earned.
 
 ## How to work with the owner
+- **Do everything you can yourself; ask him only for what you truly cannot do** (the owner's standing rule, 14 Dec). Before asking him to check anything, check it yourself: run the tests, run the app in an Android emulator or the web build, take screenshots, compare them to `design/screens/*.png`, use the mocked clock to play a day, a neglect and a recovery, read the logs, and fix what fails. A milestone is handed to him only when you have already passed its "Done when" yourself and can show the proof (test output, screenshots).
+- **What only he can do (the full list):** type passwords, 2FA codes and payment details; accept store agreements; anything that needs a real iPhone (Sign in with Apple, iPhone push, the sandbox purchase, a shared link opening the app); and approving designs, wording and anything that spends money. Anything else is yours. Never ask him to "have a look" at something you can look at.
+- **When you do need him, batch it:** one message with every step and the exact click path, not one request at a time, so he can do it all in one short sitting.
 - He only does account steps (Expo, Apple, Google, Supabase, AWS, domain, support email) and pastes keys where you tell him. Give him the exact click-by-click steps and the exact file or setting to paste into. Never ask him to read or edit code.
 - Ask **at most one short question at a time**, and always with your suggested answer. If it is not blocking, decide, log it in `docs/DECISIONS.md` and keep going.
 - Work in small steps. Every milestone ends with something he can open on his phone (QR code in Expo Go). Tell him how to open it and what to tap to check it.
