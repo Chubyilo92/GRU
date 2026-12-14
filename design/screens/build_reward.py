@@ -42,27 +42,32 @@ def confetti(seed=3, n=34, top=120, bottom=560):
         o += f'<i style="position:absolute;left:{x:.0f}px;top:{y:.0f}px;width:{w}px;height:{h}px;border-radius:{rad};background:{c};transform:rotate({r.uniform(0,180):.0f}deg);z-index:6;{"outline:1px solid rgba(0,0,0,.08)" if c=="#FFFFFF" else ""}"></i>'
     return o
 WAL = lambda n, glow=False: f'<div class="wal" style="{"box-shadow:0 0 0 4px #B8E62E,0 4px 16px rgba(0,0,0,.25)" if glow else ""}">{coin(26)}{n}</div>'
-ROOM = '<div class="room" style="background-image:url(room_normal.png)"></div>'
+ROOM = '<div class="room" style="top:-150px"></div>'
+SAMS = 'class="gs" style="bottom:270px;height:470px;left:58%;z-index:5"'
 # beat 1: the stamp
 b1 = phone(ROOM + '<div class="dim"></div>' + rays(201, 470, 560, 14, "#FFFFFF", .10, "#B8E62E", 150)
-    + '<img class="sam" src="sam_g_yay.png" style="z-index:5">' + confetti(3, 30, 230, 560)
+    + f'<img {SAMS} src="sam_g_yay.png">' + confetti(3, 30, 230, 560)
     + '<div style="position:absolute;top:108px;left:0;right:0;text-align:center;z-index:7"><div class="big" style="font-size:64px;color:#fff;-webkit-text-stroke:0;text-shadow:0 5px 0 #111111">PERFECT!</div>'
-    + '<div style="display:inline-block;margin-top:14px;background:#111111;color:#B8E62E;font-weight:800;font-size:15px;border-radius:14px;padding:7px 14px">36 of 36 caught</div></div>' + WAL("340"), bg="#111")
+    + '<div style="display:inline-block;margin-top:14px;background:#111111;color:#B8E62E;font-weight:800;font-size:15px;border-radius:14px;padding:7px 14px">36 of 36 caught</div></div>' + WAL("620"), bg="#111")
 # beat 2: coins fly to the wallet
 arc = [(170, 520, 40, -10, 1), (205, 470, 38, 15, 1), (240, 410, 34, -20, 1), (268, 340, 30, 10, .95), (292, 270, 27, 0, .9), (312, 200, 24, -15, .85), (330, 140, 22, 8, .8), (150, 560, 40, 25, 1), (230, 560, 38, -5, 1)]
-b2 = phone(ROOM + '<div class="dim"></div>' + rays(201, 470, 560, 14, "#FFFFFF", .08, "#B8E62E", 140) + '<img class="sam" src="sam_g_yay.png" style="z-index:5">'
+b2 = phone(ROOM + '<div class="dim"></div>' + rays(201, 470, 560, 14, "#FFFFFF", .08, "#B8E62E", 140) + f'<img {SAMS} src="sam_g_yay.png">'
     + "".join(coin(s, r, x, y, op) for x, y, s, r, op in arc)
-    + '<div style="position:absolute;top:620px;left:0;right:0;text-align:center;z-index:21"><span class="big" style="font-size:88px;color:#fff;text-shadow:0 6px 0 #111111">+15</span></div>' + WAL("349", True), bg="#111")
+    + '<div style="position:absolute;top:620px;left:0;right:0;text-align:center;z-index:21"><span class="big" style="font-size:88px;color:#fff;text-shadow:0 6px 0 #111111">+15</span></div>' + WAL("628", True), bg="#111")
 # beat 3: the summary
-def summary(title, sub, pts, tiles, note, perfect=True):
-    return phone(ROOM + '<div class="dim" style="background:rgba(17,17,17,.35)"></div>' + (rays(201, 380, 560, 14, "#FFFFFF", .10, "#B8E62E", 130) if perfect else "")
-        + f'<img class="sam" src="{"sam_g_yay.png" if perfect else "sam_d6_t.png"}" style="bottom:380px;height:420px;z-index:5">' + WAL(pts)
-        + '<div class="sheet" style="z-index:10;padding:22px 20px 30px;border-radius:34px 34px 0 0">'
-        + f'<div class="big" style="font-size:36px;text-align:center">{title}</div><div class="muted" style="text-align:center;font-size:15px;margin:6px 0 18px">{sub}</div>'
-        + '<div style="display:flex;gap:10px">' + "".join(f'<div class="tile2"><div class="h">{h}</div><div class="v big">{v}</div></div>' for h, v in tiles) + '</div>'
-        + f'<div style="text-align:center;margin:14px 0 16px;font-size:14px;font-weight:600;color:#4b4b57">{note}</div><div class="btn" style="font-size:18px;padding:17px">Nice</div></div>', bg="#111")
-b3 = summary("Perfect meal!", "Sam's stomach is very happy.", "355", [("POINTS", coin(28) + "+15"), ("CAUGHT", "36/36"), ("BONUS", "+50%")], "3 of 5 jobs done today · +3 to the group pot")
-b4 = summary("Good meal", "Sam ate most of it. Catch them all for +50%.", "349", [("POINTS", coin(28) + "+9"), ("CAUGHT", "31/36")], "3 of 5 jobs done today · +2 to the group pot", perfect=False)
+def summary(title, sub, pts, tiles, note, perfect=True, wal=("620", "635")):
+    chip = '<span class="chip l">Perfect &middot; +50% bonus</span>' if perfect else '<span class="muted">Catch them all for +50%</span>'
+    bonus = "+15" if perfect else "+9"
+    return phone(ROOM + '<div class="dim" style="background:rgba(17,17,17,.22)"></div>' + (rays(201, 380, 560, 14, "#FFFFFF", .10, "#B8E62E", 130) if perfect else "")
+        + f'<img class="gs" src="{"sam_g_yay.png" if perfect else "sam_d6_t.png"}" style="bottom:286px;height:450px;left:58%;z-index:5">'
+        + f'<div class="wal" style="top:56px;right:16px">{coin(26)}{wal[0]} <span style="color:#1F8A4C">&rarr; {wal[1]}</span></div>'
+        + '<div class="sheet" style="z-index:10;padding:18px 22px 28px;border-radius:32px 32px 0 0;text-align:center">'
+        + '<div style="width:40px;height:5px;border-radius:3px;background:#E1E1E5;margin:-6px auto 14px"></div>'
+        + f'<div class="big" style="font-size:28px">{title}</div><div class="muted" style="font-size:14px;margin-top:4px">{sub}</div>'
+        + f'<div style="font-size:54px;font-weight:900;margin:8px 0 6px;display:flex;justify-content:center;align-items:center;gap:12px;letter-spacing:-1px">{coin(44)}{bonus}</div>'
+        + f'<div style="margin-bottom:6px;min-height:28px">{chip}</div><div class="muted" style="font-size:13px;margin-bottom:12px">{note}</div><div class="btn" style="font-size:18px;padding:17px">Nice</div></div>', bg="#111")
+b3 = summary("Perfect meal!", "36 of 36 caught", "355", [("POINTS", coin(28) + "+15"), ("CAUGHT", "36/36"), ("BONUS", "+50%")], "3 of 5 jobs done today · +3 to the group pot")
+b4 = summary("Good meal", "31 of 36 caught", "349", [("POINTS", coin(28) + "+9"), ("CAUGHT", "31/36")], "3 of 5 jobs done today · +2 to the group pot", perfect=False, wal=("620", "629"))
 html = page("Grumani reward moment", [
     cell("Beat 1 · The stamp (0 to 0.6 s)", "Screen dims, the burst spins in, PERFECT! drops and squashes, confetti pops, Sam cheers. Sound: a bright 3-note chime. Vibration: one strong tap.", b1),
     cell("Beat 2 · Coins to the wallet (0.6 to 1.8 s)", "Coins pop out of Sam and arc into the wallet, one clink each, rising in pitch. The wallet bumps and counts up. Vibration: a light tick per coin.", b2),
