@@ -148,6 +148,7 @@ Reached by tapping the group line on Home, or long-pressing a row in the switche
 | Member actions | Tap ⋯ next to a member: "Remove from group" (creator only, one confirmation: "They won't be able to rejoin with the invite link"), "Block" (everyone) | as shown |
 | Mute chat | A switch in the group sheet. On: this group's chat messages stop sending pushes (the badge still counts them). Jobs, nudges and spending-vote pushes still arrive. Each person mutes for themselves. | All |
 | Reset invite link | "Reset invite link" (one confirmation): the old link stops working, everyone already in stays, and the share sheet opens with the new link. For a link posted somewhere public. | Creator |
+| Group name | "Group name" row with a pencil: tap to rename (creator only, any time, 30 characters). Everyone sees the new name at once. If a reported name is reset by the review, the creator is asked for a new one (added 14 Dec) | Creator |
 | Time zone | "Change the group's time zone" (creator, once ever) | Creator |
 | Group type | "Group type" shows the type or "Not set"; tap opens the same type card as onboarding (added 14 Dec) | Creator |
 | Leave | "Leave [group]" with confirmation; creator sees "Leaving passes the group to [longest-active member]" | All |
