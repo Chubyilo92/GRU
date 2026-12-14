@@ -9,7 +9,7 @@ BACK = (120, 80, 480, 380)   # back wall rect
 
 def fp(x, z):
     """floor point: x -1..1 across, z 0 (front edge) .. 1 (back wall)"""
-    hw = 300 - 180 * z
+    hw = 300 - 120 * z
     return 300 + x * hw, 600 - 220 * z
 
 def sc(z):
@@ -34,7 +34,7 @@ def box(x0, x1, z0, z1, h, top, front, side, extra=""):
 def rnd(k):
     return (math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1
 
-def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
+def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None, hide=(), over="", under="", wallc=None):
     """kind: 'bottom' (born here), 'normal' (day 10), 'decorated' (example after weeks of points).
     mess 0..1 is neglect piled on top of whatever is there."""
     d = s
@@ -52,6 +52,7 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
     f_ = st["filth"]
     defs = blur(d + "b2", 2) + blur(d + "b4", 4) + blur(d + "b8", 8) + blur(d + "b14", 14)
     wall = "#E9E4DA" if not dec else "#EDE6DA"
+    wall = wallc or wall
     wall = mix(wall, "#A89E78", m * .55)
     back = "#3D4A6E" if dec else wall
     floor_c = mix("#C69B6D", "#7E6A4A", m * .6)
@@ -83,6 +84,7 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
         o += P("M455 92 l-8 18 l6 10 l-10 22", fill="none", stroke="#5A5030", stroke_width=2, opacity=f"{m*.6:.2f}")
         o += P(f"M{x0} {y0} l18 4 l-4 12 M{x0} {y0} l4 18 M{x0} {y0} l14 14", fill="none", stroke="#FFFFFF", stroke_width=1, opacity=f"{m*.7:.2f}")   # cobweb
         o += P(f"M{x1} {y0} l-18 4 l4 12 M{x1} {y0} l-4 18 M{x1} {y0} l-14 14", fill="none", stroke="#FFFFFF", stroke_width=1, opacity=f"{m*.7:.2f}")
+    o += under   # wallpaper and other wall coverings (previews)
     # ---------- window (back wall) ----------
     wx, wy, ww, wh = 300, 118, 136, 122   # window on the right of the back wall (the scarf hangs on the left)
     o += R(wx - 6, wy - 6, ww + 12, wh + 12, 6, fill="#F7F5F0" if not st["oldframe"] else "#9A9070")
@@ -107,7 +109,9 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
             o += P(f"M{cx-sg*2} {wy-14} Q{cx+sg*18} {wy+60} {cx+sg*6} {wy+wh+24} L{cx-sg*22} {wy+wh+24} Q{cx-sg*14} {wy+60} {cx-sg*22} {wy-14} Z", fill="#E8C07A")
         o += R(wx - 30, wy - 18, ww + 60, 6, 3, fill="#B8954E")
     # ---------- wall art slot ----------
-    if dec:   # a small gallery of framed prints on the right wall (the scarf is the only Grumani mark in the room)
+    if "print" in hide:
+        pass
+    elif dec:   # a small gallery of framed prints on the right wall (the scarf is the only Grumani mark in the room)
         g = ""
         for k, (px, py, w_, h_, col) in enumerate(((496, 128, 40, 54, "#F2C14E"), (544, 136, 34, 44, "#7FD39B"), (500, 196, 34, 44, "#78B8F0"), (542, 192, 40, 54, "#E8836B"))):
             g += R(px, py, w_, h_, 2, fill="#2E2E33") + R(px + 3, py + 3, w_ - 6, h_ - 6, 1, fill=col)
@@ -132,14 +136,18 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
     else:
         o += E(300, 18, 46, 10, fill="#F5F2EA") + E(300, 120, 260, 170, fill=B(d + "light"), opacity=".22" if not dec else ".08", filter=B(d + "b14"))
     # ---------- rug ----------
-    if dec:
+    if "rug" in hide:
+        pass
+    elif dec:
         rx, ry = fp(0, .42)
         o += E(rx, ry, 150, 36, fill="#E7B7C8") + E(rx, ry, 120, 26, fill="none", stroke="#C98AA2", stroke_width=4)
     elif st["rug"]:
         rx, ry = fp(0, .42)
         o += E(rx, ry, 110, 26, fill=mix("#B9BFC9", "#7A6A3A", m * .7))
     # ---------- bed (left, against back wall) ----------
-    if st["mattress"]:   # bare stained mattress on the floor
+    if "bed" in hide:
+        pass
+    elif st["mattress"]:   # bare stained mattress on the floor
         o += box(-.98, -.5, .62, .98, 24, "#CFC6A0", "#B8AE88", "#A89E78")
         bx, by = fp(-.74, .8)
         o += E(bx, by - 12, 34, 9, fill="#8E7A3A", opacity=".55") + E(bx + 20, by - 6, 18, 6, fill="#7A6A30", opacity=".5")
@@ -158,7 +166,9 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
         if m > .4:   # unmade: duvet thrown half off
             o += P(f"M{b2[0]-10} {b2[1]-h0+4} Q{b2[0]+18} {b2[1]-10} {b2[0]+4} {b2[1]+8} L{b2[0]-30} {b2[1]+4} Z", fill=duvet)
     # ---------- desk / TV (right, against back wall) ----------
-    if st["box"]:   # a cardboard box as a table, old phone on it
+    if "desk" in hide:
+        pass
+    elif st["box"]:   # a cardboard box as a table, old phone on it
         o += box(.55, .85, .78, .98, 34, "#C9A46A", "#B08A50", "#9C7A44")
         tx, ty = fp(.7, .88)
         o += R(tx - 10, ty - 40, 20, 8, 2, fill="#333")
@@ -166,25 +176,27 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
         o += box(.5, .96, .8, .99, 52, "#E7E2D8" if not dec else "#2E2E36", "#D2CCC0" if not dec else "#232329", "#C2BCB0" if not dec else "#1B1B20")
         tx, ty = fp(.73, .9)
         tvw = 70 if dec else 44
-        if st["tv"] or dec:
+        if (st["tv"] or dec) and "tv" not in hide:
             o += R(tx - tvw / 2, ty - 52 * sc(.9) - 50, tvw, 44, 3, fill="#1A1A1E")
-        if dec:
+        if dec and "tv" not in hide:
             o += R(tx - tvw / 2 + 4, ty - 52 * sc(.9) - 46, tvw - 8, 36, 2, fill="#5E7BEA", opacity=".85")
             o += C(tx, ty - 52 * sc(.9) - 28, 8, fill="#FFFFFF", opacity=".7")   # a game on screen
-        if st["tv"] or dec:
+        if (st["tv"] or dec) and "tv" not in hide:
             o += R(tx - 3, ty - 52 * sc(.9) - 8, 6, 8, 0, fill="#1A1A1E")
     # ---------- plant (front right) ----------
     px, py = fp(.9, .3)
-    o += P(f"M{px-18} {py-34} L{px+18} {py-34} L{px+13} {py} L{px-13} {py} Z", fill="#D86F4A" if not st["dead_plant"] else "#8A6A50")
+    _pl = P(f"M{px-18} {py-34} L{px+18} {py-34} L{px+13} {py} L{px-13} {py} Z", fill="#D86F4A" if not st["dead_plant"] else "#8A6A50")
     if st["dead_plant"]:   # dead and drooping
         for k in range(4):
-            o += P(f"M{px} {py-34} Q{px-20+k*12} {py-60} {px-28+k*18} {py-30}", fill="none", stroke="#8A6A3A", stroke_width=3, stroke_linecap="round")
+            _pl += P(f"M{px} {py-34} Q{px-20+k*12} {py-60} {px-28+k*18} {py-30}", fill="none", stroke="#8A6A3A", stroke_width=3, stroke_linecap="round")
     else:
         lf = "#4E9A5A"
         for k in range(6 if dec else 4):
             ang = -2.6 + k * (2.2 / (5 if dec else 3))
             ex, ey = px + math.cos(ang) * 40, py - 34 + math.sin(ang) * 50
-            o += P(f"M{px} {py-34} Q{(px+ex)/2-6} {(py-34+ey)/2} {ex:.0f} {ey:.0f} Q{(px+ex)/2+8} {(py-34+ey)/2+6} {px} {py-34} Z", fill=lf)
+            _pl += P(f"M{px} {py-34} Q{(px+ex)/2-6} {(py-34+ey)/2} {ex:.0f} {ey:.0f} Q{(px+ex)/2+8} {(py-34+ey)/2+6} {px} {py-34} Z", fill=lf)
+    if "plant" not in hide:
+        o += _pl
     # ---------- decorated extras: gaming chair, string lights, beanbag ----------
     if dec:
         cx, cy = fp(.45, .62)
@@ -250,6 +262,7 @@ def room(s, kind="normal", mess=0.0, gary=None, day=None, scarf=0, mark=None):
         o += P(f"M{sx} 520 q10 -14 0 -28 q-10 -14 0 -28 q10 -14 0 -28", fill="none", stroke="#9CC23A", stroke_width=4, stroke_linecap="round", opacity=f"{.4+m*.4:.2f}")
     if m > .2:
         o += R(0, 0, 600, 600, 0, fill="#6E6136", opacity=f"{m*.12 + f_*.06:.2f}")    # dingy light
+    o += over   # room pieces drawn by pieces.py (previews)
     # ---------- Gary ----------
     if gary is not None:
         g_, lvl = gary
