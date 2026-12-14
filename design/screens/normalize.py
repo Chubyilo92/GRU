@@ -1,7 +1,7 @@
 """One rule for Sam in his room on every screen: the room fills the screen, Sam's feet stand on the same spot of the floor,
 same size. Sheets and cards slide over him; he never moves. Run after any build script."""
 import re, glob
-ROOM = ".room{position:absolute;inset:0;background:url(room_messy.png) 30% center/cover}"   # the phone shows the left part of the room: the bed and the Grumani scarf
+ROOM = ".room{position:absolute;inset:0;background:url(home/room_d6.png) 30% center/cover}"   # the phone shows the left part of the room: the bed and the Grumani scarf
 SAM = ".sam{position:absolute;left:50%;transform:translateX(-50%);bottom:226px;height:478px;z-index:3}"
 for f in glob.glob("*.html"):
     s = o = open(f).read()

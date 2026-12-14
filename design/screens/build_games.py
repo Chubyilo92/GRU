@@ -13,6 +13,7 @@ CSS2 = CSS + """
 .pop{position:absolute;z-index:9;font-weight:900;font-size:22px;color:#111111;background:#B8E62E;border-radius:12px;padding:2px 9px}
 .panel{position:absolute;left:12px;right:12px;bottom:26px;background:#fff;border-radius:28px;padding:16px 18px 18px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.14)}
 .fall{position:absolute;z-index:6}
+@font-face{font-family:AB;src:url(../brand/archivo-black-latin-400-normal.woff2)}
 .trail{position:absolute;width:3px;border-radius:2px;background:linear-gradient(rgba(17,17,17,0),rgba(17,17,17,.18))}
 """
 def timer(t, frac, warn=False):
@@ -59,6 +60,17 @@ brain = phone('<div class="room"></div><div class="veil" style="background:rgba(
         f'<div style="border-radius:22px;padding:24px 0;text-align:center;font-size:30px;font-weight:900;background:{"#B8E62E" if k else "#fff"};box-shadow:0 2px 8px rgba(0,0,0,.06)">{n}</div>' for n, k in opts) + '</div>'
     + '<img class="gs" src="sam_g_yay.png" style="bottom:-210px;height:600px">'
     + '<div class="bub" style="top:590px;left:auto;right:20px;max-width:150px;border-radius:18px 18px 4px 18px;z-index:6">Yes! 56. My brain is less soup.</div>', bg="#F6F6F7")
+def trivia(tag, q, ans, qn, picked, right, say, t="0:17", frac=.55):
+    return phone('<div class="room"></div><div class="veil" style="background:rgba(246,246,247,.86)"></div>' + top("brain", "Brain", timer(t, frac))
+        + '<div style="position:absolute;top:120px;left:18px;right:18px;z-index:5;background:#fff;border-radius:26px;padding:20px 20px 18px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.08)">'
+        + f'<span class="chip" style="font-size:12px;letter-spacing:.6px">{tag}</span><div style="font-size:26px;font-weight:900;letter-spacing:-.5px;line-height:1.2;margin:14px 0 6px">{q}</div>'
+        + f'<div class="muted" style="margin-top:8px;font-weight:600">Question {qn} of 3</div></div>'
+        + '<div style="position:absolute;top:372px;left:18px;right:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;z-index:5">' + "".join(
+            f'<div style="border-radius:22px;padding:22px 8px;text-align:center;font-size:20px;font-weight:800;background:{"#B8E62E" if i == right and picked is not None else "#fff"};box-shadow:0 2px 8px rgba(0,0,0,.06)">{n}</div>' for i, n in enumerate(ans)) + '</div>'
+        + '<img class="gs" src="sam_g_yay.png" style="bottom:-210px;height:600px">'
+        + f'<div class="bub" style="top:590px;left:auto;right:20px;max-width:150px;border-radius:18px 18px 4px 18px;z-index:6">{say}</div>', bg="#F6F6F7")
+triv1 = trivia("TRIVIA", "Which planet is closest to the Sun?", ["Venus", "Mercury", "Mars", "Earth"], 2, 1, 1, "Mercury. I think. Yes.")
+triv2 = trivia("TRIVIA", "How many legs does a spider have?", ["6", "8", "10", "12"], 3, 1, 1, "Eight. Too many. Still eight.", "0:06", .2)
 pips = "".join(f'<i style="flex:1;height:8px;border-radius:4px;background:{"#111111" if i < 4 else ("#B8E62E" if i == 4 else "#E6E6EA")}"></i>' for i in range(8))
 gym = phone(ROOMBG + top("gym", "Gym", '<span class="gb">Rep 5 / 8</span>')
     + '<div class="gsub"><span class="chip l">Perfect lift</span></div>'
@@ -75,7 +87,7 @@ def junk(k, x, y, r=0, sz=58):
     return f'<svg width="{sz}" height="{sz}" viewBox="0 0 64 64" style="position:absolute;left:{x}px;top:{y}px;transform:rotate({r}deg);z-index:7;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))">{s}</svg>'
 BIN = '<svg width="96" height="112" viewBox="0 0 96 112" style="position:absolute;left:18px;bottom:40px;z-index:8;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))"><path d="M14 30h68l-7 76a6 6 0 0 1-6 6H27a6 6 0 0 1-6-6z" fill="#2A2B30"/><rect x="8" y="18" width="80" height="14" rx="7" fill="#111111"/><rect x="38" y="10" width="20" height="10" rx="5" fill="#111111"/><path d="M36 46v50M48 46v50M60 46v50" stroke="#45464D" stroke-width="4" stroke-linecap="round"/></svg>'
 tidy = phone('<div class="room"></div>' + top("tidy", "Tidy", '<span class="gb">4 / 7</span>') + '<div class="gsub"><span class="chip w">Missed 0</span></div>'
-    + '<img class="sam" src="sam_g_tidy.png">'
+    + '<img class="gs" src="sam_g_tidy.png" style="bottom:176px;height:510px;z-index:3">'
     + junk("box", 250, 650, -6, 70) + junk("can", 322, 600, 22) + junk("peel", 150, 720, 10, 54) + junk("paper", 300, 730, -20)
     + '<svg style="position:absolute;left:66px;top:560px;z-index:9" width="230" height="160" viewBox="0 0 230 160" fill="none"><path d="M215 130C170 20 70 0 20 70" stroke="#fff" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/><path d="M20 70l4-18M20 70l18-2" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
     + '<div style="position:absolute;left:300px;top:690px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #fff;z-index:9"></div>' + BIN
@@ -118,18 +130,31 @@ clean = phone('<div class="room" style="background-image:url(room_normal.png)"><
     + "".join(f'<i style="position:absolute;left:{x}px;top:{y}px;width:6px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:rgba(170,215,245,.9);box-shadow:inset 1px 1px 0 #fff;z-index:8"></i>' for x, y in ((150,470),(250,500),(130,600),(270,640),(200,700),(160,760),(240,560))) + '<div class="bub" style="top:170px;left:auto;right:20px;max-width:180px;z-index:9;border-radius:18px 18px 4px 18px">I smell like a person again.</div>'
     + '<div style="position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:8px;z-index:10"><span class="chip l">Fresh</span><span class="chip w">Flies gone</span><span class="chip w">Smell gone</span></div>', bg="#F6F6F7")
 
-def result(title, sub, pts, extra, face="sam_g_yay.png"):
-    return phone('<div class="room" style="background-image:url(room_normal.png)"></div><img class="sam" src="' + face + '">'
-        + '<div style="position:absolute;left:22px;right:22px;top:420px;background:#fff;border-radius:28px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:9">'
-        + f'<b style="font-size:26px;display:block;letter-spacing:-.4px">{title}</b><div class="muted" style="font-size:14px;margin-top:2px">{sub}</div>'
-        + f'<div style="font-size:48px;font-weight:900;margin:10px 0 4px;display:flex;justify-content:center;align-items:center;gap:10px"><span class="c" style="width:36px;height:36px"></span>{pts}</div>'
-        + f'<div style="margin-bottom:14px">{extra}</div><div class="btn">Nice</div></div>', bg="#F6F6F7")
-res1 = result("Perfect meal!", "36 of 36 caught", "+15", '<span class="chip l">Perfect · +50%</span>')
-res2 = result("Good meal", "31 of 36 caught", "+9", '<span class="muted">Catch them all for +50%</span>', "sam_d6_t.png")
+def result(title, sub, pts, extra, perfect=True, face="sam_g_yay.png", wallet=("620", "635")):
+    conf = ""
+    if perfect:
+        cols = ["#B8E62E", "#111111", "#FFFFFF", "#B8E62E", "#1F8A4C"]
+        for k in range(26):
+            x = 14 + (k * 53) % 372; y = 96 + (k * 71) % 300; r = (k * 37) % 180
+            conf += f'<i style="position:absolute;left:{x}px;top:{y}px;width:{7+k%3*2}px;height:{12+k%2*4}px;background:{cols[k%5]};border-radius:2px;transform:rotate({r}deg);z-index:7;box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i>'
+    coins = "".join(f'<span class="c" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{w}px;z-index:8"></span>' for x, y, w in ((250, 150, 22), (292, 118, 18), (330, 92, 14), (352, 72, 11))) if perfect else "".join(f'<span class="c" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{w}px;z-index:8"></span>' for x, y, w in ((270, 138, 20), (322, 100, 14)))
+    top = (f'<div style="position:absolute;top:56px;right:16px;z-index:9" class="gb"><span class="c" style="width:20px;height:20px"></span>{wallet[0]}'
+           f'<span style="color:#1F8A4C">&rarr; {wallet[1]}</span></div>')
+    return phone('<div class="room" style="top:-150px"></div><div class="veil" style="background:rgba(246,246,247,.30)"></div>' + conf + coins + top
+        + f'<img class="gs" src="{face}" style="bottom:286px;height:450px;z-index:4;left:58%">'
+        + '<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:32px 32px 0 0;padding:18px 22px 28px;text-align:center;box-shadow:0 -10px 40px rgba(0,0,0,.16);z-index:9">'
+        + '<div style="width:40px;height:5px;border-radius:3px;background:#E1E1E5;margin:-8px auto 14px"></div>'
+        + f'<b style="font-size:28px;display:block;letter-spacing:-.5px;font-family:AB,Inter,sans-serif;font-weight:400">{title}</b><div class="muted" style="font-size:14px;margin-top:4px">{sub}</div>'
+        + f'<div style="font-size:54px;font-weight:900;margin:8px 0 6px;display:flex;justify-content:center;align-items:center;gap:12px;letter-spacing:-1px"><span class="c" style="width:44px;height:44px"></span>{pts}</div>'
+        + f'<div style="margin-bottom:14px;min-height:28px">{extra}</div><div class="btn">Nice</div></div>', bg="#F6F6F7")
+res1 = result("Perfect meal!", "36 of 36 caught", "+15", '<span class="chip l">Perfect &middot; +50% bonus</span>')
+res2 = result("Good meal", "31 of 36 caught", "+9", '<span class="muted">Catch them all for +50%</span>', False, "sam_d6_t.png", ("620", "629"))
 games = page("Grumani mini-games", [
     cell("1 · Meal", "Food falls from the top. Drag Sam left and right; he catches it in his mouth. One minute.", feed1),
     cell("1b · Meal, last 20 seconds", "It speeds up and more food falls at once. Perfect: nothing dropped.", feed2),
     cell("2 · Brain", "1 maths and 2 trivia questions, one 30-second timer for all three. Perfect: 3 out of 3.", brain),
+    cell("2b · Brain: trivia", "Questions 2 and 3 are general trivia, four answers, same timer.", triv1),
+    cell("2c · Brain: last question", "The timer is shared across all three questions. Perfect: 3 out of 3.", triv2),
     cell("3 · Gym", "A marker slides along the bar. Tap Lift when it is in the green: Sam does one rep. 8 reps.", gym),
     cell("4 · Tidy", "Flick each piece of rubbish into the bin. Perfect: no misses.", tidy),
     cell("5 · Shower: scrub", "Scrub every dirty spot before the time runs out. Perfect: every spot.", wash),
