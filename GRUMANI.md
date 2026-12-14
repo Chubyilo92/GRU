@@ -17,7 +17,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | Build map (modules, states, data, build order, costs) | `BLUEPRINT.md` |
 | Plan to launch (day by day) | `PLAN.md` |
 | Pictures of every board | `design/board-images/` |
-| **App screens: the look to build from** (12 Dec drafts: Home, switcher, chat, Journey, shop, premium item, wardrobe, leaderboard, jobs, rescue, promise; 13 Dec: invite and Group screen). Every item and screen shows the user's own Grumani wearing things, never other people | `design/screens/` |
+| **App screens: the look to build from** (Home (with the after-9pm Rescue state), switcher and chats, leaderboard, invite and group, promise, onboarding, mini-games, reward, Journey, Me and Settings, notifications, and the Shop with its item pages and the Grumani+ sheet. Not drawn yet: Wardrobe and edit-room (they must follow the navigation rule in `02-SCREENS-AND-NAVIGATION.md` section 8b)). Every item and screen shows the user's own Grumani wearing things, never other people | `design/screens/` |
 | Boards changed but not yet on the canvas | `design/pending/` |
 | Art direction references | `design/references/` |
 | Owner's answer sheets | `docs/` |
@@ -201,7 +201,7 @@ One line stays here because it is the point of the product: **the group builds h
 - **Ownership (decided 12 Dec):** a paid item belongs to the **one Grumani it was bought for** (it sits in that Grumani's wardrobe), like every other item.
 - **Keeping items (decided 12 Dec):** an item **bought for £1.99 is kept forever**. Items taken with **Grumani+ grey out when the subscription ends** (shown with a lock and "Back with Grumani+") and come back if they subscribe again.
 - **Whose subscription counts (decided 12 Dec):** each Grumani+ item is tied to **the member who took it**. When that person's subscription ends, the items they took grey out for the whole group (they belong to Sam, so everyone loses the use of them); items other members took with their own active Grumani+ stay unlocked. Another member's subscription never unlocks someone else's items by itself.
-- **Bringing a locked item back:** it comes back if the person who took it subscribes again, or if any other member with an active Grumani+ re-takes it with their daily premium item (it is then tied to them).
+- **Bringing a locked item back:** it comes back if the person who took it subscribes again, or if any other member with an active Grumani+ re-takes it with one of their weekly Grumani+ items (it is then tied to them).
 - **A locked item Sam is wearing:** it comes off at the next 4:00am day close and Sam goes back to what he wore in that slot before; if that is gone too, he gets the piece the group first chose for that slot (the starter outfit). Sam posts one line in the chat (e.g. "My gold puffer got repossessed").
 - **Item list and prices (decided 13 Dec).** **Nothing is free except the outfit the group first chooses for Sam** (his starter outfit). Everything else is bought with points (3 tiers: 50, 150, 400) or is Premium. Each item has its own set of colours chosen to suit it.
   - **50 points:** White tee, Tank top, Open shirt, Graphic tee, Crop top, Baggy light jeans, Joggers, Shorts, Dark jeans, Mini skirt, White trainers, Black trainers, Slides and socks, Running shoes, Cap, Beanie, Headband, Backwards cap, Hijab, Turban, Kippah, Durag, Glasses, Watch, Hoops. (Hijab, turban, kippah and durag stay in the cheapest tier on purpose.)

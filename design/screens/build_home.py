@@ -2,7 +2,7 @@ from PIL import Image
 W=402; RT=0; RH=452; PAD=30             # room sits under the top bar, half the screen
 X0,Y0,X1=40,0,560; Y1=Y0+(X1-X0)*(RH-PAD)/W
 FEET=(345,528); SAMH=330
-css=open('screens-draft.html').read(); head=css[:css.find('<body')]
+css=open('chats.html').read(); head=css[:css.find('<body')]
 head=head.replace("</style>",""".hdr{position:absolute;left:0;right:0;top:0;height:120px;background:#F6F6F7;z-index:1}
 .panel{position:absolute;left:0;right:0;top:432px;bottom:84px;background:#F6F6F7;border-radius:24px 24px 0 0;z-index:7;padding:12px 14px 0;display:flex;flex-direction:column;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 .my{background:#fff;border-radius:18px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
@@ -21,6 +21,19 @@ head=head.replace("</style>",""".hdr{position:absolute;left:0;right:0;top:0;heig
 .tick{color:#1F8A4C}
 </style>""")
 tabs=css[css.find('<div class="tabs">'):css.find('</div></div></div>',css.find('<div class="tabs">'))]
+
+def _home_tabs(t):   # chats.html's bar has Chat active: Home pictures must show Home active
+    parts = t.split('<div class="tab')
+    out = [parts[0]]
+    for p in parts[1:]:
+        p = p.replace(' on"', '"', 1) if p.startswith(' on"') else p
+        p = p.replace('stroke="#111111"', 'stroke="#A3A3A3"')
+        if '>Home<' in p or p.rstrip().endswith('Home</div>') or 'Home</div>' in p[:900]:
+            p = p.replace('"', ' on"', 1) if p.startswith('"') else p
+            p = p.replace('stroke="#A3A3A3"', 'stroke="#111111"')
+        out.append(p)
+    return '<div class="tab'.join(out)
+tabs=_home_tabs(tabs).replace('>9<','>7<')
 def rota(done):
     R=[("Feed","JN","Jon",10,"todo"),("Shower","You","You",10,"me"),("Brain","MK","Mark",15,"perfect"),("Gym","DN","Dan",10,"done"),("Tidy","TM","Tom",10,"todo"),
        ("Caress","KA","Kai",5,"done"),("Caress","LE","Leo",5,"todo"),("Caress","BE","Ben",5,"todo")]
@@ -37,11 +50,11 @@ def rota(done):
 def my(done):
     if done: return '<div><b>You\'re done <span class="tick">✓</span></b><div class="muted">+10 earned · 3 of 5 jobs done</div></div><div class="pbtn">Nudge</div>'
     return '<div><b>Your job: Shower</b><div class="muted">by 9pm · +10, perfect +15</div></div><div class="pbtn">Do it</div>'
-PH=[("6","d6","sam_d6_t.png","sam_d6_face.png",False,False,"Day 6 · your job to do","The room is the top half. Every job with its points underneath.","Mark, my armpits are writing a letter of complaint.",340),
-    ("6","d6","sam_g_clean.png","sam_d6_face.png",True,False,"Day 6 · after your job","Sam is clean. Your card turns to Nudge.","Ahh. I smell like a person again.",350),
-    ("6","d6","sam_g_clean.png","sam_d6_face.png",True,True,"Day 6 · list scrolled down","The list scrolls. Everyone is listed, never collapsed.","Ahh. I smell like a person again.",350),
+PH=[("6","d6","sam_d6_t.png","sam_d6_face.png",False,False,"Day 6 · your job to do","The room is the top half. Every job with its points underneath.","Mark, my armpits are writing a letter of complaint.",620),
+    ("6","d6","sam_g_clean.png","sam_d6_face.png",True,False,"Day 6 · after your job","Sam is clean. Your card turns to Nudge.","Ahh. I smell like a person again.",630),
+    ("6","d6","sam_g_clean.png","sam_d6_face.png",True,True,"Day 6 · list scrolled down","The list scrolls. Everyone is listed, never collapsed.","Ahh. I smell like a person again.",630),
     ("0","d0","sam_d0_t.png","sam_d0_face.png",False,False,"Rock bottom · day 0","The room he is born in.","I found a crisp in my bed. I ate it.",200),
-    ("10","d10","sam_d10_t.png","sam_d6_face.png",False,False,"Back to normal · day 10","A clean, plain room.","Normal again. Don't get used to it.",620),
+    ("10","d10","sam_d10_t.png","sam_d6_face.png",False,False,"Back to normal · day 10","A clean, plain room.","Normal again. Don't get used to it.",900),
     ("30","d30","sam_goal_t.png","sam_goal_face.png",False,False,"Perfect room · day 30","An example after weeks of buying.","Rent's on me. Kidding. I have no money.",1480)]
 body=""
 for k,(dd,rk,sam,face,done,scrolled,cap,sub,line,coins) in enumerate(PH):

@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#E9E9E9;padding:40px;display:grid;grid-template-columns:repeat(3,430px);gap:44px 50px;width:1490px}
+.cap{font-weight:700;font-size:20px;color:#111111;margin:0 0 4px 6px}.sub{font-size:14px;color:#6b6b78;margin:0 0 14px 6px;height:36px}
+.ph{width:430px;height:900px;border-radius:64px;background:#0b0b0d;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.sc{width:100%;height:100%;border-radius:52px;overflow:hidden;position:relative;background:#F5F5F5;color:#111111}
+.isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:20}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-weight:600;font-size:16px;position:relative;z-index:10}
+.sb i{font-style:normal;letter-spacing:1px;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 0;position:relative;z-index:5}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-radius:24px;padding:4px 12px 4px 4px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.av{width:34px;height:34px;border-radius:50%;background:#EEF7CF center/cover no-repeat;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#FF4D5E}
+.coin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border-radius:20px;padding:7px 12px;font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.c{width:18px;height:18px;border-radius:50%;background:#F5B400;box-shadow:inset 0 0 0 1.5px #D99A00;box-shadow:inset 0 -2px 0 #D99A00}
+.gl{padding:8px 22px;font-size:13px;color:#4B4B4B;font-weight:500;position:relative;z-index:5}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:84px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-top:1px solid #ECECEC;display:flex;justify-content:space-around;padding-top:10px;z-index:30}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#9a9aa6;position:relative}
+.tab b{width:26px;height:26px;border-radius:8px;background:#D9D9E1;display:block}
+.tab.on{color:#111111}.tab.on b{background:#111111}
+.badge{position:absolute;top:-4px;right:-10px;background:#FF4D5E;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px}
+.room{position:absolute;left:0;top:0;width:402px;height:452px;background:url(home/c_d6.png) 0 0/402px 452px}
+.wallmark{position:absolute;left:66.5%;top:226px;z-index:4;background:#111111;color:#fff;font-size:7px;font-weight:800;padding:1px 4px;border-radius:2px;letter-spacing:0}
+.sam{position:absolute;left:236px;top:183px;height:255px;transform:translateX(-50%);z-index:3}
+.bub{position:absolute;top:234px;right:10px;max-width:128px;background:#fff;border-radius:18px 18px 4px 18px;padding:10px 13px;font-size:14px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:6}
+.pen{position:absolute;right:18px;top:150px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:18px;z-index:6;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.today{position:absolute;left:12px;right:12px;bottom:96px;background:#fff;border-radius:26px;padding:10px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:8}
+.grab{width:38px;height:5px;border-radius:3px;background:#D8D8E0;margin:0 auto 10px}
+.btn{background:#111111;color:#fff;font-weight:700;border-radius:16px;padding:14px;text-align:center;font-size:16px}
+.muted{color:#777777;font-size:13px}
+.sheetbg{position:absolute;inset:0;background:rgba(10,10,20,.35);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:12px 18px 34px;z-index:41}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #F0F0F1}
+.row .av{width:50px;height:50px}
+.rt{flex:1}.rt b{font-size:16px;display:block}.rt span{font-size:13px;color:#777777}
+.ub{background:#B8E62E;color:#111111;border-radius:11px;font-size:12px;font-weight:700;padding:2px 8px}
+h1{font-size:30px;font-weight:800;padding:6px 20px 8px;letter-spacing:-.5px}
+.msg{max-width:72%;padding:9px 13px;border-radius:18px;font-size:15px;margin:5px 14px;line-height:1.3}
+.me{background:#111111;color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.them{background:#fff;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.who{font-size:11px;color:#8a8a96;margin:8px 0 -2px 26px;font-weight:600}
+.card{margin:10px 14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.opt{border:1.5px solid #E6E6E6;border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:600;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}
+.bar{position:absolute;left:0;top:0;bottom:0;background:#EEF7CF;z-index:0}.opt span{position:relative;z-index:1}
+.inp{position:absolute;bottom:84px;left:0;right:0;padding:10px 14px;background:#F5F5F5;display:flex;gap:10px;align-items:center;z-index:9}
+.inp div{flex:1;background:#fff;border-radius:20px;padding:11px 16px;color:#A0A0A0;font-size:15px;border:1px solid #ECECEC}
+.seg{display:flex;background:#E6E6E6;border-radius:12px;padding:3px;margin:4px 18px 10px}.seg div{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#777777;border-radius:10px}.seg .on{background:#fff;color:#111111;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.ei{width:1.15em;height:1.15em;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}</style></head><body>
+
+<!-- 1 HOME -->
+<div><p class="cap">1 · Switching Grumani</p><p class="sub">Tap Sam's name (or swipe on Home). Ones that need you come first.</p>
+<div class="ph"><div class="sc">
+ <div class="room"></div><div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
+ <div class="top"><div class="pill"><div class="av" style="background-image:url(sam_d6_face.png)"></div>Sam ▾</div><div class="coin"><div class="c"></div>620</div></div>
+ <img class="sam" src="sam_d6_t.png">
+ <div class="sheetbg"></div>
+ <div class="sheet"><div class="grab"></div><span style="position:absolute;right:16px;top:14px;width:32px;height:32px;border-radius:50%;background:#EDEDED;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;line-height:1;z-index:60;color:#111">&times;</span><b style="font-size:20px;display:block;margin:4px 4px 6px">Your Grumanis</b>
+  <div class="row"><div class="av" style="background-image:url(sam_d6_face.png)"></div><div class="rt"><b>Sam</b><span>The Lads · Day 6 · <span style="color:#FF4D5E;font-weight:600">Your shower is waiting</span></span></div><span class="ub">7</span></div>
+  <div class="row"><div class="av" style="background-image:url(sam_d0_face.png)"></div><div class="rt"><b>Big Tony</b><span>Uni flat · Day 0 · <span style="color:#FF4D5E;font-weight:600">Feed him</span></span></div><span class="ub">2</span></div>
+  <div class="row"><div class="av" style="background-image:url(sam_goal_face.png)"></div><div class="rt"><b>Luca</b><span>Family · Day 30 · ✓ done today</span></div></div>
+  <div class="row"><div class="av" style="background:#EEF7CF;display:flex;align-items:center;justify-content:center;font-size:22px"><svg class="ei" viewBox="0 0 24 24"><path d="M10 4h4v3a2 2 0 1 1 0 4v1h3v4h-3a2 2 0 1 0-4 0H7v-4h1a2 2 0 1 0 0-4H7V4z"/></svg></div><div class="rt"><b>Being built</b><span>Sunday football · 3h 20m left</span></div></div>
+  <div class="row" style="border:none"><div class="av" style="background:#F2F2F6;display:flex;align-items:center;justify-content:center;font-size:20px;filter:grayscale(1)"><svg class="ei" viewBox="0 0 24 24"><path d="M5 6h5l-5 6h5M14 11h4l-4 5h4"/></svg></div><div class="rt"><b>Pickle</b><span>Church youth · Asleep · everyone away</span></div></div>
+  <div style="margin-top:14px;background:#111111;color:#fff;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px"><span>+ New Grumani</span><span style="display:flex;align-items:center;gap:6px;color:#FFD34D;font-weight:800"><span class="c"></span>+200</span></div>
+ </div>
+</div></div></div>
+
+<!-- 3 CHAT LIST -->
+<div><p class="cap">2 · Chat list</p><p class="sub">Every Grumani is its own group chat. One list, like WhatsApp. Chats that need you come first.</p>
+<div class="ph"><div class="sc">
+ <div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
+ <h1>Chats</h1>
+ <div style="padding:0 14px">
+  <div class="row"><div class="av" style="background-image:url(sam_d6_face.png)"></div><div class="rt"><b>The Lads</b><span>Who's most likely to cry at a wedding?</span></div><div style="text-align:right"><span class="muted" style="display:block;font-size:12px">9:12</span><span class="ub">7</span></div></div>
+  <div class="row"><div class="av" style="background-image:url(sam_d0_face.png)"></div><div class="rt"><b>Uni flat</b><span>Big Tony: "Day 0 and nobody fed me."</span></div><div style="text-align:right"><span class="muted" style="display:block;font-size:12px">8:40</span><span class="ub">2</span></div></div>
+  <div class="row"><div class="av" style="background-image:url(sam_goal_face.png)"></div><div class="rt"><b>Family</b><span>Mum: proud of us 😂</span></div><span class="muted" style="font-size:12px">Yesterday</span></div>
+  <div class="row"><div class="av" style="background:#EEF7CF;display:flex;align-items:center;justify-content:center;font-size:22px"><svg class="ei" viewBox="0 0 24 24"><path d="M10 4h4v3a2 2 0 1 1 0 4v1h3v4h-3a2 2 0 1 0-4 0H7v-4h1a2 2 0 1 0 0-4H7V4z"/></svg></div><div class="rt"><b>Sunday football</b><span>Chat opens at birth · 3h 20m</span></div></div>
+  <div class="row" style="border:none"><div class="av" style="background:#F2F2F6;display:flex;align-items:center;justify-content:center;font-size:20px"><svg class="ei" viewBox="0 0 24 24"><path d="M5 6h5l-5 6h5M14 11h4l-4 5h4"/></svg></div><div class="rt"><b>Church youth</b><span>Pickle fell asleep</span></div><span class="muted" style="font-size:12px">Tue</span></div>
+ </div>
+ <div class="row" style="border:none;margin:0 14px"><div class="rt"><b>Got another group chat?</b></div><span style="background:#111111;color:#fff;border-radius:12px;padding:7px 10px;font-weight:700;font-size:13px">New Grumani <span style="color:#FFD34D">+200</span></span></div>
+ <p class="muted" style="text-align:center;margin-top:18px;font-size:12px">Messages disappear after 24 hours</p>
+ <div class="tabs"><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Home</div><div class="tab on"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Chat<span class="badge">9</span></div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>Journey</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Shop</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4.2-5.8 7.5-5.8s6.3 1.8 7.5 5.8"/></svg>Me</div></div>
+</div></div></div>
+
+<!-- 4 CHAT + VOTE -->
+<div><p class="cap">3 · Inside a chat</p><p class="sub">Sam talks in the chat. The vote is a card: results stay hidden until you tap a name.</p>
+<div class="ph"><div class="sc">
+ <div class="isl"></div><div class="sb"><span>9:41</span><i>●●● ◉ ▮</i></div>
+ <div style="display:flex;align-items:center;gap:10px;padding:4px 16px 10px;border-bottom:1px solid #ECECEC"><span style="font-size:24px;color:#111111">‹</span><div class="av" style="background-image:url(sam_d6_face.png)"></div><div><b>The Lads</b><div class="muted" style="font-size:12px">Sam · Day 6 · 5 members</div></div></div>
+ <div class="who">Sam </div><div class="msg them">Morning. Jon, I can still smell yesterday. That's on you.</div>
+ <div class="who">Jon</div><div class="msg them">ok ok doing it after lunch 😭</div>
+ <div class="msg me">done my gym, he's looking less tragic</div>
+ <div class="card"><div class="muted" style="font-size:12px;font-weight:700;color:#4B4B4B">WHO IS MOST LIKELY TO…</div>
+  <b style="font-size:17px;display:block;margin:4px 0 2px">…cry at a wedding?</b><div class="muted" style="font-size:12px">Anonymous · 4 of 5 voted · closes in 31h</div>
+  <div class="opt"><div class="bar" style="width:50%"></div><span>Mark</span><span>2</span></div>
+  <div class="opt" style="border-color:#111111"><div class="bar" style="width:50%"></div><span>Jon ✓ your vote</span><span>2</span></div>
+  <div class="opt"><div class="bar" style="width:0"></div><span>Luke</span><span>0</span></div>
+  <div style="text-align:center;margin-top:10px;font-weight:700;color:#C48A00">+5 <span class="c" style="display:inline-block;vertical-align:-3px"></span></div></div>
+ <div class="inp"><div>Message</div><span style="font-size:22px">😊</span></div>
+ <div class="tabs"><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Home</div><div class="tab on"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Chat</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>Journey</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Shop</div><div class="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4.2-5.8 7.5-5.8s6.3 1.8 7.5 5.8"/></svg>Me</div></div>
+</div></div></div>
+
+<!-- 5 JOURNEY -->
+</body></html>

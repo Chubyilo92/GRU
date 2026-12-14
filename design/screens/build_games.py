@@ -149,6 +149,12 @@ def result(title, sub, pts, extra, perfect=True, face="sam_g_yay.png", wallet=("
         + f'<div style="margin-bottom:14px;min-height:28px">{extra}</div><div class="btn">Nice</div></div>', bg="#F6F6F7")
 res1 = result("Perfect meal!", "36 of 36 caught", "+15", '<span class="chip l">Perfect &middot; +50% bonus</span>')
 res2 = result("Good meal", "31 of 36 caught", "+9", '<span class="muted">Catch them all for +50%</span>', False, "sam_d6_t.png", ("620", "629"))
+leave = phone('<div class="room"></div><div class="veil" style="background:rgba(17,17,17,.45)"></div>' + top("gym", "Gym", '<span class="gb">Rep 5 / 8</span>')
+    + '<img class="gs" src="sam_g_gym.png" style="bottom:300px;height:430px;left:50%;z-index:3;transform:translateX(-50%)">'
+    + '<div class="sheet" style="z-index:50;padding:18px 22px 28px"><div style="width:40px;height:5px;border-radius:3px;background:#E1E1E1;margin:-6px auto 14px"></div>'
+    + '<div style="font-family:AB;font-size:26px;letter-spacing:-.5px;line-height:1.1">Leave the game?</div>'
+    + '<p style="font-size:15px;color:#555555;line-height:1.45;margin:8px 0 18px">Your go is not used up. You can play again today.</p>'
+    + '<div class="btn" style="font-size:18px;padding:17px">Keep playing</div><div class="btn" style="background:#fff;color:#111111;border:1.5px solid #D0D0D0;margin-top:10px;font-size:18px;padding:17px">Leave</div></div>')
 games = page("Grumani mini-games", [
     cell("1 · Meal", "Food falls from the top. Drag Sam left and right; he catches it in his mouth. One minute.", feed1),
     cell("1b · Meal, last 20 seconds", "It speeds up and more food falls at once. Perfect: nothing dropped.", feed2),
@@ -160,6 +166,7 @@ games = page("Grumani mini-games", [
     cell("5 · Shower: scrub", "Scrub every dirty spot before the time runs out. Perfect: every spot.", wash),
     cell("5b · Shower: rinse", "Automatic, about 2 seconds, no tapping. The water comes on and washes the suds and dirt off him.", rinse),
     cell("5c · Shower: clean", "He comes out clean: flies and smell gone. Then the reward moment plays.", clean),
+    cell("The cross: Leave the game?", "The cross top left asks first. Leaving does not use up the go: the job stays to do and he can play again today.", leave),
     cell("Score: perfect", "Any score completes the job. Perfect earns +50%.", res1),
     cell("Score: not perfect", "Fewer points, same celebration. One go a day.", res2)])
 open("games.html", "w").write(games.replace(f"<style>{CSS}</style>", f"<style>{CSS2}</style>"))

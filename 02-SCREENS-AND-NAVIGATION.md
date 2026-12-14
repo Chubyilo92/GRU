@@ -109,7 +109,7 @@ One short row that shows only the thing that matters to **you** right now, with 
 **Today's jobs** sits under the card, always open, never collapsed, and scrolls when the group is big. Heading "Today's jobs" (Archivo Black) with "2 of 5 done" on the right. One row per job, then one row per person caressing, each with:
 - initials in a grey circle, the job and who has it ("Feed · Jon"); **your own row has the lime tint and a lime circle**;
 - the points: grey while not done (+10, caress +5); green when done (+10), and lime tint for a perfect score ("+15 perfect");
-- the state: "To do" (grey), "by 9pm" (red, your own job), "Done ✓" (green), "rescued by Mark". Once your own job is done, every undone row shows a **Nudge** button (opens the share sheet with a ready message, max as per notification caps). After 9pm every undone row shows "Rescue".
+- the state: "To do" (grey), "by 9pm" (red, your own job), "Done ✓" (green), "rescued by Mark". Once your own job is done, every undone row shows a **Nudge** button (opens the share sheet with a ready message, max as per notification caps). After 9pm every undone row shows "Rescue". There is no separate "Today" or "Rescue" sheet: both are this same bottom half (picture: `design/screens/Grumani-rescue.png`).
 
 When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the Day complete sequence plays first (section 3.2), then Home shows Sam happy and clean with a thank-you line, the card "All done. See you tomorrow" with the points you earned, every row ticked, no buttons, and no red dot on the switcher.
 
@@ -138,7 +138,7 @@ Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the
 
 ## 4. Group screen (one per Grumani)
 
-Reached by tapping the group line on Home, or long-pressing a row in the switcher. It **slides up as a sheet over Home** (like the switcher and leaderboard), not a separate page. Picture: `design/screens/Grumani-invite-draft.png`.
+Reached by tapping the group line on Home, or long-pressing a row in the switcher. It **slides up as a sheet over Home** (like the switcher and leaderboard), not a separate page. Picture: `design/screens/Grumani-invite.png`.
 
 | Section | Contents | Who |
 |---|---|---|
@@ -206,11 +206,14 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 ### Shop tab (segments along the top: **Shop · Wardrobe**)
 - **Before day 7:** the tab shows Sam's day-7 look, "Shop opens on day 7" and the person's points. Once open it stays open, even if Sam slips back.
 - **Shop:** sections Tops, Bottoms, Shoes, Hats, Accessories, Hair, Room. Each item shows price tier (50, 150, 400) and a lock if already owned in that colour.
-- **Item page:** big try-on preview on Sam, colour dots (owned colours ticked, extra colours at about 30% of the price, special colours marked "Earned only"), then two buttons:
+- **Item page (every item, points or Premium, opens a try-on first):** a big preview of the item on Sam (clothes on Sam; room pieces in his **whole** room, never cropped, so you see what it sits next to), colour dots (owned colours ticked, extra colours at about 30% of the price, special colours marked "Earned only"), then two buttons. **‹ Shop** top left (or swipe from the edge) goes back to the grid where you were; nothing is bought until a button is pressed.
   - **"Buy with my points"** (instant, celebration).
   - **"Ask the group"** (spend group points): creates the spending vote card in the chat and shows "Vote started in the chat".
   - Not enough points: the button reads "Need 120 more" (no dead taps).
-- **Premium items:** a small "Premium" tag on the picture and "Grumani+" under the name, **no price**; the price shows only on the item page. On the item page: "Buy · £1.99", and under it one quiet row "Take it with Grumani+ · 2 premium items a week · £3.99 a month". Grumani+ is mentioned nowhere else.
+- **Premium items:** a gold outline and a small "Premium" tag on the picture and "Grumani+" under the name in the grid, **no price** there; the price shows only on the item page: "Buy · £1.99", and under it one quiet row "Take it with Grumani+ · 2 premium items a week · £3.99 a month".
+  - **Not subscribed:** the row opens the **Grumani+ sheet** (see below).
+  - **Subscribed:** the row reads "Take it with Grumani+ · 1 of 2 left this week". Tapping it asks once ("Take the Gold speaker? It uses 1 of your 2 Grumani+ items this week. You will have 1 left until Monday." **Take it** / **Not now**) so a mis-tap cannot use one up. When none are left it reads "Back Monday".
+- **Grumani+ sheet** (information sheet with a × top right): "Grumani+", "£3.99 a month", two lines ("2 premium items every week, one colour each", "Take them on any Grumani you are in"), **Subscribe · £3.99 a month**, then the renewal and cancel wording ("Renews every month until you cancel. Cancel any time in your App Store subscriptions; deleting the app does not cancel it. Payment is taken from your Apple Account when you confirm."), and the links **Terms of Use · Privacy Policy · Restore purchases**. These are required by Apple (guideline 3.1.2) and Google Play: subscription name, length, price, what you get, working Terms and Privacy links in the app and in the store listing, a Restore purchases action, and clear renewal and cancel wording. Terms and Privacy open in the in-app web view (the system "Done" closes it). The same links also live in Settings (below).
 - **Every item is shown on the user's own Grumani**, never on other people.
 - **Wardrobe:** everything this Grumani owns. Tap to dress Sam. Rules shown in place: "You can change his outfit once a day" and, during the 2-hour lock, "Locked by Sara's outfit for 1h 12m". Clashing items greyed with the reason ("No headphones with a cap").
 - **Group pot** shown at the top of the Shop: "Group points: 820".
@@ -229,10 +232,27 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
    - Back up your account (or "Backed up with Apple ✓")
    - Notifications (on/off; if off at system level, a button to open the phone's settings)
    - Blocked people (unblock)
+   - **Manage Grumani+** (shows "Not subscribed", or the plan; opens the store's subscription page)
+   - **Restore purchases**
    - Contact us (opens an in-app form that sends to the support email)
    - Terms · Privacy Policy · Community rules
    - Delete account (explains: "You'll fade out of every group. Your Grumanis stay with their groups.", then confirmation)
    - App version
+
+---
+
+## 8b. Navigation rule (every screen follows it)
+
+- Every **full page** (Settings, an item page, an open chat, Wardrobe, edit-room) has **‹ back** top left, and swiping from the left edge also goes back.
+- Every **information sheet** (Wallet, Leaderboard, Group, Switcher, Grumani+) has **×** top right; swiping down also closes it.
+- Every **decision sheet** (take a premium item, delete account, leave the game) has **Cancel** or **Not now**.
+- **Mini-games** have **×** top left. It asks "Leave the game?" ("Your go is not used up. You can play again today."; **Keep playing** / **Leave**). Leaving never uses up the go.
+- The **promise** screen has **no skip**. Committing is not negotiable.
+- **One-way moments** (the reveal, day-complete, the reward) only go forward; a tap skips ahead.
+- Home banners have a small × that hides them for 7 days.
+- **Home looks the same everywhere.** Tapping Home always shows the whole room in the top half (Sam small, standing on his floor spot) with the job panel under it. Sheets and banners that open over Home (Switcher, Leaderboard, Group, the notifications banner) sit on that same Home, never on a zoomed or full-screen Sam. Full-screen Sam is only for the mini-games, the reward moment and onboarding.
+- Terms and Privacy open in the system web view with its own "Done".
+- Wardrobe and the edit-room screen are not drawn yet; when drawn they follow this rule.
 
 ---
 
