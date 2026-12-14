@@ -122,7 +122,7 @@ How they arrive: they open the app for the first time.
 
 **1. App start screen**
 - Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Button: "I'm 13 or older · Start building" (one tap confirms their age; no date of birth is asked). Small print under it: "By continuing you agree to the Terms and Privacy Policy." (both linked). Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in." (offers Apple and Google)
-- They choose: Nothing, they tap Start building. (The first link is only for people who built on the web: it opens a one-box screen, "Your code", and a "Continue" button that attaches their web parts to this phone. The second link is only for people who backed up before: it opens Apple's own sign-in box and restores their account, their groups and their points on this phone.)
+- They choose: Nothing, they tap Start building. (The first link is only for people who built on the web: it opens a one-box screen, "Your code", and a "Continue" button that attaches their web parts to this phone. The second link is only for people who backed up before: it opens Apple's or Google's own sign-in box and restores their account, their groups and their points on this phone.)
 - Then: Screen 2.
 
 **2. Your group**

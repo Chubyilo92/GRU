@@ -22,6 +22,8 @@ Testing: **Expo Go on his phone (QR code)** for almost everything. The home-scre
 - Home and care: `Grumani-home.png`, `Grumani-home-alldone.png`, `Grumani-rescue.png`, `Grumani-today-states.png`, `Grumani-games.png`, `Grumani-reward.png`, `Grumani-journey.png`.
 - Chat: `Grumani-chats.png`, `Grumani-chat-more.png`, `Grumani-chat-vote.png`, `Grumani-chat-privacy.png`.
 - Shop and wardrobe: `Grumani-shop.png`, `Grumani-shop-more.png`, `Grumani-shop-need.png`, `Grumani-wardrobe.png`, `Grumani-decorate.png`, `Grumani-scarf-colours.png`, `Grumani-marks.png`.
+- Added 14 Dec: `Grumani-new-screens.png` (GIF sheet, update required, blocked people, widget, legal sheet, Contact us) and `Grumani-messages-1.png`, `-2.png`, `-3.png` (every error, offline and loading state).
+- **Prices and item names:** if a picture shows a different price or name than `GRUMANI.md` section 7, the section 7 list wins (some shop pictures predate it).
 - People and settings: `Grumani-leaderboard.png`, `Grumani-me.png`, `Grumani-notifications.png`, `Grumani-sheets.png`, `Grumani-states-more.png`.
 - Behaviour and timing of Sam: `animations/videos/*.mp4` (Sam's movement only; the screen layout around him follows `design/screens/`). Sounds: `design/sounds/`.
 - Items and rooms: `design/items/`, `design/pieces/`. Quiz and vote content: `content/brain-quiz.json`, `content/who-is-most-likely.txt` (use exactly as written).

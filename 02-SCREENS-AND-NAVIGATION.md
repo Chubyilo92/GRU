@@ -213,7 +213,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 - **Premium items:** a gold outline and a small "Premium" tag on the picture and "Grumani+" under the name in the grid, **no price** there; the price shows only on the item page: "Buy · £1.99", and under it one quiet row "Take it with Grumani+ · 2 premium items a week · £3.99 a month".
   - **Not subscribed:** the row opens the **Grumani+ sheet** (see below).
   - **Subscribed:** the row reads "Take it with Grumani+ · 1 of 2 left this week". Tapping it asks once ("Take the Gold speaker? It uses 1 of your 2 Grumani+ items this week. You will have 1 left until Monday." **Take it** / **Not now**) so a mis-tap cannot use one up. When none are left it reads "Back Monday".
-- **Grumani+ sheet** (information sheet with a × top right): "Grumani+", "£3.99 a month", two lines ("2 premium items every week, one colour each", "Take them on any Grumani you are in"), **Subscribe · £3.99 a month**, then the renewal and cancel wording ("Renews every month until you cancel. Cancel any time in your App Store subscriptions; deleting the app does not cancel it. Payment is taken from your Apple Account when you confirm."), and the links **Terms of Use · Privacy Policy · Restore purchases**. These are required by Apple (guideline 3.1.2) and Google Play: subscription name, length, price, what you get, working Terms and Privacy links in the app and in the store listing, a Restore purchases action, and clear renewal and cancel wording. Terms and Privacy open in the in-app web view (the system "Done" closes it). The same links also live in Settings (below).
+- **Grumani+ sheet** (information sheet with a × top right): "Grumani+", "£3.99 a month", two lines ("2 premium items every week, one colour each", "Take them on any Grumani you are in"), **Subscribe · £3.99 a month**, then the renewal and cancel wording ("Renews every month until you cancel. Cancel any time in your App Store subscriptions; deleting the app does not cancel it. Payment is taken from your Apple Account when you confirm."), and the links **Terms of Use · Privacy Policy · Restore purchases**. These are required by Apple (guideline 3.1.2) and Google Play: subscription name, length, price, what you get, working Terms and Privacy links in the app and in the store listing, a Restore purchases action, and clear renewal and cancel wording. Terms and Privacy open as an information sheet with × top right. The same links also live in Settings (below).
 - **Every item is shown on the user's own Grumani**, never on other people.
 - **Wardrobe:** everything this Grumani owns. Tap to dress Sam. Rules shown in place: "You can change his outfit once a day" and, during the 2-hour lock, "Locked by Sara's outfit for 1h 12m". Clashing items greyed with the reason ("No headphones with a cap").
 - **Group pot** shown at the top of the Shop: "Group points: 820".
@@ -251,7 +251,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 - **One-way moments** (the reveal, day-complete, the reward) only go forward; a tap skips ahead.
 - Home banners have a small × that hides them for 7 days.
 - **Home looks the same everywhere.** Tapping Home always shows the whole room in the top half (Sam small, standing on his floor spot) with the job panel under it. Sheets and banners that open over Home (Switcher, Leaderboard, Group, the notifications banner) sit on that same Home, never on a zoomed or full-screen Sam. Full-screen Sam is only for the mini-games, the reward moment and onboarding.
-- Terms and Privacy open in the system web view with its own "Done".
+- Terms, Privacy Policy and Community rules open as an information sheet with × top right (approved 14 Dec, `Grumani-new-screens.png`).
 - Wardrobe (`Grumani-wardrobe.png`) and Decorate (`Grumani-decorate.png`) are drawn and follow this rule: Decorate has **‹ Done** top left.
 
 ---
@@ -265,6 +265,8 @@ Only one banner shows at a time, above the room on Home. Priority, highest first
 4. Warning at the goal: "One more bad day and Sam slips back".
 5. Back up your account (only after the first completed task, shown once as a card, then lives in Settings).
 6. Creator only: "[Name] has been away 14 days. Remove?" (Remove / Keep).
+
+Added 14 Dec, placed by urgency: our-side outage or maintenance first (above 1), then wrong phone clock and phone almost full (after 3). The "No connection" and "busy" bars are not banners and can show with one. Wording for all of them: `docs/ERROR-MESSAGES.md`.
 
 ---
 
@@ -412,4 +414,4 @@ Style: the "+200" is a gold coin with the number, on a plain dark or white butto
 - **Community rules text:** written by Claude, approved by the owner, same text on the web.
 - **Own connection (14 Dec):** grey "No connection" bar. No online status for other people.
 - **All error and "why not" messages:** `docs/ERROR-MESSAGES.md`.
-- **No blank screens:** see ARCHITECTURE-RULES section 9. Pictures: `Grumani-messages-1.png and -3.png`, `Grumani-never-blank.png`.
+- **No blank screens:** see ARCHITECTURE-RULES section 9. Pictures: `Grumani-messages-1.png`, `-2.png`, `-3.png`.

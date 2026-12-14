@@ -4,11 +4,12 @@ These are rules the build must **enforce with tools**, not just follow. A rule t
 
 ## 1. The layers (things only call downward)
 ```
-apps/        mobile, web                     (shells: navigation and wiring only, no rules)
-features/    one folder per feature          (screens + feature logic)
-domain/      the rules, per journey          (pure TypeScript, no network, no UI)
-adapters/    one wrapper per outside service (Supabase, RevenueCat, PostHog, Sentry, GIPHY, Expo push, SES)
-shared/      avatar, ui, config, api types   (no feature knowledge)
+apps/mobile, apps/web           shells: navigation and wiring only, no rules
+apps/mobile/src/features/       one folder per feature (screens + feature logic)
+packages/core/                  the rules, per journey (pure TypeScript, no network, no UI)
+packages/adapters/              one wrapper per outside service (Supabase, RevenueCat, PostHog, Sentry, GIFs, Expo push, SES)
+packages/avatar, ui, config, api   shared, no feature knowledge
+(Names below such as `domain/` mean `packages/core/`, `shared/` means these shared packages.)
 ```
 - A layer may import only from layers **below** it. A screen never calls a vendor SDK directly; it calls a feature, which calls an adapter.
 - **Check:** `dependency-cruiser` (or ESLint boundaries) in CI fails the build on any upward or sideways import.

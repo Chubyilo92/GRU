@@ -192,7 +192,7 @@ One line stays here because it is the point of the product: **the group builds h
 - **Outfit change:** once a day per member, no vote; a **2-hour lock** after each change; the last change stands and shows **"Outfit by Sara"**. Switching colour counts as an outfit change.
 - **Buying never dresses him.** "Wear now" (in the shop or wardrobe) is what changes the outfit and uses your one change for the day.
 - **Colours:** each colour is bought separately. Extra colours of an owned item cost about 30% of full price. Special colours (gold, holographic, glow-in-the-dark) only come from goals or events. The shop has a **try-on preview** for any colour.
-- **Numbers (set 12 December 2026):** a job earns **10 points**, a perfect score **15**, a caress **5**, the daily vote **5**. Each person earns at most **100 points a day** (raised from 60 on 12 Dec so people in many groups are not punished) (4am to 4am in their own phone's time zone) in total across all their groups (this counts the points that go to their own wallet). The shop has three price tiers: **50, 150 and 400 points**.
+- **Numbers (set 12 December 2026):** a job earns **10 points**, a perfect score **15**, a caress **5**, the group vote **5**. Each person earns at most **100 points a day** (raised from 60 on 12 Dec so people in many groups are not punished) (4am to 4am in their own phone's time zone) in total across all their groups (this counts the points that go to their own wallet). The shop has three price tiers: **50, 150 and 400 points**.
 - **Creator bonus:** when a group's first job is completed, its creator gets **200 extra points once** for that group, outside the daily cap, but only if the group has **at least 3 members** at that moment (so nobody farms it with tiny groups). [decided] The rest of the group sees one general line in the chat: "Whoever starts a Grumani gets 200 points. Got another group chat?" with a New Grumani button.
 - **Leaderboard (decided 12 Dec): lifetime points.** Each group has a leaderboard ranking its members by **lifetime points**: every point they have ever earned, in any group. Spending never lowers it, so the shop never hurts anyone's rank, and the +200 for starting a Grumani counts in full. It is opened from the **trophy button at the top right of Home**, next to the points. When the #1 spot in a group changes, Sam posts one line in that group's chat ("Mark just took #1 on the leaderboard") and the trophy shows a dot until it is opened. No push, no levels.
 - **The invitation loop is the clearest thing in the app.** Starting a Grumani pays **+200 points** (outside the daily cap, twice a full day of play). Every "New Grumani" button carries a clear "+200", and a short general line repeats the offer where it fits ("Start a Grumani with another group chat and get 200 points"). No per-person tracking, no progress bars: one reward, said clearly. Placement in Doc 2 section 16.
@@ -211,7 +211,7 @@ One line stays here because it is the point of the product: **the group builds h
   - **Showing premium items (decided 13 Dec):** all premium items are always visible in their normal category, with no rotation and no timers. Items dropped recently carry a small "New" tag for about two weeks. A rotating or "featured this week" slot is a possible later addition once there are real sales numbers; it is not in the first version.
   - **Monthly drop:** about 4 to 8 new premium items a month are needed to keep Grumani+ worth having (the 32 last about 4 months at 2 a week).
 - **Prices in other countries:** £3.99 and £1.99 are the UK prices; every other country gets the stores' matching local price tier.
-- **How much is premium (default until changed):** about a third of each category.
+- **How much is premium:** 32 of the 65 outfit items (about half), as in the item list above.
 - Points can never be bought.
 
 ## 8. What Sam says (moods and lines)
@@ -245,7 +245,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
 - **Reading time:** any text stays at least **1.5 s + 0.3 s per word**. Final timings get tuned on a real phone during the build.
 - Any tap skips a sequence to its end state; nothing blocks the next action.
 - One sequence at a time; others queue (task → day complete).
-- Always running: breathing (4 s), blinking (every 3–5 s), weight shift, glances; flies circle him (never through his face; 10 at day 0, fewer each day, gone once washed); smell lines (8 at day 0, one fewer a day, none once washed); sparkle all day after a perfect score.
+- Always running: breathing (4 s), blinking (every 3–5 s), weight shift, glances; flies circle him (never through his face; 10 at day 0, fewer each day, gone once washed); smell lines (8 at day 0, gone from day 1 as in the recovery table, and none once washed); sparkle all day after a perfect score.
 - Hair gets wet in the shower (darker, flat) and springs back.
 - Male hair grows back from bald as a buzz-cut shadow with stubble (between bald and short hair); shown on every Sam board.
 - The widget doesn't animate: it shows the latest picture of Sam and his line.
@@ -266,7 +266,7 @@ Videos in `animations/videos/` are the reference for the build. **They fix Sam's
     - **Day 7:** the group's design appears for the first time. Sam switches to the B look, gets the chosen hairstyle and puts on the chosen outfit, still a bit chubby. The shop opens the same day.
     - **Days 8 to 30:** he keeps improving until he looks exactly as designed.
   - Fixed 12 Dec: no gaps between the belly and the top; the double chin is one fold joined to the jaw; on B days the belly is never wider than the legs.
-  - **Approved 12 Dec (test with 3 male and 3 female Sams):** the group's eye shape, eye colour, brows and nose are on the old head from day 0 (the rock-bottom mouth stays until it heals); girls get the same wild tufts and stubble as boys in their colour; day 7 keeps more weight and he slims over days 8 and 9; from day 10 the glow-up adds visible muscle (male: broader shoulders, thicker arms and neck, chest showing through the top; female: toned arms), plus clear skin, smile and glow.
+  - **Approved 12 Dec (test with 3 male and 3 female Sams):** the group's eye shape, eye colour, brows and nose are on the old head from day 0 (the rock-bottom mouth stays until it heals); girls get the same wild tufts and stubble as boys in their colour; day 7 keeps more weight and he slims over days 8 and 9; from day 10 the glow-up adds clear skin, a whiter smile, cheekbones and a healthy glow, with **no added muscle** (section 2; matches the renderer, fixed 14 Dec).
   - Pictures of the full path: `design/character/sam-path-male-day0-to-30.png` and `design/character/sam-path-female-day0-to-30.png` (sheet made by `design/renderer/pathtest.py`).
   - Code: `design/renderer/studio2.py` (days 0 to 6) and `design/renderer/outfit.py` (day 7 on).
 
@@ -372,4 +372,4 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 1. The 19 approved animations (section 10); going to bed, birth reveal, nudge and web build still need re-rendering.
 2. Brand: logo, app icon, colours, fonts (done 13 Dec). Still to do: the Grumani logo on the starter tee.
 3. Every app screen as a real iPhone mockup: onboarding and web build (all four flows, Doc 1), builder, birth reveal (web and app), home, the 5 mini-games, chat, shop with try-on and voting, room, profile and settings, widget, notifications.
-4. The GIF search sheet for chat (decided 14 Dec). The shop screen with the numbers now set in section 7, plus the daily vote card, the leaderboard (trophy on Home) and the "New Grumani" button.
+4. Drawn 14 Dec: GIF sheet, update required, blocked people, widget, legal sheets, Contact us, and every error and offline state (`Grumani-new-screens.png`, `Grumani-messages-1/2/3.png`). The shop screen with the numbers now set in section 7, plus the daily vote card, the leaderboard (trophy on Home) and the "New Grumani" button.

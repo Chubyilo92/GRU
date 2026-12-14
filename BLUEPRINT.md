@@ -73,7 +73,7 @@ design/          boards, renderer, animation reference (already exists)
 
 | Module | Owns | Never touches |
 |---|---|---|
-| **Identity** | invisible app accounts and anonymous web guests, the personal code, linking a web guest to an installed account, and the optional Apple backup offered after the first task (no sign-in needed to start) | groups logic |
+| **Identity** | invisible app accounts and anonymous web guests, the personal code, linking a web guest to an installed account, and the optional Apple or Google backup offered after the first task (no sign-in needed to start) | groups logic |
 | **Groups** | group, members, roles, creator transfer, away, remove, leave, join by link or code | points |
 | **Build** | part cards, claiming, name votes, 8h deadline, random fill, finish early | daily care |
 | **Birth and reveal** | birth event, reveal content, "who is looking after him" | care tasks |
@@ -86,6 +86,8 @@ design/          boards, renderer, animation reference (already exists)
 | **Group vote** | the "who is most likely" question every 3 days, anonymous ballots, the counts | the care rules |
 | **Room** | room state, mess level | |
 | **Share and growth** | share cards, deep links, deferred links, store redirects | |
+| **Purchases** | RevenueCat adapter, entitlements, receipts webhook, Grumani+ weekly allowance | points |
+| **Outside services** | adapters for GIFs, analytics, crash reports, push, email (see `docs/ARCHITECTURE-RULES.md`) | rules |
 | **Admin and safety** | hourly AI review of reported messages, strikes (3 in 30 days = 7 days without chat), serious cases emailed to the owner, report copies (kept 30 days), account deletion (the person fades out) | |
 
 ## 6. State machines [proposed, drawn from GRUMANI.md]
@@ -100,7 +102,7 @@ design/          boards, renderer, animation reference (already exists)
 
 **Job (per member per day):** `assigned` -> `done` | `missed` | `rescued` (done by someone else) | `caressed` (no-job member's replacement task; never counts toward progress).
 
-**Sam:** one number, `progress`, plus four need levels. Everything visible (face, weight, flies, hair) is a pure function of those values. Locked at day 30.
+**Sam:** one number, `progress`, plus four need levels. Everything visible (face, weight, flies, hair) is a pure function of those values. Stays at day 30 once reached, with the warning-then-slip rule in `GRUMANI.md` section 2.
 
 ## 7. Data model (tables) [proposed]
 
@@ -118,6 +120,7 @@ design/          boards, renderer, animation reference (already exists)
 - `messages` (a scheduled job deletes each one 24 hours after it was sent; vote cards are deleted the same way), `reports` (with a copy of the reported message, deleted after 30 days), `strikes` (violations per person, for the 3-in-30-days rule), `blocks`
 - `vote_questions` (the bank), `vote_rounds` (the current question per group, every 3 days) and `vote_ballots` (who voted for whom is stored but never sent to any phone, only the counts)
 - `push_tokens`, `notification_log` (so the 2-a-day cap is enforceable)
+- `purchases`, `entitlements` (from RevenueCat), `grumani_plus_takes` (who took which item, for the lock rule), `contact_messages` (optional email deleted after 30 days), `app_config` (minimum app version, feature flags)
 
 Rules enforced in the database itself: row-level access (you only see your groups), `ledger` can only be appended, one claim per part card, group size capped at 12, at most 10 groups per person.
 
@@ -136,7 +139,7 @@ Care, points, chat, shop and room exist **only in the app** [decided].
 
 **Onboarding (web and app):** every screen is listed in `01-WEB-AND-ONBOARDING.md`; this file does not repeat them.
 
-**App, daily:** home (swipe between Grumanis, with a "New Grumani" button), job screen, five mini-games, congrats and before/after card, caress, rescue, the vote card in chat, chat, room, shop with try-on and voting, wardrobe, profile (with the leaderboard), group settings (members, remove, leave, delete), settings (back up your account, notifications, account deletion), widget, notification set, share cards.
+**App, daily:** home (swipe between Grumanis, with a "New Grumani" button), job screen, five mini-games, congrats and before/after card, caress, rescue, the vote card in chat, chat, room, shop with try-on and voting, wardrobe, profile, leaderboard (trophy on Home), group settings (members, remove, leave, delete), settings (back up your account, notifications, account deletion), widget, notification set, share cards.
 
 Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 

@@ -1,4 +1,6 @@
-# Error and "why isn't this working" messages (DRAFT for owner approval)
+# Error and "why isn't this working" messages (approved 14 Dec)
+
+Where Doc 1 or Doc 2 already wrote a message, their wording is used here.
 
 Rules for every message here
 1. Say **why** in plain words and **what to do**. One button at most (plus Cancel where it is a decision).
@@ -17,14 +19,14 @@ Rules for every message here
 | 6 | Planned maintenance | Us | Full card on Home | Back soon. We're doing some work on Grumani. Sam is fine. | none |
 | 7 | One screen failed | Us | That screen only | Something went wrong. That's on us. | Try again |
 | 8 | Too many tries (rate limit: codes, messages, GIF search) | Phone/person | Where it happened | Slow down a little. Try again in a minute. | none |
-| 9 | Notifications off in phone settings | Phone | Me, Settings, Notifications row and one Home banner (closes, hides 7 days) | Notifications are off, so Grumani can't remind you or your group. | Open settings |
+| 9 | Notifications off in phone settings | Phone | Me, Settings, Notifications row and one Home banner (closes, hides 7 days) | Turn on notifications or you'll miss Sam's SOS (Doc 2 section 9) | Open settings |
 | 10 | Notification permission refused at first ask | Phone | Same banner | You said no to notifications. You can change that any time. | Open settings |
 | 11 | Battery saver or background limits stop pushes (Android) | Phone | Settings row, only if pushes were missed | Your phone may be holding back notifications. Check battery settings. | Open settings |
 | 12 | Phone clock is wrong (differs from our time by more than a few minutes) | Phone | Banner | Your phone's clock looks wrong. Set it to automatic so your jobs count on the right day. | Open settings |
 | 13 | Job arrives after 4am | Rules | Today card | Too late, that day closed at 4am. | none |
 | 14 | App too old | Us | Full screen | Update Grumani. This version is too old to keep going. | Update |
-| 15 | Invite link wrong, reset or too old | Link | Arrival screen | This link doesn't work any more. Ask your friend for a new one. | Enter a code |
-| 16 | Group full (12 of 12) | Rules | Arrival screen | This group is full. | none |
+| 15 | Invite link reset | Link | Arrival screen | This invite link has been changed. Ask the group for the new one. (Doc 1 3c) | Start your own · +200 |
+| 16 | Group full (12 of 12) | Rules | Arrival screen | You're a bit late to this one. [group] have all 12 spots taken. Bring your friends and build your own Grumani. (Doc 1 3c) | Start your own · +200 |
 | 17 | You are in 10 groups | Rules | Sheet (already drawn) | You're in 10 groups. That's the most allowed. Leave one to join The Lads. | OK |
 | 18 | Removed or group deleted | Rules | Sheet (already drawn) | You're no longer in The Lads. Your points are still yours. | OK |
 | 19 | Code not found (typed) | Person | Under the box | We can't find that code. Check it and try again. | none |

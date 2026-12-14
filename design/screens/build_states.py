@@ -55,7 +55,7 @@ A=[
  ph("2 · Server busy","Our side. Same bar, nothing blocked.",home('<div class="off">Lots of people are here right now. This may be slow.</div>')),
  ph("3 · Grumani is taking a break","Our side. Server down. Saved Home stays; retries by itself every 30 seconds.",home(ban("Grumani is taking a break. That's on us. Sam is fine and your jobs are saved.","Try again"))),
  ph("4 · Maintenance","Our side. Planned work.",home(ban("Back soon. We're doing some work on Grumani. Sam is fine."))),
- ph("5 · Notifications are off","Phone setting. Home banner, closes and hides 7 days.",home(ban("Notifications are off, so Grumani can't remind you or your group.","Open settings"))),
+ ph("5 · Notifications are off","Phone setting. Home banner, closes and hides 7 days.",home(ban("Turn on notifications or you'll miss Sam's SOS","Open settings"))),
  ph("6 · Phone clock is wrong","Phone setting. Home banner.",home(ban("Your phone's clock looks wrong. Set it to automatic so your jobs count on the right day.","Open settings"))),
  ph("7 · Phone is almost full","Phone. Home banner.",home(ban("Your phone is almost full, so Grumani can't save. Free some space."))),
  ph("8 · Loading","Never blank. Last saved room and Sam show at once; only the jobs shimmer.",home(home_html=LOADING)),
@@ -72,8 +72,8 @@ B=[
 ]
 C=[
  ph("17 · Chat, offline","Messages can't send. The box says why. Reading still works.",'<div class="off" style="top:54px;left:0;right:0;border-radius:0">No connection</div><div style="height:54px"></div>'+CHAT+'<div class="inp"><div style="background:#EDEDEF;color:#9a9aa6">You\'re offline. Messages send when you\'re back.</div></div>'+tabs("Chat")),
- ph("18 · Invite link doesn't work","Reset, wrong or old link.",center("This link doesn't work any more","Ask your friend for a new one.","Enter a code"),"#fff"),
- ph("19 · Group is full","12 of 12.",center("This group is full","The Lads already has 12 people.","Start your own Grumani"),"#fff"),
+ ph("18 · Invite link changed","After Reset invite link (Doc 1 3c).",center("This invite link has been changed","Ask the group for the new one.","Start your own · +200"),"#fff"),
+ ph("19 · Group is full","12 of 12 (Doc 1 3c).",center("You're a bit late to this one.","The Lads have all 12 spots taken. Bring your friends and build your own Grumani.","Start your own · +200"),"#fff"),
  ph("20 · Code not found","Typed code is wrong.",'<div style="padding:150px 24px 0"><h1 style="padding:0 0 10px">Enter a code</h1><div class="codebox">K7M2Q9XA</div><div class="err">We can\'t find that code. Check it and try again.</div></div><div style="position:absolute;left:24px;right:24px;bottom:60px" class="btn">Join</div>',"#fff"),
  ph("21 · Account not found","New phone, nothing to restore yet.",center("We can't find your Grumani account on this phone","You can restore it with Apple or Google.","Restore my account"),"#fff"),
 ]
