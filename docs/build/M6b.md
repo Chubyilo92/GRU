@@ -8,13 +8,12 @@
 
 ## Build
 - The room, built as a shared feature that shows "occupants" through the public card in ARCHITECTURE-RULES 8b (today the only occupant is the Grumani; no visiting is built), the group vote cards and closing, the home screen widget with `expo-widgets` (development build), PostHog events list.
-- Start the Google Play closed test (12 testers, 14 days) right after this milestone if the account is personal.
 
 ## Owner steps in this chat
-- Gather 12 testers' Gmail addresses for the Play closed test.
+- None.
 
 ## Done when
-Votes close at 8 hours with a mocked clock; the widget works in a development build on iPhone and Android; closed test is live if needed.
+Votes close at 8 hours with a mocked clock; the widget works in a development build on iPhone and Android; 
 
 ## Before the chat ends
 - Run the full test suite and CI; nothing from earlier milestones may break (that is the separation rule).

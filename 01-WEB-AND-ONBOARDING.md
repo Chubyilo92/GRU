@@ -182,8 +182,8 @@ On first arrival at this screen the phone asks for permission to send notificati
 
 **11. After their first task: back up the account**
 - Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" on iPhone, "Back up with Google" on Android, and "Not now".
-- They choose: Back up with Apple, or Not now.
-- Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
+- They choose: Back up with Apple (iPhone) or Back up with Google (Android), same card and words, or Not now.
+- Then: the back-up button opens Apple's or Google's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
 
 
 ## Flow 3: Invited person, on the web
@@ -296,8 +296,8 @@ On first arrival at this screen the phone asks for permission to send notificati
 
 **9. After their first task: back up the account**
 - Says: Shown once, right after the person completes their first job (never before). A card over the Home screen. Title "Don't lose [name]". Body: "You're not logged in. If you delete the app, lose your phone or get a new one, you can lose [name] and your points." Buttons: "Back up with Apple" on iPhone, "Back up with Google" on Android, and "Not now".
-- They choose: Back up with Apple, or Not now.
-- Then: Back up with Apple opens Apple's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
+- They choose: Back up with Apple (iPhone) or Back up with Google (Android), same card and words, or Not now.
+- Then: the back-up button opens Apple's or Google's own sign-in box; when it finishes the card says "Backed up. [name] is safe." with a "Done" button. Not now closes the card and it is never shown again. In both cases Settings keeps one row, "Back up your account" (it reads "Backed up with Apple" once done), so they can do it later.
 
 ## 3b. Arrival edge cases (decided 12 December 2026)
 

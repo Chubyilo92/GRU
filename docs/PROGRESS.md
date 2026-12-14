@@ -16,7 +16,7 @@
 
 ## Store dates to watch
 - Apple: minimum Xcode/SDK rises each April.
-- Google: target API rises each 31 August. Closed test rule if account is personal.
+- Google: target API rises each 31 August. Closed test rule does not apply (organization account).
 - Expo: upgrade within 8 weeks of each new SDK.
 
 ## Notes from chats

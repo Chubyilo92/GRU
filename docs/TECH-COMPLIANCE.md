@@ -36,7 +36,7 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 
 ## 3. Google Play (technical rules)
 - **Target Android 16 (API level 36) or higher:** required for new apps and updates since 31 August 2026. Set `compileSdkVersion` and `targetSdkVersion` to 36 through `expo-build-properties` if the SDK default is lower. Android edge-to-edge is on by default, so layouts must respect system bars.
-- **Closed testing before launch:** a personal developer account created after 13 November 2023 must run a closed test with at least 12 testers opted in continuously for 14 days before it can apply for production. Organization accounts are exempt. **The owner confirms the account type in M0**; if personal, the closed test starts at the end of M6b (see `docs/DAILY-PLAN.md`).
+- **Closed testing before launch:** a personal developer account created after 13 November 2023 must run a closed test with at least 12 testers opted in continuously for 14 days before it can apply for production. Organization accounts are exempt. **The owner confirmed (14 Dec) that the account is an organization account, so this rule does not apply** and no closed test is needed. Re-check Play's current rules at M7 in case that changed.
 - **Data safety form** including the data-deletion questions, a **web link where a person can request account and data deletion** (our deletion page on grumani.app) **and** an in-app deletion path. Both are required for apps that let people create accounts, and invisible accounts count.
 - **Content rating** questionnaire completed (unrated apps are not allowed).
 - **Billing:** through RevenueCat, which keeps the Play Billing Library current. Re-check the minimum Billing Library version at M5.
@@ -50,8 +50,8 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 4. Every adapter in `packages/adapters` has a "version and last checked" comment, updated whenever a store or vendor rule is re-checked.
 5. Secrets live only in EAS secrets, Supabase secrets and the owner's password manager, never in git.
 
-## 5. Open question for the owner (decide before M6a)
-Apple's user-generated-content rule asks for a way to filter objectionable material. The design says nothing in chat is filtered before sending. **Suggested default (small, not a feature):** keep chat unfiltered, but run a simple block-word check on the three public names (nickname, group name, Sam's name) when they are entered, with GIFs already limited to rating pg. Say yes or no.
+## 5. Filtering decision (14 Dec)
+The owner decided: no name or message word filter, as WhatsApp does. GIFs are limited to rating pg, and report, block and the hourly review stay. **Risk, stated plainly:** Apple's rule for user-generated content mentions a filtering method, so a reviewer could ask for one. If that happens in review, the answer is a small block-word check on the three names, added then. Not built now.
 
 ## Sources checked 14 Dec 2026
 Expo New Architecture guide and SDK 55 to 57 changelogs; Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the GIPHY developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.

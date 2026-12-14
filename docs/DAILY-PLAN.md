@@ -19,8 +19,8 @@
 | 13 | Chat 8 continued | Add sandbox testers, test buy and restore | Purchase works on both phones |
 | 14 | Chat 9: M6a Notifications, chat, GIFs (start) | Firebase project, GIPHY beta key, approve the GIF sheet picture | Pushes arrive |
 | 15 | Chat 9 continued | Send chat and GIF messages | Messages wipe after 24 h (mocked) |
-| 16 | Chat 10: M6b Room, widget, vote | Gather 12 testers if Play account is personal | Widget on home screen, vote closes |
-| 17 | Chat 10 continued | Start Play closed test (if needed) | Closed test live |
+| 16 | Chat 10: M6b Room, widget, vote | Nothing | Widget on home screen, vote closes |
+| 17 | Chat 10 continued | Test the widget on both phones | Widget works |
 | 18 | Chat 11: M7 Safety and legal (start) | Send legal pages to your UK lawyer | Report is hidden by the hourly job |
 | 19 | Chat 11 continued | SES out of sandbox, GIPHY production key application | Contact us email arrives |
 | 20 | Chat 11 continued | Store listings and screenshots from `design/store` | Both builds pass the stores' automatic checks |
@@ -28,7 +28,7 @@
 
 **Honest timing:** the 21 rows are the order of work, one row per sitting, not a promise of 21 calendar days. The earlier estimate in `PLAN.md` was 13 to 14 weeks of building; a milestone that fails its "Done when" simply takes more sittings. Store review can add 1 to 2 weeks.
 
-**Waiting time:** the Google closed test needs 14 days after day 17 if the account is personal. Use it for the lawyer, store listing text and fixing anything testers find. This is the only fixed wait.
+**Waiting time:** none is fixed. Your Play account is an organization account, so no 14 day closed test. Store review itself can take days.
 
 **Rules that keep it safe**
 1. One chat, one milestone. If a chat wants to start something from another milestone, it writes it in PROGRESS.md instead.

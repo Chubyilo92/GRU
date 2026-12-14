@@ -229,12 +229,12 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 1. **Profile header:** your name, your points to spend, your **lifetime points**, your best streak.
 2. **Your Grumanis:** the same list as the switcher, plus "+ New Grumani · +200". Also here: **"Enter a code"**.
 3. **Settings** (gear icon, top right) → one screen:
-   - Back up your account (or "Backed up with Apple ✓")
+   - Back up your account (or "Backed up with Apple ✓" / "Backed up with Google ✓")
    - Notifications (on/off; if off at system level, a button to open the phone's settings)
    - Blocked people (unblock)
    - **Manage Grumani+** (shows "Not subscribed", or the plan; opens the store's subscription page)
    - **Restore purchases**
-   - Contact us (opens an in-app form that sends to the support email)
+   - Contact us (opens an in-app form: a message box and an optional "Email, only if you want a reply" field; sends to info@grumani.app; the email is used only to reply and deleted after 30 days)
    - Terms · Privacy Policy · Community rules
    - Delete account (explains: "You'll fade out of every group. Your Grumanis stay with their groups.", then confirmation)
    - App version
@@ -400,3 +400,13 @@ Goal: every person starts as many Grumanis as possible, each with a different gr
 | The group's chat, when it pays | One general line: "Whoever starts a Grumani gets 200 points. Got another group chat?" |
 
 Style: the "+200" is a gold coin with the number, on a plain dark or white button. No gradients.
+
+## 17. Added 14 Dec
+- **GIF sheet:** information sheet over Chat, search field, grid of GIFs, "Powered by GIPHY" inside the sheet, × top right. Tap a GIF to send.
+- **Update required:** full screen, "Update Grumani", one button to the store, no close.
+- **Blocked people:** full page, back arrow top left, rows with an Unblock button.
+- **Widget:** medium size only.
+- **Terms, Privacy Policy, Community rules:** open as information sheets (× top right) showing the web pages.
+- **Offline:** a thin grey "No connection" bar; failures show "Something went wrong. Try again."
+- **Splash:** white with the GRUMANI logo.
+- **Community rules text:** written by Claude, approved by the owner, same text on the web.
