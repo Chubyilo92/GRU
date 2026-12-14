@@ -15,3 +15,5 @@ One line each: what was decided, why, date. The coding session adds a line whene
 | No online status for other people; own "No connection" bar only | Cost, battery, children's privacy, off-concept; can be added later | 14 Dec 2026 |
 | No blank screens ever, crashes planned (ARCHITECTURE-RULES 9) | Owner decision | 14 Dec 2026 |
 | Final audit decisions 1 to 19 | See GRUMANI.md section 16 | 14 Dec 2026 |
+| Neither base starts bald, neutral body, same choices as Boy and Girl | Owner answer | 14 Dec 2026 |
+| Publisher is Coupling Limited (second app under existing accounts); old store drafts kept; Community rules written by Claude for approval | Owner answer | 14 Dec 2026 |

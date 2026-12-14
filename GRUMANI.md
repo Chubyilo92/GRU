@@ -376,7 +376,7 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 
 ## 16. Decisions of 14 December 2026 (final audit)
 These win over any older line that says otherwise.
-1. **Bases stay three: Boy, Girl, Neither.** Neither uses they/them. How Neither's body is drawn is the one open question (see the chat; until decided the build does not start M1a).
+1. **Bases stay three: Boy, Girl, Neither.** Neither uses they/them. **Neither starts bald** (no hair, no beard, no make-up) on a neutral body, and the person chooses every look from there: hairstyle, hair colour and clothes work exactly as for Boy and Girl (decided 14 Dec; M1a ports it).
 2. **Parts with no card:** the Face card is skin tone plus ears; the Mouth card includes lip colour; beard (Boy) or make-up (Girl) is one row on the "Who is he?" screen; face details (freckles, beauty mark, dimples, rosy cheeks, nose stud) are not offered at launch.
 3. **Creation clothes:** the Top, Bottoms, Shoes and Accessory or hat cards offer every points item (50, 150 and 400) free; **no Premium item is ever offered during creation.**
 4. **Leaving a mini-game:** free only before the first scoring move ("Your go is not used up"). After that, leaving ends the game and keeps the score; the sheet then says "Leave the game? Your score so far counts."
@@ -395,3 +395,5 @@ These win over any older line that says otherwise.
 17. **Sam's lines and push texts:** Claude writes them (M4a, M6a), the owner approves each doc.
 18. **Launch everywhere**, including the US: M2 adds a small age-signal adapter (Apple Declared Age Range, Google Play Age Signals) for states that require it.
 19. **Names and chat:** no automatic checks; report-only (section 12).
+20. **Company:** Coupling Limited publishes Grumani as a second app under the existing store accounts and trading company; Terms, Privacy, ICO and store details reuse CoupleIn's. Old store drafts stay in the repo for now.
+21. **Community rules:** Claude writes them (M2), the owner approves.
