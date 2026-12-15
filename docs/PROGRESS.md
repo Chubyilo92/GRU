@@ -44,3 +44,4 @@
 The sandbox cannot reach expo.dev, but it can start the GitHub workflow "EAS phone build" and read its result:
 `gh api -X POST repos/Chubyilo92/gru/actions/workflows/eas-dev-build.yml/dispatches -f ref=main -f inputs[platform]=all -f inputs[profile]=preview`
 then poll `gh api repos/Chubyilo92/gru/actions/runs?per_page=1`. The run waits for Expo and fails if the build fails; its summary lists the install links. Use `preview` for owner checks (code inside, no computer needed). A new native package (e.g. Skia in M1a) needs a new build before it shows on the phones. Expo's free plan has a monthly build limit, so build only when a milestone is ready to check.
+- 15 Dec 15:54: first preview build for both phones started from a coding chat with no owner help, and both succeeded. The pipeline is proven end to end. (Fixes on the way: eas-cli pinned because of a broken Babel release; Sentry upload off until its keys exist.)
