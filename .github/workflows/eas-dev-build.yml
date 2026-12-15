@@ -27,14 +27,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          packager: npm
-          token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
+      # eas-cli is pinned in the repo (root devDependency) so a broken upstream release cannot stop builds.
       - name: Build and wait
-        run: cd apps/mobile && eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive --json > ../../builds.json
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive --json > ../../builds.json
       - name: Install links
         if: always() && hashFiles('builds.json') != ''
         run: |

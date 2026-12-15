@@ -27,10 +27,14 @@
     "@types/node": "^22.0.0",
     "@types/react": "~19.3.0",
     "dependency-cruiser": "^18.9.1",
+    "eas-cli": "^28.3.1",
     "eslint": "^10.0.0",
     "globals": "^16.5.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.0.0",
     "vitest": "^3.0.0"
+  },
+  "overrides": {
+    "@babel/core": "7.29.19"
   }
 }
