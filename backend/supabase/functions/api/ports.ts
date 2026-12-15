@@ -1,0 +1,58 @@
+/**
+ * What the /v1 function needs from the outside world, as small interfaces (ARCHITECTURE-RULES 3). The Deno entry
+ * (index.ts) fills them with the real services; the tests fill them with an in-memory Postgres (PGlite) and fakes,
+ * so every route is tested against the real migrations with no network.
+ */
+
+/** Run SQL with $1, $2 ... parameters and get the rows back. */
+export interface Sql {
+  query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]>;
+}
+
+export interface Db extends Sql {
+  /** Everything inside `fn` commits together or not at all. */
+  transaction<T>(fn: (tx: Sql) => Promise<T>): Promise<T>;
+}
+
+export interface VerifiedUser {
+  userId: string;
+  isAnonymous: boolean;
+  /** Linked sign-in providers, for example ['apple'] once backed up with Apple. */
+  providers: string[];
+}
+
+/** Checks a Supabase access token (the phone's or the web page's invisible account). */
+export interface AuthVerifier {
+  verify(accessToken: string): Promise<VerifiedUser | null>;
+}
+
+/** Removes a sign-in for good (Supabase Auth admin). Deleting it removes the person's rows too. */
+export interface AuthAdmin {
+  deleteUser(userId: string): Promise<void>;
+}
+
+/** Sign in with Apple REST API (Apple 5.1.1(v): revoke the token when the account is deleted). */
+export interface AppleTokens {
+  /** Swap the one-time authorization code from the phone for a refresh token. Null when Apple refuses. */
+  exchangeCode(authorizationCode: string): Promise<{ refreshToken: string; clientId: string } | null>;
+  revoke(refreshToken: string, clientId: string): Promise<void>;
+  /** Apple's server-to-server notification: who, and what happened. Null when the message is not genuinely Apple's. */
+  readNotification(payload: string): Promise<{ type: string; appleUserId: string } | null>;
+  /** The client id used when the Apple sign-in came through the web flow (Android). */
+  webClientId: string | null;
+}
+
+/** The web page's bot check (verified on the server, never trusted from the browser). */
+export interface BotCheck {
+  verify(token: string, address: string | null): Promise<boolean>;
+}
+
+export interface ServerDeps {
+  db: Db;
+  auth: AuthVerifier;
+  authAdmin: AuthAdmin;
+  apple: AppleTokens;
+  botCheck: BotCheck;
+  /** A whole number from 0 to n-1, from a cryptographic source in production. */
+  randomInt(n: number): number;
+}

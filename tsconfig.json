@@ -18,5 +18,5 @@
     }
   },
   "include": ["apps/mobile", "apps/web", "packages", "backend", "scripts", "*.ts", "*.d.ts"],
-  "exclude": ["node_modules", "**/node_modules", "**/dist", "**/.expo", "backend/supabase/functions/**/index.ts"]
+  "exclude": ["node_modules", "**/node_modules", "**/dist", "**/.expo", "backend/supabase/functions/**/index.ts", "backend/supabase/functions/**/apple.ts"]
 }

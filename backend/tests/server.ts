@@ -1,0 +1,104 @@
+import type { PGlite } from '@electric-sql/pglite';
+import { createMockClock, type MockClock } from '@grumani/core';
+import { handle } from '../supabase/functions/api/handler';
+import type { Db, ServerDeps, Sql } from '../supabase/functions/api/ports';
+import { createDatabase } from './harness';
+
+/**
+ * The whole /v1 function, run against the real migrations in an in-memory Postgres, on the mocked clock, with fake
+ * outside services. A person is signed in with the token `user:<id>` (anonymous) or `user:<id>:apple` (backed up).
+ */
+export interface TestServer {
+  db: PGlite;
+  clock: MockClock;
+  deps: ServerDeps;
+  apple: { revoked: string[]; exchanged: string[] };
+  deletedUsers: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: each test reads the fields it checks
+  call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string }): Promise<{ status: number; body: any }>;
+  person(id: string): Promise<string>;
+}
+
+function asSql(db: PGlite | Parameters<Parameters<PGlite['transaction']>[0]>[0]): Sql {
+  return {
+    async query<T>(text: string, params: unknown[] = []) {
+      const res = await db.query<T>(text, params as unknown[]);
+      return res.rows;
+    },
+  };
+}
+
+export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Promise<TestServer> {
+  const db = await createDatabase();
+  const clock = createMockClock(start);
+  const apple = { revoked: [] as string[], exchanged: [] as string[] };
+  const deletedUsers: string[] = [];
+  let seed = 7;
+  const wrapped: Db = {
+    ...asSql(db),
+    transaction: (fn) => db.transaction((tx) => fn(asSql(tx))),
+  };
+  const deps: ServerDeps = {
+    db: wrapped,
+    auth: {
+      async verify(token) {
+        const [kind, id, provider] = token.split(':');
+        if (kind !== 'user' || !id) return null;
+        return { userId: id, isAnonymous: !provider, providers: provider ? [provider] : [] };
+      },
+    },
+    authAdmin: {
+      async deleteUser(userId) {
+        deletedUsers.push(userId);
+        await db.query('delete from auth.users where id = $1', [userId]);
+      },
+    },
+    apple: {
+      webClientId: 'app.grumani.signin',
+      async exchangeCode(code) {
+        apple.exchanged.push(code);
+        return code === 'bad' ? null : { refreshToken: `refresh-${code}`, clientId: 'app.grumani' };
+      },
+      async revoke(token) {
+        apple.revoked.push(token);
+      },
+      async readNotification(payload) {
+        const [type, sub] = payload.split('|');
+        return type && sub ? { type, appleUserId: sub } : null;
+      },
+    },
+    botCheck: { verify: async (token) => token === 'human' },
+    // A small fixed sequence so codes are predictable in tests (the real server uses crypto).
+    randomInt: (n) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed % n;
+    },
+  };
+
+  return {
+    db,
+    clock,
+    deps,
+    apple,
+    deletedUsers,
+    async call(method, path, opts = {}) {
+      const headers: Record<string, string> = { 'content-type': 'application/json' };
+      if (opts.token) headers.authorization = `Bearer ${opts.token}`;
+      if (opts.address) headers['x-forwarded-for'] = opts.address;
+      const res = await handle(
+        new Request(`https://project.supabase.co/functions/v1/api${path}`.replace('/functions/v1', ''), {
+          method,
+          headers,
+          body: method === 'GET' ? undefined : JSON.stringify(opts.body ?? {}),
+        }),
+        () => clock.now(),
+        deps,
+      );
+      return { status: res.status, body: await res.json() };
+    },
+    async person(id) {
+      await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [id]);
+      return `user:${id}`;
+    },
+  };
+}

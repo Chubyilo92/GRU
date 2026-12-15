@@ -1,0 +1,23 @@
+{
+  "_comment": "Public identifiers for Grumani's accounts (none of these is a secret). Secrets live only in GitHub secrets: SUPABASE_ACCESS_TOKEN, APPLE_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, ASC_PRIVATE_KEY. Set up 15 Dec 2026 (M2).",
+  "supabase": {
+    "projectRef": "erjpscoucymdpqzhqiwk",
+    "url": "https://erjpscoucymdpqzhqiwk.supabase.co",
+    "region": "eu-west-2"
+  },
+  "apple": {
+    "teamId": "8PUWJKXBZB",
+    "bundleId": "app.grumani",
+    "servicesId": "app.grumani.signin",
+    "signInKeyId": "67Z2F7M6U3",
+    "appStoreConnectKeyId": "R9PGHKD2LU",
+    "appStoreConnectIssuerId": "2c7b0ebd-4e05-49d3-accb-f641edb83af3"
+  },
+  "google": {
+    "cloudProject": "grumani",
+    "webClientId": "161947264951-4tmaudild7oecei7il0qd14g94m3ff5j.apps.googleusercontent.com"
+  },
+  "app": {
+    "authRedirect": "grumani://auth-callback"
+  }
+}

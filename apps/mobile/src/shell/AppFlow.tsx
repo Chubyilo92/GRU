@@ -1,0 +1,155 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { ageVerdict, systemClock } from '@grumani/core';
+import type { Me } from '@grumani/api';
+import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
+import { CreateGroupScreen, EnterCodeScreen, GroupSheet, JoinNicknameScreen, NoticeSheet, RefusedScreen } from '../features/groups';
+import { MeProvider } from '../shared/me';
+import { NavigationProvider, type Navigation, type Route } from '../shared/navigation';
+import { useAppServices } from '../shared/services';
+import { useScreenData } from '../shared/useScreenData';
+
+/** Kept outside "screen:" so the crash-loop guard never forgets that this person confirmed they are 13 or older. */
+export const AGE_CONFIRMED_KEY = 'identity:age-confirmed';
+
+function isMe(raw: unknown): Me | null {
+  const me = raw as Me | null;
+  return me && typeof me === 'object' && Array.isArray(me.groups) && Array.isArray(me.notices) ? me : null;
+}
+
+/** Draws one route. Pages cover the screen; sheets draw their own sheet over what is below. */
+function RouteView({ route }: { route: Route }) {
+  switch (route.name) {
+    case 'createGroup':
+      return <CreateGroupScreen />;
+    case 'enterCode':
+      return <EnterCodeScreen variant={route.variant} />;
+    case 'joinNickname':
+      return <JoinNicknameScreen code={route.code} groupName={route.groupName} />;
+    case 'refused':
+      return <RefusedScreen reason={route.reason} groupName={route.groupName} />;
+    case 'group':
+      return <GroupSheet groupId={route.groupId} />;
+    case 'settings':
+      return <SettingsScreen />;
+    case 'restore':
+      return <RestoreScreen />;
+    case 'communityRules':
+      return null;
+  }
+}
+
+const SHEETS = new Set<Route['name']>(['group', 'communityRules']);
+const isSheet = (route: Route) => SHEETS.has(route.name) || (route.name === 'enterCode' && route.variant === 'sheet') || (route.name === 'refused' && route.reason === 'too_many_groups');
+
+/** The signed-in app: the tabs, the pages and sheets opened over them, and the one-time notices. */
+function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; stack: Route[]; setStack: (fn: (s: Route[]) => Route[]) => void; onSignedOut: () => void }) {
+  const { api, store } = useAppServices();
+  const me = useScreenData<Me>({ key: 'account', store, fetcher: () => api.me(), validate: isMe, isEmpty: () => false });
+  const refresh = me.refresh;
+
+  const nav: Navigation = useMemo(
+    () => ({
+      open: (route) => setStack((s) => [...s, route]),
+      back: () => setStack((s) => s.slice(0, -1)),
+      reset: (route) => setStack(() => (route ? [route] : [])),
+      refreshMe: refresh,
+      signedOut: onSignedOut,
+    }),
+    [setStack, refresh, onSignedOut],
+  );
+
+  const notice = stack.length === 0 ? me.data?.notices[0] : undefined;
+  const [hidden, setHidden] = useState<number[]>([]);
+
+  return (
+    <MeProvider value={{ me: me.data, loading: me.state === 'loading', failed: me.state === 'error', refresh }}>
+      <NavigationProvider value={nav}>
+        <View style={{ flex: 1 }}>
+          {tabs}
+          {stack.map((route, i) =>
+            isSheet(route) ? (
+              route.name === 'communityRules' ? <CommunityRulesSheet key={i} onClose={nav.back} /> : <RouteView key={i} route={route} />
+            ) : (
+              <View key={i} style={StyleSheet.absoluteFill}>
+                <RouteView route={route} />
+              </View>
+            ),
+          )}
+          {notice && !hidden.includes(notice.id) ? (
+            <NoticeSheet
+              notice={notice}
+              onSeen={() => {
+                setHidden((h) => [...h, notice.id]);
+                void api.noticeSeen(notice.id).catch(() => {}).finally(refresh);
+              }}
+            />
+          ) : null}
+        </View>
+      </NavigationProvider>
+    </MeProvider>
+  );
+}
+
+/**
+ * Identity first (01 sections 1 and 3b): the invisible account is made the moment the app opens; the start screen
+ * shows until the person taps any button on it (which confirms they are 13 or older); after that the app always
+ * opens on the tabs. Deleting the account brings the start screen back with a fresh invisible account.
+ */
+export function AppFlow({ tabs }: { tabs: ReactNode }) {
+  const { identity, store, ageSignals } = useAppServices();
+  const [phase, setPhase] = useState<'checking' | 'start' | 'app'>('checking');
+  const [tooYoung, setTooYoung] = useState(false);
+  const [stack, setStackState] = useState<Route[]>([]);
+  const setStack = useCallback((fn: (s: Route[]) => Route[]) => setStackState(fn), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void identity.start();
+    store
+      .getItem(AGE_CONFIRMED_KEY)
+      .catch(() => null)
+      .then(async (confirmed) => {
+        if (cancelled) return;
+        if (confirmed) {
+          setPhase('app');
+          return;
+        }
+        setPhase('start');
+        const range = ageSignals ? await ageSignals.check() : null;
+        if (!cancelled && ageVerdict(range) === 'too_young') setTooYoung(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [identity, store, ageSignals]);
+
+  const continueTo = useCallback(
+    (route: Route) => {
+      void store.setItem(AGE_CONFIRMED_KEY, systemClock.now().toISOString()).catch(() => {});
+      setStackState([route]);
+      setPhase('app');
+    },
+    [store],
+  );
+
+  const onSignedOut = useCallback(() => {
+    setStackState([]);
+    setPhase('start');
+    void identity.start();
+  }, [identity]);
+
+  if (phase === 'checking') return <View testID="app-checking" style={{ flex: 1 }} />;
+  if (phase === 'start') {
+    return (
+      <StartScreen
+        tooYoung={tooYoung}
+        onStartNew={() => continueTo({ name: 'createGroup' })}
+        onInvited={() => continueTo({ name: 'enterCode', variant: 'page' })}
+        onRestore={() => continueTo({ name: 'restore' })}
+        onWebCode={() => continueTo({ name: 'enterCode', variant: 'page' })}
+      />
+    );
+  }
+  return <SignedIn tabs={tabs} stack={stack} setStack={setStack} onSignedOut={onSignedOut} />;
+}

@@ -2,6 +2,10 @@ import { useState, type ComponentType } from 'react';
 import Constants from 'expo-constants';
 import { StarterScreen, type StarterData } from '../features/starter';
 import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
+import { MeScreen } from '../features/me';
+import { HomeEmpty } from '../features/home';
+import { useMe } from '../shared/me';
+import { useServices } from '../shared/services';
 
 /**
  * The screen registry. Every tab is one entry, and every entry is drawn inside the ScreenFrame (four states,
@@ -27,21 +31,41 @@ async function loadStarterData(): Promise<StarterData> {
  */
 const SHOW_TEST_TOOLS = __DEV__ || process.env.EXPO_PUBLIC_TEST_TOOLS === 'true';
 
-function MeScreen({ data }: { data: StarterData }) {
-  // M1a and M1b: the Sam and item test screens open from the development buttons (never in a store build).
+function MeTab({ data }: { data: StarterData }) {
+  // M1a and M1b: the Sam and item test screens open from the test buttons (never in a store build).
   const [test, setTest] = useState<'sam' | 'items' | null>(null);
+  const { crash, analytics, api } = useServices();
   if (SHOW_TEST_TOOLS && test === 'sam') return <SamTestScreen onBack={() => setTest(null)} />;
   if (SHOW_TEST_TOOLS && test === 'items') return <ItemTestScreen onBack={() => setTest(null)} />;
-  return (
-    <StarterScreen
-      data={data}
-      showDevTools={SHOW_TEST_TOOLS}
-      devActions={[
+  // Before M2 wiring (or in old tests) there is no account service: keep the starter screen.
+  if (!api) {
+    return (
+      <StarterScreen
+        data={data}
+        showDevTools={SHOW_TEST_TOOLS}
+        devActions={[
+          { label: 'Sam test', testID: 'dev-sam-test', onPress: () => setTest('sam') },
+          { label: 'Item test', testID: 'dev-item-test', onPress: () => setTest('items') },
+        ]}
+      />
+    );
+  }
+  const tools = SHOW_TEST_TOOLS
+    ? [
         { label: 'Sam test', testID: 'dev-sam-test', onPress: () => setTest('sam') },
         { label: 'Item test', testID: 'dev-item-test', onPress: () => setTest('items') },
-      ]}
-    />
-  );
+        { label: 'Send test crash', testID: 'dev-test-crash', onPress: () => crash.report(new Error('Grumani test crash'), { screen: 'me' }) },
+        { label: 'Send test event', testID: 'dev-test-event', onPress: () => analytics.track('m0_test_event', { source: 'dev_tools' }) },
+      ]
+    : [];
+  return <MeScreen testTools={tools} />;
+}
+
+/** Home: "No Grumani yet" when the person has none (02 section 13); the real Home is M4b. */
+function HomeTab({ data }: { data: StarterData }) {
+  const { me } = useMe();
+  if (me && me.groups.length === 0) return <HomeEmpty />;
+  return <StarterScreen data={data} />;
 }
 
 function PlainScreen({ data }: { data: StarterData }) {
@@ -49,9 +73,9 @@ function PlainScreen({ data }: { data: StarterData }) {
 }
 
 export const screens: readonly ScreenDefinition[] = [
-  { key: 'home', label: 'Home', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
+  { key: 'home', label: 'Home', emptyText: 'Nothing here yet.', load: loadStarterData, Component: HomeTab },
   { key: 'chat', label: 'Chat', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
   { key: 'journey', label: 'Journey', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
   { key: 'shop', label: 'Shop', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
-  { key: 'me', label: 'Me', emptyText: 'Nothing here yet.', load: loadStarterData, Component: MeScreen },
+  { key: 'me', label: 'Me', emptyText: 'Nothing here yet.', load: loadStarterData, Component: MeTab },
 ];

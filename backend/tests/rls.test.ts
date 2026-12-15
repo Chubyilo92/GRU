@@ -119,3 +119,47 @@ describe('the config the database hands out matches packages/config', () => {
     expect(res.rows[0]?.value).toBe(config.flags.gifsEnabled);
   });
 });
+
+describe('M2 tables: identity and groups stay private', () => {
+  beforeAll(async () => {
+    await db.exec(`
+      insert into public.guests (user_id, personal_code) values ('${carol}', 'K7Q2M');
+      insert into public.notices (user_id, kind, payload) values ('${alice}', 'no_longer_in', '{"groupName":"X"}'), ('${bob}', 'now_in_charge', '{}');
+      insert into public.apple_tokens (user_id, refresh_token, client_id) values ('${alice}', 'secret', 'app.grumani');
+      insert into public.merge_tickets (ticket, user_id, expires_at) values ('t', '${alice}', now());
+      insert into public.old_invite_codes (code, group_id) values ('OLDCODE2', '${groupA}');
+      insert into public.rate_events (actor, action) values ('${alice}', 'code_guess');
+    `);
+  });
+
+  it('a person sees only their own notices and their own guest seat', async () => {
+    const n = await asPerson(db, alice, () => db.query<{ kind: string }>('select kind from public.notices'));
+    expect(n.rows.map((r) => r.kind)).toEqual(['no_longer_in']);
+    expect((await asPerson(db, alice, () => db.query('select * from public.guests'))).rows).toEqual([]);
+    expect((await asPerson(db, carol, () => db.query('select * from public.guests'))).rows).toHaveLength(1);
+  });
+
+  it('Apple tokens, merge tickets, retired codes and attempt counts are server-only', async () => {
+    for (const table of ['apple_tokens', 'merge_tickets', 'old_invite_codes', 'rate_events']) {
+      await expect(asPerson(db, alice, () => db.query(`select * from public.${table}`)), table).rejects.toThrow(/permission denied/);
+      await expect(asVisitor(db, () => db.query(`select * from public.${table}`)), table).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it('a person cannot mark their own notice seen, make a guest seat or change their backup directly', async () => {
+    await expect(asPerson(db, alice, () => db.query('update public.notices set seen_at = now()'))).rejects.toThrow(/permission denied/);
+    await expect(asPerson(db, alice, () => db.query(`insert into public.guests (user_id, personal_code) values ('${alice}', 'AAAAA')`))).rejects.toThrow(/permission denied/);
+    await expect(asPerson(db, alice, () => db.query(`update public.users set backup_provider = 'apple'`))).rejects.toThrow(/permission denied/);
+  });
+
+  it('an anonymous visitor sees none of it', async () => {
+    for (const table of ['guests', 'notices']) {
+      expect((await asVisitor(db, () => db.query(`select * from public.${table}`))).rows).toEqual([]);
+    }
+  });
+
+  it('the cleanup and away functions cannot be called from a phone', async () => {
+    await expect(asPerson(db, alice, () => db.query('select public.cleanup_abandoned(now())'))).rejects.toThrow(/permission denied/);
+    await expect(asPerson(db, alice, () => db.query('select public.mark_away(now())'))).rejects.toThrow(/permission denied/);
+  });
+});

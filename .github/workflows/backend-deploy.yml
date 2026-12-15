@@ -1,26 +1,44 @@
 name: Deploy backend (Supabase)
-# Manual. Needs two GitHub secrets: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF (and SUPABASE_DB_PASSWORD).
+# Sets up and updates the live Supabase project "grumani" (backend/project.json). Needs only these GitHub secrets:
+# SUPABASE_ACCESS_TOKEN, APPLE_PRIVATE_KEY, GOOGLE_CLIENT_SECRET (no database password).
+# Runs by hand, and once a month so the Apple web sign-in secret (valid up to 6 months) is always renewed.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 4 2 * *'
+
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Database migrations (only new ones)
+        run: node scripts/supabase-deploy.mjs migrations
+      - name: Edge Function secrets
+        run: node scripts/supabase-deploy.mjs secrets
+      - name: Sign-in settings (invisible accounts, Apple, Google)
+        run: node scripts/supabase-deploy.mjs auth
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - run: node scripts/sync-edge-shared.mjs
-      - run: supabase --workdir backend link --project-ref "$SUPABASE_PROJECT_REF"
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      - run: supabase --workdir backend db push
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      - run: supabase --workdir backend functions deploy api
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - name: Edge Function code
+        run: |
+          node scripts/sync-edge-shared.mjs
+          supabase --workdir backend functions deploy api --project-ref "$(node -p "require('./backend/project.json').supabase.projectRef")" --use-api --yes
+      - name: Check the live API answers
+        run: |
+          url="$(node -p "require('./backend/project.json').supabase.url")/functions/v1/api/v1/health"
+          curl -fsS "$url" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Public key for the app
+        run: node scripts/supabase-deploy.mjs publishable-key | tee -a "$GITHUB_STEP_SUMMARY"

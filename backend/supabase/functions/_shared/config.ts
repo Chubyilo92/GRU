@@ -54,6 +54,33 @@ export const config = {
     '8-12': 8,
   },
 
+  /** M2 identity and groups (docs/build/M2.md). Defaults chosen in M2 are logged in docs/DECISIONS.md. */
+  identity: {
+    /** Invite codes: 8 characters (M2 brief). Personal codes (web guests): 5, as drawn in Grumani-arrival.png. */
+    inviteCodeLength: 8,
+    personalCodeLength: 5,
+    /** No confusing characters: no 0/O, 1/I/L. */
+    codeAlphabet: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
+    /** Guess limits: wrong codes allowed per person, and per network address, in the window. */
+    wrongCodeGuessesPerPerson: 10,
+    wrongCodeGuessesPerAddress: 30,
+    wrongCodeWindowMinutes: 60,
+    /** Rate limits per window. */
+    groupsCreatedPerPersonPerDay: 20,
+    webGuestsPerAddressPerHour: 20,
+    /** 02 section 4: group name up to 30 characters. Nicknames: up to 20 (no number in the docs). */
+    groupNameMaxLength: 30,
+    nicknameMaxLength: 20,
+    /** 01 section 5.3: the "How many of you?" stepper starts at 5. */
+    defaultGroupSize: 5,
+    /** Cleanup job: abandoned web guests and unborn groups are removed after this many days. */
+    cleanupAfterDays: 30,
+    /** A ticket that lets a fresh account be merged into a backup after signing in. */
+    mergeTicketMinutes: 15,
+    /** Age signals (TECH-COMPLIANCE 4b): below this lower bound the store says the person is too young. */
+    minAgeFromStoreSignal: 13,
+  },
+
   /** 01-WEB-AND-ONBOARDING and GRUMANI memory of build rules. */
   build: {
     deadlineHours: 8,
@@ -150,3 +177,6 @@ export const config = {
 } as const;
 
 export type Config = typeof config;
+export { messages, fill } from './messages.ts';
+export type { Messages } from './messages.ts';
+export { communityRules } from './communityRules.ts';

@@ -1,9 +1,33 @@
+import type { z } from 'zod';
 import { apiErrorSchema, endpoints, healthResponseSchema, API_VERSION } from '../_shared/api.ts';
 import { config } from '../_shared/config.ts';
+import type { ServerDeps, VerifiedUser } from './ports.ts';
+import {
+  ApiFailure,
+  appleNotification,
+  changeTimezone,
+  createGroup,
+  createMergeTicket,
+  deleteAccount,
+  deleteGroup,
+  ensureUser,
+  getGroup,
+  getMe,
+  leave,
+  mergeInto,
+  noticeSeen,
+  recordBackup,
+  redeemCode,
+  removeMember,
+  rename,
+  resetInvite,
+  startWebGuest,
+} from './groups.ts';
 
 /**
- * /v1 Edge Function skeleton (ARCHITECTURE-RULES 6). Pure: takes a Request and a clock, returns a Response, so the
- * contract tests run it without Deno. Responses are checked against the shared schema before they leave.
+ * /v1 Edge Function (ARCHITECTURE-RULES 6). Pure: takes a Request, a clock and the outside services (ports.ts), and
+ * returns a Response, so the contract tests run it without Deno against an in-memory Postgres. Requests and responses
+ * are checked against the shared schema in packages/api before anything happens or leaves.
  * One function ("api") with many /v1 routes; a breaking change adds /v2 routes and keeps these working.
  */
 function json(status: number, body: unknown): Response {
@@ -14,20 +38,136 @@ function error(status: number, code: string, message: string): Response {
   return json(status, apiErrorSchema.parse({ error: { code, message } }));
 }
 
-export async function handle(request: Request, now: () => Date = () => new Date()): Promise<Response> {
+type EndpointName = keyof typeof endpoints;
+
+interface Route {
+  name: EndpointName;
+  match: RegExpMatchArray;
+}
+
+function route(method: string, path: string): Route | 'wrong_method' | null {
+  let wrongMethod = false;
+  for (const [name, e] of Object.entries(endpoints) as [EndpointName, (typeof endpoints)[EndpointName]][]) {
+    const pattern = new RegExp(`^${e.path.replace(':id', '([^/]+)')}$`);
+    const match = path.match(pattern);
+    if (!match) continue;
+    if (e.method !== method) {
+      wrongMethod = true;
+      continue;
+    }
+    return { name, match };
+  }
+  return wrongMethod ? 'wrong_method' : null;
+}
+
+async function readBody<S extends z.ZodType>(request: Request, schema: S): Promise<z.infer<S>> {
+  let raw: unknown;
+  try {
+    const text = await request.text();
+    raw = text ? JSON.parse(text) : {};
+  } catch {
+    throw new ApiFailure(400, 'bad_request', 'The request could not be read.');
+  }
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) throw new ApiFailure(400, 'bad_request', 'The request could not be read.');
+  return parsed.data;
+}
+
+function clientAddress(request: Request): string | null {
+  const forwarded = request.headers.get('x-forwarded-for');
+  return forwarded ? (forwarded.split(',')[0]?.trim() ?? null) : null;
+}
+
+async function signedIn(request: Request, deps: ServerDeps): Promise<VerifiedUser> {
+  const header = request.headers.get('authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const user = token ? await deps.auth.verify(token) : null;
+  if (!user) throw new ApiFailure(401, 'signed_out', 'Please open the app again.');
+  return user;
+}
+
+function respond<N extends EndpointName>(name: N, body: unknown): Response {
+  return json(200, endpoints[name].response.parse(body));
+}
+
+const appleNotificationPath = `/${API_VERSION}/apple/notifications`;
+
+export async function handle(request: Request, now: () => Date = () => new Date(), deps?: ServerDeps): Promise<Response> {
   // Supabase serves the function at /api/..., so drop that prefix before routing.
   const path = new URL(request.url).pathname.replace(/^\/api(?=\/)/, '');
 
-  if (path === endpoints.health.path) {
-    if (request.method !== endpoints.health.method) return error(405, 'method_not_allowed', 'Use GET.');
-    const body = healthResponseSchema.parse({
-      ok: true,
-      api: API_VERSION,
-      journeyType: config.defaultJourneyType,
-      serverTime: now().toISOString(),
-    });
-    return json(200, body);
-  }
+  try {
+    // Apple's server-to-server notifications arrive as a form post, outside the app's schema.
+    if (path === appleNotificationPath) {
+      if (request.method !== 'POST') return error(405, 'method_not_allowed', 'Use POST.');
+      if (!deps) return error(503, 'unavailable', "That's on us. Try again.");
+      const text = await request.text();
+      const payload = new URLSearchParams(text).get('payload') ?? (text.startsWith('{') ? (JSON.parse(text) as { payload?: string }).payload : null);
+      if (!payload) return error(400, 'bad_request', 'No payload.');
+      await appleNotification(deps, payload, now());
+      return json(200, { ok: true });
+    }
 
-  return error(404, 'not_found', 'Unknown route.');
+    const found = route(request.method, path);
+    if (found === 'wrong_method') return error(405, 'method_not_allowed', 'Wrong method for this route.');
+    if (!found) return error(404, 'not_found', 'Unknown route.');
+
+    if (found.name === 'health') {
+      return respond('health', healthResponseSchema.parse({ ok: true, api: API_VERSION, journeyType: config.defaultJourneyType, serverTime: now().toISOString() }));
+    }
+
+    if (!deps) return error(503, 'unavailable', "That's on us. Try again.");
+    const user = await signedIn(request, deps);
+    const at = now();
+    const id = found.match[1] ? decodeURIComponent(found.match[1]) : '';
+
+    if (found.name === 'webGuest') {
+      const body = await readBody(request, endpoints.webGuest.request);
+      return respond('webGuest', await startWebGuest(deps, user.userId, clientAddress(request), body.botToken, at));
+    }
+
+    await ensureUser(deps.db, user.userId, 'app', at);
+
+    switch (found.name) {
+      case 'me':
+        return respond('me', await getMe(deps.db, user.userId));
+      case 'createGroup':
+        return respond('createGroup', await createGroup(deps, user.userId, await readBody(request, endpoints.createGroup.request), at));
+      case 'group':
+        return respond('group', await getGroup(deps.db, user.userId, id, at));
+      case 'redeem':
+        return respond('redeem', await redeemCode(deps, user.userId, clientAddress(request), await readBody(request, endpoints.redeem.request), at));
+      case 'leave':
+        return respond('leave', await leave(deps.db, user.userId, id, at));
+      case 'removeMember': {
+        const body = await readBody(request, endpoints.removeMember.request);
+        return respond('removeMember', await removeMember(deps.db, user.userId, id, body.userId, at));
+      }
+      case 'resetInvite':
+        return respond('resetInvite', await resetInvite(deps, user.userId, id, at));
+      case 'rename':
+        return respond('rename', await rename(deps.db, user.userId, id, (await readBody(request, endpoints.rename.request)).name));
+      case 'timezone':
+        return respond('timezone', await changeTimezone(deps.db, user.userId, id, (await readBody(request, endpoints.timezone.request)).timezone));
+      case 'deleteGroup':
+        return respond('deleteGroup', await deleteGroup(deps.db, user.userId, id, (await readBody(request, endpoints.deleteGroup.request)).confirmName, at));
+      case 'noticeSeen':
+        return respond('noticeSeen', await noticeSeen(deps.db, user.userId, id, at));
+      case 'backup':
+        return respond('backup', await recordBackup(deps, user, await readBody(request, endpoints.backup.request), at));
+      case 'mergeTicket':
+        return respond('mergeTicket', await createMergeTicket(deps, user.userId, at));
+      case 'merge':
+        return respond('merge', await mergeInto(deps, user.userId, (await readBody(request, endpoints.merge.request)).ticket, at));
+      case 'deleteAccount':
+        return respond('deleteAccount', await deleteAccount(deps, user.userId, at));
+      default:
+        return error(404, 'not_found', 'Unknown route.');
+    }
+  } catch (e) {
+    if (e instanceof ApiFailure) return error(e.status, e.code, e.message);
+    // "That's on us" (docs/ERROR-MESSAGES.md): our side failed, never the person's.
+    console.error('api error', e instanceof Error ? e.message : e);
+    return error(500, 'server_error', "That's on us. Try again in a moment.");
+  }
 }
