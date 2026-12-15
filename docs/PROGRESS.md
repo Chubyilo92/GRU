@@ -3,7 +3,7 @@
 | Chat | Milestone | Status | Date done | What he can test on his phone | Open items |
 |---|---|---|---|---|---|
 | 1 | M0 Foundations | code done; dev builds for Android and iPhone succeeded (15 Dec); not signed off: Sentry and PostHog keys and the six spikes still open | 15 Dec 2026 | Dev build installs on both phones (it opens Expo's launcher; a preview build with the code inside comes once Sentry and PostHog keys exist) | Sentry and PostHog keys; six spikes; Supabase project before M2; grumani.app DNS before M3 |
-| 2 | M1a Avatar engine: bases and the 30 days | not started | | | |
+| 2 | M1a Avatar engine: bases and the 30 days | done; all 62 base and day golden drawings pass in CI | 15 Dec 2026 | In Expo Go: Me > Sam test shows Sam for Boy and Girl at every day 0 to 30, with a neglect slider for days 7 to 30 | Owner's phone check; the Grumani dev build gets Skia at its next cloud build (use Expo Go until then); the "neither" base has no golden drawing yet (M1a covers boy and girl) |
 | 3 | M1b Avatar engine: clothes, items and web layers | not started | | | |
 | 4 | M2 Identity and groups | not started | | | |
 | 5 | M3 Build, reveal and share (app and web) | not started | | | |
@@ -32,3 +32,11 @@
 - Owner ran the one-time iPhone setup on Windows without Git (`EAS_NO_VCS=1`, `EAS_PROJECT_ROOT` set to the repo root, `npx.cmd eas-cli build`). Expo login is through the browser (GitHub sign-in, no password).
 - `.easignore` keeps the build upload small (8 MB). The dev-build workflow defaults to Android; choose "all" now that iPhone credentials exist.
 - Still open from M0 (none block M1): Sentry and PostHog projects and keys, the six spikes, Supabase project (needed before M2), grumani.app DNS (before M3).
+
+### M1a Avatar engine: bases and the 30 days (15 Dec 2026)
+**Done and proven here:** `packages/avatar` is a line-by-line TypeScript port of `design/renderer/` (gen, studio, studio2, base tones, facekit, hairkit with all 42 hair styles, recovery, and outfit's body, head, glow-up, neglect, item grime, tops, bottoms and shoes), including Python's own rounding, number formatting and random generator. `renderSamSvg(base, day, look)` gives the SVG for the server and web; `@grumani/avatar/skia` gives `SamCanvas` for the phone (react-native-skia 2.14.0).
+**Proof:** all 62 base and day entries of `design/golden/manifest.json` pass the resvg pixel comparison (and are identical as text); the Skia-prepared version passes at full and half size; Skia's own SVG module (`golden/skia_check.py`, skia-python 144) matches the golden within 0.24% of pixels; day 6 and day 7 are the same height. Full run: lint, typecheck, boundary (and self-test), 251 node tests (204 of them for the avatar) + 154 to-do item drawings, 80 app tests, all green; Android and iPhone bundles build. Screenshots of the test screen were taken from a web build of the same screen.
+**Found and fixed on the way:** Skia's SVG module draws gradient or blurred ellipses black (a Skia bug, also in react-native-skia's own Skia source), and draws an SVG at its written size whatever the canvas (Sam came out cropped). Both handled in `packages/avatar/src/skiaSvg.ts`; see DECISIONS.
+**For M1b:** the 154 item drawings show as "to do" in `packages/avatar/golden/golden.test.ts`; `dress()` throws "drawn from M1b on" for hats, accessories, premium items, colours, poses and mood faces. Tops, bottoms and shoes from `outfit.py` are already ported (premium ones are not).
+**Phone check (Expo Go):** see the end of the M1a chat. Use Expo Go, not the Grumani dev build: the installed dev build was made before Skia was added.
+

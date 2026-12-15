@@ -4,6 +4,8 @@ module.exports = {
   rootDir: '.',
   testMatch: ['<rootDir>/apps/mobile/**/*.test.tsx', '<rootDir>/packages/ui/**/*.test.tsx'],
   testPathIgnorePatterns: ['/node_modules/'],
+  // react-native-skia draws natively; tests use a stand-in (the drawing is proven by the golden tests).
+  moduleNameMapper: { '^@shopify/react-native-skia$': '<rootDir>/apps/mobile/jest/skiaStandIn.tsx' },
   transformIgnorePatterns: [
     '/node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg))',
   ],

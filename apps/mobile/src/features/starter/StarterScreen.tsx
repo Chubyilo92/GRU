@@ -26,8 +26,15 @@ function DevButton({ label, onPress, testID }: { label: string; onPress: () => v
   );
 }
 
+/** An extra development button the shell adds (for example "Sam test"), so features stay sealed. */
+export interface DevAction {
+  label: string;
+  testID: string;
+  onPress: () => void;
+}
+
 /** Test buttons for the development build only (never shown in a store build). */
-function DevTools() {
+function DevTools({ actions = [] }: { actions?: readonly DevAction[] }) {
   const { crash, analytics } = useServices();
   const [broken, setBroken] = useState(false);
   if (broken) return <Broken />;
@@ -36,19 +43,22 @@ function DevTools() {
       <DevButton testID="dev-test-crash" label="Send test crash" onPress={() => crash.report(new Error('Grumani M0 test crash'), { screen: 'me' })} />
       <DevButton testID="dev-test-event" label="Send test event" onPress={() => analytics.track('m0_test_event', { source: 'dev_tools' })} />
       <DevButton testID="dev-break-screen" label="Break this screen" onPress={() => setBroken(true)} />
+      {actions.map((a) => (
+        <DevButton key={a.testID} testID={a.testID} label={a.label} onPress={a.onPress} />
+      ))}
     </View>
   );
 }
 
 /** The black-and-white starter screen: white, the logo, the build number. Every tab uses it until its real screen exists. */
-export function StarterScreen({ data, showDevTools }: { data: StarterData; showDevTools?: boolean }) {
+export function StarterScreen({ data, showDevTools, devActions }: { data: StarterData; showDevTools?: boolean; devActions?: readonly DevAction[] }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colour.white, padding: space.xl }}>
       <Logo size={44} />
       <Text testID="starter-version" style={{ marginTop: space.md, fontFamily: font.regular, fontSize: 13, color: colour.grey.text3 }}>
         {data.version}
       </Text>
-      {showDevTools ? <DevTools /> : null}
+      {showDevTools ? <DevTools actions={devActions} /> : null}
     </View>
   );
 }

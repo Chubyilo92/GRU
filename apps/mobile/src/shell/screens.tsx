@@ -1,6 +1,7 @@
-import type { ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import Constants from 'expo-constants';
 import { StarterScreen, type StarterData } from '../features/starter';
+import { SamTestScreen } from '../features/avatar-test';
 
 /**
  * The screen registry. Every tab is one entry, and every entry is drawn inside the ScreenFrame (four states,
@@ -21,7 +22,10 @@ async function loadStarterData(): Promise<StarterData> {
 }
 
 function MeScreen({ data }: { data: StarterData }) {
-  return <StarterScreen data={data} showDevTools={__DEV__} />;
+  // M1a: the Sam test screen opens from the development buttons (never in a store build).
+  const [samTest, setSamTest] = useState(false);
+  if (__DEV__ && samTest) return <SamTestScreen onBack={() => setSamTest(false)} />;
+  return <StarterScreen data={data} showDevTools={__DEV__} devActions={[{ label: 'Sam test', testID: 'dev-sam-test', onPress: () => setSamTest(true) }]} />;
 }
 
 function PlainScreen({ data }: { data: StarterData }) {
