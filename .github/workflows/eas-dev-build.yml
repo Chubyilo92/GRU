@@ -43,6 +43,11 @@ jobs:
             echo "EXPO_APPLE_TEAM_ID=$(node -p "require('./backend/project.json').apple.teamId")" >> "$GITHUB_ENV"
             echo "EXPO_APPLE_TEAM_TYPE=COMPANY_OR_ORGANIZATION" >> "$GITHUB_ENV"
           fi
+      - name: Check Apple keys (diagnostic)
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+        run: node scripts/check-apple-keys.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build and wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
