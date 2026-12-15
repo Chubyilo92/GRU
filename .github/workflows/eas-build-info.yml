@@ -1,0 +1,29 @@
+name: EAS build details
+# Manual, free (starts no build). Prints one Expo build's status, error and install link, so a coding chat
+# (which cannot open expo.dev) can read why a build failed. Needs the GitHub secret EXPO_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: The Expo build id (the last part of its expo.dev link)
+        required: true
+        type: string
+
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build details
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          cd apps/mobile && npx eas build:view "$BUILD_ID" --json > ../../build.json
+          cd ../.. && node -e "const x=require('./build.json');console.log(JSON.stringify({platform:x.platform,status:x.status,profile:x.buildProfile,error:x.error,logs:x.logFiles,artifacts:x.artifacts},null,1))" | tee -a "$GITHUB_STEP_SUMMARY"
