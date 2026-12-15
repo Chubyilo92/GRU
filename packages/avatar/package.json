@@ -5,8 +5,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "devDependencies": {
+    "@jsquash/webp": "^1.5.0",
     "@resvg/resvg-js": "^2.6.2",
-    "sharp": "^0.34.5",
     "tsx": "^4.23.16"
   },
   "exports": {
