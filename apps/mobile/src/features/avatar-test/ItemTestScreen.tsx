@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { colour, font, radius, space } from '@grumani/ui';
 import {
-  ACCS, BOTTOMS, HATS, PREMIUM_ACCS, PREMIUM_BOTTOMS, PREMIUM_HATS, PREMIUM_SHOES, PREMIUM_TOPS, SHOES, TOPS,
+  ACCS, BOTTOMS, HATS, PREMIUM_ACCS, PREMIUM_ITEMS, PREMIUM_BOTTOMS, PREMIUM_HATS, PREMIUM_SHOES, PREMIUM_TOPS, SHOES, TOPS,
   type Base, type SamState, type Wearing,
 } from '@grumani/avatar';
 import { SamCanvas } from '@grumani/avatar/skia';
@@ -27,9 +27,9 @@ const SECTIONS: [Slot, string, readonly string[], readonly string[]][] = [
   ['acc', 'Accessories', ACCS.filter((a) => a !== 'None'), PREMIUM_ACCS],
 ];
 
-/** Every item, slot by slot: the 43 standard items, then each slot's premium ones (22 in all). */
+/** Every item, slot by slot: the 43 outfit.py items, then each slot's 22 new pieces; 32 of the 65 are Premium (GRUMANI.md section 7). */
 export const ALL_ITEMS: ItemEntry[] = SECTIONS.flatMap(([slot, , std, prem]) => [
-  ...std.map((name) => ({ slot, name, premium: false })),
+  ...std.map((name) => ({ slot, name, premium: PREMIUM_ITEMS.has(name) })),
   ...prem.map((name) => ({ slot, name, premium: true })),
 ]);
 

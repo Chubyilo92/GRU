@@ -7,7 +7,7 @@
  * scripts/export-pictures.ts makes the pictures from it; a test proves the dependencies are right and that a stack
  * of pictures is the same as the whole drawing.
  */
-import { ACCS, BOTTOMS, EYE_COLS, EYES, BROWS, FEMALE_HAIR, HAIR_COLS, HATS, MALE_HAIR, MOUTHS, NOSES, SHOES, TONES, TOPS } from './engine/data';
+import { ACCS, BOTTOMS, EYE_COLS, EYES, BROWS, FEMALE_HAIR, HAIR_COLS, HATS, MALE_HAIR, MOUTHS, NOSES, PREMIUM_ITEMS, SHOES, TONES, TOPS } from './engine/data';
 import { GOLDEN_LOOKS, type Base, type SamLook, type SamState } from './sam';
 
 /** The three pictures of Sam the web shows. */
@@ -96,6 +96,8 @@ export function layersOf(m: Moment): (readonly [string, readonly Param[]])[] {
 }
 
 const idx = (n: number): number[] => [...Array(n).keys()];
+/** Creation offers every points item and never a Premium one (GRUMANI.md section 16, decision 3). */
+const creation = (items: readonly string[]): string[] => items.filter((i) => !PREMIUM_ITEMS.has(i));
 /** Every value a choice can take on the web (creation options only). */
 export function domain(p: Param, base: Base): readonly (string | number)[] {
   switch (p) {
@@ -108,11 +110,11 @@ export function domain(p: Param, base: Base): readonly (string | number)[] {
     case 'no': return idx(NOSES.length);
     case 'mo': return idx(MOUTHS.length);
     case 'style': return base === 'f' ? FEMALE_HAIR : MALE_HAIR;
-    case 'top': return TOPS;
-    case 'bottom': return BOTTOMS;
-    case 'shoes': return SHOES;
-    case 'hat': return HATS;
-    case 'acc': return ACCS;
+    case 'top': return creation(TOPS);
+    case 'bottom': return creation(BOTTOMS);
+    case 'shoes': return creation(SHOES);
+    case 'hat': return creation(HATS);
+    case 'acc': return creation(ACCS);
     case 'hatClass': return ['none', 'tucked', 'covered'];
   }
 }

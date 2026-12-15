@@ -11,11 +11,11 @@ jest.mock('@grumani/avatar/skia', () => ({
 }));
 
 describe('Item test screen (M1b)', () => {
-  it('lists every item once: 43 standard and 22 premium, 65 in all (GRUMANI.md section 11)', () => {
+  it('lists every item once, 65 in all, 32 of them Premium (GRUMANI.md section 7) (GRUMANI.md section 11)', () => {
     const want = [...TOPS, ...PREMIUM_TOPS, ...BOTTOMS, ...PREMIUM_BOTTOMS, ...SHOES, ...PREMIUM_SHOES, ...HATS, ...PREMIUM_HATS, ...ACCS, ...PREMIUM_ACCS].filter((n) => n !== 'None');
     expect(ALL_ITEMS.map((i) => i.name).sort()).toEqual([...want].sort());
     expect(ALL_ITEMS).toHaveLength(65);
-    expect(ALL_ITEMS.filter((i) => i.premium)).toHaveLength(22);
+    expect(ALL_ITEMS.filter((i) => i.premium)).toHaveLength(32);
     const inRows = itemRows().flatMap((r) => (r.kind === 'items' ? r.items : []));
     expect(inRows).toEqual(ALL_ITEMS);
   });
