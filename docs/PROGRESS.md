@@ -45,3 +45,6 @@ The sandbox cannot reach expo.dev, but it can start the GitHub workflow "EAS pho
 `gh api -X POST repos/Chubyilo92/gru/actions/workflows/eas-dev-build.yml/dispatches -f ref=main -f inputs[platform]=all -f inputs[profile]=preview`
 then poll `gh api repos/Chubyilo92/gru/actions/runs?per_page=1`. The run waits for Expo and fails if the build fails; its summary lists the install links. Use `preview` for owner checks (code inside, no computer needed). A new native package (e.g. Skia in M1a) needs a new build before it shows on the phones. Expo's free plan has a monthly build limit, so build only when a milestone is ready to check.
 - 15 Dec 15:54: first preview build for both phones started from a coding chat with no owner help, and both succeeded. The pipeline is proven end to end. (Fixes on the way: eas-cli pinned because of a broken Babel release; Sentry upload off until its keys exist.)
+
+### M1a follow-up (15 Dec 2026)
+Owner asked for standard smell lines and a recovery that only ever gets better. Done in `design/renderer` first (golden files and path pictures remade), then the port: smell 6 to 0 by day 6, flies 10 to 0, no flies, smell or stains on days 7 to 9, acne and face stubble keep counting down to day 10, tummy lines visible from day 0. All 62 day goldens pass; a new test checks no mark goes back up. Seen on the next phone build (after M1b).

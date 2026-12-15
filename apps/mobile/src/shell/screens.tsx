@@ -21,11 +21,17 @@ async function loadStarterData(): Promise<StarterData> {
   return { version: Constants.expoConfig?.version ?? '0.0.0' };
 }
 
+/**
+ * Test buttons (and the Sam test screen) show in development builds and in preview builds, the ones the owner
+ * installs to check a milestone (EXPO_PUBLIC_TEST_TOOLS in eas.json). Never in a store (production) build.
+ */
+const SHOW_TEST_TOOLS = __DEV__ || process.env.EXPO_PUBLIC_TEST_TOOLS === 'true';
+
 function MeScreen({ data }: { data: StarterData }) {
   // M1a: the Sam test screen opens from the development buttons (never in a store build).
   const [samTest, setSamTest] = useState(false);
-  if (__DEV__ && samTest) return <SamTestScreen onBack={() => setSamTest(false)} />;
-  return <StarterScreen data={data} showDevTools={__DEV__} devActions={[{ label: 'Sam test', testID: 'dev-sam-test', onPress: () => setSamTest(true) }]} />;
+  if (SHOW_TEST_TOOLS && samTest) return <SamTestScreen onBack={() => setSamTest(false)} />;
+  return <StarterScreen data={data} showDevTools={SHOW_TEST_TOOLS} devActions={[{ label: 'Sam test', testID: 'dev-sam-test', onPress: () => setSamTest(true) }]} />;
 }
 
 function PlainScreen({ data }: { data: StarterData }) {

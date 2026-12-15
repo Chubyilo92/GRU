@@ -23,7 +23,7 @@
    "level": 0,
    "viewBox": "-60 0 420 640",
    "file": "days/male-day-00.svg",
-   "sha1": "c32ccca7ca62"
+   "sha1": "79248ddeed57"
   },
   {
    "kind": "day",
@@ -47,7 +47,7 @@
    "level": 1,
    "viewBox": "-60 0 420 640",
    "file": "days/male-day-01.svg",
-   "sha1": "5e171d268924"
+   "sha1": "5804f4f13b8d"
   },
   {
    "kind": "day",
@@ -71,7 +71,7 @@
    "level": 2,
    "viewBox": "-60 0 420 640",
    "file": "days/male-day-02.svg",
-   "sha1": "fb0d4eab9b17"
+   "sha1": "9b5504e02afc"
   },
   {
    "kind": "day",
@@ -95,7 +95,7 @@
    "level": 3,
    "viewBox": "-60 0 420 640",
    "file": "days/male-day-03.svg",
-   "sha1": "024e886db729"
+   "sha1": "2bc942d76fb7"
   },
   {
    "kind": "day",
@@ -119,7 +119,7 @@
    "level": 4,
    "viewBox": "-60 0 420 640",
    "file": "days/male-day-04.svg",
-   "sha1": "69304a6e90cb"
+   "sha1": "d0803f7f78c6"
   },
   {
    "kind": "day",
@@ -143,7 +143,7 @@
    "level": 5,
    "viewBox": "-60 0 420 640",
    "file": "days/male-day-05.svg",
-   "sha1": "4a59c354879b"
+   "sha1": "f4d62e967e74"
   },
   {
    "kind": "day",
@@ -193,7 +193,7 @@
    "scale": 0.95,
    "viewBox": "0 0 300 640",
    "file": "days/male-day-07.svg",
-   "sha1": "c959944fe9a1"
+   "sha1": "0e99abc3d8b3"
   },
   {
    "kind": "day",
@@ -219,7 +219,7 @@
    "scale": 0.95,
    "viewBox": "0 0 300 640",
    "file": "days/male-day-08.svg",
-   "sha1": "70da6e37f239"
+   "sha1": "64c1f46a6db3"
   },
   {
    "kind": "day",
@@ -245,7 +245,7 @@
    "scale": 0.95,
    "viewBox": "0 0 300 640",
    "file": "days/male-day-09.svg",
-   "sha1": "76035e41b4fb"
+   "sha1": "459c1e709ea7"
   },
   {
    "kind": "day",
@@ -843,7 +843,7 @@
     "mo": 1
    },
    "file": "items/male-top-white-tee-day7.svg",
-   "sha1": "dda4cc95ad0d"
+   "sha1": "ffdda19e6c87"
   },
   {
    "kind": "item",
@@ -895,7 +895,7 @@
     "mo": 1
    },
    "file": "items/male-top-graphic-tee-day7.svg",
-   "sha1": "f55d81956996"
+   "sha1": "f3f9680fd110"
   },
   {
    "kind": "item",
@@ -947,7 +947,7 @@
     "mo": 1
    },
    "file": "items/male-top-tank-top-day7.svg",
-   "sha1": "afdeddf5232f"
+   "sha1": "aef7e4b38911"
   },
   {
    "kind": "item",
@@ -999,7 +999,7 @@
     "mo": 1
    },
    "file": "items/male-top-hoodie-day7.svg",
-   "sha1": "901acad0e70a"
+   "sha1": "0aef457224c6"
   },
   {
    "kind": "item",
@@ -1051,7 +1051,7 @@
     "mo": 1
    },
    "file": "items/male-top-zip-hoodie-day7.svg",
-   "sha1": "efbb4661ddaf"
+   "sha1": "e847555307ed"
   },
   {
    "kind": "item",
@@ -1103,7 +1103,7 @@
     "mo": 1
    },
    "file": "items/male-top-puffer-vest-day7.svg",
-   "sha1": "b1eb6f22ab44"
+   "sha1": "4d00998e55f4"
   },
   {
    "kind": "item",
@@ -1155,7 +1155,7 @@
     "mo": 1
    },
    "file": "items/male-top-puffer-jacket-day7.svg",
-   "sha1": "d67c387e630f"
+   "sha1": "7be227f7b94f"
   },
   {
    "kind": "item",
@@ -1207,7 +1207,7 @@
     "mo": 1
    },
    "file": "items/male-top-varsity-jacket-day7.svg",
-   "sha1": "de9aec493cca"
+   "sha1": "ea6afe6c025a"
   },
   {
    "kind": "item",
@@ -1259,7 +1259,7 @@
     "mo": 1
    },
    "file": "items/male-top-knit-sweater-day7.svg",
-   "sha1": "b39b56d6f2cd"
+   "sha1": "dac150b0e4fa"
   },
   {
    "kind": "item",
@@ -1311,7 +1311,7 @@
     "mo": 1
    },
    "file": "items/male-top-crop-top-day7.svg",
-   "sha1": "9014d9eaddfb"
+   "sha1": "39128e4cdc5b"
   },
   {
    "kind": "item",
@@ -1363,7 +1363,7 @@
     "mo": 1
    },
    "file": "items/male-top-open-shirt-day7.svg",
-   "sha1": "e13c90edc485"
+   "sha1": "eb7d3e510e84"
   },
   {
    "kind": "item",
@@ -1415,7 +1415,7 @@
     "mo": 1
    },
    "file": "items/male-top-denim-jacket-day7.svg",
-   "sha1": "36eaa0561b30"
+   "sha1": "79ef9a4916ec"
   },
   {
    "kind": "item",
@@ -1467,7 +1467,7 @@
     "mo": 1
    },
    "file": "items/male-top-satin-bomber-jacket-day7.svg",
-   "sha1": "f158321f6945"
+   "sha1": "d08ab8c6054c"
   },
   {
    "kind": "item",
@@ -1519,7 +1519,7 @@
     "mo": 1
    },
    "file": "items/male-top-leather-biker-jacket-day7.svg",
-   "sha1": "ffc47f4be793"
+   "sha1": "02a5e8e49668"
   },
   {
    "kind": "item",
@@ -1571,7 +1571,7 @@
     "mo": 1
    },
    "file": "items/male-top-retro-tracksuit-jacket-day7.svg",
-   "sha1": "441c5d48e935"
+   "sha1": "fe6f0a19c127"
   },
   {
    "kind": "item",
@@ -1623,7 +1623,7 @@
     "mo": 1
    },
    "file": "items/male-top-football-shirt-day7.svg",
-   "sha1": "1105281a0f2d"
+   "sha1": "b29a787429b5"
   },
   {
    "kind": "item",
@@ -1675,7 +1675,7 @@
     "mo": 1
    },
    "file": "items/male-top-shearling-coat-day7.svg",
-   "sha1": "555788045130"
+   "sha1": "a029411272fc"
   },
   {
    "kind": "item",
@@ -1727,7 +1727,7 @@
     "mo": 1
    },
    "file": "items/male-top-basketball-jersey-day7.svg",
-   "sha1": "8b1af798426a"
+   "sha1": "d977480c7264"
   },
   {
    "kind": "item",
@@ -2817,7 +2817,7 @@
    "level": 0,
    "viewBox": "-60 0 420 640",
    "file": "days/female-day-00.svg",
-   "sha1": "fcbdfaa8b23c"
+   "sha1": "0610cffa871c"
   },
   {
    "kind": "day",
@@ -2841,7 +2841,7 @@
    "level": 1,
    "viewBox": "-60 0 420 640",
    "file": "days/female-day-01.svg",
-   "sha1": "14b9ae7791a1"
+   "sha1": "773a183c4764"
   },
   {
    "kind": "day",
@@ -2865,7 +2865,7 @@
    "level": 2,
    "viewBox": "-60 0 420 640",
    "file": "days/female-day-02.svg",
-   "sha1": "dbc0138d68e8"
+   "sha1": "4fb394534117"
   },
   {
    "kind": "day",
@@ -2889,7 +2889,7 @@
    "level": 3,
    "viewBox": "-60 0 420 640",
    "file": "days/female-day-03.svg",
-   "sha1": "4af9552489c8"
+   "sha1": "a143b8155239"
   },
   {
    "kind": "day",
@@ -2913,7 +2913,7 @@
    "level": 4,
    "viewBox": "-60 0 420 640",
    "file": "days/female-day-04.svg",
-   "sha1": "057a59e16129"
+   "sha1": "7b73b903f798"
   },
   {
    "kind": "day",
@@ -2937,7 +2937,7 @@
    "level": 5,
    "viewBox": "-60 0 420 640",
    "file": "days/female-day-05.svg",
-   "sha1": "7e0f975cedac"
+   "sha1": "6856bf99e36c"
   },
   {
    "kind": "day",
@@ -2987,7 +2987,7 @@
    "scale": 0.95,
    "viewBox": "0 0 300 640",
    "file": "days/female-day-07.svg",
-   "sha1": "f82d813365c4"
+   "sha1": "e3aed375763f"
   },
   {
    "kind": "day",
@@ -3013,7 +3013,7 @@
    "scale": 0.95,
    "viewBox": "0 0 300 640",
    "file": "days/female-day-08.svg",
-   "sha1": "19e39ca2ac14"
+   "sha1": "9ffabfe8688d"
   },
   {
    "kind": "day",
@@ -3039,7 +3039,7 @@
    "scale": 0.95,
    "viewBox": "0 0 300 640",
    "file": "days/female-day-09.svg",
-   "sha1": "4e2e02e47561"
+   "sha1": "8aced46439bb"
   },
   {
    "kind": "day",
@@ -3637,7 +3637,7 @@
     "mo": 4
    },
    "file": "items/female-top-white-tee-day7.svg",
-   "sha1": "6b98b7400505"
+   "sha1": "c9cf19c9a1da"
   },
   {
    "kind": "item",
@@ -3689,7 +3689,7 @@
     "mo": 4
    },
    "file": "items/female-top-graphic-tee-day7.svg",
-   "sha1": "ba0bcdc28434"
+   "sha1": "5985edc664a8"
   },
   {
    "kind": "item",
@@ -3741,7 +3741,7 @@
     "mo": 4
    },
    "file": "items/female-top-tank-top-day7.svg",
-   "sha1": "c650d7cda046"
+   "sha1": "d1e45a6ac199"
   },
   {
    "kind": "item",
@@ -3793,7 +3793,7 @@
     "mo": 4
    },
    "file": "items/female-top-hoodie-day7.svg",
-   "sha1": "db79d37f3e98"
+   "sha1": "3be60a00ca7c"
   },
   {
    "kind": "item",
@@ -3845,7 +3845,7 @@
     "mo": 4
    },
    "file": "items/female-top-zip-hoodie-day7.svg",
-   "sha1": "793bf385768d"
+   "sha1": "affa8429d395"
   },
   {
    "kind": "item",
@@ -3897,7 +3897,7 @@
     "mo": 4
    },
    "file": "items/female-top-puffer-vest-day7.svg",
-   "sha1": "afa716886e2a"
+   "sha1": "6a8c199936c3"
   },
   {
    "kind": "item",
@@ -3949,7 +3949,7 @@
     "mo": 4
    },
    "file": "items/female-top-puffer-jacket-day7.svg",
-   "sha1": "1967b18f9522"
+   "sha1": "7b584adbfd4a"
   },
   {
    "kind": "item",
@@ -4001,7 +4001,7 @@
     "mo": 4
    },
    "file": "items/female-top-varsity-jacket-day7.svg",
-   "sha1": "37d763ea4594"
+   "sha1": "090bd972c926"
   },
   {
    "kind": "item",
@@ -4053,7 +4053,7 @@
     "mo": 4
    },
    "file": "items/female-top-knit-sweater-day7.svg",
-   "sha1": "8446b12c8b4d"
+   "sha1": "87d8d05dc115"
   },
   {
    "kind": "item",
@@ -4105,7 +4105,7 @@
     "mo": 4
    },
    "file": "items/female-top-crop-top-day7.svg",
-   "sha1": "15abb90ded78"
+   "sha1": "c887bb787767"
   },
   {
    "kind": "item",
@@ -4157,7 +4157,7 @@
     "mo": 4
    },
    "file": "items/female-top-open-shirt-day7.svg",
-   "sha1": "83035910dd82"
+   "sha1": "ab37d1c5ea57"
   },
   {
    "kind": "item",
@@ -4209,7 +4209,7 @@
     "mo": 4
    },
    "file": "items/female-top-denim-jacket-day7.svg",
-   "sha1": "df0f07d8a15e"
+   "sha1": "bb1ac2cd9053"
   },
   {
    "kind": "item",
@@ -4261,7 +4261,7 @@
     "mo": 4
    },
    "file": "items/female-top-satin-bomber-jacket-day7.svg",
-   "sha1": "fe981fc687f1"
+   "sha1": "e397ef460bde"
   },
   {
    "kind": "item",
@@ -4313,7 +4313,7 @@
     "mo": 4
    },
    "file": "items/female-top-leather-biker-jacket-day7.svg",
-   "sha1": "be63cce78444"
+   "sha1": "cae9bb43edd8"
   },
   {
    "kind": "item",
@@ -4365,7 +4365,7 @@
     "mo": 4
    },
    "file": "items/female-top-retro-tracksuit-jacket-day7.svg",
-   "sha1": "5da233a73d7a"
+   "sha1": "8a488a82c10a"
   },
   {
    "kind": "item",
@@ -4417,7 +4417,7 @@
     "mo": 4
    },
    "file": "items/female-top-football-shirt-day7.svg",
-   "sha1": "63eea4a5bf2f"
+   "sha1": "0c83d043e9c1"
   },
   {
    "kind": "item",
@@ -4469,7 +4469,7 @@
     "mo": 4
    },
    "file": "items/female-top-shearling-coat-day7.svg",
-   "sha1": "ec247d87302d"
+   "sha1": "97caec449685"
   },
   {
    "kind": "item",
@@ -4521,7 +4521,7 @@
     "mo": 4
    },
    "file": "items/female-top-basketball-jersey-day7.svg",
-   "sha1": "7c38a94a39c4"
+   "sha1": "100f86d83480"
   },
   {
    "kind": "item",

@@ -20,8 +20,16 @@ def fly(x, y, k):
               + E(x - 4, y - 5, 5, 3.5, fill="#FFFFFF", opacity=".85", stroke="#9a9a9a", stroke_width=.8)
               + E(x + 4, y - 5, 5, 3.5, fill="#FFFFFF", opacity=".85", stroke="#9a9a9a", stroke_width=.8)
               + E(x, y, 5, 4, fill="#1d1d1d"))
+def smell_lines(x, y, h=60, w=2.6, op=".8", col="#8C9A63"):
+    """Standard cartoon smell lines (decided 15 Dec): three thin wavy lines rising side by side, the middle one tallest."""
+    o = ""
+    for dx, hh in ((-9, .8), (0, 1.0), (9, .8)):
+        L = h * hh
+        o += P(f"M{x+dx} {y} c6 {-L/6:.1f} -6 {-L/3:.1f} 0 {-L/2:.1f} c6 {-L/6:.1f} -6 {-L/3:.1f} 0 {-L/2:.1f}",
+               fill="none", stroke=col, stroke_width=w, stroke_linecap="round", opacity=op)
+    return o
 def stink(x, y, w=4, op=.8):
-    return P(f"M{x} {y} q10 -12 0 -24 q-10 -12 0 -24 q10 -12 0 -24", fill="none", stroke="#7DB52E", stroke_width=w, stroke_linecap="round", opacity=op)
+    return smell_lines(x, y, 60, 2.6, f"{min(.85, op):.2f}")
 def sparkle(x, y, s, col="#FFFFFF"):
     return P(f"M{x} {y-s} Q{x} {y} {x+s} {y} Q{x} {y} {x} {y+s} Q{x} {y} {x-s} {y} Q{x} {y} {x} {y-s} Z", fill=col)
 
@@ -159,7 +167,11 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None, hc
     o = R(0, 0, 300, 640, 0, fill=B(d + "bg")) if bg else ""
     if u > .55:
         o += E(150, 330, 120, 260, fill="#FFF6D8", opacity=f"{(u - .55) * 1.1:.2f}", filter=B(d + "b14"))
-    if bY > .55 and fx.get("stink", True) and not fx.get("washed", False):
+    n_smell = fx["smell"] if "smell" in fx else (round(bY * 6) if fx.get("stink", True) else 0)   # recovery days give "smell" (6 down to 0)
+    if "smell" in fx:   # the faint smell cloud fades with the lines
+        if bY > .55 and n_smell > 0:
+            o += E(150, 380, 150, 210, fill="#9CC23A", opacity=f"{(bY - .55) * .5 * n_smell / 6:.2f}", filter=B(d + "b14"))
+    elif bY > .55 and fx.get("stink", True) and not fx.get("washed", False):
         o += E(150, 380, 150, 210, fill="#9CC23A", opacity=f"{(bY - .55) * .5:.2f}", filter=B(d + "b14"))
     o += E(150, 622, 92 + bF * 40, 12, fill="#000", opacity=".28", filter=B(d + "b8"))
 
@@ -275,9 +287,9 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None, hc
             o += E(150 + sg * S * .4, 300, S * .3, 13, fill="#FFFFFF", opacity=f"{u*.1:.2f}", filter=B(d + "b8"))
             o += E(150 + sg * S * .38, 322, S * .32, 7, fill="#000000", opacity=f"{u*.3:.2f}", filter=B(d + "b4"))
         o += E(150, 372, H * .5, 30, fill="#000000", opacity=f"{u*.1:.2f}", filter=B(d + "b8"))
-    if bH > .2:   # rumbling stomach
+    if bH > .2:   # rumbling stomach (kept inside the frame on the biggest days, decided 15 Dec)
         for k in range(3):
-            o += P(f"M{150+T+10+k*2} {336+k*12} q5 -5 10 0 q5 5 10 0", fill="none", stroke="#E08A3A", stroke_width=2.4, stroke_linecap="round", opacity=f"{min(1,bH*1.2):.2f}")
+            o += P(f"M{min(150+T+10, 326)+k*2} {336+k*12} q5 -5 10 0 q5 5 10 0", fill="none", stroke="#E08A3A", stroke_width=2.4, stroke_linecap="round", opacity=f"{min(1,bH*1.2):.2f}")
     if bY > .8:  # torn hem
         o += P(f"M{150-T*.6} {waist-30} l6 10 l6 -8 l6 10 l6 -8", fill="none", stroke="#555", stroke_width=2)
 
@@ -624,7 +636,7 @@ def avatar(g, level, s, needs=None, tone=None, pose=None, fx=None, expr=None, hc
     for k in range(nf):
         x, y = spots[k]
         o += fly(x, y, k)
-    for k in range(round(bY * 6) if fx.get("stink", True) else 0):
+    for k in range(n_smell):
         xs = [40, 260, 30, 270, 50, 250][k]
         ys = [420, 420, 300, 300, 200, 200][k]
         o += stink(xs, ys, 4 + bY * 2, .5 + bY * .4)

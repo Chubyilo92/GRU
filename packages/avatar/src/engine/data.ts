@@ -79,10 +79,26 @@ export const PREMIUM_HATS = ['Cowboy hat', 'Fur trapper hat', 'Gold crown', 'Ber
 export const PREMIUM_ACCS = ['Heart sunglasses', 'Cuban gold chain', 'Diamond chain', 'Fluffy scarf', 'Backpack'];
 
 /** recovery.py: days 0 to 10, rock bottom back to normal, one visible step per full-care day. */
-export const RECOVERY_LABELS = ['Rock bottom', 'Smell gone, 3 flies fewer', 'Fitter, standing straighter', 'Acne half gone', 'Hair growing back on top', 'Double chin gone', 'Teeth whiter', 'The 2 missing teeth are back', 'Hair short and dark again', 'Eyes straight, skin healthy', 'Normal'];
+export const RECOVERY_LABELS = ['Rock bottom', 'Smell fading, 3 flies fewer', 'Fitter, standing straighter', 'Acne half gone', 'Hair growing back on top', 'Double chin gone', 'Teeth whiter', 'The 2 missing teeth are back', 'Hair short and dark again', 'Eyes straight, skin healthy', 'Normal'];
 const HYG = [1, 0.97, 0.93, 0.9, 0.8, 0.7, 0.6, 0.5, 0.35, 0.2, 0];
 const FLIES = [10, 7, 5, 3, 2, 1, 0, 0, 0, 0, 0];
 const ACNE = [1, 0.8, 0.7, 0.5, 0.45, 0.35, 0.3, 0.25, 0.2, 0.1, 0];
+/** Smell lines fade one a day (decided 15 Dec). */
+const SMELL = [6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0];
+
+/** Days 7 to 9 (parts engine): the neglect marks keep counting down from day 6 and never come back (decided 15 Dec). */
+export interface Marks {
+  flies?: number;
+  smell?: number;
+  grime?: boolean;
+  acne?: number;
+  stubble?: number;
+}
+export const PARTS_MARKS: Record<number, Marks> = {
+  7: { flies: 0, smell: 0, grime: false, acne: 3, stubble: 18 },
+  8: { flies: 0, smell: 0, grime: false, acne: 2, stubble: 12 },
+  9: { flies: 0, smell: 0, grime: false, acne: 1, stubble: 6 },
+};
 /** Extra kilograms shown on the recovery cards. */
 export const RECOVERY_KG = [...Array(11).keys()].map((d) => pyRound(1.5 * 70 * (1 - d / 10)));
 
@@ -93,6 +109,8 @@ export interface Needs {
   fitness: number;
 }
 export interface Fx {
+  /** recovery days: how many smell lines (6 down to 0) */
+  smell?: number;
   stink?: boolean;
   flies?: number;
   acne?: number;
@@ -107,7 +125,7 @@ export interface Fx {
 }
 
 export const RECOVERY: { day: number; label: string; needs: Needs; fx: Fx }[] = [...Array(11).keys()].map((d) => {
-  const fx: Fx = d === 0 ? {} : { stink: false, flies: FLIES[d]!, acne: ACNE[d]!, washed: d >= 1 };
+  const fx: Fx = d === 0 ? { smell: SMELL[d]! } : { smell: SMELL[d]!, flies: FLIES[d]!, acne: ACNE[d]!, washed: d >= 1 };
   if (d >= 4 && d <= 6) fx.teeth_missing = true;
   if (d === 6) fx.yellow = 0.25;
   if (d >= 7) fx.yellow = Math.max(0, 0.15 - (d - 7) * 0.05);

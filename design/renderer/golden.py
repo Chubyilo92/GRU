@@ -3,12 +3,18 @@ Run:  python3 golden.py     (from design/renderer)   ->  design/golden/*.svg + m
 The port must reproduce each SVG (compared as rendered pixels, small tolerance). Files here are the exact output of this Python engine."""
 import os, json, hashlib, zlib
 import pathtest as P
-from pathtest import M, F, REC, avatar, dress, svgA, svgB
+from pathtest import M, F, REC, PARTS, avatar, dress, svgA, svgB
 import outfit, premium
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "golden")
 os.makedirs(OUT + "/days", exist_ok=True); os.makedirs(OUT + "/items", exist_ok=True)
 K = (632 - 96) / (632 - 68)          # days 7+ are scaled to match day 6 height
 man = []
+
+def marks(g, dd):
+    m = dict(PARTS.get(dd, {}))
+    if m and g == "f":
+        m["stubble"] = 0   # girls get no face stubble
+    return m or None
 
 def fin(svgfn, inner, defs):
     return svgfn(inner, defs, "x", 300).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace("border-radius:16px", "").replace("border-radius:14px", "")
@@ -22,7 +28,8 @@ def day_svg(g, cfg, dd):
         return fin(svgA, inner, defs).replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"'), {"engine": "studio2.avatar", "level": dd, "viewBox": "-60 0 420 640"}
     bad = {7: .55, 8: .38, 9: .2}.get(dd, 0.0); glow = max(0.0, (dd - 10) / 20)
     inner, defs = dress(g, cfg["tone"], key, top=cfg["top"], bottom=cfg["bottom"], shoes=cfg["shoes"], style=cfg["style"], hcol=cfg["hcol"], ecol=cfg["ecol"],
-                        ey=cfg["ey"], br=cfg["br"], no=cfg["no"], mo=cfg["mo"], bg=False, bad=bad, glow=glow)
+                        ey=cfg["ey"], br=cfg["br"], no=cfg["no"], mo=cfg["mo"], bg=False, bad=bad, glow=glow,
+                        marks=marks(g, dd))
     inner = f'<g transform="translate(150 632) scale({K:.3f}) translate(-150 -632)">{inner}</g>'
     return fin(svgB, inner, defs), {"engine": "outfit.dress", "bad": bad, "glow": glow, "scale": round(K, 3), "viewBox": "0 0 300 640"}
 
