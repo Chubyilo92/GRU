@@ -10,7 +10,9 @@
     "ios": {
       "bundleIdentifier": "app.grumani",
       "supportsTablet": false,
-      "associatedDomains": ["applinks:grumani.app"],
+      "associatedDomains": [
+        "applinks:grumani.app"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -28,8 +30,17 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "grumani.app", "pathPrefix": "/spike" }],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "data": [
+            {
+              "scheme": "https",
+              "host": "grumani.app",
+              "pathPrefix": "/spike"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -65,6 +76,12 @@
           "url": "https://sentry.io/"
         }
       ]
-    ]
+    ],
+    "owner": "chubyilo92",
+    "extra": {
+      "eas": {
+        "projectId": "80b263b6-dff8-4ab2-b652-bfd512132f8e"
+      }
+    }
   }
 }
