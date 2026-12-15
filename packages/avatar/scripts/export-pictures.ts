@@ -13,12 +13,12 @@
  *
  * It fails if a picture breaks the speed budget in 01-WEB-AND-ONBOARDING section 3d.
  */
-import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { Resvg } from '@resvg/resvg-js';
-import sharp from 'sharp';
 import { GOLDEN_LOOKS, renderSamFramed, renderSamLayers, type Base, type SamLook } from '../src/sam';
 import { MOMENTS, defaultChoice, domain, layerFile, layersOf, stackFor, stateFor, type Moment, type Param, type WebChoice } from '../src/webLayers';
 
@@ -35,13 +35,34 @@ const FALLBACK_HEIGHT = 480;
 /** The website's Sam (design/renderer/onbassets.py SAM). */
 const LANDING_LOOK: SamLook = { style: 'Quiff', hcol: 1, tone: 3, ecol: 1, top: 'Hoodie', bottom: 'Baggy grey jeans', shoes: 'White trainers', ey: 1, br: 2, no: 2, mo: 1 };
 
+/**
+ * The WebP encoder is libwebp compiled to WebAssembly (@jsquash/webp): nothing to compile or download at install,
+ * so it can never stop a phone build (a native encoder did, on Apple's build machine, 15 Dec 2026).
+ */
+type Encode = (img: { data: Uint8ClampedArray; width: number; height: number }, o: { quality: number; method: number; alpha_quality: number }) => Promise<ArrayBuffer>;
+let encoder: Encode | null = null;
+async function getEncoder(): Promise<Encode> {
+  if (encoder) return encoder;
+  const mod = (await import('@jsquash/webp/encode.js')) as unknown as { init: (o: { wasmBinary: Buffer }) => Promise<unknown>; default: Encode };
+  const dir = dirname(createRequire(__filename).resolve('@jsquash/webp/package.json'));
+  await mod.init({ wasmBinary: readFileSync(join(dir, 'codec', 'enc', 'webp_enc_simd.wasm')) });
+  return (encoder = mod.default);
+}
+
 /** effort 6 squeezes the few pictures that ship on the first screen; 4 keeps thousands of layers quick to make. */
 async function webp(svg: string, opts: { width?: number; height?: number; effort?: number }, file: string): Promise<number> {
   const fitTo = opts.height ? ({ mode: 'height', value: opts.height } as const) : ({ mode: 'width', value: opts.width ?? WIDTH } as const);
-  const png = new Resvg(svg, { fitTo, background: 'rgba(0,0,0,0)', font: { loadSystemFonts: false } }).render().asPng();
+  const img = new Resvg(svg, { fitTo, background: 'rgba(0,0,0,0)', font: { loadSystemFonts: false } }).render();
+  // resvg gives premultiplied colours; WebP stores them straight
+  const px = new Uint8ClampedArray(img.pixels);
+  for (let i = 0; i < px.length; i += 4) {
+    const a = px[i + 3]!;
+    if (a && a < 255) for (let c = 0; c < 3; c++) px[i + c] = Math.round((px[i + c]! * 255) / a);
+  }
+  const out = await (await getEncoder())({ data: px, width: img.width, height: img.height }, { quality: 80, method: opts.effort ?? 4, alpha_quality: 100 });
   mkdirSync(dirname(file), { recursive: true });
-  await sharp(png).webp({ quality: 80, alphaQuality: 100, effort: opts.effort ?? 4 }).toFile(file);
-  return statSync(file).size;
+  writeFileSync(file, Buffer.from(out));
+  return out.byteLength;
 }
 
 // ---------------------------------------------------------------- layers
