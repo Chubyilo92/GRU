@@ -34,3 +34,4 @@ One line each: what was decided, why, date. The coding session adds a line whene
 | **M0:** the shared-link spike uses the throwaway path `https://grumani.app/spike` | No real link format is written yet (it is decided in M3) | 14 Dec 2026 |
 | **M0:** the weekly dependency bot ignores Expo, React Native and React major or minor jumps | TECH-COMPLIANCE 4.2: the SDK is upgraded by hand, one SDK at a time | 14 Dec 2026 |
 | **M0:** development builds are started from GitHub Actions (`.github/workflows/eas-dev-build.yml`, needs the `EXPO_TOKEN` secret) | The coding sandbox cannot reach `api.expo.dev`, which the EAS command needs | 14 Dec 2026 |
+| **M0:** Android compiles against SDK 37 and targets API 36 (was 36/36) | Expo SDK 58's own libraries (e.g. expo-asset) refuse to compile against 36; Play still only requires target 36 | 15 Dec 2026 |
