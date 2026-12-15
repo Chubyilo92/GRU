@@ -2,6 +2,7 @@
  * The old-engine Sam with B-style shading (days 0 to 6), ported from design/renderer/studio2.py.
  * level: -1 (rock bottom) .. 0 (normal) .. +1 (thriving). viewBox 0 0 300 640.
  */
+import { mk, wrapEach } from './layers';
 import { B, C, E, G, P, R, blur, el, hex2, hx, lin, mix, rad } from './svg';
 import { EYE_COLS, HAIR_COLS, TONES, type Fx, type Needs } from './data';
 import { eye as keye, brow as kbrow, nose as knose } from './facekit';
@@ -212,7 +213,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
   defs += lin(d + 'tee', [[0, '#2A2B30'], [1, '#121215']], { x2: '1', y2: '1' });
   defs += lin(d + 'shoe', [[0, mix('#FFFFFF', '#D8D2B8', bY)], [1, mix('#D5D8DD', '#B0A98C', bY)]]);
   defs += lin(d + 'bg', [[0, '#D9DCE2'], [0.62, '#AEB2BB'], [0.62, '#C3C6CD'], [1, '#9EA2AA']]);
-  let o = bg ? R(0, 0, 300, 640, 0, { fill: B(d + 'bg') }) : '';
+  let o = mk('body') + (bg ? R(0, 0, 300, 640, 0, { fill: B(d + 'bg') }) : '');
   if (u > 0.55) o += E(150, 330, 120, 260, { fill: '#FFF6D8', opacity: f2((u - 0.55) * 1.1, 2), filter: B(d + 'b14') });
   const hasSmell = 'smell' in fxo;
   const n_smell = hasSmell ? (fxo.smell as number) : get(fxo, 'stink', true) ? pyRound(bY * 6) : 0;
@@ -396,7 +397,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
   const W = 60 + fat * 22;
   const chinY = 230 + fat * 14;
   const cw = (!f ? 20 + u * 3 : 15) + fat * 44;
-  let h = '';
+  let h = mk('hair-back');
   const gw = Math.max(0.0, Math.min(1.0, (bY - 0.3) / 0.7));
   const wet = get(fxo, 'wet', 0.0);
   if (gw > 0 && (!f || parts !== null)) {
@@ -420,6 +421,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     }
   }
 
+  h += mk('head');
   h += E(150, 236, 20, 10, { fill: sk[3]!, opacity: '.3', filter: B(d + 'b4') });
   for (const sg of [-1, 1]) {
     const x = 150 + sg * (W + 1);
@@ -460,6 +462,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
       h += C(x, y, 1.1, { fill: '#3A3420', opacity: '.5' });
     }
   }
+  h += mk('eyes');
   const _h0 = h;
   // eyes
   const lid = Math.max(bB * 0.9, bH * 0.45);
@@ -509,6 +512,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
   }
   if (hide.has('eyes')) h = _h0;
   // brows
+  h += mk('brows');
   const bc = !bald ? hr[2]! : '#CFCFCF';
   const tilt = bB * 8;
   if (hasParts) {
@@ -519,6 +523,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     h += P(`M158 ${126 - tilt * 0.6} Q178 ${118 - tilt} 196 ${130 - tilt * 0.3} L196 ${134 - tilt * 0.3} Q178 ${124 - tilt} 158 ${130 - tilt * 0.6} Z`, { fill: bc });
   }
   // nose
+  h += mk('nose');
   if (hasParts) {
     h += knose(parts!.no ?? 0, sk, d, '#FFFFFF');
     h += E(150, 186, 8, 5, { fill: '#D06A5A', opacity: f2(Math.max(0, bY - 0.5) * 0.8, 2), filter: B(d + 'b2') });
@@ -528,6 +533,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     h += E(150, 183, 4, 3, { fill: '#FFFFFF', opacity: '.35', filter: B(d + 'b2') });
     h += E(144, 189, 2.6, 1.7, { fill: sk[3]!, opacity: '.7' }) + E(156, 189, 2.6, 1.7, { fill: sk[3]!, opacity: '.7' });
   }
+  h += mk('mouth');
   const _h_m = h;
   // mouth
   const my = 206 + fat * 6;
@@ -565,6 +571,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     if (dark_tone) h += C(x, y, r + 1.6, { fill: '#2A1410', opacity: '.45' }) + C(x, y, r, { fill: '#8E3A48' }) + C(x - 0.6, y - 0.6, r * 0.5, { fill: '#FFE9B8' });
     else h += C(x, y, r + 1.5, { fill: '#D9606A', opacity: '.45' }) + C(x, y, r, { fill: '#C8434E' }) + C(x - 0.6, y - 0.6, r * 0.45, { fill: '#FFF3C8' });
   }
+  h += mk('hair');
   const _h_hr = h;
   // ---------- hair ----------
   const stub = get(fxo, 'stubble', true) && (!f || parts !== null) && bY > 0.55 && bY < 0.85;
@@ -668,7 +675,8 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     tail_ = G(tail_, `translate(${f2(turn * 13, 1)} 0)`);
     h = sk_ + face_ + hair_ + tail_;
   }
-  o += G(h, `translate(${f2(bS * 4 + hdx, 1)} ${f2(ty + hdy, 1)}) rotate(${f2(rot + hrot, 1)} 150 170)`);
+  o += wrapEach(h, `translate(${f2(bS * 4 + hdx, 1)} ${f2(ty + hdy, 1)}) rotate(${f2(rot + hrot, 1)} 150 170)`);
+  o += mk('fx');
   o += late;
   // ---------- flies, stink, sparkles ----------
   const nf = get(fxo, 'flies', pyRound(bY * 10));

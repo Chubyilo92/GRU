@@ -2,21 +2,25 @@
  * The parts-engine Sam (day 7 on): layered full body, face, glow-up and neglect, ported from design/renderer/outfit.py.
  * viewBox 0 0 300 640.
  *
- * Ported in M1a: the body, head, face parts, hair, glow-up, neglect (bad) and item-specific grime, and the
- * tops, bottoms and shoes drawn in outfit.py. Arriving in M1b (the brief for clothes and items): hats,
- * accessories, premium items, colour variants (colours.recolor), poses and mood faces. Asking for one of
- * those throws, so nothing is ever drawn half-finished.
+ * M1a: the body, head, face parts, hair, glow-up, neglect (bad) and item-specific grime, tops, bottoms and shoes.
+ * M1b: hats (faith headwear included), accessories, the clash rule, the 19 premium items (premium.ts) and
+ * item colour variants (colours.ts). Poses and mood faces are not part of the engine yet (see DECISIONS);
+ * asking for one throws, so nothing is ever drawn half-finished.
  */
 import { B, C, E, P, R, blur, lin, mix, rad, hex2 } from './svg';
 import { type Marks, EYE_COLS, HAIR_COLS, LONG, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_TOPS, ROPES, TEXTURED, TONES, browCol } from './data';
 import { brow, eye, mouth, nose } from './facekit';
 import { hair } from './hairkit';
 import { coolSmile, smellLines } from './studio2';
+import * as premium from './premium';
+import { faith, hijab } from './extras';
+import { recolor, recolor1 } from './colours';
+import { mk } from './layers';
 import { PyRandom, fx, pyInt, pyRound, pyRoundN, range } from './py';
 
 export class NotPortedYet extends Error {}
 const notYet = (what: string): never => {
-  throw new NotPortedYet(`${what} is drawn from M1b on (docs/build/M1b.md).`);
+  throw new NotPortedYet(`${what} are not part of the avatar engine yet: they arrive with the milestone that shows them (docs/DECISIONS.md, M1b).`);
 };
 
 const g3 = (d: string, name: string, c1: string, c2: string): string => lin(d + name, [[0, c1], [1, c2]], { x2: '1', y2: '1' });
@@ -43,6 +47,9 @@ export interface DressOpts {
   shoes_c?: string | null;
   hat_c?: string | null;
   acc_c?: string | null;
+  /** a second accessory (GRUMANI.md: up to 2), drawn right after the first */
+  acc2?: string;
+  acc2_c?: string | null;
   expr?: string | null;
   pose?: unknown;
   /** days 7 to 9 of the path: counts that carry on from day 6 instead of following bad */
@@ -57,7 +64,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const bottom = opts.bottom ?? 'Baggy grey jeans';
   const shoes = opts.shoes ?? 'White trainers';
   const hat = opts.hat ?? 'None';
-  const acc = opts.acc ?? 'None';
+  let acc = opts.acc ?? 'None';
   const hcol = opts.hcol ?? 1;
   const ecol = opts.ecol ?? 0;
   const bg = opts.bg ?? true;
@@ -67,9 +74,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const bad = opts.bad ?? 0.0;
   const marks: Marks = opts.marks ?? {};
   const grime = marks.grime ?? true;
-  if (hat !== 'None') notYet(`The hat "${hat}"`);
-  if (acc !== 'None') notYet(`The accessory "${acc}"`);
-  if (opts.top_c || opts.bottom_c || opts.shoes_c || opts.hat_c || opts.acc_c) notYet('Item colour variants');
+  const { top_c = null, bottom_c = null, shoes_c = null, hat_c = null, acc_c = null } = opts;
   if (opts.expr) notYet('Mood faces');
   if (opts.pose) notYet('Poses');
 
@@ -105,7 +110,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const aw = 15 + gl * 0 + bad * 33;
   const Hh = (g === 'm' ? 46 : f ? 50 : 47) + bad * 40;
   const W = (g === 'm' ? 60 : f ? 57 : 58) + bad * 34;
-  let o = bg ? R(0, -40, 300, 700, 0, { fill: B(d + 'bg') }) : '';
+  let o = mk('shadow') + (bg ? R(0, -40, 300, 700, 0, { fill: B(d + 'bg') }) : '');
   o += E(150, 622, 92, 12, { fill: '#000', opacity: '.28', filter: B(d + 'b8') });
   if (gl > 0.55) {
     o += E(150, 330, 124, 270, { fill: '#FFF6D8', opacity: fx((gl - 0.55) * 1.1, 2), filter: B(d + 'b14') });
@@ -113,10 +118,18 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   }
   const under = o;
   o = '';
-  const [back_hair, front_hair] = hair(style, W, d, hc);
-  o += back_hair;
+  if (clashes(hat, acc)) acc = 'None';
+  let [back_hair, front_hair] = hair(style, W, d, hc);
+  if (hat === 'Hijab' || hat === 'Turban') [back_hair, front_hair] = ['', '']; // all hair covered
+  const hat_back = hat === 'Hijab' ? recolor1(hijab(W, 15, 230, d)[0], hat_c) : '';
+  if (['Beanie', 'Bucket hat', 'Durag', 'Backwards cap', 'Cap'].includes(hat)) {
+    front_hair = ''; // hair tucked under the hat; long back hair still shows
+    if (['Afro', 'Curls', 'Afro puff', 'High top fade', 'Mohawk', 'Top bun', 'Space buns', 'Man bun', 'Half-up bun', 'Locs fade'].includes(style)) back_hair = '';
+  }
+  o += mk('hair-back') + back_hair + mk('hat-back') + hat_back;
 
   // ---------- skin legs (shown by shorts / skirt) ----------
+  o += mk('legs');
   const bare_legs = ['Shorts', 'Mini skirt', 'Pleated tennis skirt'].includes(bottom);
   if (bare_legs) {
     const th = f ? 19 : 18;
@@ -130,16 +143,25 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     }
   }
   // ---------- shoes ----------
+  o += mk('shoes');
   const defs_add: string[] = [];
-  o += shoeLayer(shoes, d, defs_add);
-  defs += defs_add.join('');
+  {
+    const [sl, sd] = recolor([shoeLayer(shoes, d, defs_add), defs_add.join('')], shoes_c);
+    o += sl;
+    defs += sd;
+  }
   o += grime ? shoeGrime(shoes, neg, d) : '';
   // ---------- bottoms ----------
+  o += mk('bottom');
   const defs_add2: string[] = [];
-  o += bottomLayer(bottom, Hh, d, defs_add2);
-  defs += defs_add2.join('');
+  {
+    const [bl, bd] = recolor([bottomLayer(bottom, Hh, d, defs_add2), defs_add2.join('')], bottom_c);
+    o += bl;
+    defs += bd;
+  }
   o += grime ? bottomGrime(bottom, Hh, neg, d) : '';
   // ---------- arms (skin) ----------
+  o += mk('skin');
   const _nw0 = (g === 'm' ? 20 : f ? 16 : 18) + gl * (g === 'm' ? 9 : 2) + bad * 34;
   const _sw = S + 1 + aw * 0.55;
   const _t = `M${150 - _nw0 - 4} 252 C${150 - _nw0 - 24} 262 ${150 - _sw + 10} 266 ${150 - _sw} 290 C${150 - _sw - 4} 310 ${150 - S + 2} 330 ${150 - S + 4} 392 L${150 + S - 4} 392 C${150 + S - 2} 330 ${150 + _sw + 4} 310 ${150 + _sw} 290 C${150 + _sw - 10} 266 ${150 + _nw0 + 24} 262 ${150 + _nw0 + 4} 252 Z`;
@@ -173,7 +195,9 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   }
   _AWX = Math.max(0, aw - 15);
   _NWX = _nw0 - (g === 'm' ? 20 : f ? 16 : 18);
-  const [tl, td] = topLayer(top, S, f, d);
+  premium.setWidths(_AWX, _NWX);
+  o += mk('top');
+  const [tl, td] = recolor(topLayer(top, S, f, d), top_c) as [string, string];
   o += tl;
   defs += td;
   o += grime ? topGrime(top, S, f, neg, d) : '';
@@ -205,6 +229,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   }
   if (gl) o += E(150 - S * 0.45, 300, S * 0.3, 22, { fill: '#FFFFFF', opacity: fx(gl * 0.22, 2), filter: B(d + 'b8') });
   // ---------- head ----------
+  o += mk('head');
   const chinY = 230 + bad * 14;
   const cw = (g === 'm' ? 20 : 15) + bad * 46;
   o += E(150, 236, 20, 10, { fill: sk[3]!, opacity: '.3', filter: B(d + 'b4') });
@@ -230,24 +255,32 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     o += E(150, 176, 3, 8, { fill: hl, opacity: fx(gl * 0.4, 2), filter: B(d + 'b2') });
   }
   const bc = browCol(hcol, hc);
-  o += eye(124, 152, -1, ey, f, d, sk) + eye(176, 152, 1, ey, f, d, sk);
-  o += brow(-1, br, bc, d) + brow(1, br, bc, d) + nose(no, sk, d, hl);
+  o += mk('eyes') + eye(124, 152, -1, ey, f, d, sk) + eye(176, 152, 1, ey, f, d, sk);
+  o += mk('brows') + brow(-1, br, bc, d) + brow(1, br, bc, d);
+  o += mk('nose') + nose(no, sk, d, hl);
+  o += mk('mouth');
   if (bad > 0.55) o += badMouth(sk, d, bad);
   else o += gl >= 0.6 ? coolSmile(sk, f, d, 206, gl) : mouth(mo, sk, f, d);
   if (bad) o += neglectFace(W, chinY, cw, sk, d, bad, marks.acne, marks.stubble);
-  o += front_hair;
+  o += mk('hair-front') + front_hair;
   if (bad > 0.5 && style === 'Bald' && hat === 'None') o += wildSidesO(W, hc, d, bad, f);
   if (gl && hat === 'None') {
     if (style === 'Bald') o += E(128, 90, 18, 8, { fill: '#FFFFFF', opacity: fx(gl * 0.45, 2), filter: B(d + 'b4') });
     else if (LONG.has(style) || TEXTURED.has(style) || ROPES.has(style)) o += P('M114 78 Q132 66 154 66', { fill: 'none', stroke: '#FFFFFF', stroke_width: 3 + gl * 2, stroke_linecap: 'round', opacity: fx(gl * 0.45, 2), filter: B(d + 'b2') });
   }
+  o += mk('hat') + recolor1(hatLayer(hat, W, d), hat_c);
+  o += mk('acc') + recolor1(accLayer(acc, W, S, d), acc_c);
+  const acc2 = opts.acc2 ?? 'None';
+  o += mk('acc2');
+  if (acc2 !== 'None' && !clashes(hat, acc2)) o += recolor1(accLayer(acc2, W, S, d), opts.acc2_c ?? null);
+  o += mk('fx');
   if (bad) o += fliesAndSmell(bad, S, d, marks.flies, marks.smell);
   return [under + o, defs];
 }
 
 // ---------------- tops ----------------
 function topLayer(kind: string, S: number, f: boolean, d: string): [string, string] {
-  if (PREMIUM_TOPS.includes(kind)) notYet(`The premium top "${kind}"`);
+  if (PREMIUM_TOPS.includes(kind)) return premium.top(kind, S, f, d);
   let defs = '';
   const waist = S - (f ? 6 : 2);
   const _nw = (f ? 16 : 20) + _NWX;
@@ -382,7 +415,7 @@ function topLayer(kind: string, S: number, f: boolean, d: string): [string, stri
 
 // ---------------- bottoms ----------------
 function bottomLayer(kind: string, Hh: number, d: string, defs_out: string[]): string {
-  if (PREMIUM_BOTTOMS.includes(kind)) notYet(`The premium bottom "${kind}"`);
+  if (PREMIUM_BOTTOMS.includes(kind)) return premium.bottom(kind, Hh, d, defs_out);
   const jean = (c1: string, c2: string, c3: string, baggy = true): string => {
     defs_out.push(lin(d + 'j', [[0, c1], [0.5, c2], [1, c3]], { x2: '1', y2: '0' }));
     const H = Hh + (baggy ? 8 : 0);
@@ -441,7 +474,7 @@ function bottomLayer(kind: string, Hh: number, d: string, defs_out: string[]): s
 function shoeLayer(kind: string, d: string, defs_out: string[]): string {
   void d;
   void defs_out;
-  if (PREMIUM_SHOES.includes(kind)) notYet(`The premium shoes "${kind}"`);
+  if (PREMIUM_SHOES.includes(kind)) return premium.shoes(kind, d, defs_out);
   let o = '';
   for (const cx of [118, 182]) {
     if (kind === 'White trainers' || kind === 'Black trainers' || kind === 'Running shoes') {
@@ -746,3 +779,78 @@ function fliesAndSmell(bad: number, S: number, d: string, nFlies?: number, nSmel
   return o;
 }
 
+
+// ---------------- clash rules: these pairs can't be worn together; the builder greys out the second item ----------------
+export const CLASH: readonly (readonly [string, string])[] = [
+  ['Cap', 'Headphones'], ['Backwards cap', 'Headphones'], ['Bucket hat', 'Headphones'],
+  ['Hijab', 'Headphones'], ['Turban', 'Headphones'], ['Hijab', 'Hoops'],
+];
+export function clashes(hat: string, acc: string): boolean {
+  return CLASH.some(([h, a]) => h === hat && a === acc);
+}
+
+// ---------------- hats ----------------
+function hatLayer(kind: string, W: number, d: string): string {
+  if (premium.HATS.includes(kind)) return premium.hat(kind, W, d);
+  const [L, Rr] = [150 - W, 150 + W];
+  let o = '';
+  if (kind === 'Hijab') return hijab(W, 15, 230, d)[1];
+  if (kind === 'Turban' || kind === 'Kippah') return faith(kind, W, 13, 230, d);
+  if (kind === 'Backwards cap' || kind === 'Cap') {
+    const [col, dk] = kind === 'Backwards cap' ? ['#2A2B30', '#141417'] : ['#C8323C', '#8E1F27'];
+    o += P(`M${L - 4} 116 Q${L - 6} 50 150 44 Q${Rr + 6} 50 ${Rr + 4} 116 Q150 100 ${L - 4} 116 Z`, { fill: col });
+    o += E(130, 62, 18, 8, { fill: '#FFFFFF', opacity: '.18', filter: B(d + 'b2') });
+    if (kind === 'Cap') {
+      o += P(`M${L - 6} 112 Q150 96 ${Rr + 6} 112 Q${Rr + 14} 128 ${Rr} 128 Q150 116 ${L} 128 Q${L - 14} 128 ${L - 6} 112 Z`, { fill: dk });
+      o += C(150, 46, 4, { fill: dk });
+    } else {
+      o += P('M130 112 Q150 92 170 112 L166 116 Q150 102 134 116 Z', { fill: '#E6E8EC' });
+      o += P(`M${L - 4} 116 Q150 100 ${Rr + 4} 116`, { fill: 'none', stroke: dk, stroke_width: 5 });
+    }
+  } else if (kind === 'Beanie') {
+    o += P(`M${L - 6} 118 Q${L - 8} 36 150 30 Q${Rr + 8} 36 ${Rr + 6} 118 Z`, { fill: '#E2B64A' });
+    o += R(L - 8, 100, 2 * W + 16, 22, 8, { fill: '#C99A30' });
+    for (const x of range(pyInt(L) - 4, pyInt(Rr) + 6, 7)) o += P(`M${x} 102 l0 18`, { fill: 'none', stroke: '#A87E22', stroke_width: 1.6 });
+    o += E(130, 56, 16, 8, { fill: '#FFFFFF', opacity: '.2', filter: B(d + 'b2') });
+  } else if (kind === 'Bucket hat') {
+    o += P(`M${L - 2} 110 Q${L} 48 150 44 Q${Rr} 48 ${Rr + 2} 110 Z`, { fill: '#E8E1CF' });
+    o += P(`M${L - 22} 128 Q150 98 ${Rr + 22} 128 L${Rr + 8} 108 Q150 92 ${L - 8} 108 Z`, { fill: '#D8CFB8' });
+    o += P(`M${L - 2} 106 Q150 94 ${Rr + 2} 106`, { fill: 'none', stroke: '#BCB19A', stroke_width: 4 });
+  } else if (kind === 'Headband') {
+    o += P(`M${L - 2} 104 Q150 76 ${Rr + 2} 104 L${Rr + 2} 116 Q150 88 ${L - 2} 116 Z`, { fill: '#1E1E22' });
+  } else if (kind === 'Durag') {
+    o += P(`M${L - 4} 118 Q${L - 8} 52 150 46 Q${Rr + 8} 52 ${Rr + 4} 118 Q150 104 ${L - 4} 118 Z`, { fill: '#2C2C7A' });
+    o += E(134, 66, 20, 10, { fill: '#FFFFFF', opacity: '.25', filter: B(d + 'b2') });
+    o += P(`M${Rr} 110 Q${Rr + 30} 160 ${Rr + 18} 240 L${Rr + 6} 236 Q${Rr + 14} 170 ${Rr - 6} 118 Z`, { fill: '#24246A' });
+    o += P('M150 50 L150 104', { fill: 'none', stroke: '#1E1E5C', stroke_width: 2.4 });
+  }
+  return o;
+}
+
+// ---------------- accessories ----------------
+function accLayer(kind: string, W: number, S: number, d: string): string {
+  void d;
+  if (premium.ACCS.includes(kind)) return premium.acc(kind, W, S, d);
+  let o = '';
+  if (kind === 'Glasses' || kind === 'Sunglasses') {
+    const fill = kind === 'Glasses' ? 'none' : '#1A1A1E';
+    const op = kind === 'Glasses' ? '1' : '.92';
+    for (const cx of [124, 176]) {
+      o += R(cx - 21, 138, 42, 30, 9, { fill, stroke: '#1E1E22', stroke_width: 3.4, opacity: op });
+      if (kind === 'Sunglasses') o += P(`M${cx - 14} 146 l10 -4`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 2.4, opacity: '.5' });
+    }
+    o += P('M145 150 Q150 146 155 150', { fill: 'none', stroke: '#1E1E22', stroke_width: 3 });
+    o += P(`M103 148 L${150 - W} 146 M197 148 L${150 + W} 146`, { fill: 'none', stroke: '#1E1E22', stroke_width: 3 });
+  } else if (kind === 'Headphones') {
+    o += P(`M${150 - W - 6} 150 Q${150 - W - 12} 32 150 30 Q${150 + W + 12} 32 ${150 + W + 6} 150`, { fill: 'none', stroke: '#E8E8EC', stroke_width: 9 });
+    for (const sg of [-1, 1]) o += R(150 + sg * (W + 4) - 13, 128, 26, 46, 12, { fill: '#F4F4F6', stroke: '#C9CCD2', stroke_width: 2 });
+  } else if (kind === 'Gold chain') {
+    o += P('M122 262 Q150 300 178 262', { fill: 'none', stroke: '#E7C04E', stroke_width: 5, stroke_dasharray: '5 2' });
+    o += P('M126 266 Q150 296 174 266', { fill: 'none', stroke: '#C99A30', stroke_width: 1.4 });
+  } else if (kind === 'Hoops') {
+    for (const sg of [-1, 1]) o += C(150 + sg * (W + 2), 182, 10, { fill: 'none', stroke: '#E7C04E', stroke_width: 3 });
+  } else if (kind === 'Watch') {
+    o += R(150 - S - 20, 384, 24, 14, 4, { fill: '#1E1E22' }) + R(150 - S - 15, 386, 14, 10, 3, { fill: '#6FA8D6' });
+  }
+  return o;
+}

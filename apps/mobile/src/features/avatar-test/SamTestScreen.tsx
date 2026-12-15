@@ -37,10 +37,7 @@ export function SamTestScreen({ onBack }: { onBack: () => void }) {
         <View style={{ alignItems: 'center', backgroundColor: colour.grey.bg, borderRadius: radius.lg, paddingVertical: space.md }}>
           <SamCanvas
             testID="sam-test-canvas"
-            base={base}
-            day={day}
-            look={look}
-            {...(neglectOn && bad !== null ? { bad } : {})}
+            state={{ base, day, look, ...(neglectOn && bad !== null ? { bad } : {}) }}
             height={samHeight}
             fallback={<Text style={{ fontFamily: font.regular, color: colour.grey.text2, padding: space.xl }}>Sam could not be drawn on this phone.</Text>}
           />

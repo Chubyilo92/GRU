@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | 1 | M0 Foundations | code done; dev builds for Android and iPhone succeeded (15 Dec); not signed off: Sentry and PostHog keys and the six spikes still open | 15 Dec 2026 | Dev build installs on both phones (it opens Expo's launcher; a preview build with the code inside comes once Sentry and PostHog keys exist) | Sentry and PostHog keys; six spikes; Supabase project before M2; grumani.app DNS before M3 |
 | 2 | M1a Avatar engine: bases and the 30 days | done; all 62 base and day golden drawings pass in CI | 15 Dec 2026 | In Expo Go: Me > Sam test shows Sam for Boy and Girl at every day 0 to 30, with a neglect slider for days 7 to 30 | Owner's phone check; the Grumani dev build gets Skia at its next cloud build (use Expo Go until then); the "neither" base has no golden drawing yet (M1a covers boy and girl) |
-| 3 | M1b Avatar engine: clothes, items and web layers | not started | | | |
+| 3 | M1b Avatar engine: clothes, items and web layers | done; all 216 golden drawings pass in CI (62 days and 154 items) | 15 Dec 2026 | Preview build: Me > Item test shows all 65 items on Boy and Girl, day 30 or day 7; Me > Sam test as before (now with the standard smell lines) | Owner's phone check; the "neither" base still has no golden drawing and no web layers; the layer pictures are made at the M3 web deploy |
 | 4 | M2 Identity and groups | not started | | | |
 | 5 | M3 Build, reveal and share (app and web) | not started | | | |
 | 6 | M4a Care loop: rules and server | not started | | | |
@@ -48,3 +48,9 @@ then poll `gh api repos/Chubyilo92/gru/actions/runs?per_page=1`. The run waits f
 
 ### M1a follow-up (15 Dec 2026)
 Owner asked for standard smell lines and a recovery that only ever gets better. Done in `design/renderer` first (golden files and path pictures remade), then the port: smell 6 to 0 by day 6, flies 10 to 0, no flies, smell or stains on days 7 to 9, acne and face stubble keep counting down to day 10, tummy lines visible from day 0. All 62 day goldens pass; a new test checks no mark goes back up. Seen on the next phone build (after M1b).
+
+### M1b Avatar engine: clothes, items and web layers (15 Dec 2026)
+**Done and proven here:** every top, bottom, shoe, hat (faith headwear included) and accessory, the 22 premium items, the clash rule, the chubby-day shoulder and neck widths, item colours, all ported line by line (`packages/avatar/src/engine/premium.ts`, `extras.ts`, `colours.ts`, `outfit.ts`). One drawing API, `renderSam(state)`, used by the phone, the web export and the fallbacks. Layer marks cut the same drawing into web layers (`src/webLayers.ts` is the catalogue); `npm run pictures -w @grumani/avatar` makes the layers, the website's two pictures and the 62 bundled fallback pictures, and fails on the speed budget.
+**Proof:** all 216 entries of `design/golden/manifest.json` pass the pixel comparison and are identical to the Python as text; the Skia-prepared version of every item passes too. Layer tests: each layer depends only on its listed choices; stacks equal the whole drawing (0.000% pixels differ). Clipping test: all 65 items on both bases, day 30 and day 7, clear of the frame. Fallback test: a Skia failure or an unknown item shows the flat picture. Full export: 4,964 layer pictures, 22.9 MB, 291 s; a whole Sam stack 40 to 105 KB; website pair 99 KB. Full run: lint, typecheck, boundary (and self-test), 875 node tests, 87 app tests, all green; Android and iPhone bundles build.
+**Open:** the "neither" base (no golden drawing yet, so no layers); poses and mood faces (not in this brief); days 0 to 2: the wild hair tips touch the frame sides, as in the golden art.
+**Phone check (preview build):** see the end of the M1b chat.

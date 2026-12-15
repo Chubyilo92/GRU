@@ -2,7 +2,6 @@
  * The golden drawing test (docs/ARCHITECTURE-RULES.md section 7, docs/build/M1a.md "Done when"):
  * every base and day entry of design/golden/manifest.json is rendered from the port and from the golden SVG
  * with resvg, and the pixels must match within a small tolerance. A failure fails CI.
- * Item entries (clothes, hats, accessories on their own) are M1b's and show here as to-do.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -35,6 +34,10 @@ describe('the phone version (prepared for Skia) still draws the golden', () => {
     const r = comparePixels(e.file, toSkiaSvg(portSvg(e)), readFileSync(join(GOLDEN_DIR, e.file), 'utf8'));
     expect(r.share, `${r.differentPixels} pixels differ`).toBeLessThanOrEqual(MAX_DIFFERENT_SHARE);
   });
+  it.each(items.map((e) => [e.file, e] as const))('%s at full size', (_f, e) => {
+    const r = comparePixels(e.file, toSkiaSvg(portSvg(e)), readFileSync(join(GOLDEN_DIR, e.file), 'utf8'));
+    expect(r.share, `${r.differentPixels} pixels differ`).toBeLessThanOrEqual(MAX_DIFFERENT_SHARE);
+  });
   it.each(days.filter((e) => e.day! % 5 === 0).map((e) => [e.file, e] as const))('%s sized for a 150 x 320 canvas', (_f, e) => {
     const r = comparePixels(e.file, toSkiaSvg(portSvg(e), { width: 150, height: 320 }), readFileSync(join(GOLDEN_DIR, e.file), 'utf8'), 150);
     expect([r.width, r.height]).toEqual([150, 320]);
@@ -60,6 +63,14 @@ describe('on the phone Sam is the same height every day (GRUMANI.md section 11)'
   });
 });
 
-describe('golden drawings: items (M1b)', () => {
-  for (const e of items) it.todo(e.file);
+describe('golden drawings: every top, bottom, shoe, hat and accessory (M1b)', () => {
+  it('the manifest lists all 216 drawings', () => {
+    expect(all.length).toBe(216);
+    expect(items.length).toBe(154);
+  });
+  it.each(items.map((e) => [e.file, e] as const))('%s', (_f, e) => {
+    const r = compareEntry(e);
+    expect([r.width, r.height]).toEqual([300, 640]);
+    expect(r.share, `${r.differentPixels} pixels differ (max channel change ${r.maxChannelDelta})`).toBeLessThanOrEqual(MAX_DIFFERENT_SHARE);
+  });
 });

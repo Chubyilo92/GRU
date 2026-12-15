@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
-import { renderSamSvg, type Base } from '../src/index';
+import { renderSam, type Base, type Wearing } from '../src/index';
 
 export const GOLDEN_DIR = join(__dirname, '..', '..', '..', 'design', 'golden');
 
@@ -24,10 +24,25 @@ export function readManifest(): ManifestEntry[] {
   return (JSON.parse(readFileSync(join(GOLDEN_DIR, 'manifest.json'), 'utf8')) as { files: ManifestEntry[] }).files;
 }
 
-/** The port's drawing for a manifest entry. M1a draws the day entries; items arrive in M1b. */
+/** zlib.crc32, used by golden.py to name each item drawing's gradient and filter ids. */
+export function crc32(text: string): number {
+  let c = ~0;
+  for (const byte of Buffer.from(text, 'utf8')) {
+    c ^= byte;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return ~c >>> 0;
+}
+
+/** The port's drawing for a manifest entry, made exactly as golden.py made it. */
 export function portSvg(e: ManifestEntry): string {
-  if (e.kind === 'day') return renderSamSvg(e.base, e.day!);
-  throw new Error(`item entries are ported in M1b: ${e.file}`);
+  if (e.kind === 'day') return renderSam({ base: e.base, day: e.day! });
+  // golden.py item(): every wearable on its own on the day-30 body, and tops also on the day-7 neglect body.
+  const slot = e.slot!;
+  const val = e.item!;
+  const wearing: Wearing = slot === 'acc' ? { accs: [val] } : { [slot]: val };
+  const id = `i${e.base}${slot}${crc32(val) % 9999}${e.state}`;
+  return e.state === 'day7' ? renderSam({ base: e.base, day: 7, bad: 0.55, wearing, id }) : renderSam({ base: e.base, day: 30, wearing, id });
 }
 
 /** Small tolerance: a pixel counts as different if a channel moves by more than this (0..255)... */
