@@ -1,6 +1,8 @@
-name: EAS development build
-# Manual. Builds the development client for both phones in Expo's cloud (no Mac needed).
-# Needs the GitHub secret EXPO_TOKEN (Expo account > Access tokens). First run also needs the store credentials set up once.
+name: EAS phone build
+# Manual. Builds the app in Expo's cloud (no Mac needed) and waits for the result,
+# so this run goes red if the build fails. Needs the GitHub secret EXPO_TOKEN.
+# development = Expo launcher (needs a computer running the code); preview = the app with its code inside (what the owner checks on his phone).
+# iPhone signing is already stored on Expo (set up once on 15 Dec 2026), so this runs without the owner.
 on:
   workflow_dispatch:
     inputs:
@@ -9,19 +11,29 @@ on:
         type: choice
         options: [all, android, ios]
         default: all
+      profile:
+        description: Kind of build
+        type: choice
+        options: [preview, development]
+        default: preview
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
-      - run: cd apps/mobile && eas build --profile development --platform ${{ inputs.platform }} --non-interactive --no-wait
+      # eas-cli is pinned in the repo (root devDependency) so a broken upstream release cannot stop builds.
+      - name: Build and wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive --json > ../../builds.json
+      - name: Install links
+        if: always() && hashFiles('builds.json') != ''
+        run: |
+          node -e "const b=require('./builds.json');for(const x of b){console.log(x.platform, x.status, 'https://expo.dev/accounts/chubyilo92/projects/grumani/builds/'+x.id)}" | tee -a "$GITHUB_STEP_SUMMARY"

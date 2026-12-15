@@ -40,3 +40,7 @@
 **For M1b:** the 154 item drawings show as "to do" in `packages/avatar/golden/golden.test.ts`; `dress()` throws "drawn from M1b on" for hats, accessories, premium items, colours, poses and mood faces. Tops, bottoms and shoes from `outfit.py` are already ported (premium ones are not).
 **Phone check (Expo Go):** see the end of the M1a chat. Use Expo Go, not the Grumani dev build: the installed dev build was made before Skia was added.
 
+### How a coding chat puts a build on the owner's phones (no owner needed)
+The sandbox cannot reach expo.dev, but it can start the GitHub workflow "EAS phone build" and read its result:
+`gh api -X POST repos/Chubyilo92/gru/actions/workflows/eas-dev-build.yml/dispatches -f ref=main -f inputs[platform]=all -f inputs[profile]=preview`
+then poll `gh api repos/Chubyilo92/gru/actions/runs?per_page=1`. The run waits for Expo and fails if the build fails; its summary lists the install links. Use `preview` for owner checks (code inside, no computer needed). A new native package (e.g. Skia in M1a) needs a new build before it shows on the phones. Expo's free plan has a monthly build limit, so build only when a milestone is ready to check.
