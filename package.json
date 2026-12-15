@@ -29,7 +29,7 @@
     "dependency-cruiser": "^18.9.1",
     "eas-cli": "^28.3.1",
     "eslint": "^10.0.0",
-    "globals": "^16.5.0",
+    "globals": "^17.15.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.0.0",
     "vitest": "^3.0.0"
