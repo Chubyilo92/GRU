@@ -32,3 +32,8 @@
 - Owner ran the one-time iPhone setup on Windows without Git (`EAS_NO_VCS=1`, `EAS_PROJECT_ROOT` set to the repo root, `npx.cmd eas-cli build`). Expo login is through the browser (GitHub sign-in, no password).
 - `.easignore` keeps the build upload small (8 MB). The dev-build workflow defaults to Android; choose "all" now that iPhone credentials exist.
 - Still open from M0 (none block M1): Sentry and PostHog projects and keys, the six spikes, Supabase project (needed before M2), grumani.app DNS (before M3).
+
+### How a coding chat puts a build on the owner's phones (no owner needed)
+The sandbox cannot reach expo.dev, but it can start the GitHub workflow "EAS phone build" and read its result:
+`gh api -X POST repos/Chubyilo92/gru/actions/workflows/eas-dev-build.yml/dispatches -f ref=main -f inputs[platform]=all -f inputs[profile]=preview`
+then poll `gh api repos/Chubyilo92/gru/actions/runs?per_page=1`. The run waits for Expo and fails if the build fails; its summary lists the install links. Use `preview` for owner checks (code inside, no computer needed). A new native package (e.g. Skia in M1a) needs a new build before it shows on the phones. Expo's free plan has a monthly build limit, so build only when a milestone is ready to check.
