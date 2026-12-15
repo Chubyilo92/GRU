@@ -2,7 +2,7 @@
 
 | Chat | Milestone | Status | Date done | What he can test on his phone | Open items |
 |---|---|---|---|---|---|
-| 1 | M0 Foundations | code done, checked here; not signed off (needs the dev build and the 6 spikes on real phones) | 14 Dec 2026 | Nothing yet. Once the dev build exists: open Me, tap Send test crash, Send test event, Break this screen (see Notes) | EAS project and first dev build; Sentry and PostHog keys; six spikes (all open); Supabase project and deploy; grumani.app DNS and link files |
+| 1 | M0 Foundations | code done; dev builds for Android and iPhone succeeded (15 Dec); not signed off: Sentry and PostHog keys and the six spikes still open | 15 Dec 2026 | Dev build installs on both phones (it opens Expo's launcher; a preview build with the code inside comes once Sentry and PostHog keys exist) | Sentry and PostHog keys; six spikes; Supabase project before M2; grumani.app DNS before M3 |
 | 2 | M1a Avatar engine: bases and the 30 days | not started | | | |
 | 3 | M1b Avatar engine: clothes, items and web layers | not started | | | |
 | 4 | M2 Identity and groups | not started | | | |
@@ -26,3 +26,9 @@
 **Not done, because it cannot be done from the coding sandbox:** EAS project and first dev build (the sandbox blocks api.expo.dev), the real GitHub Actions run, Sentry and PostHog receiving the test crash and event, Supabase deploy, and all six spikes (Apple and Google sign-in, push, RevenueCat sandbox, Skia golden picture, shared link, Klipy). M0 is not "done" until these pass or have a logged fallback.
 **Owner steps (one sitting):** see the final message of the M0 chat; they are Expo and EAS login, Apple and Google access to EAS, Sentry and PostHog (EU) keys into EAS secrets, Supabase project secrets in GitHub, grumani.app DNS and mailbox.
 **Phone check once the dev build is installed:** open the app, go to Me, tap "Send test crash" (shows in Sentry), "Send test event" (shows in PostHog), "Break this screen" (shows "Something went wrong." with the tab bar still working and a Try again button).
+
+### M0 update (15 Dec 2026)
+- Expo project `@chubyilo92/grumani` linked. Android dev build: succeeded after compile SDK raised to 37 (Expo 58 needs it; target stays 36). iPhone dev build: succeeded; Apple signing certificate and ad hoc profile are stored on Expo (two iPhones registered), so iPhone builds can now be started from GitHub Actions without the owner.
+- Owner ran the one-time iPhone setup on Windows without Git (`EAS_NO_VCS=1`, `EAS_PROJECT_ROOT` set to the repo root, `npx.cmd eas-cli build`). Expo login is through the browser (GitHub sign-in, no password).
+- `.easignore` keeps the build upload small (8 MB). The dev-build workflow defaults to Android; choose "all" now that iPhone credentials exist.
+- Still open from M0 (none block M1): Sentry and PostHog projects and keys, the six spikes, Supabase project (needed before M2), grumani.app DNS (before M3).
