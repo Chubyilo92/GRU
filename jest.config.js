@@ -4,6 +4,8 @@ module.exports = {
   rootDir: '.',
   testMatch: ['<rootDir>/apps/mobile/**/*.test.tsx', '<rootDir>/packages/ui/**/*.test.tsx'],
   testPathIgnorePatterns: ['/node_modules/'],
+  // The first test of a file loads the whole drawing engine; on GitHub's 2-core runner that can pass 5 seconds.
+  testTimeout: 20_000,
   // react-native-skia draws natively; tests use a stand-in (the drawing is proven by the golden tests).
   moduleNameMapper: { '^@shopify/react-native-skia$': '<rootDir>/apps/mobile/jest/skiaStandIn.tsx' },
   transformIgnorePatterns: [
