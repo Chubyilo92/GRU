@@ -41,6 +41,7 @@ jobs:
             echo "EXPO_ASC_KEY_ID=$(node -p "require('./backend/project.json').apple.appStoreConnectKeyId")" >> "$GITHUB_ENV"
             echo "EXPO_ASC_ISSUER_ID=$(node -p "require('./backend/project.json').apple.appStoreConnectIssuerId")" >> "$GITHUB_ENV"
             echo "EXPO_APPLE_TEAM_ID=$(node -p "require('./backend/project.json').apple.teamId")" >> "$GITHUB_ENV"
+            echo "EXPO_APPLE_TEAM_TYPE=COMPANY_OR_ORGANIZATION" >> "$GITHUB_ENV"
           fi
       - name: Build and wait
         env:
