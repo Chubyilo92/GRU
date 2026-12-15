@@ -68,13 +68,14 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 ### Recovery (day 0 → 10), one visible change per day
 | Day | What changes overnight |
 |---|---|
-| 1 | Smell gone, 3 flies fewer |
+| 1 | Smell fading, 3 flies fewer |
 | 2 | Fitter, standing straighter |
 | 3 | Acne half gone |
 | 4 | Hair growing back on top (as **stubble**) |
 | 5 | Double chin gone |
 | 6–10 | Teeth return (day 7), yellow fades (day 9), hair grows to the chosen style, back to normal at 10 |
 
+- **Neglect marks only ever go down on the way back (decided 15 Dec):** smell lines 6, 5, 4, 3, 2, 1, then none from day 6; flies 10, 7, 5, 3, 2, 1, 0; acne, face stubble and stains keep shrinking through days 7 to 9 and are gone by day 10. Nothing comes back when Sam switches to the group's look on day 7. Girls never get face stubble. Smell lines are standard cartoon ones (three thin wavy lines).
 - **Hair regrowth is stubble:** a faint shadow on day 4, a buzz cut that thickens on days 5–6, then the chosen style grows back. (Replaces the old "thin grey cap".)
 - **Glow-up (day 10 → 30):** better skin, a whiter smile, a warm glow and a glossy hair shine. **Same build as day 10: no added muscle and no sparkle stars** (the shoulders and arms are one connected body on every day). The outfit he's wearing **stays on** and is never removed.
 

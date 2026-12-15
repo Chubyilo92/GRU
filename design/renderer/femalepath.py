@@ -26,7 +26,7 @@ def render(dd, w=450):
     subprocess.run(["rsvg-convert", "-w", str(w), "-h", str(int(w * 320 / 150)), f"/tmp/f{dd}.svg", "-o", p], check=True)
     return Image.open(p).convert("RGBA")
 
-LAB = {0: "Rock bottom", 1: "Smell gone", 2: "Fitter", 3: "Acne half gone", 4: "Hair growing back", 5: "Double chin gone", 6: "Teeth whiter", 7: "Her own look arrives", 8: "Slimmer", 9: "Skin healthy", 10: "Back to normal", 30: "The goal"}
+LAB = {0: "Rock bottom", 1: "Smell fading", 2: "Fitter", 3: "Acne half gone", 4: "Hair growing back", 5: "Double chin gone", 6: "Teeth whiter", 7: "Her own look arrives", 8: "Slimmer", 9: "Skin healthy", 10: "Back to normal", 30: "The goal"}
 if __name__ == "__main__":
     ims = [render(d) for d in range(31)]
     cols, cw, ch = 8, 190, 470

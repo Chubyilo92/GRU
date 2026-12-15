@@ -7,7 +7,7 @@
  * then the glow-up (`glow`) grows to day 30. Every day is drawn at day 6's height.
  */
 import { el } from './engine/svg';
-import { RECOVERY } from './engine/data';
+import { PARTS_MARKS, RECOVERY } from './engine/data';
 import { avatar } from './engine/studio2';
 import { dress } from './engine/outfit';
 import { fx } from './engine/py';
@@ -122,6 +122,9 @@ export function renderSamSvg(base: Base, day: number, look: SamLook = GOLDEN_LOO
     bg: false,
     bad,
     glow: p.glow,
+    // days 7 to 9: the marks keep counting down from day 6; girls get no face stubble (decided 15 Dec).
+    // Neglect set by hand (test screen) shows the full neglect marks instead.
+    marks: opts.bad === undefined && PARTS_MARKS[dd] ? { ...PARTS_MARKS[dd], ...(base === 'f' ? { stubble: 0 } : {}) } : null,
   });
   const inner = `<g transform="translate(150 632) scale(${fx(PARTS_SCALE, 3)}) translate(-150 -632)">${inner0}</g>`;
   return finish(inner, defs, PARTS_VIEWBOX, '14px');

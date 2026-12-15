@@ -25,7 +25,10 @@ def g3(d, name, c1, c2):
 
 def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White trainers", hat="None", acc="None",
           style=None, hcol=1, ecol=0, bg=True, neg=0.0, glow=0.0, ey=0, br=0, no=0, mo=0,
-          top_c=None, bottom_c=None, shoes_c=None, hat_c=None, acc_c=None, bad=0.0, expr=None, pose=None, _core=False):
+          top_c=None, bottom_c=None, shoes_c=None, hat_c=None, acc_c=None, bad=0.0, expr=None, pose=None, _core=False, marks=None):
+    """marks (days 7 to 9 of the path): flies, smell, grime (False = no stains), acne and stubble counts that carry on
+    counting down from day 6 instead of following bad (decided 15 Dec)."""
+    marks = marks or {}
     sk = TONES[ti][1]
     if bad:   # neglect: sallow skin that keeps the tone's own lightness
         def _sal(c):
@@ -92,13 +95,13 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     _sl, _sd = recolor(_sl, "".join(defs_add), target=shoes_c)
     o += _sl
     defs += _sd
-    o += shoe_grime(shoes, neg, d)
+    o += shoe_grime(shoes, neg, d) if marks.get("grime", True) else ""
     # ---------- bottoms ----------
     _bl = bottom_layer(bottom, Hh, d, defs_add2 := [])
     _bl, _bd = recolor(_bl, "".join(defs_add2), target=bottom_c)
     o += _bl
     defs += _bd
-    o += bottom_grime(bottom, Hh, neg, d)
+    o += bottom_grime(bottom, Hh, neg, d) if marks.get("grime", True) else ""
     # ---------- arms (skin) ----------
     # torso under the top: neck base, sloping trapezius, rounded shoulder, down to the waist (so the shoulder is one connected shape)
     _nw0 = (20 if g == "m" else (16 if f else 18)) + gl * (9 if g == "m" else 2) + bad * 34
@@ -141,7 +144,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     tl, td = recolor(tl, td, target=top_c)
     o += tl
     defs += td
-    o += top_grime(top, S, f, neg, d)
+    o += top_grime(top, S, f, neg, d) if marks.get("grime", True) else ""
     if bad > .6:   # chest sagging under the top, with sweat soaking through
         for sg in (-1, 1):
             o += E(150 + sg * S * .45, 326, S * .36, 26, fill="#000", opacity=f"{.10*bad:.2f}", filter=B(d + "b8"))
@@ -156,7 +159,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
         o += E(150 - bw * .35, by + drop * .35, bw * .3, drop * .22, fill=hl, opacity=".18", filter=B(d + "b8"))
         o += E(150, by + drop * .55, 2.6, 4, fill=sk[3])
         rr_ = _rnd.Random(5)
-        for _ in range(round(10 * bad)):   # grime on the skin
+        for _ in range(round(10 * bad) if marks.get("grime", True) else 0):   # grime on the skin
             o += E(round(150 + rr_.uniform(-bw * .8, bw * .8), 1), round(by + rr_.uniform(drop * .2, drop * .9), 1), round(rr_.uniform(5, 10), 1), round(rr_.uniform(3, 6), 1), fill="#6E5A2E", opacity=".45")
         o += P(f"M{150-bw} {by} Q150 {by-12} {150+bw} {by}", fill="none", stroke="#000", stroke_width=5, opacity=".12", filter=B(d + "b2"))
     if gl:
@@ -197,7 +200,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
         else:
             o += glow_smile(sk, f, d, gl) if gl >= .6 else mouth(mo, sk, f, d)
     if bad:
-        o += neglect_face(W, chinY, cw, sk, d, bad)
+        o += neglect_face(W, chinY, cw, sk, d, bad, marks.get("acne"), marks.get("stubble"))
     o += front_hair
     if bad > .5 and style == "Bald" and hat == "None":
         o += wild_sides(W, hc, d, bad, f)
@@ -209,7 +212,7 @@ def dress(g, ti, s, top="White tee", bottom="Baggy grey jeans", shoes="White tra
     o += recolor(hat_layer(hat, W, d), target=hat_c)
     o += recolor(acc_layer(acc, W, S, d), target=acc_c)
     if bad:
-        o += flies_and_smell(bad, S, d)
+        o += flies_and_smell(bad, S, d, marks.get("flies"), marks.get("smell"))
     if _core:
         return o, defs
     if pose:   # the arms are cut from a copy without hair, so long hair stays on the head and does not swing with the arms
@@ -777,18 +780,18 @@ def bad_mouth(sk, d, bad):
         o += R(x, my - 5, 6, 7, 1.5, fill=yel)
     o += P(f"M133 {my-5} Q150 {my-11} 167 {my-5}", fill="none", stroke=mix(sk[2], "#6A3A3A", .4), stroke_width=2.4, stroke_linecap="round")
     return o
-def neglect_face(W, chinY, cw, sk, d, bad):
+def neglect_face(W, chinY, cw, sk, d, bad, n_acne=None, n_stubble=None):
     rnd = _rnd.Random(7)
     o = ""
     for sg in (-1, 1):   # dark bags under the eyes
         o += E(150 + sg * 26, 168, 14, 5, fill="#6E5A7E", opacity=f"{.35*bad:.2f}", filter=B(d + "b2"))
-    for _ in range(round(16 * bad)):   # acne
+    for _ in range(round(16 * bad) if n_acne is None else n_acne):   # acne
         x = 150 + rnd.uniform(-W * .75, W * .75); y = rnd.uniform(110, chinY - 18)
         if abs(x - 150) < 16 and 140 < y < 200:
             continue
         o += C(round(x, 1), round(y, 1), round(rnd.uniform(1.8, 3.2), 1), fill="#D4504C", opacity=".8")
         o += C(round(x - .6, 1), round(y - .7, 1), .8, fill="#FFD9D2", opacity=".8")
-    for _ in range(round(90 * bad)):   # stubble
+    for _ in range(round(90 * bad) if n_stubble is None else n_stubble):   # stubble
         a = rnd.uniform(0, 3.14159); rr = rnd.uniform(.55, 1)
         y = chinY - 30 + rnd.uniform(0, 24); half = (cw + 6) * (1 - max(0, y - (chinY - 18)) / 30)
         x = 150 + rnd.uniform(-half, half)
@@ -831,11 +834,12 @@ def wild_sides(W, hc, d, bad, f):
             col = (light, mid, light, dark)[k % 4]
             o += P(f"M{bx-nx*sg:.1f} {y0-ny:.1f} Q{cx-nx*sg*.4:.1f} {cy-ny*.4:.1f} {x1:.1f} {y1:.1f} Q{cx+nx*sg*.4:.1f} {cy+ny*.4:.1f} {bx+nx*sg:.1f} {y0+ny:.1f} Z", fill=col)
     return o
-def flies_and_smell(bad, S, d):
+def flies_and_smell(bad, S, d, n_flies=None, n_smell=None):
+    from studio2 import smell_lines
     o = ""
-    for k, (x, y) in enumerate([(58, 96), (246, 132), (40, 300), (262, 350), (86, 470), (230, 520), (120, 60), (196, 250), (20, 420), (280, 470)][:round(10 * bad)]):
+    for k, (x, y) in enumerate([(58, 96), (246, 132), (40, 300), (262, 350), (86, 470), (230, 520), (120, 60), (196, 250), (20, 420), (280, 470)][:round(10 * bad) if n_flies is None else n_flies]):
         o += P(f"M{x-7} {y-5} Q{x-3} {y-13} {x} {y-3} Q{x+3} {y-13} {x+7} {y-5}", fill="#DCE6F0", opacity=".85")
         o += E(x, y, 4.5, 3.5, fill="#1C1C20")
-    for k, (x, y) in enumerate([(150 - S - 40, 330), (150 + S + 36, 300), (150 + S + 30, 430)][:round(3 * bad)]):
-        o += P(f"M{x} {y} q7 -9 0 -18 q-7 -9 0 -18 q7 -9 0 -18", fill="none", stroke="#9DBB6C", stroke_width=3, stroke_linecap="round", opacity=".75")
+    for k, (x, y) in enumerate([(150 - S - 40, 330), (150 + S + 36, 300), (150 + S + 30, 430)][:round(3 * bad) if n_smell is None else n_smell]):
+        o += smell_lines(x, y, 50, 2.2, ".7")
     return o

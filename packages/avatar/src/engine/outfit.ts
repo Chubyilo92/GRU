@@ -8,10 +8,10 @@
  * those throws, so nothing is ever drawn half-finished.
  */
 import { B, C, E, P, R, blur, lin, mix, rad, hex2 } from './svg';
-import { EYE_COLS, HAIR_COLS, LONG, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_TOPS, ROPES, TEXTURED, TONES, browCol } from './data';
+import { type Marks, EYE_COLS, HAIR_COLS, LONG, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_TOPS, ROPES, TEXTURED, TONES, browCol } from './data';
 import { brow, eye, mouth, nose } from './facekit';
 import { hair } from './hairkit';
-import { coolSmile } from './studio2';
+import { coolSmile, smellLines } from './studio2';
 import { PyRandom, fx, pyInt, pyRound, pyRoundN, range } from './py';
 
 export class NotPortedYet extends Error {}
@@ -45,6 +45,8 @@ export interface DressOpts {
   acc_c?: string | null;
   expr?: string | null;
   pose?: unknown;
+  /** days 7 to 9 of the path: counts that carry on from day 6 instead of following bad */
+  marks?: Marks | null;
 }
 
 let _NWX = 0;
@@ -63,6 +65,8 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const glow = opts.glow ?? 0.0;
   const [ey, br, no, mo] = [opts.ey ?? 0, opts.br ?? 0, opts.no ?? 0, opts.mo ?? 0];
   const bad = opts.bad ?? 0.0;
+  const marks: Marks = opts.marks ?? {};
+  const grime = marks.grime ?? true;
   if (hat !== 'None') notYet(`The hat "${hat}"`);
   if (acc !== 'None') notYet(`The accessory "${acc}"`);
   if (opts.top_c || opts.bottom_c || opts.shoes_c || opts.hat_c || opts.acc_c) notYet('Item colour variants');
@@ -129,12 +133,12 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const defs_add: string[] = [];
   o += shoeLayer(shoes, d, defs_add);
   defs += defs_add.join('');
-  o += shoeGrime(shoes, neg, d);
+  o += grime ? shoeGrime(shoes, neg, d) : '';
   // ---------- bottoms ----------
   const defs_add2: string[] = [];
   o += bottomLayer(bottom, Hh, d, defs_add2);
   defs += defs_add2.join('');
-  o += bottomGrime(bottom, Hh, neg, d);
+  o += grime ? bottomGrime(bottom, Hh, neg, d) : '';
   // ---------- arms (skin) ----------
   const _nw0 = (g === 'm' ? 20 : f ? 16 : 18) + gl * (g === 'm' ? 9 : 2) + bad * 34;
   const _sw = S + 1 + aw * 0.55;
@@ -172,7 +176,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const [tl, td] = topLayer(top, S, f, d);
   o += tl;
   defs += td;
-  o += topGrime(top, S, f, neg, d);
+  o += grime ? topGrime(top, S, f, neg, d) : '';
   if (bad > 0.6) {
     for (const sg of [-1, 1]) {
       o += E(150 + sg * S * 0.45, 326, S * 0.36, 26, { fill: '#000', opacity: fx(0.1 * bad, 2), filter: B(d + 'b8') });
@@ -189,7 +193,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     o += E(150 - bw * 0.35, by + drop * 0.35, bw * 0.3, drop * 0.22, { fill: hl, opacity: '.18', filter: B(d + 'b8') });
     o += E(150, by + drop * 0.55, 2.6, 4, { fill: sk[3]! });
     const rr_ = new PyRandom(5);
-    for (const _ of range(pyRound(10 * bad))) {
+    for (const _ of range(grime ? pyRound(10 * bad) : 0)) {
       void _;
       const ex = pyRoundN(150 + rr_.uniform(-bw * 0.8, bw * 0.8), 1);
       const ey_ = pyRoundN(by + rr_.uniform(drop * 0.2, drop * 0.9), 1);
@@ -230,14 +234,14 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   o += brow(-1, br, bc, d) + brow(1, br, bc, d) + nose(no, sk, d, hl);
   if (bad > 0.55) o += badMouth(sk, d, bad);
   else o += gl >= 0.6 ? coolSmile(sk, f, d, 206, gl) : mouth(mo, sk, f, d);
-  if (bad) o += neglectFace(W, chinY, cw, sk, d, bad);
+  if (bad) o += neglectFace(W, chinY, cw, sk, d, bad, marks.acne, marks.stubble);
   o += front_hair;
   if (bad > 0.5 && style === 'Bald' && hat === 'None') o += wildSidesO(W, hc, d, bad, f);
   if (gl && hat === 'None') {
     if (style === 'Bald') o += E(128, 90, 18, 8, { fill: '#FFFFFF', opacity: fx(gl * 0.45, 2), filter: B(d + 'b4') });
     else if (LONG.has(style) || TEXTURED.has(style) || ROPES.has(style)) o += P('M114 78 Q132 66 154 66', { fill: 'none', stroke: '#FFFFFF', stroke_width: 3 + gl * 2, stroke_linecap: 'round', opacity: fx(gl * 0.45, 2), filter: B(d + 'b2') });
   }
-  if (bad) o += fliesAndSmell(bad, S, d);
+  if (bad) o += fliesAndSmell(bad, S, d, marks.flies, marks.smell);
   return [under + o, defs];
 }
 
@@ -649,11 +653,11 @@ function badMouth(sk: readonly string[], d: string, bad: number): string {
   return o;
 }
 
-function neglectFace(W: number, chinY: number, cw: number, sk: readonly string[], d: string, bad: number): string {
+function neglectFace(W: number, chinY: number, cw: number, sk: readonly string[], d: string, bad: number, nAcne?: number, nStubble?: number): string {
   const rnd = new PyRandom(7);
   let o = '';
   for (const sg of [-1, 1]) o += E(150 + sg * 26, 168, 14, 5, { fill: '#6E5A7E', opacity: fx(0.35 * bad, 2), filter: B(d + 'b2') });
-  for (const _ of range(pyRound(16 * bad))) {
+  for (const _ of range(nAcne ?? pyRound(16 * bad))) {
     void _;
     const x = 150 + rnd.uniform(-W * 0.75, W * 0.75);
     const y = rnd.uniform(110, chinY - 18);
@@ -664,7 +668,7 @@ function neglectFace(W: number, chinY: number, cw: number, sk: readonly string[]
     o += C(cx, cy, r, { fill: '#D4504C', opacity: '.8' });
     o += C(pyRoundN(x - 0.6, 1), pyRoundN(y - 0.7, 1), 0.8, { fill: '#FFD9D2', opacity: '.8' });
   }
-  for (const _ of range(pyRound(90 * bad))) {
+  for (const _ of range(nStubble ?? pyRound(90 * bad))) {
     void _;
     rnd.uniform(0, 3.14159); // a: drawn and unused in outfit.py, kept so the sequence matches
     rnd.uniform(0.55, 1); // rr: likewise
@@ -729,18 +733,16 @@ function wildSidesO(W: number, hc: readonly string[], d: string, bad: number, f:
   return o;
 }
 
-function fliesAndSmell(bad: number, S: number, d: string): string {
+function fliesAndSmell(bad: number, S: number, d: string, nFlies?: number, nSmell?: number): string {
   void d;
   let o = '';
   const flies: [number, number][] = [[58, 96], [246, 132], [40, 300], [262, 350], [86, 470], [230, 520], [120, 60], [196, 250], [20, 420], [280, 470]];
-  for (const [x, y] of flies.slice(0, pyRound(10 * bad))) {
+  for (const [x, y] of flies.slice(0, nFlies ?? pyRound(10 * bad))) {
     o += P(`M${x - 7} ${y - 5} Q${x - 3} ${y - 13} ${x} ${y - 3} Q${x + 3} ${y - 13} ${x + 7} ${y - 5}`, { fill: '#DCE6F0', opacity: '.85' });
     o += E(x, y, 4.5, 3.5, { fill: '#1C1C20' });
   }
   const smells: [number, number][] = [[150 - S - 40, 330], [150 + S + 36, 300], [150 + S + 30, 430]];
-  for (const [x, y] of smells.slice(0, pyRound(3 * bad))) {
-    o += P(`M${x} ${y} q7 -9 0 -18 q-7 -9 0 -18 q7 -9 0 -18`, { fill: 'none', stroke: '#9DBB6C', stroke_width: 3, stroke_linecap: 'round', opacity: '.75' });
-  }
+  for (const [x, y] of smells.slice(0, nSmell ?? pyRound(3 * bad))) o += smellLines(x, y, 50, 2.2, '.7');
   return o;
 }
 

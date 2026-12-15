@@ -2,9 +2,15 @@ import subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 from studio2 import avatar, svg as svgA
 from outfit import dress, svg as svgB
-from recovery import DAYS as REC
+from recovery import DAYS as REC, PARTS
 
 DAYS = list(range(0, 11)) + [15, 20, 25, 30]
+def marks(g, dd):
+    m = dict(PARTS.get(dd, {}))
+    if m and g == "f":
+        m["stubble"] = 0   # girls get no face stubble
+    return m or None
+
 def png(inner, defs, path, svgf):
     s = svgf(inner, defs, "x", 300).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
     s = s.replace("border-radius:16px", "").replace("border-radius:14px", "")
@@ -20,7 +26,8 @@ def frame(g, cfg, dd, key):
     bad = {7: .55, 8: .38, 9: .2}.get(dd, 0.0)
     glow = max(0.0, (dd - 10) / 20)
     inner, defs = dress(g, cfg["tone"], key, top=cfg["top"], bottom=cfg["bottom"], shoes=cfg["shoes"], style=cfg["style"],
-                      hcol=cfg["hcol"], ecol=cfg["ecol"], ey=cfg["ey"], br=cfg["br"], no=cfg["no"], mo=cfg["mo"], bg=False, bad=bad, glow=glow)
+                      hcol=cfg["hcol"], ecol=cfg["ecol"], ey=cfg["ey"], br=cfg["br"], no=cfg["no"], mo=cfg["mo"], bg=False, bad=bad, glow=glow,
+                        marks=marks(g, dd))
     k = (632 - 96) / (632 - 68)   # same height as day 6 (head top to feet)
     inner = f'<g transform="translate(150 632) scale({k:.3f}) translate(-150 -632)">{inner}</g>'
     return png(inner, defs, f"/tmp/{key}.png", svgB)

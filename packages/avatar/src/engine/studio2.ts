@@ -26,8 +26,19 @@ function fly(x: number, y: number, k: number): string {
   );
 }
 
+/** Standard cartoon smell lines (decided 15 Dec): three thin wavy lines rising side by side, the middle one tallest. */
+export function smellLines(x: number, y: number, h = 60, w = 2.6, op = '.8', col = '#8C9A63'): string {
+  let o = '';
+  for (const [dx, hh] of [[-9, 0.8], [0, 1.0], [9, 0.8]] as const) {
+    const L = h * hh;
+    o += P(`M${x + dx} ${y} c6 ${f2(-L / 6, 1)} -6 ${f2(-L / 3, 1)} 0 ${f2(-L / 2, 1)} c6 ${f2(-L / 6, 1)} -6 ${f2(-L / 3, 1)} 0 ${f2(-L / 2, 1)}`, { fill: 'none', stroke: col, stroke_width: w, stroke_linecap: 'round', opacity: op });
+  }
+  return o;
+}
+
 function stink(x: number, y: number, w = 4, op = 0.8): string {
-  return P(`M${x} ${y} q10 -12 0 -24 q-10 -12 0 -24 q10 -12 0 -24`, { fill: 'none', stroke: '#7DB52E', stroke_width: w, stroke_linecap: 'round', opacity: op });
+  void w;
+  return smellLines(x, y, 60, 2.6, f2(Math.min(0.85, op), 2));
 }
 
 function sparkle(x: number, y: number, s: number, col = '#FFFFFF'): string {
@@ -203,7 +214,14 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
   defs += lin(d + 'bg', [[0, '#D9DCE2'], [0.62, '#AEB2BB'], [0.62, '#C3C6CD'], [1, '#9EA2AA']]);
   let o = bg ? R(0, 0, 300, 640, 0, { fill: B(d + 'bg') }) : '';
   if (u > 0.55) o += E(150, 330, 120, 260, { fill: '#FFF6D8', opacity: f2((u - 0.55) * 1.1, 2), filter: B(d + 'b14') });
-  if (bY > 0.55 && get(fxo, 'stink', true) && !get(fxo, 'washed', false)) o += E(150, 380, 150, 210, { fill: '#9CC23A', opacity: f2((bY - 0.55) * 0.5, 2), filter: B(d + 'b14') });
+  const hasSmell = 'smell' in fxo;
+  const n_smell = hasSmell ? (fxo.smell as number) : get(fxo, 'stink', true) ? pyRound(bY * 6) : 0;
+  if (hasSmell) {
+    // the faint smell cloud fades with the lines
+    if (bY > 0.55 && n_smell > 0) o += E(150, 380, 150, 210, { fill: '#9CC23A', opacity: f2(((bY - 0.55) * 0.5 * n_smell) / 6, 2), filter: B(d + 'b14') });
+  } else if (bY > 0.55 && get(fxo, 'stink', true) && !get(fxo, 'washed', false)) {
+    o += E(150, 380, 150, 210, { fill: '#9CC23A', opacity: f2((bY - 0.55) * 0.5, 2), filter: B(d + 'b14') });
+  }
   o += E(150, 622, 92 + bF * 40, 12, { fill: '#000', opacity: '.28', filter: B(d + 'b8') });
 
   // ---------- body metrics ----------
@@ -315,7 +333,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     o += E(150, 372, H * 0.5, 30, { fill: '#000000', opacity: f2(u * 0.1, 2), filter: B(d + 'b8') });
   }
   if (bH > 0.2) {
-    for (const k of range(3)) o += P(`M${150 + T + 10 + k * 2} ${336 + k * 12} q5 -5 10 0 q5 5 10 0`, { fill: 'none', stroke: '#E08A3A', stroke_width: 2.4, stroke_linecap: 'round', opacity: f2(Math.min(1, bH * 1.2), 2) });
+    for (const k of range(3)) o += P(`M${Math.min(150 + T + 10, 326) + k * 2} ${336 + k * 12} q5 -5 10 0 q5 5 10 0`, { fill: 'none', stroke: '#E08A3A', stroke_width: 2.4, stroke_linecap: 'round', opacity: f2(Math.min(1, bH * 1.2), 2) });
   }
   if (bY > 0.8) o += P(`M${150 - T * 0.6} ${waist - 30} l6 10 l6 -8 l6 10 l6 -8`, { fill: 'none', stroke: '#555', stroke_width: 2 });
 
@@ -659,7 +677,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     const [x, y] = spots[k]!;
     o += fly(x, y, k);
   }
-  for (const k of range(get(fxo, 'stink', true) ? pyRound(bY * 6) : 0)) {
+  for (const k of range(n_smell)) {
     const xs = [40, 260, 30, 270, 50, 250][k]!;
     const ys = [420, 420, 300, 300, 200, 200][k]!;
     o += stink(xs, ys, 4 + bY * 2, 0.5 + bY * 0.4);
