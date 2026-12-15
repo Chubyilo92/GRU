@@ -12,9 +12,9 @@
     "./skia": "./src/skia/index.ts"
   },
   "peerDependencies": {
-    "react": "*",
-    "react-native": "*",
-    "@shopify/react-native-skia": "*"
+    "@shopify/react-native-skia": "*",
+    "react": "^19.3.1",
+    "react-native": "*"
   },
   "peerDependenciesMeta": {
     "react": {
