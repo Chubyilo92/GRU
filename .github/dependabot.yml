@@ -1,0 +1,24 @@
+# Weekly dependency update pull requests (docs/TECH-COMPLIANCE.md section 4). CI must be green before merging.
+# The Expo SDK itself (and React Native, which it pins) is upgraded by hand within 8 weeks of each release,
+# one SDK at a time, never together with a library overhaul, so those majors are ignored here.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: expo
+        update-types: [version-update:semver-major]
+      - dependency-name: react-native
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: react
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

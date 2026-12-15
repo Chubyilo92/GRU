@@ -7,7 +7,7 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 ## 1. The stack (fixed choices)
 | Part | Choice | Why and rules |
 |---|---|---|
-| App | Expo (React Native) with TypeScript, **the newest stable Expo SDK when M0 starts** (never older than SDK 55) | Run `npx create-expo-app@latest`. SDK 54 was the last with the Old Architecture; from React Native 0.82 the **New Architecture** cannot be turned off. Reanimated 4 and FlashList 4 support only the New Architecture. |
+| App | Expo (React Native) with TypeScript, **the newest stable Expo SDK when M0 starts** (never older than SDK 55). **M0 used SDK 58** (released 15 Oct 2026, React Native 0.88, React 19.3) | Run `npx create-expo-app@latest`. SDK 54 was the last with the Old Architecture; from React Native 0.82 the **New Architecture** cannot be turned off. Reanimated 4 and FlashList 4 support only the New Architecture. |
 | Libraries | Add a library only if it supports the New Architecture, is a current version, and was updated in the last 12 months | Never use deprecated packages (for example `sentry-expo`; the old `expo-file-system` API now lives at `expo-file-system/legacy`). |
 | Native config | Only through Expo config plugins and `app.json`. **Never hand-edit the `ios/` or `android/` folders.** | Keeps upgrades safe: the native projects are regenerated each build. |
 | Test builds | Expo Go at first, an **EAS development build** from the end of M0 | Purchases, widgets and push need a development build; Expo Go cannot run them. EAS builds in the cloud, no Mac needed. |
@@ -24,7 +24,8 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 | Sign-in | **None to start** (invisible account). Optional backup with **Sign in with Apple** and **Google** | No passwords anywhere. See section 3. |
 
 ## 2. Apple App Store (technical rules)
-- **Xcode 26 and the iOS 26 SDK** are required for every upload since 28 April 2026. Expo SDK 54 or 55 and newer build with Xcode 26 by default on EAS. Re-check the EAS image in `eas.json` at M0 and M7.
+- **Xcode 26 and the iOS 26 SDK** are required for every upload since 28 April 2026. Expo SDK 54 or 55 and newer build with Xcode 26 by default on EAS. Re-check the EAS image in `eas.json` at M0 and M7. *(Re-checked at M0, 14 Dec 2026: still Xcode 26 and the iOS 26 SDK per Apple's "Upcoming requirements" page. `eas.json` uses `"image": "latest"`. A news site also claimed an iOS 27 SDK rule from April 2027, but Apple's own page lists no 2027 date, so treat that as unconfirmed and look again at M7.)*
+- **Minimum iOS target:** since 9 September 2026 apps uploaded to App Store Connect must target **iOS 13 or later** (Apple "Upcoming requirements", checked 14 Dec 2026). React Native 0.88 itself needs iOS 15.1 or newer, so the app already meets it.
 - **Privacy manifests and "required reason" APIs:** every SDK that touches those APIs needs a privacy manifest and approved reasons, or the upload is rejected. Expo, Sentry (its docs say to add the manifest), RevenueCat and PostHog supply them; the build chat checks the build output for warnings.
 - **Age rating:** Apple's updated age-rating questions must be answered in App Store Connect. Answer them truthfully for chat, user-generated content and GIFs (the app is 13+).
 - **Account deletion** inside the app is required, and when the account used Sign in with Apple the Apple token must be revoked at deletion. Re-check at M7.
@@ -35,7 +36,7 @@ Purpose: the app must never be rejected, delisted or blocked because of old tech
 - **Metadata:** privacy policy URL, support URL, review notes with a way in (a seeded demo group), screenshots at current sizes. Re-check at M7.
 
 ## 3. Google Play (technical rules)
-- **Target Android 16 (API level 36) or higher:** required for new apps and updates since 31 August 2026. Set `compileSdkVersion` and `targetSdkVersion` to 36 through `expo-build-properties` if the SDK default is lower. Android edge-to-edge is on by default, so layouts must respect system bars.
+- **Target Android 16 (API level 36) or higher:** required for new apps and updates since 31 August 2026. Set `compileSdkVersion` and `targetSdkVersion` to 36 through `expo-build-properties` if the SDK default is lower. Android edge-to-edge is on by default, so layouts must respect system bars. *(Re-checked at M0, 14 Dec 2026 on Google's Play Console help page: API 36 for new apps and updates since 31 Aug 2026; the extension to 1 Nov 2026 has passed. `apps/mobile/app.json` sets `compileSdkVersion` and `targetSdkVersion` to 36 through `expo-build-properties`; a local prebuild confirmed both in `gradle.properties`.)*
 - **Closed testing before launch:** a personal developer account created after 13 November 2023 must run a closed test with at least 12 testers opted in continuously for 14 days before it can apply for production. Organization accounts are exempt. **The owner confirmed (14 Dec) that the account is an organization account, so this rule does not apply** and no closed test is needed. Re-check Play's current rules at M7 in case that changed.
 - **Data safety form** including the data-deletion questions, a **web link where a person can request account and data deletion** (our deletion page on grumani.app) **and** an in-app deletion path. Both are required for apps that let people create accounts, and invisible accounts count.
 - **Content rating** questionnaire completed (unrated apps are not allowed).
@@ -57,7 +58,7 @@ Texas enforces its law since 4 June 2026; California starts 1 January 2027; Utah
 The owner decided: no name or message word filter, as WhatsApp does. GIFs are limited to rating pg, and report, block and the hourly review stay. **Risk, stated plainly:** Apple's rule for user-generated content mentions a filtering method, so a reviewer could ask for one. Names are also report-only. If a reviewer asks, the answer is a small block-word check on the three names, added then through the moderation service. Not built now.
 
 ## Sources checked 14 Dec 2026
-Expo New Architecture guide and SDK 55 to 57 changelogs; Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the Klipy developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.
+Expo New Architecture guide and SDK 55 to 58 changelogs (SDK 58 re-checked at M0); Apple's "Upcoming requirements" page (re-checked at M0); Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the Klipy developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.
 
 ## GIF provider and fallback (decided 14 Dec)
 GIFs come from **Klipy** (free API, rating filter pg, attribution shown in the GIF sheet only, in-feed ads off). Klipy replaces GIPHY (paid production key). Tenor is shut. **Backup plan:** a `gifs_enabled` switch in `app_config` (server side) hides the GIF button everywhere. If Klipy refuses a production key, or is down for good, the app launches with text and emoji only, with no update needed. Chat must never depend on GIFs. Klipy rules are re-checked in M6a and M7.

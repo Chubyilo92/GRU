@@ -51,9 +51,12 @@ packages/
   ui/            shared components, colours, fonts, the Grumani logo
   config/        every number and switch (points, caps, deadlines, feature flags)
 backend/
-  migrations/    database changes, in order, never edited after release
-  functions/     server code (join, claim part, finish build, score day, send push)
-  seed/          test groups and a dev Sam
+  supabase/      the Supabase CLI project (run it with `supabase --workdir backend`); the CLI only recognises this layout
+    migrations/  database changes, in order, never edited after release
+    functions/   server code (one `api` function with /v1 routes: join, claim part, finish build, score day, send push;
+                 `_shared/` is generated from packages/api and packages/config by scripts/sync-edge-shared.mjs)
+  tests/         row-level-security harness and contract tests (run by vitest)
+  (seed data for test groups and a dev Sam comes with M2)
 docs/            GRUMANI.md, this file, decision log
 design/          boards, renderer, animation reference (already exists)
 ```

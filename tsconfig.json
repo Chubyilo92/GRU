@@ -1,0 +1,21 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "types": ["node", "jest"],
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@grumani/config": ["./packages/config/src/index.ts"],
+      "@grumani/core": ["./packages/core/src/index.ts"],
+      "@grumani/adapters": ["./packages/adapters/src/index.ts"],
+      "@grumani/avatar": ["./packages/avatar/src/index.ts"],
+      "@grumani/ui": ["./packages/ui/src/index.ts"],
+      "@grumani/api": ["./packages/api/src/index.ts"]
+    }
+  },
+  "include": ["apps/mobile", "apps/web", "packages", "backend", "scripts", "*.ts", "*.d.ts"],
+  "exclude": ["node_modules", "**/node_modules", "**/dist", "**/.expo", "backend/supabase/functions/**/index.ts"]
+}

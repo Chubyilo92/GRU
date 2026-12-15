@@ -1,0 +1,10 @@
+{
+  "name": "@grumani/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Light static web page (onboarding, reveal, status). Starts as a placeholder in M0; built in M3.",
+  "dependencies": {
+    "@grumani/config": "*",
+    "@grumani/api": "*"
+  }
+}
