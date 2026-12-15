@@ -7,18 +7,29 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "ios": { "image": "latest" },
-      "android": { "buildType": "apk" },
+      "ios": {
+        "image": "latest"
+      },
+      "android": {
+        "buildType": "apk"
+      },
       "environment": "development"
     },
     "preview": {
       "distribution": "internal",
-      "ios": { "image": "latest" },
-      "environment": "preview"
+      "ios": {
+        "image": "latest"
+      },
+      "environment": "preview",
+      "android": {
+        "buildType": "apk"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "ios": { "image": "latest" },
+      "ios": {
+        "image": "latest"
+      },
       "environment": "production"
     }
   },
