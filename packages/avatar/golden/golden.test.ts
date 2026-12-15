@@ -1,6 +1,6 @@
 /**
  * The golden drawing test (docs/ARCHITECTURE-RULES.md section 7, docs/build/M1a.md "Done when"):
- * every base and day entry of design/golden/manifest.json is rendered from the port and from the golden SVG
+ * every base and day entry of design/golden/manifest.json (items: golden.items.test.ts and golden.items.phone.test.ts) is rendered from the port and from the golden SVG
  * with resvg, and the pixels must match within a small tolerance. A failure fails CI.
  */
 import { describe, expect, it } from 'vitest';
@@ -11,7 +11,6 @@ import { CHANNEL_TOLERANCE, GOLDEN_DIR, MAX_DIFFERENT_SHARE, comparePixels, comp
 
 const all = readManifest();
 const days = all.filter((e) => e.kind === 'day');
-const items = all.filter((e) => e.kind === 'item');
 
 describe('golden drawings: bases and days (M1a)', () => {
   it.each(days.map((e) => [e.file, e] as const))('%s', (_f, e) => {
@@ -31,10 +30,6 @@ describe('golden drawings: bases and days (M1a)', () => {
 
 describe('the phone version (prepared for Skia) still draws the golden', () => {
   it.each(days.map((e) => [e.file, e] as const))('%s at full size', (_f, e) => {
-    const r = comparePixels(e.file, toSkiaSvg(portSvg(e)), readFileSync(join(GOLDEN_DIR, e.file), 'utf8'));
-    expect(r.share, `${r.differentPixels} pixels differ`).toBeLessThanOrEqual(MAX_DIFFERENT_SHARE);
-  });
-  it.each(items.map((e) => [e.file, e] as const))('%s at full size', (_f, e) => {
     const r = comparePixels(e.file, toSkiaSvg(portSvg(e)), readFileSync(join(GOLDEN_DIR, e.file), 'utf8'));
     expect(r.share, `${r.differentPixels} pixels differ`).toBeLessThanOrEqual(MAX_DIFFERENT_SHARE);
   });
@@ -60,17 +55,5 @@ describe('on the phone Sam is the same height every day (GRUMANI.md section 11)'
     const [top7, feet7] = span(7);
     expect(Math.abs(feet6 - feet7)).toBeLessThanOrEqual(2);
     expect(Math.abs((feet6 - top6) - (feet7 - top7)) / (feet7 - top7)).toBeLessThan(0.03);
-  });
-});
-
-describe('golden drawings: every top, bottom, shoe, hat and accessory (M1b)', () => {
-  it('the manifest lists all 216 drawings', () => {
-    expect(all.length).toBe(216);
-    expect(items.length).toBe(154);
-  });
-  it.each(items.map((e) => [e.file, e] as const))('%s', (_f, e) => {
-    const r = compareEntry(e);
-    expect([r.width, r.height]).toEqual([300, 640]);
-    expect(r.share, `${r.differentPixels} pixels differ (max channel change ${r.maxChannelDelta})`).toBeLessThanOrEqual(MAX_DIFFERENT_SHARE);
   });
 });
