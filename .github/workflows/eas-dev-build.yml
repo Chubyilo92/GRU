@@ -45,7 +45,7 @@ jobs:
       - name: Build and wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive --json > ../../builds.json
+        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != production ] && echo --refresh-ad-hoc-provisioning-profile ) --json > ../../builds.json
       - name: Install links
         if: always() && hashFiles('builds.json') != ''
         run: |
