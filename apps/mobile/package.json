@@ -12,6 +12,7 @@
     "@grumani/core": "*",
     "@grumani/ui": "*",
     "@sentry/react-native": "~8.28.1",
+    "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.3",
     "expo-application": "~58.1.2",
     "expo-build-properties": "~58.0.12",

@@ -12,6 +12,7 @@
       "@grumani/core": ["./packages/core/src/index.ts"],
       "@grumani/adapters": ["./packages/adapters/src/index.ts"],
       "@grumani/avatar": ["./packages/avatar/src/index.ts"],
+      "@grumani/avatar/skia": ["./packages/avatar/src/skia/index.ts"],
       "@grumani/ui": ["./packages/ui/src/index.ts"],
       "@grumani/api": ["./packages/api/src/index.ts"]
     }

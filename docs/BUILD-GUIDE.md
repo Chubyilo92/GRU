@@ -39,7 +39,7 @@ Each ends on his real phone. For each: build it, write the tests described, then
 ### M1 Avatar (the drawing engine)
 - Read: GRUMANI.md section 11 (the character) and section 13; `design/renderer/` (Python, the source); `design/golden/manifest.json`.
 - Build: port the Python engine to `packages/avatar` in TypeScript, producing the same SVG strings. Draw them in the app with react-native-skia (or react-native-svg if Skia cannot draw a given filter; keep one drawing path). The part catalogue (hair styles, tones, eye and face options, tops, bottoms, shoes, hats, accessories) is **data**, one file. A script exports the web layer images (one per part option and colour) from the same catalogue (BLUEPRINT D1).
-- Done when: `pnpm test avatar` renders every file listed in `design/golden/manifest.json` and compares pixels to the golden SVG (rendered with resvg) within a small tolerance, and a test screen on his phone shows Sam for any base, day 0 to 30, any outfit, at 60 frames a second while changing days. Port in this order: day 30 body, faces and hair, outfits, then neglect days 7 to 9, then days 0 to 6 (the older shapes).
+- Done when: `npm run golden -w @grumani/avatar` (also part of `npm test`) renders every file listed in `design/golden/manifest.json` and compares pixels to the golden SVG (rendered with resvg) within a small tolerance, and a test screen on his phone shows Sam for any base, day 0 to 30, any outfit, at 60 frames a second while changing days. Port in this order: day 30 body, faces and hair, outfits, then neglect days 7 to 9, then days 0 to 6 (the older shapes).
 
 ### M2 Identity and groups
 - Read: GRUMANI.md section 5; BLUEPRINT sections 5, 6, 7; Doc 2 (groups, invite, away, leave).
