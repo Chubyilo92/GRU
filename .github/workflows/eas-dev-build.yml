@@ -30,11 +30,12 @@ jobs:
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
+          packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
       - name: Build and wait
         run: cd apps/mobile && eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive --json > ../../builds.json
       - name: Install links
-        if: always()
+        if: always() && hashFiles('builds.json') != ''
         run: |
           node -e "const b=require('./builds.json');for(const x of b){console.log(x.platform, x.status, 'https://expo.dev/accounts/chubyilo92/projects/grumani/builds/'+x.id)}" | tee -a "$GITHUB_STEP_SUMMARY"
