@@ -8,7 +8,7 @@ on:
         description: Which phones
         type: choice
         options: [all, android, ios]
-        default: all
+        default: android
 
 jobs:
   build:

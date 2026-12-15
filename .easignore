@@ -1,0 +1,20 @@
+# Used instead of .gitignore for the cloud build archive: keep it small.
+node_modules/
+.expo/
+dist/
+coverage/
+ios/
+android/
+.env*
+__pycache__/
+*.pyc
+animations/
+archive/
+content/
+docs/
+design/screens/
+design/boards/
+design/board-images/
+design/character/
+design/pieces/
+.git/
