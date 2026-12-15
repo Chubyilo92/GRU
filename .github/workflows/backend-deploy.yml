@@ -35,7 +35,7 @@ jobs:
       - name: Edge Function code
         run: |
           node scripts/sync-edge-shared.mjs
-          supabase --workdir backend functions deploy api --project-ref "$(node -p "require('./backend/project.json').supabase.projectRef")" --use-api
+          supabase --workdir backend functions deploy api --project-ref "$(node -p "require('./backend/project.json').supabase.projectRef")" --use-api --yes
       - name: Check the live API answers
         run: |
           url="$(node -p "require('./backend/project.json').supabase.url")/functions/v1/api/v1/health"
