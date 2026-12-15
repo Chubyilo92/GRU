@@ -17,6 +17,9 @@ import { ServicesProvider, type Services } from '../shared/services';
 import { SAVED_SCREEN_PREFIX } from '../shared/useScreenData';
 import { TabShell } from './TabShell';
 import { installCrashRecorder } from './crashRecorder';
+import { AppFlow } from './AppFlow';
+import { ageSignals } from './vendors/ageRange';
+import { api, device, identity } from './vendors/supabase';
 import { createAnalyticsAdapter } from './vendors/posthog';
 import { createCrashAdapter } from './vendors/sentry';
 import { crashHistoryStorage, sqliteStore } from './vendors/sqliteStore';
@@ -25,7 +28,7 @@ import { crashHistoryStorage, sqliteStore } from './vendors/sqliteStore';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function createServices(): Services {
-  return { analytics: createAnalyticsAdapter(), crash: createCrashAdapter(), store: sqliteStore };
+  return { analytics: createAnalyticsAdapter(), crash: createCrashAdapter(), store: sqliteStore, api, identity, ageSignals, device };
 }
 
 /** ARCHITECTURE-RULES 9.6: three crashes in five minutes clears the saved screen data (never sign-in or account). */
@@ -82,7 +85,7 @@ export function Root() {
       <ServicesProvider services={services}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colour.white }}>
           <StatusBar style="dark" />
-          <TabShell />
+          <AppFlow tabs={<TabShell />} />
         </SafeAreaView>
       </ServicesProvider>
     </SafeAreaProvider>

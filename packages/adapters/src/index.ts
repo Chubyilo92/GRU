@@ -17,3 +17,8 @@ export { createSentryCrashAdapter } from './sentry';
 export type { SentryLike } from './sentry';
 export { createPostHogAnalyticsAdapter } from './posthog';
 export type { PostHogLike } from './posthog';
+export type * from './identity';
+export { createSupabaseIdentity } from './identity';
+export { createFakeIdentity } from './identity.fake';
+export type * from './ageSignals';
+export { createAgeSignalsAdapter, createFakeAgeSignals } from './ageSignals';

@@ -1,5 +1,99 @@
+import postgres from 'npm:postgres@3.4.11';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.1';
 import { handle } from './handler.ts';
+import { createAppleTokens } from './apple.ts';
+import type { Db, ServerDeps, Sql } from './ports.ts';
 
-// Deno entry point (Supabase Edge Functions). All logic lives in handler.ts.
-declare const Deno: { serve(handler: (request: Request) => Response | Promise<Response>): unknown };
-Deno.serve((request) => handle(request));
+/**
+ * Deno entry point (Supabase Edge Functions). All logic lives in handler.ts and groups.ts; this file only plugs the
+ * real services into the ports (ARCHITECTURE-RULES 3). Environment: SUPABASE_URL, SUPABASE_ANON_KEY,
+ * SUPABASE_SERVICE_ROLE_KEY and SUPABASE_DB_URL are provided by Supabase; APPLE_* and TURNSTILE_SECRET are set by
+ * the "Deploy backend" workflow.
+ */
+declare const Deno: {
+  serve(handler: (request: Request) => Response | Promise<Response>): unknown;
+  env: { get(name: string): string | undefined };
+};
+
+const env = (name: string) => Deno.env.get(name) ?? '';
+
+const pg = postgres(env('SUPABASE_DB_URL'), { prepare: false, max: 3, idle_timeout: 20 });
+
+function asSql(conn: { unsafe: (text: string, params?: unknown[]) => Promise<unknown> }): Sql {
+  return {
+    async query<T>(text: string, params: unknown[] = []) {
+      return (await conn.unsafe(text, params as never[])) as unknown as T[];
+    },
+  };
+}
+
+const db: Db = {
+  ...asSql(pg as never),
+  transaction: (fn) => pg.begin((tx) => fn(asSql(tx as never))) as never,
+};
+
+const supabaseUrl = env('SUPABASE_URL');
+const authClient = createClient(supabaseUrl, env('SUPABASE_ANON_KEY'), { auth: { persistSession: false } });
+const adminKey = env('SUPABASE_SERVICE_ROLE_KEY');
+const admin = adminKey ? createClient(supabaseUrl, adminKey, { auth: { persistSession: false } }) : null;
+
+function randomInt(n: number): number {
+  // Unbiased: reject values that would make some results more likely.
+  const limit = Math.floor(0x100000000 / n) * n;
+  const buf = new Uint32Array(1);
+  for (;;) {
+    crypto.getRandomValues(buf);
+    if (buf[0]! < limit) return buf[0]! % n;
+  }
+}
+
+const deps: ServerDeps = {
+  db,
+  randomInt,
+  auth: {
+    async verify(token) {
+      const { data, error } = await authClient.auth.getClaims(token);
+      if (error || !data?.claims?.sub) return null;
+      const claims = data.claims as { sub: string; is_anonymous?: boolean; app_metadata?: { providers?: string[] } };
+      return {
+        userId: claims.sub,
+        isAnonymous: claims.is_anonymous === true,
+        providers: claims.app_metadata?.providers ?? [],
+      };
+    },
+  },
+  authAdmin: {
+    async deleteUser(userId) {
+      if (admin) {
+        const { error } = await admin.auth.admin.deleteUser(userId);
+        if (!error) return;
+      }
+      await db.query('delete from auth.users where id = $1', [userId]);
+    },
+  },
+  apple: createAppleTokens({
+    teamId: env('APPLE_TEAM_ID'),
+    keyId: env('APPLE_KEY_ID'),
+    privateKey: env('APPLE_PRIVATE_KEY'),
+    bundleId: env('APPLE_BUNDLE_ID') || 'app.grumani',
+    servicesId: env('APPLE_SERVICES_ID') || null,
+  }),
+  botCheck: {
+    async verify(token, address) {
+      const secret = env('TURNSTILE_SECRET');
+      // Until the web page exists (M3) there is no bot-check key; the route stays rate limited per address.
+      if (!secret) return token.length > 0;
+      const form = new URLSearchParams({ secret, response: token });
+      if (address) form.set('remoteip', address);
+      try {
+        const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+        const body = (await res.json()) as { success?: boolean };
+        return body.success === true;
+      } catch {
+        return false;
+      }
+    },
+  },
+};
+
+Deno.serve((request) => handle(request, undefined, deps));

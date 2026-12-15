@@ -1,0 +1,113 @@
+// Sets up and updates the live Supabase project from GitHub Actions, using only the Supabase access token
+// (no database password): applies new migrations, sets the Edge Function secrets, switches on the sign-in
+// providers and prints the public (publishable) key. Run by .github/workflows/backend-deploy.yml.
+//
+//   node scripts/supabase-deploy.mjs migrations|auth|secrets|publishable-key
+//
+// Needs SUPABASE_ACCESS_TOKEN; `auth` also needs APPLE_PRIVATE_KEY and GOOGLE_CLIENT_SECRET; `secrets` needs
+// APPLE_PRIVATE_KEY. Public ids come from backend/project.json. Management API checked 15 Dec 2026.
+import { readFileSync, readdirSync } from 'node:fs';
+import { createPrivateKey, sign } from 'node:crypto';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const project = JSON.parse(readFileSync(resolve(root, 'backend/project.json'), 'utf8'));
+const ref = project.supabase.projectRef;
+const token = process.env.SUPABASE_ACCESS_TOKEN;
+if (!token) throw new Error('SUPABASE_ACCESS_TOKEN is missing (GitHub secret)');
+const api = `https://api.supabase.com/v1/projects/${ref}`;
+
+async function call(method, path, body) {
+  const res = await fetch(`${api}${path}`, {
+    method,
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${method} ${path} failed (${res.status}): ${text.slice(0, 500)}`);
+  return text ? JSON.parse(text) : null;
+}
+
+const sql = (query) => call('POST', '/database/query', { query });
+
+async function migrations() {
+  await sql(`create schema if not exists supabase_migrations;
+             create table if not exists supabase_migrations.schema_migrations (version text primary key, name text, statements text[])`);
+  const done = new Set((await sql('select version from supabase_migrations.schema_migrations')).map((r) => r.version));
+  const dir = resolve(root, 'backend/supabase/migrations');
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
+    const version = file.split('_')[0];
+    if (done.has(version)) {
+      console.log(`already applied: ${file}`);
+      continue;
+    }
+    const body = readFileSync(resolve(dir, file), 'utf8');
+    // One request = one transaction: the migration and its record land together or not at all.
+    await sql(`begin;\n${body}\n;insert into supabase_migrations.schema_migrations (version, name) values ('${version}', '${file.replace(/'/g, "''")}');\ncommit;`);
+    console.log(`applied: ${file}`);
+  }
+}
+
+/** Apple's client secret for the web flow (Android): an ES256 JWT, valid for at most 6 months. */
+function appleClientSecret() {
+  const pem = (process.env.APPLE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n');
+  if (!pem.includes('PRIVATE KEY')) throw new Error('APPLE_PRIVATE_KEY is missing or not a .p8 key');
+  const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64({ alg: 'ES256', kid: project.apple.signInKeyId });
+  const claims = b64({ iss: project.apple.teamId, iat: now, exp: now + 150 * 24 * 3600, aud: 'https://appleid.apple.com', sub: project.apple.servicesId });
+  const signature = sign('sha256', Buffer.from(`${header}.${claims}`), { key: createPrivateKey(pem), dsaEncoding: 'ieee-p1363' });
+  return `${header}.${claims}.${signature.toString('base64url')}`;
+}
+
+async function auth() {
+  const google = process.env.GOOGLE_CLIENT_SECRET;
+  if (!google) throw new Error('GOOGLE_CLIENT_SECRET is missing (GitHub secret)');
+  await call('PATCH', '/config/auth', {
+    site_url: 'https://grumani.app',
+    uri_allow_list: `${project.app.authRedirect},grumani://**`,
+    external_anonymous_users_enabled: true,
+    security_manual_linking_enabled: true,
+    external_apple_enabled: true,
+    // Native iPhone sign-in uses the bundle id; the web flow (Android) uses the Services ID.
+    external_apple_client_id: `${project.apple.bundleId},${project.apple.servicesId}`,
+    external_apple_secret: appleClientSecret(),
+    external_google_enabled: true,
+    external_google_client_id: project.google.webClientId,
+    external_google_secret: google,
+  });
+  const now = await call('GET', '/config/auth');
+  const check = {
+    anonymous: now.external_anonymous_users_enabled,
+    manualLinking: now.security_manual_linking_enabled,
+    apple: now.external_apple_enabled,
+    google: now.external_google_enabled,
+  };
+  console.log('auth settings now:', JSON.stringify(check));
+  if (Object.values(check).some((v) => v !== true)) throw new Error('An auth setting did not stick');
+}
+
+async function secrets() {
+  await call('POST', '/secrets', [
+    { name: 'APPLE_TEAM_ID', value: project.apple.teamId },
+    { name: 'APPLE_KEY_ID', value: project.apple.signInKeyId },
+    { name: 'APPLE_BUNDLE_ID', value: project.apple.bundleId },
+    { name: 'APPLE_SERVICES_ID', value: project.apple.servicesId },
+    { name: 'APPLE_PRIVATE_KEY', value: (process.env.APPLE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n') },
+  ]);
+  console.log('Edge Function secrets set (names only): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_BUNDLE_ID, APPLE_SERVICES_ID, APPLE_PRIVATE_KEY');
+}
+
+/** The publishable key is public (it ships inside the app); printed so it can be put in eas.json. */
+async function publishableKey() {
+  const keys = await call('GET', '/api-keys?reveal=false');
+  const key = keys.find((k) => k.type === 'publishable') ?? keys.find((k) => k.name === 'anon');
+  if (!key) throw new Error('No publishable key found');
+  console.log(`PUBLISHABLE_KEY=${key.api_key}`);
+}
+
+const steps = { migrations, auth, secrets, 'publishable-key': publishableKey };
+const step = steps[process.argv[2]];
+if (!step) throw new Error(`Unknown step. Use one of: ${Object.keys(steps).join(', ')}`);
+await step();
