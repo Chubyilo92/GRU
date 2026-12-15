@@ -34,5 +34,7 @@ jobs:
           if [ -n "$changed" ]; then echo "A shipped migration was changed:"; echo "$changed"; exit 1; fi
       - name: Tests (rules, adapters, API contract, row-level security, screens, chaos)
         run: npm test
+      - name: Sam's web pictures build from the one script and keep to the speed budget (sample of the layers)
+        run: npm run pictures -w @grumani/avatar -- landing layers --sample
       - name: The Expo app config resolves (plugins, SDK 58)
         run: cd apps/mobile && npx expo config --type public > /dev/null

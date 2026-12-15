@@ -7,10 +7,11 @@
  * then the glow-up (`glow`) grows to day 30. Every day is drawn at day 6's height.
  */
 import { el } from './engine/svg';
-import { PARTS_MARKS, RECOVERY } from './engine/data';
+import { ACCS, BOTTOMS, HATS, PARTS_MARKS, PREMIUM_ACCS, PREMIUM_BOTTOMS, PREMIUM_HATS, PREMIUM_SHOES, PREMIUM_TOPS, RECOVERY, SHOES, TOPS } from './engine/data';
 import { avatar } from './engine/studio2';
-import { dress } from './engine/outfit';
+import { clashes, dress } from './engine/outfit';
 import { fx } from './engine/py';
+import { cut, draws, pruneDefs, withMarks } from './engine/layers';
 
 export type Base = 'm' | 'f';
 
@@ -73,13 +74,6 @@ export function clampDay(day: number): number {
   return Math.max(FIRST_DAY, Math.min(LAST_DAY, Math.round(day)));
 }
 
-export interface RenderOptions {
-  /** Parts-engine days only: replaces the day's own neglect (0..1). Days 0 to 6 have their fixed look. */
-  bad?: number;
-  /** Prefix for gradient and filter ids; give each Sam on one page its own. Defaults to golden.py's. */
-  id?: string;
-}
-
 function finish(inner: string, defs: string, viewBox: string, radius: string): string {
   // studio2.svg / outfit.svg at w=300, then golden.fin: add xmlns, drop the border radius.
   const svg = `<svg viewBox="0 0 300 640" width="300" height="640" role="img" aria-label="x" style="display:block;border-radius:${radius}">` + el('defs', {}, defs) + inner + '</svg>';
@@ -90,11 +84,78 @@ function finish(inner: string, defs: string, viewBox: string, radius: string): s
     .replace('viewBox="0 0 300 640"', `viewBox="${viewBox}"`);
 }
 
-/** Sam for a base, a day (0..30) and the group's design, as a standalone SVG document. */
-export function renderSamSvg(base: Base, day: number, look: SamLook = GOLDEN_LOOKS[base], opts: RenderOptions = {}): string {
-  const dd = clampDay(day);
+/** What Sam is wearing on top of the group's design (the shop and wardrobe, day 7 on). */
+export interface Wearing {
+  /** replace the designed top, bottom or shoes */
+  top?: string;
+  bottom?: string;
+  shoes?: string;
+  /** one hat (faith headwear included) */
+  hat?: string;
+  /** up to 2 accessories (GRUMANI.md section 11 wear limit) */
+  accs?: string[];
+  /** a colour bought for an item, by slot, as #RRGGBB (colours.ts PALETTE or METALS) */
+  colours?: Partial<Record<'top' | 'bottom' | 'shoes' | 'hat' | 'acc' | 'acc2', string>>;
+}
+
+/** Everything that decides how Sam looks. The one input of renderSam. */
+export interface SamState {
+  base: Base;
+  /** day on the 30-day path (0 = rock bottom, 10 = normal, 30 = full glow-up) */
+  day: number;
+  /** the group's design; defaults to the golden look for the base */
+  look?: SamLook;
+  /** clothes and items worn now; drawn from day 7 (days 0 to 6 are the fixed rock-bottom outfit) */
+  wearing?: Wearing;
+  /** day 7 on only: replaces that day's neglect (0..1); the test screens and the golden item drawings use it */
+  bad?: number;
+  /** prefix for gradient and filter ids; give each Sam on one page its own */
+  id?: string;
+}
+
+export class UnknownItem extends Error {}
+
+const ITEMS = {
+  top: [...TOPS, ...PREMIUM_TOPS],
+  bottom: [...BOTTOMS, ...PREMIUM_BOTTOMS],
+  shoes: [...SHOES, ...PREMIUM_SHOES],
+  hat: [...HATS, ...PREMIUM_HATS],
+  acc: [...ACCS, ...PREMIUM_ACCS],
+} as const;
+
+function check(slot: keyof typeof ITEMS, name: string | undefined): void {
+  if (name !== undefined && !(ITEMS[slot] as readonly string[]).includes(name)) throw new UnknownItem(`"${name}" is not a ${slot} in the catalogue`);
+}
+
+/** The worn items after the wear limit and the clash rule (a clashing accessory is left off, as in outfit.py). */
+export function resolveWearing(look: SamLook, w: Wearing = {}): { top: string; bottom: string; shoes: string; hat: string; accs: string[] } {
+  check('top', w.top);
+  check('bottom', w.bottom);
+  check('shoes', w.shoes);
+  check('hat', w.hat);
+  for (const a of w.accs ?? []) check('acc', a);
+  const hat = w.hat ?? 'None';
+  const accs = (w.accs ?? []).filter((a) => a !== 'None' && !clashes(hat, a)).slice(0, 2);
+  if (accs[0] === accs[1]) accs.length = Math.min(accs.length, 1);
+  return { top: w.top ?? look.top, bottom: w.bottom ?? look.bottom, shoes: w.shoes ?? look.shoes, hat, accs };
+}
+
+interface Drawn {
+  inner: string;
+  defs: string;
+  viewBox: string;
+  radius: string;
+  /** the parts engine draws inside one scale group (every day at day 6's height) */
+  transform: string | null;
+}
+
+function draw(state: SamState): Drawn {
+  const { base } = state;
+  const look = state.look ?? GOLDEN_LOOKS[base];
+  const dd = clampDay(state.day);
   const p = dayParams(dd);
-  const key = opts.id ?? `g${base}${dd}`;
+  const key = state.id ?? `g${base}${dd}`;
+  const worn = resolveWearing(look, state.wearing);
   if (p.engine === 'old') {
     const step = RECOVERY[dd]!;
     const [inner, defs] = avatar(base, -1, key, {
@@ -105,13 +166,23 @@ export function renderSamSvg(base: Base, day: number, look: SamLook = GOLDEN_LOO
       bg: false,
       face: { ey: look.ey, br: look.br, no: look.no, ecol: look.ecol },
     });
-    return finish(inner, defs, OLD_VIEWBOX, '16px');
+    return { inner, defs, viewBox: OLD_VIEWBOX, radius: '16px', transform: null };
   }
-  const bad = opts.bad ?? p.bad;
-  const [inner0, defs] = dress(base, look.tone, key, {
-    top: look.top,
-    bottom: look.bottom,
-    shoes: look.shoes,
+  const bad = state.bad ?? p.bad;
+  const c = state.wearing?.colours ?? {};
+  const [inner, defs] = dress(base, look.tone, key, {
+    top: worn.top,
+    bottom: worn.bottom,
+    shoes: worn.shoes,
+    hat: worn.hat,
+    acc: worn.accs[0] ?? 'None',
+    acc2: worn.accs[1] ?? 'None',
+    top_c: c.top ?? null,
+    bottom_c: c.bottom ?? null,
+    shoes_c: c.shoes ?? null,
+    hat_c: c.hat ?? null,
+    acc_c: c.acc ?? null,
+    acc2_c: c.acc2 ?? null,
     style: look.style,
     hcol: look.hcol,
     ecol: look.ecol,
@@ -123,9 +194,49 @@ export function renderSamSvg(base: Base, day: number, look: SamLook = GOLDEN_LOO
     bad,
     glow: p.glow,
     // days 7 to 9: the marks keep counting down from day 6; girls get no face stubble (decided 15 Dec).
-    // Neglect set by hand (test screen) shows the full neglect marks instead.
-    marks: opts.bad === undefined && PARTS_MARKS[dd] ? { ...PARTS_MARKS[dd], ...(base === 'f' ? { stubble: 0 } : {}) } : null,
+    // Neglect set by hand (test screen, golden items) shows the full neglect marks instead.
+    marks: state.bad === undefined && PARTS_MARKS[dd] ? { ...PARTS_MARKS[dd], ...(base === 'f' ? { stubble: 0 } : {}) } : null,
   });
-  const inner = `<g transform="translate(150 632) scale(${fx(PARTS_SCALE, 3)}) translate(-150 -632)">${inner0}</g>`;
-  return finish(inner, defs, PARTS_VIEWBOX, '14px');
+  return { inner, defs, viewBox: PARTS_VIEWBOX, radius: '14px', transform: `translate(150 632) scale(${fx(PARTS_SCALE, 3)}) translate(-150 -632)` };
 }
+
+const wrap = (inner: string, transform: string | null): string => (transform ? `<g transform="${transform}">${inner}</g>` : inner);
+
+/**
+ * Sam as one standalone SVG document. This is the only way anything draws Sam: the phone (SamCanvas, through
+ * Skia), the server and the web layer export all call it (docs/build/M1b.md).
+ */
+export function renderSam(state: SamState): string {
+  const r = draw(state);
+  return finish(wrap(r.inner, r.transform), r.defs, r.viewBox, r.radius);
+}
+
+/** One web layer: a standalone SVG holding one part of Sam, in the same frame as all the others. */
+export interface SamLayer {
+  name: string;
+  svg: string;
+}
+
+/** The frame every web layer and fallback picture uses: the phone's 420 x 640 frame, so Sam is the same height every day. */
+export const LAYER_VIEWBOX = OLD_VIEWBOX;
+
+/**
+ * The same drawing as renderSam(state), cut into its layers in drawing order (back hair, shoes, bottoms, skin, top,
+ * head, eyes, brows, nose, mouth, front hair, hat, accessory...). Stacked in order they make the same picture.
+ * Layers that draw nothing are left out. Used by the web layer export (scripts/export-pictures.ts).
+ */
+export function renderSamLayers(state: SamState): SamLayer[] {
+  const r = withMarks(() => draw({ ...state, id: state.id ?? 's' }));
+  return cut(r.inner)
+    .filter(([, content]) => draws(content))
+    .map(([name, content]) => ({ name, svg: framed(finish(wrap(content, r.transform), pruneDefs(r.defs, content), LAYER_VIEWBOX, r.radius)) }));
+}
+
+/** renderSam in the layer frame (420 x 640): used for the flat fallback and web pictures. */
+export function renderSamFramed(state: SamState): string {
+  const r = draw(state);
+  return framed(finish(wrap(r.inner, r.transform), r.defs, LAYER_VIEWBOX, r.radius));
+}
+
+/** The layer frame is 420 wide: the document's own size must say so, or Sam is shrunk to fit 300. */
+const framed = (svg: string): string => svg.replace('width="300" height="640"', 'width="420" height="640"');

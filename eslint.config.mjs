@@ -40,7 +40,7 @@ export default [
   },
   {
     // The two places allowed to touch the real clock.
-    files: ['packages/core/src/clock.ts', 'backend/supabase/functions/api/handler.ts', 'backend/tests/**', '**/*.test.ts', '**/*.test.tsx', 'scripts/**'],
+    files: ['packages/core/src/clock.ts', 'backend/supabase/functions/api/handler.ts', 'backend/tests/**', '**/*.test.ts', '**/*.test.tsx', 'scripts/**', 'packages/*/scripts/**'],
     rules: { 'no-restricted-syntax': 'off' },
   },
   {

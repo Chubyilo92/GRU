@@ -1,5 +1,5 @@
 /**
- * Strict check of the port: each day drawing equals its golden SVG token for token, numbers compared
+ * Strict check of the port: each day and item drawing equals its golden SVG token for token, numbers compared
  * as numbers (Python prints 98.0 where JavaScript prints 98). It pinpoints any slip in the port;
  * the pixel test (golden.test.ts) is the acceptance test.
  */
@@ -9,10 +9,14 @@ import { describe, expect, it } from 'vitest';
 import { GOLDEN_DIR, firstDifference, portSvg, readManifest } from './compare';
 
 const days = readManifest().filter((e) => e.kind === 'day');
+const items = readManifest().filter((e) => e.kind === 'item');
 
 describe('the port draws exactly what the Python engine draws (text)', () => {
-  it('covers both bases, days 0 to 30', () => expect(days.length).toBe(62));
+  it('covers both bases, days 0 to 30, and all 154 item drawings', () => expect([days.length, items.length]).toEqual([62, 154]));
   it.each(days.map((e) => [e.file, e] as const))('%s', (_f, e) => {
+    expect(firstDifference(portSvg(e), readFileSync(join(GOLDEN_DIR, e.file), 'utf8'))).toBeNull();
+  });
+  it.each(items.map((e) => [e.file, e] as const))('%s', (_f, e) => {
     expect(firstDifference(portSvg(e), readFileSync(join(GOLDEN_DIR, e.file), 'utf8'))).toBeNull();
   });
   it('the check itself catches a one-number change', () => {

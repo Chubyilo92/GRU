@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import Constants from 'expo-constants';
 import { StarterScreen, type StarterData } from '../features/starter';
-import { SamTestScreen } from '../features/avatar-test';
+import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
 
 /**
  * The screen registry. Every tab is one entry, and every entry is drawn inside the ScreenFrame (four states,
@@ -28,10 +28,20 @@ async function loadStarterData(): Promise<StarterData> {
 const SHOW_TEST_TOOLS = __DEV__ || process.env.EXPO_PUBLIC_TEST_TOOLS === 'true';
 
 function MeScreen({ data }: { data: StarterData }) {
-  // M1a: the Sam test screen opens from the development buttons (never in a store build).
-  const [samTest, setSamTest] = useState(false);
-  if (SHOW_TEST_TOOLS && samTest) return <SamTestScreen onBack={() => setSamTest(false)} />;
-  return <StarterScreen data={data} showDevTools={SHOW_TEST_TOOLS} devActions={[{ label: 'Sam test', testID: 'dev-sam-test', onPress: () => setSamTest(true) }]} />;
+  // M1a and M1b: the Sam and item test screens open from the development buttons (never in a store build).
+  const [test, setTest] = useState<'sam' | 'items' | null>(null);
+  if (SHOW_TEST_TOOLS && test === 'sam') return <SamTestScreen onBack={() => setTest(null)} />;
+  if (SHOW_TEST_TOOLS && test === 'items') return <ItemTestScreen onBack={() => setTest(null)} />;
+  return (
+    <StarterScreen
+      data={data}
+      showDevTools={SHOW_TEST_TOOLS}
+      devActions={[
+        { label: 'Sam test', testID: 'dev-sam-test', onPress: () => setTest('sam') },
+        { label: 'Item test', testID: 'dev-item-test', onPress: () => setTest('items') },
+      ]}
+    />
+  );
 }
 
 function PlainScreen({ data }: { data: StarterData }) {

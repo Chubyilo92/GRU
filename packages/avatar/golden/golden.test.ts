@@ -1,8 +1,7 @@
 /**
  * The golden drawing test (docs/ARCHITECTURE-RULES.md section 7, docs/build/M1a.md "Done when"):
- * every base and day entry of design/golden/manifest.json is rendered from the port and from the golden SVG
+ * every base and day entry of design/golden/manifest.json (items: golden.items.test.ts and golden.items.phone.test.ts) is rendered from the port and from the golden SVG
  * with resvg, and the pixels must match within a small tolerance. A failure fails CI.
- * Item entries (clothes, hats, accessories on their own) are M1b's and show here as to-do.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -12,7 +11,6 @@ import { CHANNEL_TOLERANCE, GOLDEN_DIR, MAX_DIFFERENT_SHARE, comparePixels, comp
 
 const all = readManifest();
 const days = all.filter((e) => e.kind === 'day');
-const items = all.filter((e) => e.kind === 'item');
 
 describe('golden drawings: bases and days (M1a)', () => {
   it.each(days.map((e) => [e.file, e] as const))('%s', (_f, e) => {
@@ -58,8 +56,4 @@ describe('on the phone Sam is the same height every day (GRUMANI.md section 11)'
     expect(Math.abs(feet6 - feet7)).toBeLessThanOrEqual(2);
     expect(Math.abs((feet6 - top6) - (feet7 - top7)) / (feet7 - top7)).toBeLessThan(0.03);
   });
-});
-
-describe('golden drawings: items (M1b)', () => {
-  for (const e of items) it.todo(e.file);
 });

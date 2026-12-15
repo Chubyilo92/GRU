@@ -4,11 +4,11 @@ import { SamTestScreen } from './SamTestScreen';
 /** Skia has no native side under Jest; the drawing itself is proven by the golden tests in packages/avatar. */
 const drawn: Array<{ base: string; day: number; bad?: number }> = [];
 jest.mock('@grumani/avatar/skia', () => ({
-  SamCanvas: (p: { base: string; day: number; bad?: number; testID?: string }) => {
+  SamCanvas: ({ state: p, testID }: { state: { base: string; day: number; bad?: number }; testID?: string }) => {
     drawn.push({ base: p.base, day: p.day, bad: p.bad });
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Text: T } = require('react-native') as { Text: React.ComponentType<{ testID?: string; children: string }> };
-    return <T testID={p.testID}>{`sam ${p.base} ${p.day} ${p.bad ?? '-'}`}</T>;
+    return <T testID={testID}>{`sam ${p.base} ${p.day} ${p.bad ?? '-'}`}</T>;
   },
   preloadSamDays: () => () => {},
 }));

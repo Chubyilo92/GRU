@@ -1,10 +1,16 @@
 /**
  * packages/avatar: the part catalogue and the drawing engine, a TypeScript port of design/renderer/.
  * M1a: both bases, days 0 to 30 (neglect and glow-up), checked against design/golden/ pixel by pixel.
- * M1b adds hats, accessories, premium items, colours and the web layer images.
+ * M1b: every top, bottom, shoe, hat and accessory (premium included), item colours, the clash rule,
+ * the one drawing API renderSam(state), and the web layers and bundled fallback pictures (see scripts/).
  */
-export { renderSamSvg, dayParams, clampDay, GOLDEN_LOOKS, FIRST_DAY, LAST_DAY, LAST_OLD_ENGINE_DAY, OLD_VIEWBOX, PARTS_VIEWBOX } from './sam';
-export type { Base, SamLook, DayParams, RenderOptions } from './sam';
-export { TONES, HAIR_COLS, EYE_COLS, EYES, BROWS, NOSES, MOUTHS, MALE_HAIR, FEMALE_HAIR, TOPS, BOTTOMS, SHOES, RECOVERY, RECOVERY_LABELS, RECOVERY_KG } from './engine/data';
-export { NotPortedYet } from './engine/outfit';
+export { renderSam, resolveWearing, UnknownItem, dayParams, clampDay, GOLDEN_LOOKS, FIRST_DAY, LAST_DAY, LAST_OLD_ENGINE_DAY, OLD_VIEWBOX, PARTS_VIEWBOX } from './sam';
+export type { Base, SamLook, SamState, Wearing, DayParams } from './sam';
+export {
+  TONES, HAIR_COLS, EYE_COLS, EYES, BROWS, NOSES, MOUTHS, MALE_HAIR, FEMALE_HAIR,
+  TOPS, BOTTOMS, SHOES, HATS, ACCS, PREMIUM_TOPS, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_HATS, PREMIUM_ACCS,
+  RECOVERY, RECOVERY_LABELS, RECOVERY_KG,
+} from './engine/data';
+export { NotPortedYet, CLASH, clashes } from './engine/outfit';
+export { PALETTE, METALS } from './engine/colours';
 export { toSkiaSvg } from './skiaSvg';
