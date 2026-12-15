@@ -7,11 +7,20 @@
 import { describe, expect, it } from 'vitest';
 import { Resvg } from '@resvg/resvg-js';
 import { renderSamFramed, renderSamLayers } from '../src/sam';
+import { PREMIUM_ITEMS } from '../src/engine/data';
 import { BARE_LEG_BOTTOMS, MOMENTS, defaultChoice, domain, layerFile, layersOf, stackFor, stateFor, type Moment, type Param, type WebChoice } from '../src/webLayers';
 
 const PARAMS: Param[] = ['tone', 'ey', 'ecol', 'br', 'no', 'mo', 'style', 'hcol', 'top', 'bottom', 'shoes', 'hat', 'acc'];
 const moments = Object.keys(MOMENTS) as Moment[];
 const layersOfChoice = (m: Moment, c: WebChoice): Map<string, string> => new Map(renderSamLayers(stateFor(m, c)).map((l) => [l.name, l.svg]));
+
+describe('creation never offers a Premium item (GRUMANI.md section 16, decision 3)', () => {
+  it('the web build options hold no Premium item', () => {
+    for (const p of ['top', 'bottom', 'shoes', 'hat', 'acc'] as const) for (const v of domain(p, 'm')) expect(PREMIUM_ITEMS.has(String(v)), String(v)).toBe(false);
+    expect(domain('top', 'm')).not.toContain('Zip hoodie');
+    expect(domain('hat', 'm')).not.toContain('Bucket hat');
+  });
+});
 
 describe('each web layer depends only on the choices listed for it', () => {
   for (const m of moments) {

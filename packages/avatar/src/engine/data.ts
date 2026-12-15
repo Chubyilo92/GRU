@@ -77,6 +77,12 @@ export const PREMIUM_BOTTOMS = ['Parachute pants', 'Leather trousers', 'Pleated 
 export const PREMIUM_SHOES = ['Platform boots', 'Chunky designer trainers', 'Cowboy boots'];
 export const PREMIUM_HATS = ['Cowboy hat', 'Fur trapper hat', 'Gold crown', 'Beret', 'Bandana'];
 export const PREMIUM_ACCS = ['Heart sunglasses', 'Cuban gold chain', 'Diamond chain', 'Fluffy scarf', 'Backpack'];
+/**
+ * GRUMANI.md section 7 item list: the 32 Premium outfit items (£1.99 or Grumani+). The 22 new pieces above plus these
+ * 10 from outfit.py. Never offered during creation (GRUMANI.md section 16, decision 3).
+ */
+export const PREMIUM_FROM_OUTFIT = ['Zip hoodie', 'Puffer vest', 'Puffer jacket', 'Varsity jacket', 'Cargo pants', 'Pink sweatpants', 'High-tops', 'Monster slippers', 'Bucket hat', 'Gold chain'];
+export const PREMIUM_ITEMS: ReadonlySet<string> = new Set([...PREMIUM_TOPS, ...PREMIUM_BOTTOMS, ...PREMIUM_SHOES, ...PREMIUM_HATS, ...PREMIUM_ACCS, ...PREMIUM_FROM_OUTFIT]);
 
 /** recovery.py: days 0 to 10, rock bottom back to normal, one visible step per full-care day. */
 export const RECOVERY_LABELS = ['Rock bottom', 'Smell fading, 3 flies fewer', 'Fitter, standing straighter', 'Acne half gone', 'Hair growing back on top', 'Double chin gone', 'Teeth whiter', 'The 2 missing teeth are back', 'Hair short and dark again', 'Eyes straight, skin healthy', 'Normal'];

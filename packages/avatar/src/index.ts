@@ -8,7 +8,7 @@ export { renderSam, resolveWearing, UnknownItem, dayParams, clampDay, GOLDEN_LOO
 export type { Base, SamLook, SamState, Wearing, DayParams } from './sam';
 export {
   TONES, HAIR_COLS, EYE_COLS, EYES, BROWS, NOSES, MOUTHS, MALE_HAIR, FEMALE_HAIR,
-  TOPS, BOTTOMS, SHOES, HATS, ACCS, PREMIUM_TOPS, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_HATS, PREMIUM_ACCS,
+  TOPS, BOTTOMS, SHOES, HATS, ACCS, PREMIUM_TOPS, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_HATS, PREMIUM_ACCS, PREMIUM_FROM_OUTFIT, PREMIUM_ITEMS,
   RECOVERY, RECOVERY_LABELS, RECOVERY_KG,
 } from './engine/data';
 export { NotPortedYet, CLASH, clashes } from './engine/outfit';
