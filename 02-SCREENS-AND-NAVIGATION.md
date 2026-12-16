@@ -144,7 +144,7 @@ Reached by tapping the group line on Home, or long-pressing a row in the switche
 |---|---|---|
 | Header | Group name (creator can edit), Sam's face, "Born 3 Dec", the day ends "4am London time" | All |
 | Members | Each person: initial circle, name, "creator" mark, today's state (done, to do, caress, away 💤), streak | All |
-| Invite | "Invite to the group" button **below the member list** (share sheet; after birth the link is "Join the group"); the header shows "8 of 12" and the button greys out at 12. **Anyone in the group can invite.** | All |
+| Invite | "Invite to the group" button **below the member list** (share sheet; after birth the link is "Join the group"); the header shows "{members} of {group size}" (for example "3 of 5"; once more people have joined than the size chosen, "6 of 6"), the group code shows in big letters under the button, and the button greys out at 12. **Anyone in the group can invite.** | All |
 | Member actions | Tap ⋯ next to a member: "Remove from group" (creator only, one confirmation: "They won't be able to rejoin with the invite link"), "Block" (everyone) | as shown |
 | Mute chat | A switch in the group sheet. On: this group's chat messages stop sending pushes (the badge still counts them). Jobs, nudges and spending-vote pushes still arrive. Each person mutes for themselves. | All |
 | Reset invite link | "Reset invite link" (one confirmation): the old link stops working, everyone already in stays, and the share sheet opens with the new link. For a link posted somewhere public. | Creator |
@@ -175,7 +175,7 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 - Opening a chat makes that Grumani the current one.
 
 ### Inside a chat
-- **Header:** back to the list; Sam's face, the group name and "Sam · Day 6 · 5 of 12"; an **"Invite" button** on the right (opens the share sheet with the group's link). Tap the name → Group screen.
+- **Header:** back to the list; Sam's face, the group name and "Sam · Day 6 · 5 of 5" (members of the group size chosen); an **"Invite" button** on the right (opens the share sheet with the group's link). Tap the name → Group screen.
 - **Messages** from people and from Sam (Sam's lines and nudges have his face). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours". The first time a person opens the chat, a one-time sheet (× and "Got it") says "The group chat that never leaks." / "Messages are wiped every 24 hours. What you say here doesn't stay."; never shown again (decided 14 Dec).
 - **Cards in the chat** (they stay until they close, then become one line):
   - **"Who is most likely to…?"** (every 3 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 8 hours with the final tally.
