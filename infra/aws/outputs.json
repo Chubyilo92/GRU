@@ -1,7 +1,8 @@
 {
-  "_comment": "Public ids from the grumani-web stack (us-east-1). Filled in after the stack is created. Not secrets.",
+  "_comment": "Public ids from the grumani-web stack (us-east-1, created 16 Dec 2026). Not secrets.",
   "region": "us-east-1",
-  "deployRoleArn": "",
-  "bucket": "",
-  "distributionId": ""
+  "deployRoleArn": "arn:aws:iam::884135110811:role/grumani-web-deploy",
+  "bucket": "grumani-web-884135110811",
+  "distributionId": "E2N8MAGZBD7FAE",
+  "cloudFrontAddress": "d36nuhbuj4rm4.cloudfront.net"
 }
