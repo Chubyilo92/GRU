@@ -190,9 +190,8 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub:
-                  - repo:Chubyilo92/GRU:ref:refs/heads/main
-                  - repo:Chubyilo92/gru:ref:refs/heads/main
+                # GitHub sends the owner and repo with their permanent ids, so a rename cannot break or widen this
+                token.actions.githubusercontent.com:sub: repo:Chubyilo92@154990428/GRU@1488506764:ref:refs/heads/main
       Policies:
         - PolicyName: deploy-web
           PolicyDocument:

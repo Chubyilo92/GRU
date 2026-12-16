@@ -29,11 +29,6 @@ jobs:
           f=infra/aws/outputs.json
           for k in region deployRoleArn bucket distributionId; do echo "$k=$(jq -r ".$k" $f)" >> "$GITHUB_OUTPUT"; done
           if [ -n "$(jq -r .deployRoleArn $f)" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "infra/aws/outputs.json is not filled in yet: nothing deployed" | tee -a "$GITHUB_STEP_SUMMARY"; fi
-      - name: Show which GitHub identity AWS sees (no secrets)
-        if: steps.ids.outputs.ready == 'true'
-        run: |
-          tok=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          echo "$tok" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r '"sub=" + .sub' || true
       - uses: aws-actions/configure-aws-credentials@v4
         if: steps.ids.outputs.ready == 'true'
         with:
