@@ -100,7 +100,7 @@ function GroupBody({
           {group.name}
         </Text>
         <Text testID="group-count" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
-          {fill(t.ofMax, { n: group.memberCount })}
+          {fill(t.ofMax, { n: group.memberCount, size: Math.max(group.groupSize, group.memberCount) })}
         </Text>
       </View>
       <Text style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2 }}>
@@ -110,7 +110,7 @@ function GroupBody({
       <SectionLabel label={t.members} />
       {group.members.map((m) => (
         <View key={m.userId} testID={`member-${m.nickname}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 14, backgroundColor: m.isMe ? colour.white : colour.grey.bg, borderWidth: m.isMe ? 2 : 0, borderColor: colour.lime }}>
-          <InitialCircle letter={m.initial} />
+          <InitialCircle letter={m.isMe ? 'Y' : m.initial} />
           <Text style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>{m.isMe ? t.you : m.nickname}</Text>
           {m.role === 'creator' ? <Tag label={t.creator} tone="lime" /> : null}
           <View style={{ flex: 1 }} />
@@ -124,7 +124,14 @@ function GroupBody({
       ))}
 
       <View style={{ marginTop: space.sm }}>
-        <Button testID="group-invite" label={t.invite} disabled={full} onPress={() => void share(fill(t.shareMessage, { link: group.inviteLink }))} />
+        <Button testID="group-invite" label={t.invite} disabled={full} onPress={() => void share(fill(t.shareMessage, { code: group.inviteCode, link: group.inviteLink }))} />
+      </View>
+      <View testID="group-code-box" style={{ alignItems: 'center', gap: 4, paddingVertical: space.md, borderRadius: 14, backgroundColor: colour.grey.bg }}>
+        <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.grey.text2, letterSpacing: 1 }}>{t.codeLabel.toUpperCase()}</Text>
+        <Text testID="group-code" selectable style={{ fontFamily: font.bold, fontSize: 28, letterSpacing: 6, color: colour.black }}>
+          {group.inviteCode}
+        </Text>
+        <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2, textAlign: 'center', paddingHorizontal: space.md }}>{t.codeHint}</Text>
       </View>
 
       <SectionLabel label={t.settings} />
@@ -156,7 +163,7 @@ function GroupBody({
             void act(async () => {
               const fresh = await api.resetInvite(group.id);
               onChanged();
-              await share(fill(t.shareMessage, { link: fresh.inviteLink }));
+              await share(fill(t.shareMessage, { code: fresh.inviteCode, link: fresh.inviteLink }));
             }, () => undefined)
           }
         />

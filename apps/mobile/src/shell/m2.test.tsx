@@ -122,9 +122,10 @@ describe('creating a group (phone 1)', () => {
     await fireEvent.press(screen.getByTestId('create-next'));
     await waitFor(() => expect(api.createGroup).toHaveBeenCalledWith({ nickname: 'Mark', groupName: 'The Lads', groupSize: 7, timezone: 'Europe/Rome' }));
     expect(await screen.findByTestId('group-sheet')).toBeTruthy();
-    expect(await screen.findByText('2 of 12')).toBeTruthy();
+    expect(await screen.findByText('2 of 5')).toBeTruthy();
+    expect(screen.getByTestId('group-code').props.children).toBe('ABCDEFGH');
     await fireEvent.press(screen.getByTestId('group-invite'));
-    expect(shared).toEqual(['Help us build a human. https://grumani.app/i/ABCDEFGH']);
+    expect(shared).toEqual(['Help us build a human. Get Grumani, tap "I was invited" and type the code ABCDEFGH. https://grumani.app/i/ABCDEFGH']);
   });
 
   it('the stepper stays between 1 and 12', async () => {
@@ -225,8 +226,11 @@ describe('the Group sheet', () => {
     return out;
   }
 
-  it('shows "You" first, the creator tag, Away, and "2 of 12"', async () => {
+  it('shows "You" first with Y, the creator tag, Away, "2 of 5" and the code', async () => {
     await openGroup();
+    expect(screen.getByText('2 of 5')).toBeTruthy();
+    expect(screen.getByText('Y')).toBeTruthy();
+    expect(screen.getByTestId('group-code').props.children).toBe('ABCDEFGH');
     expect(screen.getByText('You')).toBeTruthy();
     expect(screen.getAllByText('Creator').length).toBeGreaterThan(0);
     expect(screen.getByText('Away')).toBeTruthy();
@@ -246,7 +250,7 @@ describe('the Group sheet', () => {
     await fireEvent.press(screen.getByTestId('group-reset'));
     await fireEvent.press(screen.getByTestId('reset-confirm'));
     await waitFor(() => expect(api.resetInvite).toHaveBeenCalledWith('g1'));
-    await waitFor(() => expect(shared).toEqual(['Help us build a human. https://grumani.app/i/NEWCODE2']));
+    await waitFor(() => expect(shared).toEqual(['Help us build a human. Get Grumani, tap "I was invited" and type the code NEWCODE2. https://grumani.app/i/NEWCODE2']));
   });
 
   it('the time zone changes once to this phone\'s time zone; delete needs the name typed', async () => {
