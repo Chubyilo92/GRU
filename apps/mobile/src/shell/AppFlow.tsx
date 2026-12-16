@@ -8,6 +8,8 @@ import { MeProvider } from '../shared/me';
 import { NavigationProvider, type Navigation, type Route } from '../shared/navigation';
 import { useAppServices } from '../shared/services';
 import { useScreenData } from '../shared/useScreenData';
+import { colour } from '@grumani/ui';
+import { Opening } from './Opening';
 
 /** Kept outside "screen:" so the crash-loop guard never forgets that this person confirmed they are 13 or older. */
 export const AGE_CONFIRMED_KEY = 'identity:age-confirmed';
@@ -96,21 +98,25 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
  * shows until the person taps any button on it (which confirms they are 13 or older); after that the app always
  * opens on the tabs. Deleting the account brings the start screen back with a fresh invisible account.
  */
+export const OPENING_SEEN_KEY = 'opening:seen';
+
 export function AppFlow({ tabs }: { tabs: ReactNode }) {
   const { identity, store, ageSignals } = useAppServices();
   const [phase, setPhase] = useState<'checking' | 'start' | 'app'>('checking');
   const [tooYoung, setTooYoung] = useState(false);
+  const [opening, setOpening] = useState<'first' | 'again' | null>(null);
+  const [openingShown, setOpeningShown] = useState(true);
   const [stack, setStackState] = useState<Route[]>([]);
   const setStack = useCallback((fn: (s: Route[]) => Route[]) => setStackState(fn), []);
 
   useEffect(() => {
     let cancelled = false;
     void identity.start();
-    store
-      .getItem(AGE_CONFIRMED_KEY)
-      .catch(() => null)
-      .then(async (confirmed) => {
+    Promise.all([store.getItem(AGE_CONFIRMED_KEY).catch(() => null), store.getItem(OPENING_SEEN_KEY).catch(() => null)])
+      .then(async ([confirmed, seen]) => {
         if (cancelled) return;
+        // The animated opening plays once, the very first time; every later open shows the still logo.
+        setOpening(!confirmed && !seen ? 'first' : 'again');
         if (confirmed) {
           setPhase('app');
           return;
@@ -139,17 +145,28 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
     void identity.start();
   }, [identity]);
 
-  if (phase === 'checking') return <View testID="app-checking" style={{ flex: 1 }} />;
-  if (phase === 'start') {
-    return (
-      <StartScreen
+  const onOpeningDone = useCallback(() => {
+    setOpeningShown(false);
+    if (opening === 'first') void store.setItem(OPENING_SEEN_KEY, systemClock.now().toISOString()).catch(() => {});
+  }, [opening, store]);
+
+  const overlay =
+    openingShown && opening ? <Opening mode={opening} ready={phase !== 'checking'} onDone={onOpeningDone} /> : openingShown ? <View testID="app-checking" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colour.white }} /> : null;
+
+  return (
+    <View style={{ flex: 1 }}>
+      {phase === 'checking' ? null : phase === 'start' ? (
+        <StartScreen
         tooYoung={tooYoung}
         onStartNew={() => continueTo({ name: 'createGroup' })}
         onInvited={() => continueTo({ name: 'enterCode', variant: 'page' })}
         onRestore={() => continueTo({ name: 'restore' })}
         onWebCode={() => continueTo({ name: 'enterCode', variant: 'page' })}
-      />
-    );
-  }
-  return <SignedIn tabs={tabs} stack={stack} setStack={setStack} onSignedOut={onSignedOut} />;
+        />
+      ) : (
+        <SignedIn tabs={tabs} stack={stack} setStack={setStack} onSignedOut={onSignedOut} />
+      )}
+      {overlay}
+    </View>
+  );
 }
