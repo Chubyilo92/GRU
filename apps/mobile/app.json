@@ -71,7 +71,10 @@
         {
           "android": {
             "compileSdkVersion": 37,
-            "targetSdkVersion": 36
+            "targetSdkVersion": 36,
+            "buildArchs": [
+              "arm64-v8a"
+            ]
           }
         }
       ],
@@ -103,7 +106,8 @@
         {
           "microphonePermission": false
         }
-      ]
+      ],
+      "./plugins/withLeanGradle"
     ],
     "owner": "chubyilo92",
     "extra": {
