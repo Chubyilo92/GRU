@@ -28,7 +28,7 @@ export const messages = {
     nicknamePlaceholder: 'e.g. Sara',
     nicknameHint: "This is you in the group, not his name. You'll name him later.",
     groupLabel: 'Name your group',
-    groupPlaceholder: 'e.g. The Lads',
+    groupPlaceholder: 'e.g. The Lads, Boss Ladies',
     sizeLabel: 'How many of you?',
     splitOne: 'You add all 12 parts',
     splitEven: 'Each of you adds {b} part{s}',
