@@ -9,7 +9,8 @@ import { NavigationProvider, type Navigation, type Route } from '../shared/navig
 import { useAppServices } from '../shared/services';
 import { useScreenData } from '../shared/useScreenData';
 import { colour } from '@grumani/ui';
-import { Opening } from './Opening';
+import { Opening, OPENING } from './Opening';
+import { SHOW_TEST_BADGE, TestBadge, useTapCounter } from './TestBadge';
 
 /** Kept outside "screen:" so the crash-loop guard never forgets that this person confirmed they are 13 or older. */
 export const AGE_CONFIRMED_KEY = 'identity:age-confirmed';
@@ -145,16 +146,26 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
     void identity.start();
   }, [identity]);
 
+  const tapCounter = useTapCounter();
+
   const onOpeningDone = useCallback(() => {
     setOpeningShown(false);
     if (opening === 'first') void store.setItem(OPENING_SEEN_KEY, systemClock.now().toISOString()).catch(() => {});
   }, [opening, store]);
 
+  // Belt and braces: whatever happens to the animation, the opening layer is gone after OPENING.hardStopMs, and the
+  // first-time animation still counts as seen.
+  useEffect(() => {
+    if (!opening) return;
+    const t = setTimeout(onOpeningDone, OPENING.hardStopMs);
+    return () => clearTimeout(t);
+  }, [opening, onOpeningDone]);
+
   const overlay =
-    openingShown && opening ? <Opening mode={opening} ready={phase !== 'checking'} onDone={onOpeningDone} /> : openingShown ? <View testID="app-checking" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colour.white }} /> : null;
+    openingShown && opening ? <Opening mode={opening} ready={phase !== 'checking'} onDone={onOpeningDone} /> : openingShown ? <View testID="app-checking" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colour.white, pointerEvents: 'none' }} /> : null;
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }} onStartShouldSetResponderCapture={SHOW_TEST_BADGE ? tapCounter.onStartShouldSetResponderCapture : undefined}>
       {phase === 'checking' ? null : phase === 'start' ? (
         <StartScreen
         tooYoung={tooYoung}
@@ -167,6 +178,7 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
         <SignedIn tabs={tabs} stack={stack} setStack={setStack} onSignedOut={onSignedOut} />
       )}
       {overlay}
+      {SHOW_TEST_BADGE ? <TestBadge taps={tapCounter.count.current} state={`${phase}${openingShown ? ` · opening ${opening ?? 'wait'}` : ''}`} /> : null}
     </View>
   );
 }

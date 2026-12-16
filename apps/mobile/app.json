@@ -53,6 +53,7 @@
     },
     "plugins": [
       "expo-dev-client",
+      "expo-updates",
       "expo-sqlite",
       "expo-localization",
       "expo-web-browser",
@@ -89,6 +90,14 @@
       "eas": {
         "projectId": "80b263b6-dff8-4ab2-b652-bfd512132f8e"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/80b263b6-dff8-4ab2-b652-bfd512132f8e",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }

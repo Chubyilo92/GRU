@@ -19,10 +19,12 @@ export const OPENING = {
   pillTop: 64,
   pillPadding: 4,
   minStillMs: 1500,
+  /** The opening layer is removed after this, whatever happens to the animation (AppFlow). */
+  hardStopMs: 4000,
   fadeMs: 250,
 } as const;
 
-const FULL = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;
+const FULL = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none' } as const;
 
 export function Opening({ mode, ready, onDone }: { mode: 'first' | 'again'; ready: boolean; onDone: () => void }) {
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);

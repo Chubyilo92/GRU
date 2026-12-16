@@ -32,6 +32,8 @@
 - Owner ran the one-time iPhone setup on Windows without Git (`EAS_NO_VCS=1`, `EAS_PROJECT_ROOT` set to the repo root, `npx.cmd eas-cli build`). Expo login is through the browser (GitHub sign-in, no password).
 - `.easignore` keeps the build upload small (8 MB). The dev-build workflow defaults to Android; choose "all" now that iPhone credentials exist.
 - Still open from M0 (none block M1): Sentry and PostHog projects and keys, the six spikes, grumani.app DNS (before M3). Supabase project made 15 Dec (grumani, London, ref erjpscoucymdpqzhqiwk).
+- **Open (16 Dec): iPhone taps do nothing after the opening on the TestFlight build; Android fine.** Next build (17 Dec) carries the hard stop, the tap badge and instant updates; read the badge on the iPhone first.
+- iPhone testing is through TestFlight (app Grumani, Apple ID 6848200022; owner added as internal tester). First signing was set up once by the run with first_store_signing; later testflight builds run without it. Free-plan Expo queue was about 75 minutes on 16 Dec.
 - M2 notes: the "Live check (Supabase)" workflow replays two phones against the live server whenever needed. Apple's Sign in with Apple notification address is set on app.grumani (16 Dec). backend deploys with the "Deploy backend (Supabase)" workflow (needs GitHub secrets SUPABASE_ACCESS_TOKEN, APPLE_PRIVATE_KEY, GOOGLE_CLIENT_SECRET; iPhone builds also ASC_PRIVATE_KEY). Public IDs are in `backend/project.json`. The Apple Sign in with Apple and Declared Age Range capabilities were switched on for app.grumani, so EAS makes new provisioning profiles through the App Store Connect key. Supabase log explorer showed nothing on 15 Dec; re-check logs work before M3.
 
 ### M1a Avatar engine: bases and the 30 days (15 Dec 2026)
