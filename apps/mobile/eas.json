@@ -19,7 +19,8 @@
         "EXPO_PUBLIC_TEST_TOOLS": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
-      }
+      },
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
@@ -35,7 +36,8 @@
         "EXPO_PUBLIC_TEST_TOOLS": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
       "autoIncrement": true,
@@ -47,7 +49,8 @@
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
-      }
+      },
+      "channel": "production"
     },
     "testflight": {
       "extends": "production",
@@ -56,7 +59,8 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6",
         "EXPO_PUBLIC_TEST_TOOLS": "true"
-      }
+      },
+      "channel": "testflight"
     }
   },
   "submit": {
