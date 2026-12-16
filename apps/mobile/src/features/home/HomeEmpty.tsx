@@ -4,12 +4,12 @@ import { Button, colour, font, space } from '@grumani/ui';
 import { useNavigation } from '../../shared/navigation';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- React Native bundles pictures through require
-const ROOM = require('../../../assets/rooms/room-normal.webp') as number;
+const ROOM = require('../../../assets/rooms/room-messy.webp') as number;
 
 /**
- * Home with no Grumani at all (Grumani-sheets.png screen 1; 02 section 13): the empty room fills the top half,
+ * Home with no Grumani at all (Grumani-sheets.png screen 1; 02 section 13): the messy, empty room fills the top half (owner, 16 Dec: messed up, not clean),
  * then "No Grumani yet", "Start a Grumani +200" and "Have a link? Open it to join." The room is the design's
- * own picture (design/screens/room_normal.png); the live, drawn room arrives in M6.
+ * own picture (design/screens/room_messy.png); the live, drawn room arrives in M6.
  */
 export function HomeEmpty() {
   const nav = useNavigation();

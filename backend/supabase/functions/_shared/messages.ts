@@ -130,6 +130,7 @@ export const messages = {
     defaultName: 'Sam',
   },
   home: {
+    openGroup: 'Open the group',
     // Grumani-sheets.png screen 1 and 02 section 13.
     noGrumani: 'No Grumani yet',
     start: 'Start a Grumani',
