@@ -138,9 +138,7 @@ export function RefusedScreen({ reason, groupName }: { reason: JoinRefusalReason
   const group = groupName ?? '';
   if (reason === 'too_many_groups') {
     return (
-      <Sheet visible title={t.tooManyTitle} body={fill(t.tooManyLine, { group })} onClose={() => nav.reset()} testID="too-many-sheet">
-        <Button testID="too-many-ok" label={t.ok} onPress={() => nav.reset()} />
-      </Sheet>
+      <Sheet visible title={t.tooManyTitle} body={fill(t.tooManyLine, { group })} onClose={() => nav.reset()} testID="too-many-sheet" />
     );
   }
   const line =

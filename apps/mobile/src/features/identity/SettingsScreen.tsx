@@ -73,9 +73,8 @@ export function SettingsScreen() {
   }
 
   return (
-    <Page testID="settings-screen" onBack={nav.back}>
-      <Text style={{ fontFamily: font.semibold, fontSize: 18, color: colour.black, textAlign: 'center', marginTop: -space.xxl }}>{t.title}</Text>
-      <View style={{ marginTop: space.md }}>
+    <Page testID="settings-screen" headerTitle={t.title} tinted onBack={nav.back}>
+      <View style={{ backgroundColor: colour.white, borderRadius: 16, paddingHorizontal: space.lg }}>
         <Row testID="settings-backup" label={t.backup} value={backupValue} onPress={backedUp || busy ? undefined : () => void backUp()} />
         <Row testID="settings-community" label={t.communityRules} onPress={() => nav.open({ name: 'communityRules' })} />
         <Row testID="settings-delete" label={t.deleteAccount} onPress={() => setAskDelete(true)} chevron={false} />
