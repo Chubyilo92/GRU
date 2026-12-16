@@ -146,18 +146,20 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
     void identity.start();
   }, [identity]);
 
-  // Belt and braces: whatever happens to the animation, the opening layer is gone after OPENING.hardStopMs.
-  useEffect(() => {
-    if (!opening) return;
-    const t = setTimeout(() => setOpeningShown(false), OPENING.hardStopMs);
-    return () => clearTimeout(t);
-  }, [opening]);
   const tapCounter = useTapCounter();
 
   const onOpeningDone = useCallback(() => {
     setOpeningShown(false);
     if (opening === 'first') void store.setItem(OPENING_SEEN_KEY, systemClock.now().toISOString()).catch(() => {});
   }, [opening, store]);
+
+  // Belt and braces: whatever happens to the animation, the opening layer is gone after OPENING.hardStopMs, and the
+  // first-time animation still counts as seen.
+  useEffect(() => {
+    if (!opening) return;
+    const t = setTimeout(onOpeningDone, OPENING.hardStopMs);
+    return () => clearTimeout(t);
+  }, [opening, onOpeningDone]);
 
   const overlay =
     openingShown && opening ? <Opening mode={opening} ready={phase !== 'checking'} onDone={onOpeningDone} /> : openingShown ? <View testID="app-checking" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colour.white, pointerEvents: 'none' }} /> : null;
