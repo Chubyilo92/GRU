@@ -12,6 +12,10 @@ on:
         type: choice
         options: [all, android, ios]
         default: all
+      first_store_signing:
+        description: One time only, testflight - answer Expo's signing questions (reuse the certificate, make the App Store profile)
+        type: boolean
+        default: false
       profile:
         description: Kind of build
         type: choice
@@ -50,7 +54,15 @@ jobs:
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
         run: node scripts/check-apple-keys.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: First App Store build (answers Expo's signing questions)
+        if: inputs.first_store_signing && inputs.profile == 'testflight'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          sudo apt-get install -y expect >/dev/null
+          cd apps/mobile && expect ../../scripts/ci/eas-first-store-build.exp
       - name: Build and wait
+        if: ${{ !(inputs.first_store_signing && inputs.profile == 'testflight') }}
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != testflight ] && echo --refresh-ad-hoc-provisioning-profile ) $( [ "${{ inputs.profile }}" = testflight ] && echo --auto-submit-with-profile testflight ) --json > ../../builds.json

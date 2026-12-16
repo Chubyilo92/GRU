@@ -1,0 +1,16 @@
+#!/usr/bin/expect -f
+# One-time: an App Store (TestFlight) build run with questions answered, so Expo can attach the existing
+# distribution certificate and make the App Store provisioning profile for app.grumani. Later builds run
+# non-interactively. Yes to every yes/no question (they are all "reuse"/"create" questions here), the first
+# choice in any list. Everything is printed so the run log shows each question and answer.
+set timeout 2400
+log_user 1
+spawn env -u CI npx eas build --profile testflight --platform ios --auto-submit-with-profile testflight --no-wait
+expect {
+  -re {\(Y/n\)|\(y/N\)} { send "y\r"; exp_continue }
+  -re {Use arrow-keys} { send "\r"; exp_continue }
+  -re {Return to submit} { send "\r"; exp_continue }
+  eof
+}
+catch wait result
+exit [lindex $result 3]
