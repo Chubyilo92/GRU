@@ -1,0 +1,24 @@
+name: Live check (Supabase)
+
+# Plays two phones against the live server (scripts/live-check.ts) and checks deletion leaves nothing behind.
+on:
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Public key
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/supabase-deploy.mjs publishable-key | grep PUBLISHABLE_KEY= >> "$GITHUB_ENV"
+      - name: Two phones, one group
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: set -o pipefail; npx tsx scripts/live-check.ts | tee -a "$GITHUB_STEP_SUMMARY"

@@ -62,13 +62,42 @@ export function TextLink({ label, onPress, testID, bold }: { label: string; onPr
 }
 
 /** A full page: ‹ back top left (02 section 8b), a title, then the content. */
-export function Page({ title, subtitle, onBack, children, testID, footer }: { title?: string; subtitle?: string; onBack?: () => void; children?: ReactNode; testID?: string; footer?: ReactNode }) {
+export function Page({
+  title,
+  subtitle,
+  headerTitle,
+  tinted,
+  onBack,
+  children,
+  testID,
+  footer,
+}: {
+  title?: string;
+  subtitle?: string;
+  /** A short title centred beside the back arrow (Settings, Grumani-me.png screen 2). */
+  headerTitle?: string;
+  /** Light grey page for lists drawn as white cards. */
+  tinted?: boolean;
+  onBack?: () => void;
+  children?: ReactNode;
+  testID?: string;
+  footer?: ReactNode;
+}) {
   return (
-    <View testID={testID} style={{ flex: 1, backgroundColor: colour.white }}>
-      {onBack ? (
-        <Pressable testID="page-back" accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={{ paddingHorizontal: space.lg, paddingVertical: space.md, alignSelf: 'flex-start' }}>
-          <Text style={{ fontFamily: font.regular, fontSize: 26, lineHeight: 28, color: colour.black }}>‹</Text>
-        </Pressable>
+    <View testID={testID} style={{ flex: 1, backgroundColor: tinted ? colour.grey.bg : colour.white }}>
+      {onBack || headerTitle ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52 }}>
+          {onBack ? (
+            <Pressable testID="page-back" accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={{ paddingHorizontal: space.lg, paddingVertical: space.md, zIndex: 1 }}>
+              <Text style={{ fontFamily: font.regular, fontSize: 26, lineHeight: 28, color: colour.black }}>‹</Text>
+            </Pressable>
+          ) : null}
+          {headerTitle ? (
+            <Text accessibilityRole="header" style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: font.semibold, fontSize: 18, color: colour.black }}>
+              {headerTitle}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.md }}>
         {title ? <Text style={{ fontFamily: font.bold, fontSize: 28, color: colour.black }}>{title}</Text> : null}
