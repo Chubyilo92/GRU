@@ -49,7 +49,7 @@
 - **Email sending:** SES identity grumani.app in eu-west-2 (stack `grumani-email`) is **Verified** with DKIM; still in the SES sandbox until M7.
 - **Billing alerts:** AWS budget `grumani-monthly`, emails info@grumani.app at $50, $150, $400.
 - **Turnstile:** widget "Grumani web" (invisible); secret in GitHub secret TURNSTILE_SECRET and pushed to Supabase by the backend deploy (16 Dec run shows it set). The M3 web page must send the token, or web guests are refused.
-- **Waiting on the owner:** approval of the privacy page draft (`apps/web/drafts/privacy/`). Once approved it moves to `apps/web/public/privacy/`, then the Google sign-in screen gets its home page, privacy and terms links and is published.
+- **Privacy policy** approved by the owner and live at grumani.app/privacy. **Google sign-in screen published** (In production, 16 Dec): home page grumani.app, privacy link, authorised domain grumani.app; no logo, so no Google review needed. A Terms link is added when the terms page exists (M7).
 - **For M7:** add Google Play's app-signing key SHA-256 to `assetlinks.json` after the first Play upload.
 
 ### How a coding chat puts a build on the owner's phones (no owner needed)
