@@ -90,6 +90,18 @@ describe('first open: the start screen', () => {
     expect(screen.getByText('Start a new Grumani')).toBeTruthy();
     expect(screen.getByText('I was invited')).toBeTruthy();
     expect(screen.getByText("By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy.")).toBeTruthy();
+    expect(screen.getByTestId('start-room')).toBeTruthy();
+  });
+
+  it('the boy and the girl Grumani stand in the room, sized to the space above the card', async () => {
+    await renderApp();
+    const area = await screen.findByTestId('start-room-area');
+    await act(async () => {
+      area.props.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 420 } } });
+    });
+    expect(screen.getByTestId('start-sam-boy')).toBeTruthy();
+    expect(screen.getByTestId('start-sam-girl')).toBeTruthy();
+    expect(screen.getByTestId('start-sam-boy').props.style.height).toBe(258);
   });
 
   it('when the store says the person is under 13, no button is offered', async () => {
@@ -111,6 +123,7 @@ describe('creating a group (phone 1)', () => {
     await fireEvent.press(await screen.findByTestId('start-new'));
     expect(await store.getItem(AGE_CONFIRMED_KEY)).toBeTruthy();
     expect(screen.getByText("Who's building him?")).toBeTruthy();
+    expect(screen.getByPlaceholderText('e.g. The Lads, Boss Ladies')).toBeTruthy();
     expect(screen.getByTestId('size-value').props.children).toBe(5);
     expect(screen.getByTestId('size-split').props.children).toBe('2 of you add 3 parts, 3 of you add 2.');
     await fireEvent.press(screen.getByTestId('size-plus'));
@@ -296,6 +309,7 @@ describe('notices, Home and Settings', () => {
   it('Home with no Grumani says so and starts one', async () => {
     await renderApp({ confirmed: true });
     expect(await screen.findByText('No Grumani yet')).toBeTruthy();
+    expect(screen.getByTestId('home-empty-room')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-start'));
     expect(await screen.findByText("Who's building him?")).toBeTruthy();
   });
