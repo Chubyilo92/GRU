@@ -43,6 +43,15 @@
 **For M1b:** the 154 item drawings show as "to do" in `packages/avatar/golden/golden.test.ts`; `dress()` throws "drawn from M1b on" for hats, accessories, premium items, colours, poses and mood faces. Tops, bottoms and shoes from `outfit.py` are already ported (premium ones are not).
 **Phone check (Expo Go):** see the end of the M1a chat. Use Expo Go, not the Grumani dev build: the installed dev build was made before Skia was added.
 
+### grumani.app setup (16 Dec 2026, chat "M3")
+- **Live:** https://grumani.app on S3 + CloudFront (stack `grumani-web`, us-east-1; ids in `infra/aws/outputs.json`); www redirects to grumani.app; HTTPS certificate issued. `apple-app-site-association` and `assetlinks.json` served as JSON with no redirect (checked). The delete-account page is live at grumani.app/delete-account. Every change to `apps/web/public` on main deploys itself ("Deploy web (grumani.app)", no AWS keys: GitHub's own sign-in, trusted by the repo's permanent ids).
+- **DNS** moved to Cloudflare (registration stays at GoDaddy). **info@grumani.app** forwards to the owner's Gmail (Cloudflare Email Routing; works once he clicks Cloudflare's "Verify email address" mail). DMARC record added (p=none).
+- **Email sending:** SES identity grumani.app in eu-west-2 (stack `grumani-email`) is **Verified** with DKIM; still in the SES sandbox until M7.
+- **Billing alerts:** AWS budget `grumani-monthly`, emails info@grumani.app at $50, $150, $400.
+- **Turnstile:** widget "Grumani web" (invisible); secret in GitHub secret TURNSTILE_SECRET and pushed to Supabase by the backend deploy (16 Dec run shows it set). The M3 web page must send the token, or web guests are refused.
+- **Waiting on the owner:** approval of the privacy page draft (`apps/web/drafts/privacy/`). Once approved it moves to `apps/web/public/privacy/`, then the Google sign-in screen gets its home page, privacy and terms links and is published.
+- **For M7:** add Google Play's app-signing key SHA-256 to `assetlinks.json` after the first Play upload.
+
 ### How a coding chat puts a build on the owner's phones (no owner needed)
 The sandbox cannot reach expo.dev, but it can start the GitHub workflow "EAS phone build" and read its result:
 `gh api -X POST repos/Chubyilo92/gru/actions/workflows/eas-dev-build.yml/dispatches -f ref=main -f inputs[platform]=all -f inputs[profile]=preview`
