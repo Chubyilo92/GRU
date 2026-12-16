@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   Grumani web page at grumani.app: a private S3 bucket behind CloudFront (HTTPS, grumani.app and www.grumani.app),
-  a deploy role that only the GitHub repo Chubyilo92/gru (main branch) can use, and billing alerts at $50, $150 and $400
+  a deploy role that only the GitHub repo Chubyilo92/GRU (main branch) can use, and billing alerts at $50, $150 and $400
   a month. Deploy in us-east-1 (CloudFront certificates must live there). DNS is on Cloudflare: while this stack is
   being created it waits for the certificate; add the validation record shown under the certificate in ACM
   (Cloudflare, DNS only), then point grumani.app and www at the CloudFront address from the Outputs.
@@ -10,9 +10,6 @@ Parameters:
   DomainName:
     Type: String
     Default: grumani.app
-  GitHubRepo:
-    Type: String
-    Default: Chubyilo92/gru
   AlertEmail:
     Type: String
     Default: info@grumani.app
@@ -193,7 +190,9 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub 'repo:${GitHubRepo}:ref:refs/heads/main'
+                token.actions.githubusercontent.com:sub:
+                  - repo:Chubyilo92/GRU:ref:refs/heads/main
+                  - repo:Chubyilo92/gru:ref:refs/heads/main
       Policies:
         - PolicyName: deploy-web
           PolicyDocument:
