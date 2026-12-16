@@ -48,9 +48,27 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
       }
+    },
+    "testflight": {
+      "extends": "production",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6",
+        "EXPO_PUBLIC_TEST_TOOLS": "true"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "testflight": {
+      "ios": {
+        "ascAppId": "6848200022",
+        "appleTeamId": "8PUWJKXBZB",
+        "ascApiKeyPath": "./asc.p8",
+        "ascApiKeyId": "R9PGHKD2LU",
+        "ascApiKeyIssuerId": "2c7b0ebd-4e05-49d3-accb-f641edb83af3"
+      }
+    }
   }
 }

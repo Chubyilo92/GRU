@@ -17,3 +17,6 @@ android/
 
 # Web layer pictures of Sam: made by `npm run pictures -w @grumani/avatar` (about 7,000 files), not committed
 apps/web/public/sam/layers/
+
+# Apple keys are written here only during a cloud build; never commit them
+*.p8

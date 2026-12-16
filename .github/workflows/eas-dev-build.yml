@@ -1,7 +1,8 @@
 name: EAS phone build
 # Manual. Builds the app in Expo's cloud (no Mac needed) and waits for the result,
 # so this run goes red if the build fails. Needs the GitHub secret EXPO_TOKEN.
-# development = Expo launcher (needs a computer running the code); preview = the app with its code inside (what the owner checks on his phone).
+# development = Expo launcher (needs a computer running the code); preview = the app with its code inside (what the owner checks on his phone);
+# testflight = an App Store build sent to TestFlight (iPhone only; any iPhone, no device registration), with the test tools on.
 # iPhone signing is already stored on Expo (set up once on 15 Dec 2026), so this runs without the owner.
 on:
   workflow_dispatch:
@@ -14,7 +15,7 @@ on:
       profile:
         description: Kind of build
         type: choice
-        options: [preview, development]
+        options: [preview, development, testflight]
         default: preview
 
 jobs:
@@ -37,6 +38,7 @@ jobs:
         run: |
           if [ -n "$ASC_PRIVATE_KEY" ]; then
             printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc.p8"
+            cp "$RUNNER_TEMP/asc.p8" apps/mobile/asc.p8  # read by the testflight submit profile; never committed
             echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
             echo "EXPO_ASC_KEY_ID=$(node -p "require('./backend/project.json').apple.appStoreConnectKeyId")" >> "$GITHUB_ENV"
             echo "EXPO_ASC_ISSUER_ID=$(node -p "require('./backend/project.json').apple.appStoreConnectIssuerId")" >> "$GITHUB_ENV"
@@ -51,7 +53,7 @@ jobs:
       - name: Build and wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != production ] && echo --refresh-ad-hoc-provisioning-profile ) --json > ../../builds.json
+        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != testflight ] && echo --refresh-ad-hoc-provisioning-profile ) $( [ "${{ inputs.profile }}" = testflight ] && echo --auto-submit-with-profile testflight ) --json > ../../builds.json
       - name: Install links
         if: always() && hashFiles('builds.json') != ''
         run: |

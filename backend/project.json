@@ -11,7 +11,8 @@
     "servicesId": "app.grumani.signin",
     "signInKeyId": "67Z2F7M6U3",
     "appStoreConnectKeyId": "R9PGHKD2LU",
-    "appStoreConnectIssuerId": "2c7b0ebd-4e05-49d3-accb-f641edb83af3"
+    "appStoreConnectIssuerId": "2c7b0ebd-4e05-49d3-accb-f641edb83af3",
+    "appStoreConnectAppId": "6848200022"
   },
   "google": {
     "cloudProject": "grumani",
