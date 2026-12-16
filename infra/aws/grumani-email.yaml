@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Lets Grumani send email from info@grumani.app with Amazon SES (Contact us replies, serious-case and job-failure
+  alerts). Deploy in eu-west-2 (London, next to Supabase). Add the three DKIM records from the Outputs to Cloudflare
+  (CNAME, DNS only). Receiving mail for info@grumani.app is done by Cloudflare Email Routing, not SES.
+  The account starts in the SES sandbox; asking to leave it is a launch step (M7).
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: grumani.app
+
+Resources:
+  Identity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref DomainName
+      DkimSigningAttributes:
+        NextSigningKeyLength: RSA_2048_BIT
+      FeedbackAttributes:
+        EmailForwardingEnabled: true
+
+Outputs:
+  Dkim1:
+    Value: !Sub '${Identity.DkimDNSTokenName1} CNAME ${Identity.DkimDNSTokenValue1}'
+  Dkim2:
+    Value: !Sub '${Identity.DkimDNSTokenName2} CNAME ${Identity.DkimDNSTokenValue2}'
+  Dkim3:
+    Value: !Sub '${Identity.DkimDNSTokenName3} CNAME ${Identity.DkimDNSTokenValue3}'

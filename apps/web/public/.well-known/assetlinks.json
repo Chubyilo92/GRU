@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.grumani",
+      "sha256_cert_fingerprints": [
+        "F7:37:38:7A:34:F7:CF:23:D9:FE:11:BB:5E:C9:98:9E:C4:20:DA:8D:05:EE:93:8A:C5:46:F3:D8:9C:28:F4:23"
+      ]
+    }
+  }
+]

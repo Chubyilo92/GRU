@@ -1,0 +1,66 @@
+name: Deploy web (grumani.app)
+# Uploads apps/web/public to the S3 bucket behind CloudFront and clears the CloudFront cache.
+# No secrets: GitHub signs in to AWS with its own short-lived token (role grumani-web-deploy, main branch only).
+# Ids come from infra/aws/outputs.json. Runs on every change to apps/web/public on main, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/public/**'
+      - 'infra/aws/outputs.json'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the AWS ids
+        id: ids
+        run: |
+          f=infra/aws/outputs.json
+          for k in region deployRoleArn bucket distributionId; do echo "$k=$(jq -r ".$k" $f)" >> "$GITHUB_OUTPUT"; done
+          if [ -n "$(jq -r .deployRoleArn $f)" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "infra/aws/outputs.json is not filled in yet: nothing deployed" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.ids.outputs.ready == 'true'
+        with:
+          role-to-assume: ${{ steps.ids.outputs.deployRoleArn }}
+          aws-region: ${{ steps.ids.outputs.region }}
+      - name: Upload pages (short cache so changes show within a minute)
+        if: steps.ids.outputs.ready == 'true'
+        working-directory: apps/web/public
+        run: |
+          aws s3 sync . "s3://${{ steps.ids.outputs.bucket }}" --delete \
+            --exclude '.well-known/*' --exclude 'sam/*' \
+            --cache-control 'public, max-age=60'
+      - name: Upload pictures (cached for a year)
+        if: steps.ids.outputs.ready == 'true'
+        working-directory: apps/web/public
+        run: |
+          if [ -d sam ]; then aws s3 sync sam "s3://${{ steps.ids.outputs.bucket }}/sam" --delete --cache-control 'public, max-age=31536000, immutable'; fi
+      - name: Upload app link files (served as JSON, no redirect)
+        if: steps.ids.outputs.ready == 'true'
+        working-directory: apps/web/public/.well-known
+        run: |
+          aws s3 cp apple-app-site-association "s3://${{ steps.ids.outputs.bucket }}/.well-known/apple-app-site-association" \
+            --content-type application/json --cache-control 'public, max-age=300'
+          aws s3 cp assetlinks.json "s3://${{ steps.ids.outputs.bucket }}/.well-known/assetlinks.json" \
+            --content-type application/json --cache-control 'public, max-age=300'
+      - name: Clear the CloudFront cache
+        if: steps.ids.outputs.ready == 'true'
+        run: aws cloudfront create-invalidation --distribution-id "${{ steps.ids.outputs.distributionId }}" --paths '/*' --query Invalidation.Id --output text
+      - name: Check the live site
+        if: steps.ids.outputs.ready == 'true'
+        run: |
+          sleep 20
+          for u in / /delete-account /.well-known/apple-app-site-association /.well-known/assetlinks.json; do
+            code=$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "https://grumani.app$u"); echo "$u -> $code" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

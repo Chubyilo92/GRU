@@ -1,0 +1,7 @@
+{
+  "_comment": "Public ids from the grumani-web stack (us-east-1). Filled in after the stack is created. Not secrets.",
+  "region": "us-east-1",
+  "deployRoleArn": "",
+  "bucket": "",
+  "distributionId": ""
+}

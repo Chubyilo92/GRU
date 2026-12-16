@@ -95,8 +95,10 @@ async function secrets() {
     { name: 'APPLE_BUNDLE_ID', value: project.apple.bundleId },
     { name: 'APPLE_SERVICES_ID', value: project.apple.servicesId },
     { name: 'APPLE_PRIVATE_KEY', value: (process.env.APPLE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n') },
+    // Cloudflare Turnstile (web bot check); only sent once the owner has added the GitHub secret.
+    ...(process.env.TURNSTILE_SECRET ? [{ name: 'TURNSTILE_SECRET', value: process.env.TURNSTILE_SECRET }] : []),
   ]);
-  console.log('Edge Function secrets set (names only): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_BUNDLE_ID, APPLE_SERVICES_ID, APPLE_PRIVATE_KEY');
+  console.log('Edge Function secrets set (names only): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_BUNDLE_ID, APPLE_SERVICES_ID, APPLE_PRIVATE_KEY' + (process.env.TURNSTILE_SECRET ? ', TURNSTILE_SECRET' : ''));
 }
 
 /** The publishable key is public (it ships inside the app); printed so it can be put in eas.json. */

@@ -20,5 +20,10 @@
   },
   "app": {
     "authRedirect": "grumani://auth-callback"
+  },
+  "cloudflare": {
+    "turnstileSiteKey": "0x4AAAAAAGzL9yasyaNmCNJ9",
+    "turnstileMode": "invisible",
+    "zone": "grumani.app"
   }
 }

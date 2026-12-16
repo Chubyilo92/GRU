@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "8PUWJKXBZB.app.grumani"
+        ],
+        "components": [
+          {
+            "/": "/i/*",
+            "comment": "Group invite links open the app"
+          }
+        ]
+      }
+    ]
+  }
+}
