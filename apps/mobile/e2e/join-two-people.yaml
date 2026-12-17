@@ -1,6 +1,7 @@
 # The M2 journey on a real Android phone (an emulator on GitHub), driven by Maestro.
-# Person A starts a group of 5 and copies the code; the app is wiped (a new person, B); B starts a group of their own,
-# then joins A's group from Me > "Enter a code" (the path that broke on 17 Dec) and must land on "2 of 5".
+# Person A starts a group of 5 and copies the code from the group sheet; the app is wiped (a new person, B); B starts
+# a group of their own, then joins A's group from Me > "Enter a code" (the path that broke on 17 Dec).
+# Since M3, creating and joining go on to building him first ("Who is he?", "Pick your parts"), never the invite.
 appId: app.grumani
 ---
 - launchApp:
@@ -32,6 +33,15 @@ appId: app.grumani
     text: "5"
 - tapOn:
     id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+- tapOn: Me
+- tapOn:
+    id: "grumani-row-The Lads"
 - extendedWaitUntil:
     visible:
       id: group-code
@@ -66,10 +76,10 @@ appId: app.grumani
     id: create-next
 - extendedWaitUntil:
     visible:
-      id: group-code
+      id: build-who
     timeout: 20000
 - tapOn:
-    id: sheet-close
+    id: page-back
 - tapOn: Me
 - tapOn:
     id: me-enter-code
@@ -90,6 +100,8 @@ appId: app.grumani
 - tapOn:
     id: join-continue
 - extendedWaitUntil:
-    visible: "2 of 5"
+    visible:
+      id: build-parts
     timeout: 20000
-- takeScreenshot: 06-joined-2-of-5
+- assertVisible: "Pick your parts"
+- takeScreenshot: 06-joined-pick-your-parts
