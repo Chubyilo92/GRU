@@ -236,6 +236,7 @@ describe('the Group sheet', () => {
     api.setMe({ nickname: 'Mark', groups: [{ id: 'g1', name: 'The Lads', state: 'building', role: 'creator', memberCount: 2, maxMembers: 12 }] });
     const out = await renderApp({ api, confirmed: true });
     await fireEvent.press(await screen.findByTestId('tab-me'));
+    expect((await screen.findAllByTestId('grumani-row-title'))[0]?.props.children).toBe('The Lads');
     await fireEvent.press(await screen.findByTestId('grumani-row-The Lads'));
     await screen.findByTestId('group-body');
     return out;
