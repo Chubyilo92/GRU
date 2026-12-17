@@ -1,4 +1,4 @@
-name: Phone check (Android emulator)
+name: Phone check (Android emulator and iPhone simulator)
 # Builds the Android app on GitHub (no Expo build used), runs it on an Android emulator and walks the M2 journey
 # with Maestro: start, create a group, copy the code, a second person joins from Me > "Enter a code", "2 of 5".
 # Screenshots of every step are attached to the run (Artifacts: phone-check-screens). Free; no owner steps.
@@ -77,3 +77,53 @@ jobs:
             ~/.maestro/tests/**/*.png
             apps/mobile/e2e/*.png
           if-no-files-found: warn
+
+  # The same journey on an iPhone simulator (GitHub's Mac machines are free for this public repo).
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_TEST_TOOLS: 'true'
+      EXPO_PUBLIC_SUPABASE_URL: https://erjpscoucymdpqzhqiwk.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
+      SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Build the app for the iPhone simulator
+        run: |
+          cd apps/mobile
+          npx expo prebuild --platform ios
+          cd ios
+          xcodebuild -workspace Grumani.xcworkspace -scheme Grumani -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run the journey on the iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | node -e "const d=JSON.parse(require('fs').readFileSync(0)).devices;for(const k of Object.keys(d).filter(k=>k.includes('iOS')).reverse()){const p=d[k].find(x=>/^iPhone 1[5-7]( Pro)?$/.test(x.name));if(p){console.log(p.udid);break}}")
+          echo "Simulator $UDID"
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$(find apps/mobile/ios/build/Build/Products -name '*.app' -maxdepth 3 | head -1)"
+          mkdir -p screens-ios && cd screens-ios
+          maestro --device "$UDID" test ../apps/mobile/e2e/join-two-people.yaml || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
+      - name: Save the screenshots to a branch
+        if: always()
+        run: |
+          mkdir -p /tmp/shots
+          find screens-ios apps/mobile/e2e "$HOME/.maestro" -name '*.png' -exec cp {} /tmp/shots/ \; 2>/dev/null || true
+          ls /tmp/shots
+          cd /tmp/shots && [ -n "$(ls -A)" ] || { echo "no screenshots"; exit 0; }
+          git init -q -b phone-check-screens-ios && git add *.png
+          git -c user.name=phone-check -c user.email=phone-check@users.noreply.github.com commit -qm "iPhone check screenshots, run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phone-check-screens-ios
