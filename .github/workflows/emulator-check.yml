@@ -54,7 +54,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r "$RUNNER_TEMP/grumani.apk"
-            mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/join-two-people.yaml --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; maestro hierarchy --compact | head -c 6000; adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL" | tail -60; exit 1)
+            mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/ --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; maestro hierarchy --compact | head -c 6000; adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL" | tail -60; exit 1)
       # Screenshots also go to the branch phone-check-screens, so they can be read without downloading artifacts.
       - name: Save the screenshots to a branch
         if: always()
@@ -120,7 +120,7 @@ jobs:
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$(find apps/mobile/ios/build/Build/Products -name '*.app' -maxdepth 3 | head -1)"
           mkdir -p screens-ios && cd screens-ios
-          maestro --device "$UDID" test ../apps/mobile/e2e/join-two-people.yaml || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
+          maestro --device "$UDID" test ../apps/mobile/e2e/ || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
       - name: Save the screenshots to a branch
         if: always()
         run: |
