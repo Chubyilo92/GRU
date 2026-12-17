@@ -48,7 +48,7 @@ export function RevealScreen({ groupId }: { groupId: string }) {
 
   if (step === 1) {
     return (
-      <Pressable testID="reveal-1" accessibilityRole="button" accessibilityLabel={t.tapToContinue} onPress={() => setStep(2)} style={{ flex: 1, backgroundColor: colour.grey.bg, paddingTop: space.xxl * 2, paddingHorizontal: space.xl, gap: space.md }}>
+      <Pressable testID="reveal-1" accessibilityRole="button" accessibilityLabel={say(t.revealOne, view)} accessibilityHint={t.tapToContinue} onPress={() => setStep(2)} style={{ flex: 1, backgroundColor: colour.grey.bg, paddingTop: space.xxl * 2, paddingHorizontal: space.xl, gap: space.md }}>
         <Pill label={t.yourGoal} />
         <Text style={{ textAlign: 'center', fontFamily: font.bold, fontSize: 28, color: colour.black }}>{say(t.revealOne, view)}</Text>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -66,7 +66,7 @@ export function RevealScreen({ groupId }: { groupId: string }) {
 
   if (step === 2) {
     return (
-      <Pressable testID="reveal-2" accessibilityRole="button" accessibilityLabel={t.tapToContinue} onPress={() => setStep(3)} style={{ flex: 1, backgroundColor: colour.black }}>
+      <Pressable testID="reveal-2" accessibilityRole="button" accessibilityLabel={say(t.revealTwo, view)} accessibilityHint={t.tapToContinue} onPress={() => setStep(3)} style={{ flex: 1, backgroundColor: colour.black }}>
         <Image source={ROOM} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />
         <View style={{ paddingTop: space.xxl * 2, paddingHorizontal: space.xl, gap: space.md }}>
           <Pill label={t.day0} dark />
