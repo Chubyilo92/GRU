@@ -23,6 +23,7 @@ import {
   resetInvite,
   startWebGuest,
 } from './groups.ts';
+import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
 /**
  * /v1 Edge Function (ARCHITECTURE-RULES 6). Pure: takes a Request, a clock and the outside services (ports.ts), and
@@ -117,6 +118,12 @@ export async function handle(request: Request, now: () => Date = () => new Date(
     }
 
     if (!deps) return error(503, 'unavailable', "That's on us. Try again.");
+
+    // The invite page is public: the code is the key, and it says only what the page shows (01 Flow 3, screen 1).
+    if (found.name === 'invite') {
+      return respond('invite', await invitePreview(deps, decodeURIComponent(found.match[1] ?? ''), now()));
+    }
+
     const user = await signedIn(request, deps);
     const at = now();
     const id = found.match[1] ? decodeURIComponent(found.match[1]) : '';
@@ -130,11 +137,37 @@ export async function handle(request: Request, now: () => Date = () => new Date(
 
     switch (found.name) {
       case 'me':
+        await settleMine(deps, user.userId, at);
         return respond('me', await getMe(deps.db, user.userId));
       case 'createGroup':
         return respond('createGroup', await createGroup(deps, user.userId, await readBody(request, endpoints.createGroup.request), at));
       case 'group':
+        await settleMine(deps, user.userId, at);
         return respond('group', await getGroup(deps.db, user.userId, id, at));
+      case 'build':
+        return respond('build', await getBuild(deps, user.userId, id, at));
+      case 'setBase':
+        return respond('setBase', await setBase(deps, user.userId, id, (await readBody(request, endpoints.setBase.request)).base, at));
+      case 'pick': {
+        const body = await readBody(request, endpoints.pick.request);
+        return respond('pick', await pick(deps, user.userId, id, body.card, body.option, at));
+      }
+      case 'buildDone':
+        return respond('buildDone', await buildDone(deps, user.userId, id, at));
+      case 'suggestName':
+        return respond('suggestName', await suggestName(deps, user.userId, id, (await readBody(request, endpoints.suggestName.request)).name, at));
+      case 'voteName':
+        return respond('voteName', await voteName(deps, user.userId, id, (await readBody(request, endpoints.voteName.request)).suggestionId, at));
+      case 'groupType': {
+        const body = await readBody(request, endpoints.groupType.request);
+        return respond('groupType', await setGroupType(deps, user.userId, id, body.type, body.other, at));
+      }
+      case 'finishEarly':
+        return respond('finishEarly', await finishEarly(deps, user.userId, id, at));
+      case 'revealSeen':
+        return respond('revealSeen', await revealSeen(deps, user.userId, id, at));
+      case 'promise':
+        return respond('promise', await promise(deps, user.userId, id, at));
       case 'redeem':
         return respond('redeem', await redeemCode(deps, user.userId, clientAddress(request), await readBody(request, endpoints.redeem.request), at));
       case 'leave':

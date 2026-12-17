@@ -23,6 +23,7 @@ import {
   type MemberFacts,
   type MemberState,
 } from '../_shared/groups.ts';
+import { buildEndsAt } from '../_shared/build.ts';
 import type { Db, ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -196,6 +197,23 @@ async function addNotice(db: Sql, userId: string, kind: Notice['kind'], groupId:
   await db.query('insert into public.notices (user_id, kind, group_id, payload) values ($1, $2, $3, $4)', [userId, kind, groupId, JSON.stringify(payload)]);
 }
 
+/** The parts, name and vote a seat made while building go with the seat when it moves to another account (M3). */
+async function moveBuildRecords(tx: Sql, groupId: string, from: string, to: string): Promise<void> {
+  await tx.query('update public.parts set picked_by = $3 where group_id = $1 and picked_by = $2', [groupId, from, to]);
+  if ((await tx.query('select 1 from public.name_suggestions where group_id = $1 and suggested_by = $2', [groupId, to])).length === 0) {
+    await tx.query('update public.name_suggestions set suggested_by = $3 where group_id = $1 and suggested_by = $2', [groupId, from, to]);
+  }
+  if ((await tx.query('select 1 from public.name_votes where group_id = $1 and voter = $2', [groupId, to])).length === 0) {
+    await tx.query('update public.name_votes set voter = $3 where group_id = $1 and voter = $2', [groupId, from, to]);
+  }
+}
+
+/** A web guest (built on the web page, no app yet) sits in a group as 'guest'; an app account as 'installed'. */
+async function seatState(db: Sql, userId: string): Promise<'guest' | 'installed'> {
+  const rows = await db.query<{ kind: string }>('select kind from public.users where id = $1', [userId]);
+  return rows[0]?.kind === 'web' ? 'guest' : 'installed';
+}
+
 /** Map the database's own cap errors to the refusals the screens know. */
 function capRefusal(error: unknown): 'full' | 'too_many_groups' | null {
   const message = error instanceof Error ? error.message : String(error);
@@ -272,12 +290,13 @@ export async function createGroup(
     if (!canStartGroup(await myGroupCount(tx, userId))) throw new ApiFailure(409, 'too_many_groups', "You're in 10 groups. Leave one to start a new Grumani.");
     const code = await newUniqueCode(tx, 'invite', deps.randomInt);
     const [group] = await tx.query<{ id: string }>(
-      `insert into public.groups (creator, timezone, name, invite_code, group_size, created_at) values ($1, $2, $3, $4, $5, $6) returning id`,
-      [userId, body.timezone, name.value, code, body.groupSize, now.toISOString()],
+      `insert into public.groups (creator, timezone, name, invite_code, group_size, created_at, build_ends_at) values ($1, $2, $3, $4, $5, $6, $7) returning id`,
+      [userId, body.timezone, name.value, code, body.groupSize, now.toISOString(), buildEndsAt(now.toISOString())],
     );
+    // The 8 hours start now: the creator has just pressed Next on the group screen (01 section 2).
     await tx.query(
-      `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active) values ($1, $2, 'creator', 'installed', $3, $4, $4)`,
-      [group!.id, userId, nickname.value, now.toISOString()],
+      `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active) values ($1, $2, 'creator', $5, $3, $4, $4)`,
+      [group!.id, userId, nickname.value, now.toISOString(), await seatState(tx, userId)],
     );
     await tx.query('update public.users set nickname = $2 where id = $1', [userId, nickname.value]);
     await recordEvent(tx, userId, 'create_group', true, now);
@@ -354,16 +373,18 @@ export async function redeemCode(
     if (!nickname.ok) throw new ApiFailure(400, `nickname_${nickname.reason}`, 'Type your nickname.');
     const others = members.filter((m) => isInGroup(m.state) && m.user_id !== userId).map((m) => m.nickname ?? '');
     if (nicknameTaken(nickname.value, others)) return { result: 'nickname_taken', nickname: nickname.value };
+    const seat = await seatState(tx, userId);
     if (mine) {
       await tx.query(
-        `update public.members set state = 'installed', role = 'member', nickname = $3, joined_at = $4, last_active = $4, left_at = null, away_since = null
+        `update public.members set state = $5, role = 'member', nickname = $3, joined_at = $4, last_active = $4, left_at = null, away_since = null,
+           build_done_at = null, reveal_seen_at = null, promised_at = null
          where group_id = $1 and user_id = $2`,
-        [g.id, userId, nickname.value, now.toISOString()],
+        [g.id, userId, nickname.value, now.toISOString(), seat],
       );
     } else {
       await tx.query(
-        `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active) values ($1, $2, 'member', 'installed', $3, $4, $4)`,
-        [g.id, userId, nickname.value, now.toISOString()],
+        `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active) values ($1, $2, 'member', $5, $3, $4, $4)`,
+        [g.id, userId, nickname.value, now.toISOString(), seat],
       );
     }
     await tx.query('update public.users set nickname = $2 where id = $1', [userId, nickname.value]);
@@ -418,6 +439,7 @@ async function mergeWebSeat(deps: ServerDeps, userId: string, code: string, now:
         [seat.group_id, guest.user_id, userId, now.toISOString()],
       );
       if (seat.role === 'creator') await tx.query('update public.groups set creator = $2 where id = $1', [seat.group_id, userId]);
+      await moveBuildRecords(tx, seat.group_id, guest.user_id, userId);
       moved.push(seat.group_id);
     }
     // Linked only when everything came across; otherwise the code still works after they leave a group.
@@ -608,6 +630,7 @@ export async function mergeInto(deps: ServerDeps, userId: string, ticket: string
       }
       await tx.query('delete from public.members where group_id = $1 and user_id = $2 and state not in ' + IN_GROUP, [h.group_id, userId]);
       await tx.query('update public.members set user_id = $3 where group_id = $1 and user_id = $2', [h.group_id, freshId, userId]);
+      await moveBuildRecords(tx, h.group_id, freshId, userId);
       if (h.role === 'creator') await tx.query('update public.groups set creator = $2 where id = $1', [h.group_id, userId]);
     }
     if (leftOut.length > 0) await addNotice(tx, userId, 'groups_left_out', null, { leftOut: leftOut.map((g) => g.name) });
