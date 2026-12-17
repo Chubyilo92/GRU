@@ -8,7 +8,7 @@ import { Button, colour, Field, font, Notice, Page, radius, Sheet, space, Tag } 
 import { useAppServices } from '../../shared/services';
 import { useNavigation } from '../../shared/navigation';
 
-function useRedeem() {
+function useRedeem(fromSheet = false) {
   const { api } = useAppServices();
   const nav = useNavigation();
   const [problem, setProblem] = useState<string | null>(null);
@@ -18,7 +18,9 @@ function useRedeem() {
   function follow(result: RedeemResponse, code: string): boolean {
     switch (result.result) {
       case 'preview':
-        nav.open({ name: 'joinNickname', code, groupName: result.groupName });
+        // From the Me sheet the page replaces the sheet: a sheet left open would sit over the page and take its typing.
+        if (fromSheet) nav.replace({ name: 'joinNickname', code, groupName: result.groupName });
+        else nav.open({ name: 'joinNickname', code, groupName: result.groupName });
         return true;
       case 'joined':
         nav.refreshMe();
@@ -87,7 +89,7 @@ function CodeBox({ value, onChange }: { value: string; onChange: (v: string) => 
 export function EnterCodeScreen({ variant }: { variant: 'page' | 'sheet' }) {
   const nav = useNavigation();
   const [code, setCode] = useState('');
-  const { redeem, problem, busy } = useRedeem();
+  const { redeem, problem, busy } = useRedeem(variant === 'sheet');
   const t = messages.code;
   const body = (
     <>
