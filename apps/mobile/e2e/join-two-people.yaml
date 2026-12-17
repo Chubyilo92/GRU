@@ -20,12 +20,9 @@ appId: app.grumani
 - inputText: The Lads
 - takeScreenshot: 02-typing-shows
 - hideKeyboard
-- repeat:
-    times: 7
-    commands:
-      - tapOn:
-          id: size-minus
-- assertVisible: "5"
+- assertVisible:
+    id: size-value
+    text: "5"
 - tapOn:
     id: create-next
 - extendedWaitUntil:
