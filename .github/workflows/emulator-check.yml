@@ -7,6 +7,9 @@ on:
   pull_request:
     paths: ['apps/mobile/**', 'packages/ui/**', 'packages/config/**', 'packages/api/**', '.github/workflows/emulator-check.yml']
 
+permissions:
+  contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -51,7 +54,16 @@ jobs:
           disable-animations: true
           script: |
             adb install -r "$RUNNER_TEMP/grumani.apk"
-            mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/join-two-people.yaml --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; exit 1)
+            mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/join-two-people.yaml --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; maestro hierarchy --compact | head -c 6000; adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL" | tail -60; exit 1)
+      # Screenshots also go to the branch phone-check-screens, so they can be read without downloading artifacts.
+      - name: Save the screenshots to a branch
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cp screens/*.png /tmp/shots/ 2>/dev/null || true
+          git config user.name "phone-check" && git config user.email "phone-check@users.noreply.github.com"
+          git checkout --orphan phone-check-screens && git rm -rqf . && rm -rf screens apps packages || true
+          cp /tmp/shots/*.png . 2>/dev/null || true
+          git add -A *.png 2>/dev/null && git commit -qm "Phone check screenshots, run ${{ github.run_id }}" && git push -qf origin phone-check-screens || echo "no screenshots"
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
