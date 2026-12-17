@@ -37,18 +37,21 @@
       .start span { width: 56px; height: 56px; border-radius: 50%; background: var(--lime); color: var(--black); display: grid; place-items: center; font-size: 24px; }
       .small { font-size: 13px; color: #777; margin: 18px 0 0 56px; }
       .stage { position: relative; aspect-ratio: 640 / 790; background: #050505; border-radius: 40px; overflow: hidden; box-shadow: 0 0 60px rgba(184,230,46,.15); }
-      .stage img { position: absolute; left: 50%; bottom: 4%; width: 74%; height: auto; transform: translateX(-50%); }
-      .stage .top { clip-path: inset(0 0 100% 0); animation: reveal 9s ease-in-out infinite; }
-      .beam { position: absolute; left: 0; right: 0; height: 4px; background: #f4ffd6; box-shadow: 0 0 18px 6px var(--lime), 0 0 60px 20px rgba(184,230,46,.45); animation: beam 9s ease-in-out infinite; }
+      .fig { position: absolute; left: 50%; bottom: 5%; width: 64%; aspect-ratio: 640 / 975; transform: translateX(-50%); }
+      .fig img { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .fig .top { clip-path: inset(0 0 100% 0); animation: reveal 9s ease-in-out infinite; }
+      .fig .bottom { animation: hide 9s ease-in-out infinite; }
+      .beam { position: absolute; left: -40%; right: -40%; height: 4px; background: #f4ffd6; box-shadow: 0 0 18px 6px var(--lime), 0 0 60px 20px rgba(184,230,46,.45); animation: beam 9s ease-in-out infinite; }
       .glow { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 60%, rgba(184,230,46,.16), transparent 70%); }
       .day { position: absolute; top: 28px; left: 32px; color: #fff; font-family: 'Archivo Black', system-ui, sans-serif; font-size: 52px; line-height: 1; }
       .day small { display: block; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: var(--lime); margin-bottom: 8px; }
       .day em { font-style: normal; counter-reset: d var(--day); animation: count 9s ease-in-out infinite; }
       .day em::after { content: counter(d); }
       @keyframes reveal { 0%, 8% { clip-path: inset(0 0 100% 0); } 45%, 55% { clip-path: inset(0 0 0 0); } 92%, 100% { clip-path: inset(0 0 100% 0); } }
+      @keyframes hide { 0%, 8% { clip-path: inset(0 0 0 0); } 45%, 55% { clip-path: inset(100% 0 0 0); } 92%, 100% { clip-path: inset(0 0 0 0); } }
       @keyframes beam { 0%, 8% { top: 0; } 45%, 55% { top: 100%; } 92%, 100% { top: 0; } }
       @keyframes count { 0%, 8% { --day: 0; } 45%, 55% { --day: 30; } 92%, 100% { --day: 0; } }
-      @media (prefers-reduced-motion: reduce) { .stage .top, .beam, .day em { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { .fig .top, .fig .bottom, .beam, .day em { animation: none; } }
       .roommate { margin-top: 40px; background: #0a0a0a; color: #fff; border-radius: 40px; padding: 56px 72px; display: flex; align-items: center; justify-content: space-between; gap: 32px; background-image: radial-gradient(40% 120% at 70% 100%, rgba(184,230,46,.22), transparent 70%); }
       .roommate h2 { font-family: 'Archivo Black', system-ui, sans-serif; font-weight: 400; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.05; margin: 0; max-width: 640px; }
       .stores { display: flex; gap: 16px; }
@@ -92,9 +95,11 @@
         </div>
         <div class="stage" aria-label="Sam goes from rock bottom to his best day and back">
           <div class="glow"></div>
-          <img src="/sam/sam-day-00.webp" width="640" height="975" alt="Sam at rock bottom, day 0" />
-          <img class="top" src="/sam/sam-day-30.webp" width="640" height="975" alt="" loading="lazy" />
-          <div class="beam"></div>
+          <div class="fig">
+            <img class="bottom" src="/sam/sam-day-00.webp" width="640" height="975" alt="Sam at rock bottom, day 0" />
+            <img class="top" src="/sam/sam-day-30.webp" width="640" height="975" alt="" />
+            <div class="beam"></div>
+          </div>
           <div class="day"><small>DAY</small><em></em></div>
         </div>
       </div>

@@ -108,8 +108,16 @@ function say(text: string, v: { base: BuildBase | null; name: string } | null, v
 }
 const cardWord = (c: CardId) => messages.cards[c].toLocaleLowerCase();
 
+/** The layer pictures that exist (a layer that draws nothing for a choice has no picture): never ask for a missing one. */
+let layerFiles: Set<string> | null = null;
+const layersReady = fetch('/sam/layers/manifest.json')
+  .then((r) => r.json() as Promise<{ files: string[] }>)
+  .then((m) => void (layerFiles = new Set(m.files)))
+  .catch(() => undefined);
+
 function samHtml(look: BuiltLook, m: Moment, cls = ''): string {
-  return `<div class="sam ${cls}">${stackFor(m, look).map((f) => `<img src="/sam/layers/${f}" alt="" onerror="this.remove()">`).join('')}</div>`;
+  const files = stackFor(m, look).filter((f) => !layerFiles || layerFiles.has(f));
+  return `<div class="sam ${cls}">${files.map((f) => `<img src="/sam/layers/${f}" alt="" onerror="this.remove()">`).join('')}</div>`;
 }
 const plain = (base: BuildBase | null, picks: Partial<Record<CardId, string>> = {}): BuiltLook => {
   const b = base ?? 'm';
@@ -613,6 +621,6 @@ function failed(e: unknown, retry: () => void) {
 
 // ------------------------------------------------------------------------------------------------ start
 const invited = /#i=([A-Z0-9]{8})/i.exec(location.hash)?.[1];
-if (invited) void invitePage(invited.toUpperCase());
-else if (load().last && load().access) void routeBuild(load().last!);
+if (invited) void layersReady.then(() => invitePage(invited.toUpperCase()));
+else if (load().last && load().access) void layersReady.then(() => routeBuild(load().last!));
 else yourGroup();

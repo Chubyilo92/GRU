@@ -71,6 +71,8 @@ jobs:
         working-directory: apps/web/public
         run: |
           if [ -d sam ]; then aws s3 sync sam "s3://${{ steps.ids.outputs.bucket }}/sam" --delete --cache-control 'public, max-age=31536000, immutable'; fi
+          # The list of layer pictures changes when the drawing does: short cache.
+          if [ -f sam/layers/manifest.json ]; then aws s3 cp sam/layers/manifest.json "s3://${{ steps.ids.outputs.bucket }}/sam/layers/manifest.json" --content-type application/json --cache-control 'public, max-age=300'; fi
       - name: Upload app link files (served as JSON, no redirect)
         if: steps.ids.outputs.ready == 'true'
         working-directory: apps/web/public/.well-known
