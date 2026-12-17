@@ -232,7 +232,8 @@ appId: app.grumani
     visible:
       id: build-parts
     timeout: 20000
-- assertVisible: "Mark"
+# On iPhone the row reads as one element ("Hair, Mark"), so match the name inside it.
+- assertVisible: ".*Mark.*"
 - takeScreenshot: m3-09-sara-parts-hair-taken
 - tapOn:
     id: part-face
@@ -369,7 +370,7 @@ appId: app.grumani
     visible:
       id: reveal-2
     timeout: 10000
-- assertVisible: "…but they're born at rock bottom."
+- assertVisible: ".*they're born at rock bottom.*"
 
 - waitForAnimationToEnd:
     timeout: 4000
