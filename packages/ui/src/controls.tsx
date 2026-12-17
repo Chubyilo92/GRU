@@ -84,8 +84,11 @@ export function Page({
   testID?: string;
   footer?: ReactNode;
 }) {
+  // The page sits below the safe area, but the keyboard is measured from the top of the screen: without this offset
+  // the page lifts too little and the keyboard covers Next / Continue (seen on the iPhone simulator, 17 Dec 2026).
+  const topInset = useContext(SafeAreaInsetsContext)?.top ?? 0;
   return (
-    <KeyboardAvoidingView testID={testID} behavior="padding" style={{ flex: 1, backgroundColor: tinted ? colour.grey.bg : colour.white }}>
+    <KeyboardAvoidingView testID={testID} behavior="padding" keyboardVerticalOffset={topInset} style={{ flex: 1, backgroundColor: tinted ? colour.grey.bg : colour.white }}>
       {onBack || headerTitle ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52 }}>
           {onBack ? (
