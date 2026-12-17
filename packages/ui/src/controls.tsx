@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useContext, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { colour, font, radius, space } from './tokens';
 
 /**
@@ -84,7 +85,7 @@ export function Page({
   footer?: ReactNode;
 }) {
   return (
-    <View testID={testID} style={{ flex: 1, backgroundColor: tinted ? colour.grey.bg : colour.white }}>
+    <KeyboardAvoidingView testID={testID} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: tinted ? colour.grey.bg : colour.white }}>
       {onBack || headerTitle ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52 }}>
           {onBack ? (
@@ -105,7 +106,7 @@ export function Page({
         {children}
       </ScrollView>
       {footer ? <View style={{ paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.sm }}>{footer}</View> : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -132,11 +133,13 @@ export function Sheet({
   testID?: string;
 }) {
   const dismiss = onDismiss ?? onClose;
+  // A sheet is its own window: it must lift itself above the keyboard and keep clear of the phone's bottom bar.
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={dismiss}>
-      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,17,17,0.35)' }}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={dismiss} statusBarTranslucent navigationBarTranslucent>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,17,17,0.35)' }}>
         <Pressable style={{ flex: 1 }} accessibilityLabel="Close" onPress={dismiss} />
-        <View testID={testID} style={{ backgroundColor: colour.white, borderTopLeftRadius: radius.lg + 8, borderTopRightRadius: radius.lg + 8, padding: space.xl, gap: space.md, maxHeight: '92%' }}>
+        <View testID={testID} style={{ backgroundColor: colour.white, borderTopLeftRadius: radius.lg + 8, borderTopRightRadius: radius.lg + 8, padding: space.xl, paddingBottom: space.xl + bottomInset, gap: space.md, maxHeight: '92%' }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colour.grey.border, marginTop: -space.sm }} />
           {title || onClose ? (
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
@@ -151,7 +154,7 @@ export function Sheet({
           {body ? <Text style={{ fontFamily: font.regular, fontSize: 15, color: colour.grey.text2 }}>{body}</Text> : null}
           {children}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

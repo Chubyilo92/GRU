@@ -17,6 +17,8 @@ export type Route =
 
 export interface Navigation {
   open(route: Route): void;
+  /** Swap the top page or sheet for this route (a sheet must not stay open under the page it leads to). */
+  replace(route: Route): void;
   /** Close the top page or sheet. */
   back(): void;
   /** Replace everything open with this route (or nothing). */
@@ -28,7 +30,7 @@ export interface Navigation {
 }
 
 const noop = () => {};
-const fallback: Navigation = { open: noop, back: noop, reset: noop, refreshMe: noop, signedOut: noop };
+const fallback: Navigation = { open: noop, replace: noop, back: noop, reset: noop, refreshMe: noop, signedOut: noop };
 const NavigationContext = createContext<Navigation>(fallback);
 
 export function NavigationProvider({ value, children }: { value: Navigation; children: ReactNode }) {

@@ -183,6 +183,8 @@ describe('joining with a code (phone 2)', () => {
     await fireEvent.changeText(screen.getByTestId('code-input'), 'ABCDEFGH');
     await fireEvent.press(screen.getByTestId('code-continue'));
     await fireEvent.changeText(await screen.findByTestId('join-nickname-input'), 'Sara');
+    // The code sheet must close when the nickname page opens: on a phone a sheet left open covers the page and takes its typing.
+    expect(screen.queryByTestId('enter-code-sheet')).toBeNull();
     await fireEvent.press(screen.getByTestId('join-continue'));
     expect(await screen.findByText("There's already a Sara here. Add a letter?")).toBeTruthy();
   });

@@ -54,6 +54,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
   const nav: Navigation = useMemo(
     () => ({
       open: (route) => setStack((s) => [...s, route]),
+      replace: (route) => setStack((s) => [...s.slice(0, -1), route]),
       back: () => setStack((s) => s.slice(0, -1)),
       reset: (route) => setStack(() => (route ? [route] : [])),
       refreshMe: refresh,
