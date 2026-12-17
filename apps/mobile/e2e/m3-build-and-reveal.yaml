@@ -16,6 +16,23 @@ appId: app.grumani
 - extendedWaitUntil:
     visible:
       id: start-new
+    timeout: 30000
+    optional: true
+# A cold start after clearing the app sometimes leaves the emulator on its home screen: open the app again.
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
     timeout: 45000
 - tapOn:
     id: start-new
@@ -115,7 +132,9 @@ appId: app.grumani
     when:
       visible: "Allow"
     commands:
-      - tapOn: "Allow"
+      - tapOn:
+          text: "Allow"
+          optional: true
 - extendedWaitUntil:
     visible:
       id: build-board
@@ -169,6 +188,23 @@ appId: app.grumani
       visible: "Wait"
     commands:
       - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-invited
+    timeout: 30000
+    optional: true
+# A cold start after clearing the app sometimes leaves the emulator on its home screen: open the app again.
+- runFlow:
+    when:
+      notVisible:
+        id: start-invited
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
 - extendedWaitUntil:
     visible:
       id: start-invited
@@ -229,7 +265,9 @@ appId: app.grumani
     when:
       visible: "Allow"
     commands:
-      - tapOn: "Allow"
+      - tapOn:
+          text: "Allow"
+          optional: true
 - extendedWaitUntil:
     visible: "2 of 12 parts picked"
     timeout: 20000
