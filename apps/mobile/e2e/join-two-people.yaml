@@ -1,0 +1,86 @@
+# The M2 journey on a real Android phone (an emulator on GitHub), driven by Maestro.
+# Person A starts a group of 5 and copies the code; the app is wiped (a new person, B); B starts a group of their own,
+# then joins A's group from Me > "Enter a code" (the path that broke on 17 Dec) and must land on "2 of 5".
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 20000
+- takeScreenshot: 01-start-screen
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- tapOn:
+    id: create-group-name
+- inputText: The Lads
+- takeScreenshot: 02-typing-shows
+- hideKeyboard
+- repeat:
+    times: 7
+    commands:
+      - tapOn:
+          id: size-minus
+- assertVisible: "5"
+- tapOn:
+    id: create-next
+- extendedWaitUntil:
+    visible:
+      id: group-code
+    timeout: 20000
+- assertVisible: "1 of 5"
+- takeScreenshot: 03-group-with-code
+- copyTextFrom:
+    id: group-code
+
+# Person B: the same phone wiped, so a brand new account.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 20000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Jonh
+- tapOn:
+    id: create-group-name
+- inputText: The Ladies
+- hideKeyboard
+- tapOn:
+    id: create-next
+- extendedWaitUntil:
+    visible:
+      id: group-code
+    timeout: 20000
+- tapOn:
+    id: sheet-close
+- tapOn: Me
+- tapOn:
+    id: me-enter-code
+- tapOn:
+    id: code-input
+- inputText: ${maestro.copiedText}
+- takeScreenshot: 04-code-sheet-above-keyboard
+- tapOn:
+    id: code-continue
+- extendedWaitUntil:
+    visible:
+      id: join-nickname-input
+    timeout: 20000
+- tapOn:
+    id: join-nickname-input
+- inputText: Jonh
+- takeScreenshot: 05-nickname-typed
+- tapOn:
+    id: join-continue
+- extendedWaitUntil:
+    visible: "2 of 5"
+    timeout: 20000
+- takeScreenshot: 06-joined-2-of-5

@@ -1,0 +1,64 @@
+name: Phone check (Android emulator)
+# Builds the Android app on GitHub (no Expo build used), runs it on an Android emulator and walks the M2 journey
+# with Maestro: start, create a group, copy the code, a second person joins from Me > "Enter a code", "2 of 5".
+# Screenshots of every step are attached to the run (Artifacts: phone-check-screens). Free; no owner steps.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/mobile/**', 'packages/ui/**', 'packages/config/**', 'packages/api/**', '.github/workflows/emulator-check.yml']
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      EXPO_PUBLIC_TEST_TOOLS: 'true'
+      EXPO_PUBLIC_SUPABASE_URL: https://erjpscoucymdpqzhqiwk.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
+      SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Build the app (x86_64, for the emulator)
+        run: |
+          cd apps/mobile
+          npx expo prebuild --platform android --no-install
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/grumani.apk"
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Allow the emulator to use the processor (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run the journey on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r "$RUNNER_TEMP/grumani.apk"
+            mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/join-two-people.yaml --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; exit 1)
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-check-screens
+          path: |
+            screens/*.png
+            maestro-report.xml
+            ~/.maestro/tests/**/*.png
+          if-no-files-found: warn
