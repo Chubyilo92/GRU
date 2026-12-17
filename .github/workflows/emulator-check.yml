@@ -148,6 +148,7 @@ jobs:
           xcrun simctl install "$UDID" "$(find apps/mobile/ios/build/Build/Products -name '*.app' -maxdepth 3 | head -1)"
           mkdir -p screens-ios && cd screens-ios
           # Maestro's iPhone driver sometimes fails to start on a busy Mac: try the whole run up to three times.
+          set -o pipefail
           ok=0
           for attempt in 1 2 3; do
             if maestro --device "$UDID" test ../apps/mobile/e2e/ 2>&1 | tee "maestro-$attempt.log"; then ok=1; break; fi
