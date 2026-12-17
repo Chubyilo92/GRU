@@ -234,7 +234,7 @@ export const messages = {
   },
   // The 12 card names (01 section 2). The live board's twelfth tile says "Extra" (Grumani-onboarding-2.png).
   cards: {
-    face: 'Face',
+    face: 'Skin', // Owner, 17 Dec: "Skin", since this card picks the skin colour (no face shapes are drawn).
     eyes: 'Eyes',
     eyeColour: 'Eye colour',
     brows: 'Brows',
