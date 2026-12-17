@@ -162,7 +162,8 @@ export function PromiseScreen({ groupId }: { groupId: string }) {
         void run(() => api.promise(groupId)).then(() => {
           setTimeout(() => {
             nav.refreshMe();
-            nav.reset();
+            if (nav.home) nav.home();
+            else nav.reset();
           }, 1000);
         });
       }

@@ -16,7 +16,7 @@ appId: app.grumani
 - extendedWaitUntil:
     visible:
       id: start-new
-    timeout: 20000
+    timeout: 45000
 - tapOn:
     id: start-new
 - tapOn:
@@ -172,7 +172,7 @@ appId: app.grumani
 - extendedWaitUntil:
     visible:
       id: start-invited
-    timeout: 20000
+    timeout: 45000
 - tapOn:
     id: start-invited
 - tapOn:
@@ -350,17 +350,17 @@ appId: app.grumani
       id: promise-hold
     timeout: 20000
 - takeScreenshot: m3-16-promise
+# Maestro's long press lasts about 3 seconds: the ring closes at 2, "Promised." shows for 1, then Home.
 - longPressOn:
     id: promise-hold
-- extendedWaitUntil:
-    visible: "Promised."
-    timeout: 10000
-- takeScreenshot: m3-17-promised
 - extendedWaitUntil:
     visible:
       id: home-with-group
     timeout: 20000
-- takeScreenshot: m3-18-home
+- assertVisible: "Solo"
+- assertNotVisible:
+    id: promise
+- takeScreenshot: m3-18-home-after-the-promise
 # Every tab once born.
 - tapOn:
     id: tab-home

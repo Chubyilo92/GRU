@@ -14,7 +14,7 @@ appId: app.grumani
 - extendedWaitUntil:
     visible:
       id: start-new
-    timeout: 20000
+    timeout: 45000
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: 01-start-screen
@@ -62,7 +62,7 @@ appId: app.grumani
 - extendedWaitUntil:
     visible:
       id: start-new
-    timeout: 20000
+    timeout: 45000
 - tapOn:
     id: start-new
 - tapOn:

@@ -41,6 +41,10 @@ export interface Navigation {
   refreshMe(): void;
   /** Back to the very first screen (after deleting the account). */
   signedOut(): void;
+  /** Close everything and show the Home tab (after the promise: "it opens the Home screen"). */
+  home?(): void;
+  /** Goes up each time home() is called; the tab bar listens to it. */
+  homeSignal?: number;
 }
 
 const noop = () => {};

@@ -72,8 +72,14 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
   const me = useScreenData<Me>({ key: 'account', store, fetcher: () => api.me(), validate: isMe, isEmpty: () => false });
   const refresh = me.refresh;
 
+  const [homeSignal, setHomeSignal] = useState(0);
   const nav: Navigation = useMemo(
     () => ({
+      home: () => {
+        setStack(() => []);
+        setHomeSignal((n) => n + 1);
+      },
+      homeSignal,
       open: (route) => setStack((s) => [...s, route]),
       replace: (route) => setStack((s) => [...s.slice(0, -1), route]),
       back: () => setStack((s) => s.slice(0, -1)),
@@ -81,7 +87,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       refreshMe: refresh,
       signedOut: onSignedOut,
     }),
-    [setStack, refresh, onSignedOut],
+    [setStack, refresh, onSignedOut, homeSignal],
   );
 
   // A link opened while the app is in use (01 Flow 4): the invite page on top of whatever is open.
