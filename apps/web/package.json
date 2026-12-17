@@ -2,9 +2,10 @@
   "name": "@grumani/web",
   "version": "0.0.0",
   "private": true,
-  "description": "Light static web page (onboarding, reveal, status). Starts as a placeholder in M0; built in M3.",
+  "description": "The website (one static page) and the web build page /start/ (01 Flows 1 and 3): built by build.mjs, deployed by .github/workflows/web-deploy.yml.",
   "dependencies": {
     "@grumani/config": "*",
-    "@grumani/api": "*"
+    "@grumani/api": "*",
+    "@grumani/core": "*"
   }
 }

@@ -125,23 +125,32 @@ async function runShard(jobs: Job[], shard: number, of: number): Promise<string[
 async function layers(sample: boolean): Promise<void> {
   const jobs = allJobs(sample);
   rmSync(LAYERS_DIR, { recursive: true, force: true });
-  const n = sample ? 1 : Math.max(1, availableParallelism());
+  // Many small shards, a few at a time: each drawing process is short-lived, so its memory never builds up
+  // (one process for all 7,000 pictures ran out of memory, 17 Dec 2026).
+  const workers = sample ? 1 : Math.max(1, Math.min(4, availableParallelism()));
+  const shards = sample ? 1 : Math.max(workers, Math.ceil(jobs.length / 250));
   const t0 = Date.now();
   let files: string[];
-  if (n === 1) files = await runShard(jobs, 0, 1);
+  if (shards === 1) files = await runShard(jobs, 0, 1);
   else {
-    const parts = await Promise.all(
-      [...Array(n).keys()].map(
-        (i) =>
-          new Promise<string[]>((resolve, reject) => {
-            const child = spawn(process.execPath, [...process.execArgv, __filename, '--shard', `${i}/${n}`, ...(sample ? ['--sample'] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
-            let out = '';
-            child.stdout.on('data', (b: Buffer) => (out += b.toString()));
-            child.on('exit', (code) => (code === 0 ? resolve(JSON.parse(out.slice(out.indexOf('[')))) : reject(new Error(`shard ${i} failed`))));
-          }),
-      ),
+    const runOne = (i: number) =>
+      new Promise<string[]>((resolve, reject) => {
+        const child = spawn(process.execPath, [...process.execArgv, __filename, '--shard', `${i}/${shards}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+        let out = '';
+        child.stdout.on('data', (b: Buffer) => (out += b.toString()));
+        child.on('exit', (code) => (code === 0 ? resolve(JSON.parse(out.slice(out.indexOf('[')))) : reject(new Error(`shard ${i} failed (exit ${code})`))));
+      });
+    const results: string[][] = [];
+    let next = 0;
+    await Promise.all(
+      [...Array(workers).keys()].map(async () => {
+        while (next < shards) {
+          const i = next++;
+          results[i] = await runOne(i);
+        }
+      }),
     );
-    files = parts.flat();
+    files = results.flat();
   }
   files.sort();
   const manifest = {

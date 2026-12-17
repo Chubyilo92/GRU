@@ -93,7 +93,37 @@ function respond<N extends EndpointName>(name: N, body: unknown): Response {
 
 const appleNotificationPath = `/${API_VERSION}/apple/notifications`;
 
+/** The web page (grumani.app) calls this function from the browser: only that site may (M3). */
+export const WEB_ORIGINS = ['https://grumani.app', 'https://www.grumani.app'];
+
+function withCors(request: Request, response: Response): Response {
+  const origin = request.headers.get('origin');
+  if (!origin || !WEB_ORIGINS.includes(origin)) return response;
+  const headers = new Headers(response.headers);
+  headers.set('access-control-allow-origin', origin);
+  headers.set('vary', 'origin');
+  return new Response(response.body, { status: response.status, headers });
+}
+
 export async function handle(request: Request, now: () => Date = () => new Date(), deps?: ServerDeps): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    const origin = request.headers.get('origin');
+    if (!origin || !WEB_ORIGINS.includes(origin)) return new Response(null, { status: 403 });
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'access-control-allow-origin': origin,
+        'access-control-allow-methods': 'GET, POST, OPTIONS',
+        'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
+        'access-control-max-age': '86400',
+        vary: 'origin',
+      },
+    });
+  }
+  return withCors(request, await route_(request, now, deps));
+}
+
+async function route_(request: Request, now: () => Date, deps?: ServerDeps): Promise<Response> {
   // Supabase serves the function at /api/..., so drop that prefix before routing.
   const path = new URL(request.url).pathname.replace(/^\/api(?=\/)/, '');
 

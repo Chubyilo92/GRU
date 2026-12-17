@@ -251,3 +251,16 @@ describe('names', () => {
     expect((await post(mark, g.id, 'build/suggest', { name: 'x'.repeat(21) })).status).toBe(400);
   });
 });
+
+describe('the web page may call the API from the browser (CORS)', () => {
+  it('answers the preflight for grumani.app only, and marks answers for it', async () => {
+    const { handle } = await import('../supabase/functions/api/handler');
+    const pre = await handle(new Request('https://x.supabase.co/api/v1/invites/ABCDEFGH', { method: 'OPTIONS', headers: { origin: 'https://grumani.app' } }), () => s.clock.now(), s.deps);
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get('access-control-allow-origin')).toBe('https://grumani.app');
+    const evil = await handle(new Request('https://x.supabase.co/api/v1/invites/ABCDEFGH', { method: 'OPTIONS', headers: { origin: 'https://evil.example' } }), () => s.clock.now(), s.deps);
+    expect(evil.status).toBe(403);
+    const get = await handle(new Request('https://x.supabase.co/api/v1/invites/ABCDEFGH', { headers: { origin: 'https://grumani.app' } }), () => s.clock.now(), s.deps);
+    expect(get.headers.get('access-control-allow-origin')).toBe('https://grumani.app');
+  });
+});

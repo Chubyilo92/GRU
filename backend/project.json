@@ -3,7 +3,8 @@
   "supabase": {
     "projectRef": "erjpscoucymdpqzhqiwk",
     "url": "https://erjpscoucymdpqzhqiwk.supabase.co",
-    "region": "eu-west-2"
+    "region": "eu-west-2",
+    "publishableKey": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
   },
   "apple": {
     "teamId": "8PUWJKXBZB",
