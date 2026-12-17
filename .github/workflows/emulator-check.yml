@@ -138,6 +138,9 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Run the journey on the iPhone simulator
+        env:
+          # A busy Mac can take minutes to start Maestro's iPhone driver.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
         run: |
           UDID=$(xcrun simctl list devices available -j | node -e "const d=JSON.parse(require('fs').readFileSync(0)).devices;for(const k of Object.keys(d).filter(k=>k.includes('iOS')).reverse()){const p=d[k].find(x=>/^iPhone 1[5-7]( Pro)?$/.test(x.name));if(p){console.log(p.udid);break}}")
           echo "Simulator $UDID"
