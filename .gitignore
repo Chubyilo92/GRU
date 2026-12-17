@@ -20,3 +20,6 @@ apps/web/public/sam/layers/
 
 # Apple keys are written here only during a cloud build; never commit them
 *.p8
+
+# Built by apps/web/build.mjs (the web deploy builds it)
+apps/web/public/start/app.js

@@ -216,6 +216,20 @@ export const messages = {
     bornTitle: '{name} was born.',
     bornLine: 'Join {group} to help look after {him}. Your first job starts tomorrow.',
     joinGroup: 'Join the group',
+    // The web page (01 Flows 1 and 3; Grumani-onboarding-web.png).
+    thatsAll: "That's all we need.",
+    offerTitle: 'Do you want to know when {name} is born?',
+    offerLine: 'Only the Grumani app can tell you the moment {he} arrives.',
+    offerYes: 'Yes, get the app',
+    notNow: 'Not now',
+    codeBringsBack: 'If you get the app later, this code brings you back to your group.',
+    openOnPhone: 'Open this link on your phone to join.',
+    getTheApp: 'Get the app',
+    getApp: 'Get the Grumani app',
+    statusTitle: '{name} is at rock bottom.',
+    download: 'Download Grumani to start caring for {name}',
+    bornWebLine: 'Download Grumani to join {group}.',
+    downloadGrumani: 'Download Grumani',
   },
   // The 12 card names (01 section 2). The live board's twelfth tile says "Extra" (Grumani-onboarding-2.png).
   cards: {

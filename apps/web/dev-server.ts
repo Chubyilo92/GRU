@@ -10,13 +10,14 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { systemClock } from '@grumani/core';
 import { createTestServer } from '../../backend/tests/server';
 
 const PUBLIC = join(__dirname, 'public');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json' };
 
 async function main() {
-  const s = await createTestServer(process.env.START ?? new Date().toISOString());
+  const s = await createTestServer(process.env.START ?? systemClock.now().toISOString());
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const chunks: Buffer[] = [];
