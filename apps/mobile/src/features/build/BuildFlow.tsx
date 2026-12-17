@@ -50,7 +50,7 @@ export function BuildEntry({ groupId }: { groupId: string }) {
     done.current = true;
     if (view.state === 'building') {
       if (view.isCreator && !view.base && view.myPicks === 0) nav.replace({ name: 'buildWho', groupId });
-      else if (!view.myDone && view.myPicks === 0) nav.replace({ name: 'buildParts', groupId });
+      else if (!view.myDone) nav.replace({ name: 'buildParts', groupId });
       else nav.replace({ name: 'buildBoard', groupId });
     } else if (view.birth && !view.birth.revealSeen) nav.replace({ name: 'reveal', groupId });
     else if (view.birth && !view.birth.promised) nav.replace({ name: 'promise', groupId });
@@ -157,9 +157,10 @@ export function PartsScreen({ groupId }: { groupId: string }) {
     );
   }
 
-  async function done() {
+  async function done(typeAnswered = false) {
     if (!view) return;
-    if (view.isCreator && !view.groupTypeAsked) {
+    // The view captured here can be a moment old: once the type card was answered or skipped, never ask again.
+    if (!typeAnswered && view.isCreator && !view.groupTypeAsked) {
       setTypeSheet('done');
       return;
     }
@@ -220,7 +221,7 @@ export function PartsScreen({ groupId }: { groupId: string }) {
           onDone={() => {
             const after = typeSheet;
             setTypeSheet(null);
-            if (after === 'done') void done();
+            if (after === 'done') void done(true);
           }}
         />
       ) : null}

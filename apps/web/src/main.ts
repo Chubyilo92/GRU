@@ -611,7 +611,7 @@ async function routeBuild(groupId: string): Promise<void> {
   }
   if (v.state === 'building') {
     if (v.isCreator && !v.base && v.myPicks === 0) return who(groupId);
-    if (!v.myDone && v.myPicks === 0) return parts(groupId);
+    if (!v.myDone) return parts(groupId);
     return board(groupId);
   }
   return reveal(groupId, v);

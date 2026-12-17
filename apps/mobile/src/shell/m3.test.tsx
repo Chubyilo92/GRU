@@ -243,6 +243,23 @@ describe('Flow 2: the creator builds first, then invites', () => {
   });
 });
 
+describe('the group type card on Done', () => {
+  it('Done with fewer parts than allowed shows the card once; Skip goes straight on to naming', async () => {
+    const api = fakeServer();
+    api.state.base = 'm';
+    api.picks.set('hair', { by: 'u1', option: 'Afro' });
+    api.me.mockResolvedValue({ userId: 'u1', nickname: 'Mark', backupProvider: null, groups: [{ id: 'g1', name: 'The Lads', state: 'building', role: 'creator', memberCount: 1, maxMembers: 12 }], notices: [], maxGroups: 10 });
+    await renderApp(api, { confirmed: true });
+    await fireEvent.press(await screen.findByTestId('home-open-group'));
+    await fireEvent.press(await screen.findByTestId('parts-done'));
+    expect(await screen.findByTestId('group-type-sheet')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('type-skip'));
+    expect(await screen.findByTestId('build-name')).toBeTruthy();
+    expect(screen.queryByTestId('group-type-sheet')).toBeNull();
+    expect(api.buildDone).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('Flow 4: invited, in the app', () => {
   it('a grumani.app/i/ link opens the invite page; the nickname comes next', async () => {
     const api = fakeServer();
