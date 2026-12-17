@@ -131,6 +131,17 @@ describe('Flow 2 and 4: creator and invited person in the app', () => {
     expect((await post(sara, g.id, 'build/group-type', { type: 'work' })).status).toBe(403);
   });
 
+  it('the Grumani you just used comes first on Home', async () => {
+    const mark = await s.person(id(1));
+    const first = await create(mark, 1);
+    s.clock.advance(1000);
+    const second = await create(mark, 1);
+    s.clock.advance(1000);
+    await pick(mark, first.id, 'hair', 'Afro');
+    const me = meSchema.parse((await s.call('GET', '/v1/me', { token: mark })).body);
+    expect(me.groups.map((g) => g.id)).toEqual([first.id, second.id]);
+  });
+
   it('a stranger cannot read or touch the build', async () => {
     const g = await create(await s.person(id(1)));
     const stranger = await s.person(id(9));

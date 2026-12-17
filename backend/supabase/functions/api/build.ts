@@ -216,6 +216,8 @@ async function act(db: Db, deps: ServerDeps, groupId: string, userId: string, no
   return db.transaction(async (tx) => {
     const ctx = await mine(tx, deps, groupId, userId, now);
     await fn(tx, ctx);
+    // The Grumani you just used comes first on Home and in Me (as opening the group does).
+    await tx.query('update public.members set last_active = $3 where group_id = $1 and user_id = $2', [groupId, userId, now.toISOString()]);
     const after = await loadGroup(tx, groupId, false);
     if (after) await settle(tx, deps, after, now);
     return view(tx, groupId, userId, now);
