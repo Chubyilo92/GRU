@@ -134,6 +134,10 @@ describe('names', () => {
     expect(pronouns('m').his).toBe('his');
     expect(pronouns('f').he).toBe('she');
     expect(pronouns('n').him).toBe('them');
+    expect(pronouns('n').heIs).toBe("they're");
+    expect(pronouns('n').arrives).toBe('arrive');
+    // Nothing gendered before the creator chooses (owner, 17 Dec).
+    expect(pronouns(null).he).toBe('they');
   });
 });
 

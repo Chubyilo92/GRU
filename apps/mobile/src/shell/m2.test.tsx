@@ -118,11 +118,11 @@ describe('first open: the start screen', () => {
 });
 
 describe('creating a group (phone 1)', () => {
-  it('"Who\'s building him?" creates the group with this phone\'s time zone and goes on to "Who is he?" (M3: building first)', async () => {
+  it('"Who\'s building the Grumani?" creates the group with this phone\'s time zone and goes on to "Who is your Grumani?" (M3: building first)', async () => {
     const { api, store } = await renderApp();
     await fireEvent.press(await screen.findByTestId('start-new'));
     expect(await store.getItem(AGE_CONFIRMED_KEY)).toBeTruthy();
-    expect(screen.getByText("Who's building him?")).toBeTruthy();
+    expect(screen.getByText("Who's building the Grumani?")).toBeTruthy();
     expect(screen.getByPlaceholderText('e.g. The Lads, Boss Ladies')).toBeTruthy();
     expect(screen.getByTestId('size-value').props.children).toBe(5);
     expect(screen.getByTestId('size-split').props.children).toBe('2 of you add 3 parts, 3 of you add 2.');
@@ -202,7 +202,7 @@ describe('joining with a code (phone 2)', () => {
       await fireEvent.press(screen.getByTestId('code-continue'));
       expect(await screen.findByText(line)).toBeTruthy();
       await fireEvent.press(screen.getByTestId('refused-start-own'));
-      expect(await screen.findByText("Who's building him?")).toBeTruthy();
+      expect(await screen.findByText("Who's building the Grumani?")).toBeTruthy();
     });
   }
 
@@ -312,7 +312,7 @@ describe('notices, Home and Settings', () => {
     expect(await screen.findByText('No Grumani yet')).toBeTruthy();
     expect(screen.getByTestId('home-empty-room')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-start'));
-    expect(await screen.findByText("Who's building him?")).toBeTruthy();
+    expect(await screen.findByText("Who's building the Grumani?")).toBeTruthy();
   });
 
   it('back up with Apple on iPhone, then the row says so', async () => {

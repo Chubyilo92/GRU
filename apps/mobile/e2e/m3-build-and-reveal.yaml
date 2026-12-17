@@ -43,8 +43,10 @@ appId: app.grumani
     visible:
       id: build-who
     timeout: 20000
-- assertVisible: "Who is he?"
-- takeScreenshot: m3-01-who-is-he
+- assertVisible: "Who is your Grumani?"
+- takeScreenshot: m3-01-who-is-your-grumani
+- tapOn:
+    id: who-m
 - tapOn:
     id: who-next
 
@@ -121,9 +123,34 @@ appId: app.grumani
 - assertVisible: "Gary is being built"
 - takeScreenshot: m3-08-live-board
 
-# The code, from the group sheet (Me > the group)
+# Every tab while he is being built, then the code from the group sheet (Me > the group)
 - tapOn:
     id: page-back
+- tapOn:
+    id: tab-home
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-home
+- tapOn:
+    id: tab-chat
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-chat
+- tapOn:
+    id: tab-journey
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-journey
+- tapOn:
+    id: tab-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-shop
+- tapOn:
+    id: tab-me
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-me
 - tapOn: Me
 - tapOn:
     id: "grumani-row-The Lads"
@@ -232,6 +259,9 @@ appId: app.grumani
     visible:
       id: build-who
     timeout: 20000
+# Neither: they/them from here on.
+- tapOn:
+    id: who-n
 - tapOn:
     id: who-next
 - extendedWaitUntil:
@@ -240,6 +270,9 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: part-top
+- extendedWaitUntil:
+    visible: "Pick their top"
+    timeout: 20000
 - extendedWaitUntil:
     visible:
       id: build-option
@@ -298,6 +331,8 @@ appId: app.grumani
     visible:
       id: reveal-2
     timeout: 10000
+- assertVisible: "…but they're born at rock bottom."
+
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: m3-14-reveal-day-0
@@ -326,3 +361,29 @@ appId: app.grumani
       id: home-with-group
     timeout: 20000
 - takeScreenshot: m3-18-home
+# Every tab once born.
+- tapOn:
+    id: tab-home
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-home
+- tapOn:
+    id: tab-chat
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-chat
+- tapOn:
+    id: tab-journey
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-journey
+- tapOn:
+    id: tab-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-shop
+- tapOn:
+    id: tab-me
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-me

@@ -165,9 +165,11 @@ describe('Flow 2: the creator builds first, then invites', () => {
 
     // 3 · Who is he?
     expect(await screen.findByTestId('build-who')).toBeTruthy();
-    expect(screen.getByText('Who is he?')).toBeTruthy();
+    // Nothing gendered before the choice, and nothing preselected (owner, 17 Dec).
+    expect(screen.getByText('Who is your Grumani?')).toBeTruthy();
+    expect(screen.queryByText(/\b(he|his|him|she|her)\b/)).toBeNull();
+    expect(screen.getByTestId('who-next').props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(screen.getByTestId('who-f'));
-    expect(screen.getByText('Who is she?')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('who-next'));
     await waitFor(() => expect(api.setBase).toHaveBeenCalledWith('g1', 'f'));
 
@@ -254,7 +256,7 @@ describe('Flow 4: invited, in the app', () => {
     expect(await screen.findByText("What's your nickname?")).toBeTruthy();
   });
 
-  it('every card already taken: "All parts are taken", then straight to naming him', async () => {
+  it('every card already taken: "All parts are taken", then straight to naming (no base chosen yet: they)', async () => {
     const api = fakeServer({ allTakenBy: 'u2' });
     api.me.mockResolvedValue({ userId: 'u1', nickname: 'Jon', backupProvider: null, groups: [{ id: 'g1', name: 'The Lads', state: 'building', role: 'member', memberCount: 2, maxMembers: 12 }], notices: [], maxGroups: 10 });
     await renderApp(api, { confirmed: true });
@@ -262,7 +264,7 @@ describe('Flow 4: invited, in the app', () => {
     expect(await screen.findByTestId('build-all-taken')).toBeTruthy();
     expect(screen.getByText('All parts are taken')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('all-taken-name'));
-    expect(await screen.findByText('What should we call him?')).toBeTruthy();
+    expect(await screen.findByText('What should we call them?')).toBeTruthy();
   });
 });
 

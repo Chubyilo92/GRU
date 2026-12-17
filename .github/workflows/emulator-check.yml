@@ -1,11 +1,14 @@
 name: Phone check (Android emulator and iPhone simulator)
-# Builds the Android app on GitHub (no Expo build used), runs it on an Android emulator and walks the M2 journey
-# with Maestro: start, create a group, copy the code, a second person joins from Me > "Enter a code", "2 of 5".
-# Screenshots of every step are attached to the run (Artifacts: phone-check-screens). Free; no owner steps.
+# Builds the app on GitHub (no Expo build used), runs it on an Android emulator and an iPhone simulator and walks every
+# journey in apps/mobile/e2e with Maestro. Screenshots of every step go to the branches phone-check-screens and
+# phone-check-screens-ios. Free; no owner steps.
+# The app talks to a test backend started on the same GitHub machine (apps/web/dev-server.ts: the real /v1 code on an
+# in-memory database), never to the live project, so a pull request can be checked before anything is deployed
+# (owner, 17 Dec 2026). Only these check builds allow plain http to that local server.
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['apps/mobile/**', 'packages/ui/**', 'packages/config/**', 'packages/api/**', '.github/workflows/emulator-check.yml']
+    paths: ['apps/mobile/**', 'packages/**', 'backend/**', 'apps/web/dev-server.ts', '.github/workflows/emulator-check.yml']
 
 permissions:
   contents: write
@@ -16,7 +19,7 @@ jobs:
     timeout-minutes: 75
     env:
       EXPO_PUBLIC_TEST_TOOLS: 'true'
-      EXPO_PUBLIC_SUPABASE_URL: https://erjpscoucymdpqzhqiwk.supabase.co
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:8787
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
     steps:
@@ -34,8 +37,15 @@ jobs:
         run: |
           cd apps/mobile
           npx expo prebuild --platform android --no-install
+          # Check build only: allow plain http to the test backend on this machine.
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/grumani.apk"
+      - name: Start the test backend
+        run: |
+          nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -56,7 +66,11 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             sleep 30
             adb install -r "$RUNNER_TEMP/grumani.apk"
+            adb reverse tcp:8787 tcp:8787
             mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/ --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; maestro hierarchy --compact | head -c 6000; adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL" | tail -60; exit 1)
+      - name: Test backend log
+        if: always()
+        run: tail -60 "$RUNNER_TEMP/test-backend.log" || true
       # Screenshots also go to the branch phone-check-screens, so they can be read without downloading artifacts.
       - name: Save the screenshots to a branch
         if: always()
@@ -86,7 +100,7 @@ jobs:
     timeout-minutes: 90
     env:
       EXPO_PUBLIC_TEST_TOOLS: 'true'
-      EXPO_PUBLIC_SUPABASE_URL: https://erjpscoucymdpqzhqiwk.supabase.co
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:8787
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
     steps:
@@ -108,9 +122,17 @@ jobs:
         run: |
           cd apps/mobile
           npx expo prebuild --platform ios
+          # Check build only: allow plain http to the test backend on this machine.
+          /usr/libexec/PlistBuddy -c 'Delete :NSAppTransportSecurity' ios/Grumani/Info.plist || true
+          /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity dict' -c 'Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true' ios/Grumani/Info.plist
           cd ios
           xcodebuild -workspace Grumani.xcworkspace -scheme Grumani -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Start the test backend
+        run: |
+          nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -123,6 +145,9 @@ jobs:
           xcrun simctl install "$UDID" "$(find apps/mobile/ios/build/Build/Products -name '*.app' -maxdepth 3 | head -1)"
           mkdir -p screens-ios && cd screens-ios
           maestro --device "$UDID" test ../apps/mobile/e2e/ || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
+      - name: Test backend log
+        if: always()
+        run: tail -60 "$RUNNER_TEMP/test-backend.log" || true
       - name: Save the screenshots to a branch
         if: always()
         run: |

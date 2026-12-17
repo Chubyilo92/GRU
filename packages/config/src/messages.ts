@@ -8,7 +8,8 @@ export const messages = {
   start: {
     // Grumani-arrival.png screen 1 and 01 section 3b.1 (two equal buttons); 01 section 1.2 (the age line).
     headline: 'Build a human with your group chat.',
-    line: "He's born at rock bottom. Can you get him back on track?",
+    // Owner (17 Dec): no he or she before the creator chooses Boy, Girl or Neither.
+    line: 'Your Grumani is born at rock bottom. Can your group get them back on track?',
     startNew: 'Start a new Grumani',
     invited: 'I was invited',
     ageLine: "By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy.",
@@ -21,11 +22,11 @@ export const messages = {
   },
   yourGroup: {
     // Grumani-onboarding-1.png screen 2 and 01 Flow 2 screen 2.
-    title: "Who's building him?",
+    title: "Who's building the Grumani?",
     subtitle: 'Takes a minute. No email, no sign-up.',
     nicknameLabel: 'Your nickname',
     nicknamePlaceholder: 'e.g. Sara',
-    nicknameHint: "This is you in the group, not his name. You'll name him later.",
+    nicknameHint: "This is you in the group, not your Grumani's name. You'll name your Grumani later.",
     groupLabel: 'Name your group',
     groupPlaceholder: 'e.g. The Lads, Boss Ladies',
     sizeLabel: 'How many of you?',
@@ -50,7 +51,7 @@ export const messages = {
     title: "What's your nickname?",
     label: 'Your nickname',
     placeholder: 'e.g. Mark',
-    hint: "This is you in the group, not his name. You'll name him later.",
+    hint: "This is you in the group, not your Grumani's name. You'll name your Grumani later.",
     continue: 'Continue',
     // 01 section 3b.6.
     taken: "There's already a {nickname} here. Add a letter?",
@@ -121,8 +122,9 @@ export const messages = {
   },
   build: {
     // 01 Flow 2 screen 3 and Grumani-onboarding-1.png screen 3. {he}/{his}/{him} follow the base (01 section 2).
-    whoTitle: 'Who is {he}?',
-    whoLine: 'This sets {his} body and {his} hair list. It doesn\'t use up a part.',
+    // Owner (17 Dec): this is where the base is chosen, so it stays neutral; he, she or they follow from here.
+    whoTitle: 'Who is your Grumani?',
+    whoLine: "This sets your Grumani's body and hair list. It doesn't use up a part.",
     boy: 'Boy',
     girl: 'Girl',
     neither: 'Neither',
@@ -146,19 +148,19 @@ export const messages = {
     back: 'Back',
     // 01 screen 5b and Grumani-onboarding-1.png screen 5b.
     typeTitle: 'What kind of group is this?',
-    typeLine: 'Optional. It helps Sam pick his jokes.',
+    typeLine: 'Optional. It helps {name} pick {his} jokes.',
     typeOtherLabel: 'What would you call it?',
     skip: 'Skip',
     // 01 screen 6 and Grumani-onboarding-2.png screen 6.
     nameTitle: 'What should we call {him}?',
-    nameLine: "Most votes wins when {he}'s born.",
+    nameLine: 'Most votes wins when {heIs} born.',
     namePlaceholder: 'Suggest a name',
     suggestedSoFar: 'Suggested so far',
     votes: '{n} votes',
     vote1: '1 vote',
     voteButton: 'Vote',
     voted: 'Voted',
-    nobodyNames: "If nobody names {him}, {he}'s Sam.",
+    nobodyNames: "If nobody names {him}, {heIs} Sam.",
     suggest: 'Suggest',
     nameTaken: 'Someone already suggested that name. Vote for it instead.',
     nameTooLong: 'That name is too long.',
@@ -185,14 +187,14 @@ export const messages = {
     finishTitle: 'Finish now? Unpicked parts are randomised.',
     finish: 'Finish',
     keepWaiting: 'Keep waiting',
-    notifyLine: 'Allow notifications so we can tell you the moment {he} arrives.',
+    notifyLine: 'Allow notifications so we can tell you the moment {he} {arrives}.',
     // 01 section 2 "The 8 hours".
     filledLine: 'Nobody picked {his} {card}, so {he} got {option}.',
     // 01 screen 9 (reveal) and Grumani-onboarding-3.png.
     yourGoal: 'Your goal',
     revealOne: 'This is {name}. This is what you built together.',
     day0: 'Day 0',
-    revealTwo: "…but {he}'s born at rock bottom.",
+    revealTwo: '…but {heIs} born at rock bottom.',
     revealThree: 'Now can your group get {name} back on track?',
     // M3 default: the rota arrives in M4, so the third screen lists who is looking after him (01 screen 11).
     lookingAfter: "Who's looking after {him}",
@@ -218,7 +220,7 @@ export const messages = {
     // The web page (01 Flows 1 and 3; Grumani-onboarding-web.png).
     thatsAll: "That's all we need.",
     offerTitle: 'Do you want to know when {name} is born?',
-    offerLine: 'Only the Grumani app can tell you the moment {he} arrives.',
+    offerLine: 'Only the Grumani app can tell you the moment {he} {arrives}.',
     offerYes: 'Yes, get the app',
     notNow: 'Not now',
     codeBringsBack: 'If you get the app later, this code brings you back to your group.',

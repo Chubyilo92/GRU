@@ -4,7 +4,8 @@ import type { BuildView } from '@grumani/api';
 
 /** Fill a line with the name and he/she/they by the base (01 section 2, "Pronouns"). */
 export function say(text: string, view: Pick<BuildView, 'base' | 'name'> | null, values: Record<string, string | number> = {}): string {
-  const p = pronouns(view?.base ?? 'm');
+  // Before the creator chooses Boy, Girl or Neither: they/them (owner, 17 Dec).
+  const p = pronouns(view?.base ?? null);
   return fill(text, { ...p, name: view?.name ?? messages.me.defaultName, ...values });
 }
 

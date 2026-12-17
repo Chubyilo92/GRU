@@ -80,23 +80,24 @@ export function WhoScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api } = useAppServices();
   const { view, run } = useBuild(groupId);
-  const [chosen, setChosen] = useState<BuildBase>(view?.base ?? 'm');
+  // Nothing is chosen for the creator: no he or she until they pick (owner, 17 Dec).
+  const [chosen, setChosen] = useState<BuildBase | null>(view?.base ?? null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const { width } = useWindowDimensions();
   const cardWidth = (width - space.xl * 2 - space.sm * 2) / 3;
-  const pr = say(t.whoTitle, { base: chosen, name: '' });
-
   async function next() {
+    if (!chosen) return;
+    const base = chosen;
     setBusy(true);
-    const r = await run(() => api.setBase(groupId, chosen));
+    const r = await run(() => api.setBase(groupId, base));
     setBusy(false);
     if (r.ok) nav.replace({ name: 'buildParts', groupId });
     else setProblem(r.message);
   }
 
   return (
-    <Page testID="build-who" title={pr} subtitle={say(t.whoLine, { base: chosen, name: '' })} onBack={nav.back} footer={<Button testID="who-next" label={t.next} disabled={busy} onPress={() => void next()} />}>
+    <Page testID="build-who" title={t.whoTitle} subtitle={t.whoLine} onBack={nav.back} footer={<Button testID="who-next" label={t.next} disabled={busy || !chosen} onPress={() => void next()} />}>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         {BASE_CHOICES.map((c) => {
           const look = { ...plainWith(c.base, {}), style: c.style, top: 'Hoodie', bottom: 'Baggy grey jeans' };
@@ -229,7 +230,7 @@ export function PartsScreen({ groupId }: { groupId: string }) {
 
 function GroupTypeSheet({ groupId, onDone }: { groupId: string; onDone: () => void }) {
   const { api } = useAppServices();
-  const { run } = useBuild(groupId);
+  const { view, run } = useBuild(groupId);
   const [chosen, setChosen] = useState<GroupType | null>(null);
   const [other, setOther] = useState('');
   async function send(type: GroupType | null) {
@@ -237,7 +238,7 @@ function GroupTypeSheet({ groupId, onDone }: { groupId: string; onDone: () => vo
     onDone();
   }
   return (
-    <Sheet visible title={t.typeTitle} body={t.typeLine} onDismiss={() => void send(null)} testID="group-type-sheet">
+    <Sheet visible title={t.typeTitle} body={say(t.typeLine, view)} onDismiss={() => void send(null)} testID="group-type-sheet">
       {GROUP_TYPES.map((g) => (
         <Pressable
           key={g}

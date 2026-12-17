@@ -18,9 +18,9 @@ export function splitLine(n: number): string {
 }
 
 /**
- * "Who's building him?" (Grumani-onboarding-1.png screen 2; 01 Flow 2 screen 2). Your nickname, the group name
+ * "Who's building the Grumani?" (Grumani-onboarding-1.png screen 2; 01 Flow 2 screen 2). Your nickname, the group name
  * (optional) and how many of you (1 to 12, starts at 5). Next creates the group (the 8 hours start) and goes on to
- * "Who is he?" (M3).
+ * "Who is your Grumani?" (M3).
  */
 export function CreateGroupScreen() {
   const { api, device } = useAppServices();
@@ -42,7 +42,7 @@ export function CreateGroupScreen() {
     try {
       const group = await api.createGroup({ nickname, groupName, groupSize: size, timezone: device.timezone() });
       nav.refreshMe();
-      // Building him comes first (owner, 17 Dec): "Who is he?", then the parts, before any invite.
+      // Building him comes first (owner, 17 Dec): "Who is your Grumani?", then the parts, before any invite.
       nav.reset({ name: 'buildWho', groupId: group.id });
     } catch (e) {
       if (e instanceof ApiRequestError && e.code === 'too_many_groups') setProblem(messages.refused.tooManyStartTitle);

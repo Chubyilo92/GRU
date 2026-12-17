@@ -11,7 +11,7 @@ Words used: **[name]** the mascot's name (Sam until the group names them). **[gr
 3. **Four flows, one set of rules.** Creator or invited, web or app. Everyone can start from anywhere; the care of him happens only in the app. (Decided.)
 4. **Only the app tells people when he is born.** There is no email box on the web. (Decided.)
 5. **The group builds him together.** A creator-only build feels like a job to everyone else and ruins the marketing. (Decided.)
-6. **Taglines.** Website: "Can your group chat build a human?" (the picture flips between the good-looking Sam and rock bottom). Creator's first screen: "He is born at rock bottom, can your group get him back on track?" Reveal end card: "Now can your group get [name] back on track?" (Decided.)
+6. **Taglines.** Website: "Can your group chat build a human?" (the picture flips between the good-looking Sam and rock bottom). Creator's first screen: "Your Grumani is born at rock bottom. Can your group get them back on track?" Reveal end card: "Now can your group get [name] back on track?" (Decided.)
 
 ## 2. The rules every flow follows
 
@@ -33,7 +33,7 @@ Words used: **[name]** the mascot's name (Sam until the group names them). **[gr
 - **The reveal.** Wherever a person is when he is born, they see the reveal there: first the Sam they built, then rock bottom. On the web the reveal ends on a status page; the app goes on to the Home screen.
 - **Linking web to app.** Every web guest has a short personal code, shown on the offer screen and the live board with a Copy button. Android phones link automatically after install; on an iPhone they type the code in the app (the small link "Built on the web already? Enter your code" on the app's start screen).
 - **No tracking on the web page.** It collects only the nickname and the code. A one-page privacy policy is needed for the store listing.
-- **Pronouns.** The screen text below is written with "he". After the creator chooses the base, all text uses he/his (Boy), she/her (Girl) or they/their (Neither).
+- **Pronouns.** Nothing is gendered before the creator chooses the base (owner, 17 Dec 2026): the screens before it say "your Grumani" or "the Grumani" and never he or she, and "Who is your Grumani?" has nothing preselected. The screen text below is written with "he" after that point. From the choice on, all text uses he/his (Boy), she/her (Girl) or they/their (Neither), with the verb agreeing ("they're born", "they arrive"); anything shown before a base exists uses they/their.
 - **People who already have the app (several Grumanis).** A returning person starts another Grumani from Home with "New Grumani", which opens Flow 2 at screen 2 (Your group): no start screen, no 13+ line and no notification question. An invite link opened by someone already in the app opens Flow 4 at screen 1 and also skips the notification question. A link opened while already in another group still joins this one. [decided: at most 10 groups per person]
 - **Link opened by someone already in that group.** Before birth it opens the live board. After birth it opens the reveal if they have not seen it, otherwise Home.
 - **A web guest who never installs.** Their part stays in him; they can claim their seat later with their code.
@@ -51,17 +51,17 @@ Who: the person starting the group. Where: a browser, from an ad, TikTok or the 
 How they arrive: a link or the Grumani website.
 
 **1. Website start page**
-- Says: Headline "Can your group chat build a human?" (the picture flips between the good-looking Sam and rock-bottom Sam). Under it: "He is born at rock bottom, can your group get him back on track?" Button: "I'm 13 or older · Start building" (one tap confirms their age; no date of birth is asked). Small print under it: "By continuing you agree to the Terms and Privacy Policy." (both linked). Footer shows the word Grumani.
+- Says: Headline "Can your group chat build a human?" (the picture flips between the good-looking Sam and rock-bottom Sam). Under it: "Your Grumani is born at rock bottom. Can your group get them back on track?" Button: "I'm 13 or older · Start building" (one tap confirms their age; no date of birth is asked). Small print under it: "By continuing you agree to the Terms and Privacy Policy." (both linked). Footer shows the word Grumani.
 - They choose: Nothing, they tap Start building.
 - Then: Screen 2.
 
 **2. Your group**
-- Says: Title "Who's building him?" Field 1: "Your nickname" (placeholder "e.g. Sara") with a line under it: "This is you in the group, not his name. You'll name him later.". Field 2: "Name your group" (placeholder "e.g. The Lads"). Field 3: "How many of you?" with a stepper from 1 to 12 (starts at 5). A live line under the stepper explains the split, using the sharing rule in section 2 (for example, with 9: "3 of you add 2 parts, 6 add 1"; with 12: "Each of you adds 1 part"; with 1: "You add all 12 parts"). Button: "Next".
+- Says: Title "Who's building the Grumani?" Field 1: "Your nickname" (placeholder "e.g. Sara") with a line under it: "This is you in the group, not your Grumani's name. You'll name your Grumani later.". Field 2: "Name your group" (placeholder "e.g. The Lads"). Field 3: "How many of you?" with a stepper from 1 to 12 (starts at 5). A live line under the stepper explains the split, using the sharing rule in section 2 (for example, with 9: "3 of you add 2 parts, 6 add 1"; with 12: "Each of you adds 1 part"; with 1: "You add all 12 parts"). Button: "Next".
 - They choose: Their name (required), the group name (optional; if left empty the group is called "[their name]'s group"), and the number of people.
 - Then: Screen 3.
 
-**3. Who is he?**
-- Says: Title "Who is he?" Three large pictures: "Boy", "Girl", "Neither". Button: "Next".
+**3. Who is your Grumani?**
+- Says: Title "Who is your Grumani?" (line under it: "This sets your Grumani's body and hair list. It doesn't use up a part.") Three large pictures, none chosen until the creator taps one: "Boy", "Girl", "Neither". Button: "Next".
 - They choose: One of the three. This is the base for his body and hair list. It does not use up one of their parts.
 - Then: Screen 4.
 
@@ -121,17 +121,17 @@ Who: the person starting the group. Where: the Grumani app, already installed. N
 How they arrive: they open the app for the first time.
 
 **1. App start screen**
-- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "He's born at rock bottom. Can you get him back on track?" Button: "I'm 13 or older · Start building" (one tap confirms their age; no date of birth is asked). Small print under it: "By continuing you agree to the Terms and Privacy Policy." (both linked). Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in." (offers Apple and Google)
+- Says: Grumani logo. Headline "Build a human with your group chat." Under it: "Your Grumani is born at rock bottom. Can your group get them back on track?" Button: "I'm 13 or older · Start building" (one tap confirms their age; no date of birth is asked). Small print under it: "By continuing you agree to the Terms and Privacy Policy." (both linked). Two small links underneath: "Built on the web already? Enter your code." and "Already backed up? Sign in." (offers Apple and Google)
 - They choose: Nothing, they tap Start building. (The first link is only for people who built on the web: it opens a one-box screen, "Your code", and a "Continue" button that attaches their web parts to this phone. The second link is only for people who backed up before: it opens Apple's or Google's own sign-in box and restores their account, their groups and their points on this phone.)
 - Then: Screen 2.
 
 **2. Your group**
-- Says: Title "Who's building him?" Field 1: "Your nickname" (placeholder "e.g. Sara") with a line under it: "This is you in the group, not his name. You'll name him later.". Field 2: "Name your group" (placeholder "e.g. The Lads"). Field 3: "How many of you?" with a stepper from 1 to 12 (starts at 5). A live line under the stepper explains the split, using the sharing rule in section 2 (for example, with 9: "3 of you add 2 parts, 6 add 1"; with 12: "Each of you adds 1 part"; with 1: "You add all 12 parts"). Button: "Next".
+- Says: Title "Who's building the Grumani?" Field 1: "Your nickname" (placeholder "e.g. Sara") with a line under it: "This is you in the group, not your Grumani's name. You'll name your Grumani later.". Field 2: "Name your group" (placeholder "e.g. The Lads"). Field 3: "How many of you?" with a stepper from 1 to 12 (starts at 5). A live line under the stepper explains the split, using the sharing rule in section 2 (for example, with 9: "3 of you add 2 parts, 6 add 1"; with 12: "Each of you adds 1 part"; with 1: "You add all 12 parts"). Button: "Next".
 - They choose: Their name (required), the group name (optional; if left empty the group is called "[their name]'s group"), and the number of people.
 - Then: Screen 3.
 
-**3. Who is he?**
-- Says: Title "Who is he?" Three large pictures: "Boy", "Girl", "Neither". Button: "Next".
+**3. Who is your Grumani?**
+- Says: Title "Who is your Grumani?" (line under it: "This sets your Grumani's body and hair list. It doesn't use up a part.") Three large pictures, none chosen until the creator taps one: "Boy", "Girl", "Neither". Button: "Next".
 - They choose: One of the three. This is the base for his body and hair list. It does not use up one of their parts.
 - Then: Screen 4.
 
@@ -199,7 +199,7 @@ How they arrive: the invite link from the group chat.
 - If not: If the group already has 12 members: headline "You're a bit late to this one.", line "[group] have all 12 spots taken. Bring your friends and build your own Grumani.", a lime picture panel with the good-looking Sam and a "12 of 12 · full house" tag with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Download Grumani to join [group]." with the store button; after installing they join the group through their code, and join the job rota the next day (maximum 12 members).
 
 **2. Your name**
-- Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not his name. You'll name him later.". Button: "Continue".
+- Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not your Grumani's name. You'll name your Grumani later.". Button: "Continue".
 - They choose: A nickname (required, no email, nothing else).
 - Then: Next screen.
 
@@ -255,7 +255,7 @@ How they arrive: the invite link, opened on a phone with Grumani installed.
 - If not: If the group already has 12 members: headline "You're a bit late to this one.", line "[group] have all 12 spots taken. Bring your friends and build your own Grumani.", a lime picture panel with the good-looking Sam and a "12 of 12 · full house" tag with the button "Start a Grumani · +200". If he is already born: it says "[name] was born. Join [group] to help look after him." with a button "Join the group", which adds them to the group; they join the job rota the next day (maximum 12 members).
 
 **2. Your name**
-- Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not his name. You'll name him later.". Button: "Continue".
+- Says: Title "What's your nickname?" One field: "Your nickname" (placeholder "e.g. Mark") with a line under it: "This is you in the group, not your Grumani's name. You'll name your Grumani later.". Button: "Continue".
 - They choose: A nickname (required, no email, nothing else).
 - Then: Next screen.
 
