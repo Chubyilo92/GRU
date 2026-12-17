@@ -59,11 +59,13 @@ jobs:
       - name: Save the screenshots to a branch
         if: always()
         run: |
-          mkdir -p /tmp/shots && cp screens/*.png apps/mobile/e2e/*.png /tmp/shots/ 2>/dev/null || true
-          git config user.name "phone-check" && git config user.email "phone-check@users.noreply.github.com"
-          git checkout --orphan phone-check-screens && git rm -rqf . && rm -rf screens apps packages || true
-          cp /tmp/shots/*.png . 2>/dev/null || true
-          git add -A *.png 2>/dev/null && git commit -qm "Phone check screenshots, run ${{ github.run_id }}" && git push -qf origin phone-check-screens || echo "no screenshots"
+          mkdir -p /tmp/shots
+          find screens apps/mobile/e2e "$HOME/.maestro" -name '*.png' -exec cp {} /tmp/shots/ \; 2>/dev/null || true
+          ls /tmp/shots
+          cd /tmp/shots && [ -n "$(ls -A)" ] || { echo "no screenshots"; exit 0; }
+          git init -q -b phone-check-screens && git add *.png
+          git -c user.name=phone-check -c user.email=phone-check@users.noreply.github.com commit -qm "Phone check screenshots, run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phone-check-screens
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -73,4 +75,5 @@ jobs:
             screens/*.png
             maestro-report.xml
             ~/.maestro/tests/**/*.png
+            apps/mobile/e2e/*.png
           if-no-files-found: warn
