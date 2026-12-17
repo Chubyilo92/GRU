@@ -5,6 +5,11 @@ appId: app.grumani
 ---
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible:
       id: start-new
@@ -39,6 +44,11 @@ appId: app.grumani
 # Person B: the same phone wiped, so a brand new account.
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible:
       id: start-new
