@@ -19,12 +19,12 @@ function GrumaniRow({ group, onPress }: { group: GroupSummary; onPress: () => vo
       <InitialCircle letter={([...group.name.trim()][0] ?? '?').toLocaleUpperCase()} size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Text style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>{t.me.defaultName}</Text>
+          {/* The owner's choice (17 Dec): the group's name in big letters until Sam is named (M3). */}
+          <Text testID="grumani-row-title" style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>{group.name}</Text>
           {group.role === 'creator' ? <Tag label={t.group.creator} /> : null}
         </View>
         <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
-          {group.name}
-          {group.state === 'building' ? ` · ${t.group.building}` : ''}
+          {group.state === 'building' ? t.group.building : t.me.defaultName}
         </Text>
       </View>
     </Pressable>
