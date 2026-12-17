@@ -10,6 +10,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { createApiClient, type ApiClient } from '@grumani/api';
 import { createSupabaseIdentity, type IdentityAdapter, type SupabaseAuthLike } from '@grumani/adapters';
 import type { DeviceServices } from '../../shared/services';
+import { oneAtATime } from './sqliteStore';
 
 /**
  * Wires the real Supabase client, Sign in with Apple and the system sign-in page into the identity adapter and the
@@ -24,10 +25,11 @@ const REDIRECT = 'grumani://auth-callback';
 /** The sign-in is kept under "auth:" so the crash-loop guard (which clears "screen:") never touches it. */
 const authStorage = {
   getItem: (key: string) => Storage.getItemAsync(`auth:${key}`),
-  setItem: (key: string, value: string) => Storage.setItemAsync(`auth:${key}`, value),
-  removeItem: async (key: string) => {
-    await Storage.removeItemAsync(`auth:${key}`);
-  },
+  setItem: (key: string, value: string) => oneAtATime(() => Storage.setItemAsync(`auth:${key}`, value)),
+  removeItem: (key: string) =>
+    oneAtATime(async () => {
+      await Storage.removeItemAsync(`auth:${key}`);
+    }),
 };
 
 const supabase = createClient(url || 'https://not-configured.invalid', publishableKey || 'not-configured', {

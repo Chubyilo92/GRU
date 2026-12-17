@@ -5,10 +5,10 @@ import type { KeyValueStore } from '@grumani/adapters';
  * The phone's saved-data store (expo-sqlite key-value store, available in Expo Go and every build).
  * Version and last checked: expo-sqlite 58, 14 Dec 2026.
  */
-// Writes go one at a time: two at once share one database connection and their transactions collide
+// Writes go one at a time (this store and the sign-in store in supabase.ts share the queue): two at once share one database connection and their transactions collide
 // ("cannot commit - no transaction is active", seen on the Android emulator at start-up, 17 Dec 2026).
 let queue: Promise<unknown> = Promise.resolve();
-function oneAtATime<T>(write: () => Promise<T>): Promise<T> {
+export function oneAtATime<T>(write: () => Promise<T>): Promise<T> {
   const next = queue.then(write, write);
   queue = next.catch(() => undefined);
   return next;

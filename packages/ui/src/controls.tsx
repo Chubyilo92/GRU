@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { colour, font, radius, space } from './tokens';
 
@@ -84,8 +84,11 @@ export function Page({
   testID?: string;
   footer?: ReactNode;
 }) {
+  // The page sits below the safe area, but the keyboard is measured from the top of the screen: without this offset
+  // the page lifts too little and the keyboard covers Next / Continue (seen on the iPhone simulator, 17 Dec 2026).
+  const topInset = useContext(SafeAreaInsetsContext)?.top ?? 0;
   return (
-    <KeyboardAvoidingView testID={testID} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: tinted ? colour.grey.bg : colour.white }}>
+    <KeyboardAvoidingView testID={testID} behavior="padding" keyboardVerticalOffset={topInset} style={{ flex: 1, backgroundColor: tinted ? colour.grey.bg : colour.white }}>
       {onBack || headerTitle ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52 }}>
           {onBack ? (
@@ -137,7 +140,7 @@ export function Sheet({
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={dismiss} statusBarTranslucent navigationBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,17,17,0.35)' }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,17,17,0.35)' }}>
         <Pressable style={{ flex: 1 }} accessibilityLabel="Close" onPress={dismiss} />
         <View testID={testID} style={{ backgroundColor: colour.white, borderTopLeftRadius: radius.lg + 8, borderTopRightRadius: radius.lg + 8, padding: space.xl, paddingBottom: space.xl + bottomInset, gap: space.md, maxHeight: '92%' }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colour.grey.border, marginTop: -space.sm }} />

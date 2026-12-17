@@ -72,6 +72,7 @@ Each ends on his real phone. For each: build it, write the tests described, then
 - Done when: a report is hidden by the hourly job in a test, deletion removes the person's data, and both store builds pass the stores' automatic checks. Both stores go live the same day.
 
 ## Rules for every milestone
+- Add a Maestro journey in `apps/mobile/e2e/` for what the milestone built; the Phone check (Android emulator and iPhone simulator) must pass with screenshots before the owner is asked to test (CLAUDE.md, How to work with the owner).
 1. Write the tests first for anything in `packages/core`. Read like the rule text.
 2. No number outside `packages/config`.
 3. Any rule change updates `GRUMANI.md` in the same commit.
