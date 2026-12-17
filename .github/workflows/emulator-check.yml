@@ -147,7 +147,14 @@ jobs:
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$(find apps/mobile/ios/build/Build/Products -name '*.app' -maxdepth 3 | head -1)"
           mkdir -p screens-ios && cd screens-ios
-          maestro --device "$UDID" test ../apps/mobile/e2e/ || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
+          # Maestro's iPhone driver sometimes fails to start on a busy Mac: try the whole run up to three times.
+          ok=0
+          for attempt in 1 2 3; do
+            if maestro --device "$UDID" test ../apps/mobile/e2e/ 2>&1 | tee "maestro-$attempt.log"; then ok=1; break; fi
+            grep -q "IOSDriverTimeoutException\|driver not ready" "maestro-$attempt.log" || break
+            echo "Driver did not start; trying again ($attempt)"
+          done
+          [ "$ok" = 1 ] || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
       - name: Test backend log
         if: always()
         run: tail -60 "$RUNNER_TEMP/test-backend.log" || true
