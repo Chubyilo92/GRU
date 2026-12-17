@@ -1,0 +1,32 @@
+name: Make a test group
+# Plays "phone 1" when the owner has only one phone: starts a group on the live server as a new invisible account
+# and prints its invite code in the run summary, so his other phone can join with "Enter a code".
+on:
+  workflow_dispatch:
+    inputs:
+      group_name:
+        description: Group name
+        default: Test group
+      group_size:
+        description: How many of you
+        default: '5'
+  push:
+    branches: [test-group-tool]
+
+jobs:
+  group:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start the group and print the code
+        env:
+          PUBLISHABLE_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
+          GROUP_NAME: ${{ inputs.group_name || 'The Lads' }}
+          GROUP_SIZE: ${{ inputs.group_size || '5' }}
+          NICKNAME: Mark
+        run: set -o pipefail; npx tsx scripts/make-test-group.ts | tee -a "$GITHUB_STEP_SUMMARY"
