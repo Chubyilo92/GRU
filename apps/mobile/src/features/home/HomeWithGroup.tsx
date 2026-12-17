@@ -20,9 +20,9 @@ export function HomeWithGroup({ group }: { group: Me['groups'][number] }) {
       <View style={{ flex: 1, marginTop: -28, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colour.white, padding: space.xl, gap: space.md }}>
         <Text style={{ fontFamily: font.display, fontSize: 24, color: colour.black, textAlign: 'center' }}>{group.name}</Text>
         <Text style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2, textAlign: 'center' }}>
-          {messages.me.defaultName} · {messages.group.building}
+          {group.mascotName ?? messages.me.defaultName}{group.state === 'building' ? ` · ${messages.group.building}` : ''}
         </Text>
-        <Button testID="home-open-group" label={messages.home.openGroup} onPress={() => nav.open({ name: 'group', groupId: group.id })} />
+        <Button testID="home-open-group" label={messages.home.openGroup} onPress={() => nav.open(group.state === 'building' ? { name: 'buildEntry', groupId: group.id } : { name: 'group', groupId: group.id })} />
       </View>
     </View>
   );

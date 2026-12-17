@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ageVerdict, systemClock } from '@grumani/core';
 import type { Me } from '@grumani/api';
 import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
 import { CreateGroupScreen, EnterCodeScreen, GroupSheet, JoinNicknameScreen, NoticeSheet, RefusedScreen } from '../features/groups';
+import { BoardScreen, BuildEntry, InvitedScreen, InviteScreen, NameScreen, OptionScreen, PartsScreen, PromiseScreen, RevealScreen, WhoScreen } from '../features/build';
 import { MeProvider } from '../shared/me';
 import { NavigationProvider, type Navigation, type Route } from '../shared/navigation';
 import { useAppServices } from '../shared/services';
@@ -39,6 +40,26 @@ function RouteView({ route }: { route: Route }) {
       return <RestoreScreen />;
     case 'communityRules':
       return null;
+    case 'buildEntry':
+      return <BuildEntry groupId={route.groupId} />;
+    case 'buildWho':
+      return <WhoScreen groupId={route.groupId} />;
+    case 'buildParts':
+      return <PartsScreen groupId={route.groupId} />;
+    case 'buildOption':
+      return <OptionScreen groupId={route.groupId} card={route.card} />;
+    case 'buildName':
+      return <NameScreen groupId={route.groupId} />;
+    case 'buildInvite':
+      return <InviteScreen groupId={route.groupId} />;
+    case 'buildBoard':
+      return <BoardScreen groupId={route.groupId} />;
+    case 'reveal':
+      return <RevealScreen groupId={route.groupId} />;
+    case 'promise':
+      return <PromiseScreen groupId={route.groupId} />;
+    case 'invite':
+      return <InvitedScreen code={route.code} />;
   }
 }
 
@@ -62,6 +83,21 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
     }),
     [setStack, refresh, onSignedOut],
   );
+
+  // A link opened while the app is in use (01 Flow 4): the invite page on top of whatever is open.
+  const { device } = useAppServices();
+  useEffect(() => device.onInviteLink?.((code) => setStack((s) => [...s, { name: 'invite', code }])), [device, setStack]);
+
+  // Anyone who reaches the app another way (built on the web, joined after birth, or was away at the birth) sees the
+  // reveal if they missed it, then the promise, before their first Home of that Grumani (01 section 3b.12).
+  const opened = useRef(new Set<string>());
+  useEffect(() => {
+    if (stack.length > 0) return;
+    const due = me.data?.groups.find((g) => g.pendingReveal && !opened.current.has(g.id));
+    if (!due) return;
+    opened.current.add(due.id);
+    setStack(() => [{ name: 'buildEntry', groupId: due.id }]);
+  }, [me.data, stack.length, setStack]);
 
   const notice = stack.length === 0 ? me.data?.notices[0] : undefined;
   const [hidden, setHidden] = useState<number[]>([]);
@@ -140,6 +176,14 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
     },
     [store],
   );
+
+  // A grumani.app/i/CODE link that opened the app before the start screen was passed: the invite page, whose own
+  // button carries the age line (01 Flow 4 screen 1).
+  const { device } = useAppServices();
+  useEffect(() => {
+    if (phase !== 'start') return;
+    return device.onInviteLink?.((code) => continueTo({ name: 'invite', code }));
+  }, [phase, device, continueTo]);
 
   const onSignedOut = useCallback(() => {
     setStackState([]);

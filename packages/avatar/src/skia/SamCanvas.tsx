@@ -6,7 +6,7 @@
  */
 import { useMemo, type ReactNode } from 'react';
 import { Image } from 'react-native';
-import { Canvas, ImageSVG, Skia, type SkSVG } from '@shopify/react-native-skia';
+import { BlendColor, Canvas, Group, ImageSVG, Paint, Skia, type SkSVG } from '@shopify/react-native-skia';
 import { renderSam, clampDay, GOLDEN_LOOKS, type Base, type SamLook, type SamState } from '../sam';
 import { toSkiaSvg } from '../skiaSvg';
 import { FALLBACKS } from './fallbacks';
@@ -66,16 +66,30 @@ export interface SamCanvasProps {
   height: number;
   /** Shown if the drawing cannot be made; defaults to the bundled flat picture for the day. */
   fallback?: ReactNode;
+  /** Draw him as a flat silhouette in this colour ("Revealed at birth": nobody sees him before the reveal). */
+  silhouette?: string;
   testID?: string;
 }
 
-export function SamCanvas({ state, height, fallback, testID }: SamCanvasProps) {
+export function SamCanvas({ state, height, fallback, silhouette, testID }: SamCanvasProps) {
   const svg = useMemo(() => samSkSvg(state, height), [state, height]);
   const width = height * SAM_ASPECT;
   if (!svg) return <>{fallback ?? <SamFallback base={state.base} day={state.day} height={height} testID={testID ? `${testID}-fallback` : undefined} />}</>;
   return (
     <Canvas testID={testID} style={{ width, height }}>
-      <ImageSVG svg={svg} x={0} y={0} width={width} height={height} />
+      {silhouette ? (
+        <Group
+          layer={
+            <Paint>
+              <BlendColor color={silhouette} mode="srcIn" />
+            </Paint>
+          }
+        >
+          <ImageSVG svg={svg} x={0} y={0} width={width} height={height} />
+        </Group>
+      ) : (
+        <ImageSVG svg={svg} x={0} y={0} width={width} height={height} />
+      )}
     </Canvas>
   );
 }

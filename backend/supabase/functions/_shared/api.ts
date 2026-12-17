@@ -40,6 +40,10 @@ export const groupSummarySchema = z.object({
   role: roleSchema,
   memberCount: z.number().int(),
   maxMembers: z.number().int(),
+  /** M3: his name (once born; before that the leading suggestion is on the build). */
+  mascotName: z.string().nullable().optional(),
+  /** M3: born, and this person has not made the promise yet: the reveal and the promise come before Home. */
+  pendingReveal: z.boolean().optional(),
 });
 export type GroupSummary = z.infer<typeof groupSummarySchema>;
 
