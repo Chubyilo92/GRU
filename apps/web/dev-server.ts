@@ -41,7 +41,10 @@ function subject(header: string | undefined): string | null {
 
 async function main() {
   const s = await createTestServer(process.env.START ?? systemClock.now().toISOString());
+  // The test clock runs with real time (plus anything /dev/advance added), so things happen in order.
+  let offsetMs = 0;
   const server = createServer(async (req, res) => {
+    s.clock.set(systemClock.now().getTime() + offsetMs);
     const url = new URL(req.url ?? '/', 'http://localhost');
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
@@ -62,7 +65,8 @@ async function main() {
     }
     if (url.pathname === '/auth/v1/logout') return send(204, {});
     if (url.pathname === '/dev/advance') {
-      s.clock.advance(Number(url.searchParams.get('hours') ?? 0) * 3600 * 1000);
+      offsetMs += Number(url.searchParams.get('hours') ?? 0) * 3600 * 1000;
+      s.clock.set(systemClock.now().getTime() + offsetMs);
       return send(200, { now: s.clock.now() });
     }
     if (url.pathname === '/dev/as') {
