@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { colour, font, radius, space } from './tokens';
 
@@ -18,23 +18,26 @@ export function Button({
   disabled,
   testID,
   right,
+  busy,
 }: {
   label: string;
   onPress?: () => void;
   kind?: ButtonKind;
   disabled?: boolean;
+  /** Waiting for the server: a spinner in place of the words, in the button's own colours; presses are ignored. */
+  busy?: boolean;
   testID?: string;
   /** Something on the right of the label (for example "+200"). */
   right?: ReactNode;
 }) {
-  const background = disabled ? colour.grey.chip : kind === 'primary' ? colour.black : kind === 'danger' ? colour.red : colour.white;
-  const text = disabled ? colour.grey.text3 : kind === 'secondary' ? colour.black : colour.white;
+  const background = disabled && !busy ? colour.grey.chip : kind === 'primary' ? colour.black : kind === 'danger' ? colour.red : colour.white;
+  const text = disabled && !busy ? colour.grey.text3 : kind === 'secondary' ? colour.black : colour.white;
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      disabled={disabled}
+      accessibilityState={{ disabled: Boolean(disabled), busy: Boolean(busy) }}
+      disabled={disabled || busy}
       onPress={onPress}
       style={{
         backgroundColor: background,
@@ -48,8 +51,8 @@ export function Button({
         justifyContent: right ? 'space-between' : 'center',
       }}
     >
-      <Text style={{ fontFamily: font.semibold, fontSize: 16, color: text }}>{label}</Text>
-      {right}
+      {busy ? <ActivityIndicator testID={testID ? `${testID}-busy` : undefined} color={text} style={{ height: 22 }} /> : <Text style={{ fontFamily: font.semibold, fontSize: 16, color: text }}>{label}</Text>}
+      {busy ? null : right}
     </Pressable>
   );
 }

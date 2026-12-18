@@ -416,3 +416,33 @@ describe('edge cases (owner, 18 Dec): the same thing twice, at once, too late or
     expect((await pick(mark, g.id, 'hair', boyOnly)).status).toBe(400);
   });
 });
+
+describe('groups made before M3 (owner, 18 Dec: "it just built it")', () => {
+  it('the one-off fix gives a pre-M3 group, already born by itself, a fresh build with 8 new hours; groups with a timer are untouched', async () => {
+    const { readFileSync } = await import('node:fs');
+    const mark = await s.person(id(1));
+    const old = await create(mark, 3);
+    const fresh = await create(mark, 3);
+    await pick(mark, fresh.id, 'hair', 'Afro');
+    // As it was live: made yesterday with no timer, then born at once by the first look after the deploy.
+    await s.db.query(`update public.groups set build_ends_at = null, created_at = '2026-12-16T10:00:00Z' where id = $1`, [old.id]);
+    let v = await build(mark, old.id);
+    expect(v.state).toBe('born');
+    await post(mark, old.id, 'promise');
+
+    await s.db.exec(readFileSync('backend/supabase/migrations/20261218000001_rebuild_pre_m3_groups.sql', 'utf8'));
+
+    v = await build(mark, old.id);
+    expect(v.state).toBe('building');
+    expect(v.base).toBeNull();
+    expect(v.pickedCount).toBe(0);
+    expect(v.myDone).toBe(false);
+    expect(v.birth).toBeNull();
+    expect(new Date(v.endsAt).getTime()).toBeGreaterThan(Date.now() + 7 * 60 * 60 * 1000);
+    const me = meSchema.parse((await s.call('GET', '/v1/me', { token: mark })).body);
+    expect(me.groups.find((g) => g.id === old.id)).toMatchObject({ state: 'building' });
+    expect(me.groups.find((g) => g.id === old.id)!.pendingReveal).toBeFalsy();
+    // A group made since M3 keeps its pick.
+    expect((await build(mark, fresh.id)).pickedCount).toBe(1);
+  });
+});

@@ -72,8 +72,11 @@ describe('Flow 2: the creator builds first, then invites', () => {
     // 9 · The reveal, forward only.
     expect(await screen.findByTestId('reveal-1')).toBeTruthy();
     expect(screen.getByText('This is Gina. This is what you built together.')).toBeTruthy();
-    expect(screen.getByText('Nobody picked her shoes, so she got Boots.')).toBeTruthy();
+    // The Sam they built, then rock bottom; no "Nobody picked…" lines (owner, 18 Dec).
+    expect(screen.queryByText(/Nobody picked/)).toBeNull();
+    // A tap skips the animation to its end.
     await fireEvent.press(screen.getByTestId('reveal-1'));
+    expect(await screen.findByTestId('reveal-2')).toBeTruthy();
     expect(screen.getByText("…but she's born at rock bottom.")).toBeTruthy();
     await fireEvent.press(screen.getByTestId('reveal-2'));
     expect(screen.getByText('Now can your group get Gina back on track?')).toBeTruthy();

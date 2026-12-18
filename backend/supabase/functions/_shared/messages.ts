@@ -80,6 +80,8 @@ export const messages = {
     creator: 'Creator',
     away: 'Away',
     building: 'Building',
+    /** Back into a Grumani left half-built (owner, 18 Dec). */
+    continueBuilding: 'Continue building',
     ofMax: '{n} of {size}',
     codeLabel: 'Group code',
     codeHint: 'Friends type this in the app: tap "I was invited".',

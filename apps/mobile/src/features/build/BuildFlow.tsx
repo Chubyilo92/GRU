@@ -118,7 +118,7 @@ export function WhoScreen({ groupId }: { groupId: string }) {
   });
 
   return (
-    <Page testID="build-who" title={t.whoTitle} subtitle={t.whoLine} onBack={nav.back} footer={<Button testID="who-next" label={t.next} disabled={busy || !chosen} onPress={() => void next()} />}>
+    <Page testID="build-who" title={t.whoTitle} subtitle={t.whoLine} onBack={nav.back} footer={<Button testID="who-next" label={t.next} disabled={!chosen} busy={busy} onPress={() => void next()} />}>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         {BASE_CHOICES.map((c) => {
           const look = { ...plainWith(c.base, {}), style: c.style, top: 'Hoodie', bottom: 'Baggy grey jeans' };
@@ -218,7 +218,7 @@ export function PartsScreen({ groupId }: { groupId: string }) {
       title={t.partsTitle}
       subtitle={fill(t.partsLine, { a: view.allowance, s: view.allowance === 1 ? '' : 's', n: view.myPicks })}
       onBack={nav.back}
-      footer={<Button testID="parts-done" label={t.done} disabled={view.myPicks < 1 || busy} onPress={() => done()} />}
+      footer={<Button testID="parts-done" label={t.done} disabled={view.myPicks < 1} busy={busy} onPress={() => done()} />}
     >
       {problem ? <Notice testID="parts-problem" text={problem} /> : null}
       <View>
@@ -268,7 +268,8 @@ function GroupTypeSheet({ groupId, onDone }: { groupId: string; onDone: () => vo
     // One answer: a double tap, or tapping a type and then the backdrop, sends it once.
     if (answered.current) return;
     answered.current = true;
-    await run(() => api.setGroupType(groupId, type, type === 'other' && other.trim() ? other : undefined));
+    // Optional and never blocks: the sheet closes at once and the answer is saved alongside Done (no wait for it).
+    void run(() => api.setGroupType(groupId, type, type === 'other' && other.trim() ? other : undefined));
     onDone();
   }
   return (
@@ -353,7 +354,7 @@ export function OptionScreen({ groupId, card }: { groupId: string; card: CardId 
       onBack={back}
       footer={
         <>
-          <Button testID="option-choose" label={t.chooseThis} disabled={busy} onPress={() => void choose()} />
+          <Button testID="option-choose" label={t.chooseThis} busy={busy} onPress={() => void choose()} />
           <View style={{ alignItems: 'center', paddingTop: space.xs }}>
             <TextLink testID="option-back" label={t.back} onPress={back} />
           </View>
@@ -428,7 +429,7 @@ export function NameScreen({ groupId }: { groupId: string }) {
       onBack={nav.back}
       footer={
         <>
-          <Button testID="name-suggest" label={t.suggest} disabled={busy || name.trim().length === 0} onPress={() => void suggest()} />
+          <Button testID="name-suggest" label={t.suggest} disabled={name.trim().length === 0} busy={busy} onPress={() => void suggest()} />
           <View style={{ alignItems: 'center', paddingTop: space.xs }}>
             <TextLink testID="name-skip" label={t.skip} onPress={next} />
           </View>

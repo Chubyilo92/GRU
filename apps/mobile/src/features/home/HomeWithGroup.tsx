@@ -22,7 +22,7 @@ export function HomeWithGroup({ group }: { group: Me['groups'][number] }) {
         <Text style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2, textAlign: 'center' }}>
           {group.mascotName ?? messages.me.defaultName}{group.state === 'building' ? ` · ${messages.group.building}` : ''}
         </Text>
-        <Button testID="home-open-group" label={messages.home.openGroup} onPress={() => nav.open(group.state === 'building' ? { name: 'buildEntry', groupId: group.id } : { name: 'group', groupId: group.id })} />
+        <Button testID="home-open-group" label={group.state === 'building' ? messages.group.continueBuilding : messages.home.openGroup} onPress={() => nav.open(group.state === 'building' ? { name: 'buildEntry', groupId: group.id } : { name: 'group', groupId: group.id })} />
       </View>
     </View>
   );

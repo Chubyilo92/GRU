@@ -266,10 +266,16 @@ appId: app.grumani
     commands:
       - back
 - assertVisible:
-    id: reveal-1
+    id: "reveal-[12]"
 - takeScreenshot: m3e-09-back-on-reveal-stays
-- tapOn:
-    id: reveal-1
+# A tap skips the animation to its end; the next tap goes on.
+- runFlow:
+    when:
+      visible:
+        id: reveal-1
+    commands:
+      - tapOn:
+          id: reveal-1
 - extendedWaitUntil:
     visible:
       id: reveal-2

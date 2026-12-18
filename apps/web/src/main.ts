@@ -495,16 +495,20 @@ function reveal(groupId: string, v: BuildView): void {
   const look = v.birth.look;
   const one = () => {
     screen(
-      `<div class="reveal" id="tap"><span class="tag lime">${esc(t.yourGoal)}</span><h1 class="center">${esc(say(t.revealOne, v))}</h1>${samHtml(look, 'goal', 'hero')}${v.birth!.filled
-        .slice(0, 3)
-        .map((f) => `<p class="hint center">${esc(say(t.filledLine, v, { card: cardWord(f.card), option: f.option }))}</p>`)
-        .join('')}<p class="hint center">${esc(t.tapToContinue)}</p></div>`,
+      `<div class="reveal" id="tap"><span class="tag lime">${esc(t.yourGoal)}</span><h1 class="center">${esc(say(t.revealOne, v))}</h1><div class="turn-in">${samHtml(look, 'goal', 'hero')}</div></div>`,
       { plainHeader: false },
     );
-    $('#tap').onclick = two;
+    // The first line stays for its reading time (GRUMANI 10), then rock bottom drops in; a tap goes on sooner.
+    const line = say(t.revealOne, v);
+    const wait = 900 + (1.5 + 0.3 * line.split(/\s+/).length) * 1000;
+    const timer = setTimeout(two, wait);
+    $('#tap').onclick = () => {
+      clearTimeout(timer);
+      two();
+    };
   };
   const two = () => {
-    screen(`<div class="reveal dark" id="tap"><span class="tag">${esc(t.day0)}</span><h1 class="center">${esc(say(t.revealTwo, v))}</h1>${samHtml(look, 'day0', 'hero')}</div>`, { plainHeader: false });
+    screen(`<div class="reveal dark shake" id="tap"><span class="tag">${esc(t.day0)}</span><h1 class="center">${esc(say(t.revealTwo, v))}</h1><div class="drop">${samHtml(look, 'day0', 'hero')}</div></div>`, { plainHeader: false });
     $('#tap').onclick = three;
   };
   const three = () => {
