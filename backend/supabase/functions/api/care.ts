@@ -586,6 +586,8 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
   for (let i = 0; i < DEV_MEMBER_COUNT; i++) others.push(await deps.authAdmin.createTestUser());
   const zone = timezone && isTimeZone(timezone) ? timezone : 'Europe/London';
   const at = now.toISOString();
+  // Joined a second apart, you first and all before the birth, so the rota's order is always the same.
+  const joined = (place: number): string => new Date(now.getTime() - (DEV_MEMBER_COUNT + 1 - place) * 1000).toISOString();
 
   const groupId = await deps.db.transaction(async (tx) => {
     const nickname = (await tx.query<{ nickname: string | null }>('select nickname from public.users where id = $1', [userId]))[0]?.nickname ?? 'You';
@@ -605,14 +607,14 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
     await tx.query(
       `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active, build_done_at, reveal_seen_at, promised_at)
        values ($1, $2, 'creator', 'installed', $3, $4, $4, $4, $4, $4)`,
-      [id, userId, nickname, at],
+      [id, userId, nickname, joined(0)],
     );
     for (let i = 0; i < others.length; i++) {
       await tx.query(`insert into public.users (id, kind, nickname, dev_seed, created_at, last_seen_at) values ($1, 'app', $2, true, $3, $3) on conflict (id) do update set dev_seed = true, nickname = $2`, [others[i], names[i], at]);
       await tx.query(
         `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active, build_done_at, reveal_seen_at, promised_at)
          values ($1, $2, 'member', 'installed', $3, $4, $4, $4, $4, $4)`,
-        [id, others[i], names[i], at],
+        [id, others[i], names[i], joined(i + 1)],
       );
     }
     const group = (await loadGroup(tx, id, true))!;

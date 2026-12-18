@@ -671,7 +671,7 @@ describe('dev tools: a seeded test group and its clock (off before the store lau
     expect(v).toMatchObject({ groupName: 'Test group', name: 'Sam', base: 'm', devSeed: true });
     expect(v.sam.day).toBe(0);
     expect(v.jobs).toHaveLength(5);
-    expect(new Set(v.jobs.map((j) => j.nickname))).toEqual(new Set(['You', 'Sara', 'Mark', 'Jon', 'Luke']));
+    expect(v.jobs.map((j) => `${j.kind}: ${j.nickname}`)).toEqual(['meal: You', 'shower: Sara', 'brain: Mark', 'gym: Jon', 'tidy: Luke']);
     // Asking again gives the same group, not a second one.
     expect((await seed(me)).groupId).toBe(v.groupId);
     // It shows in the person's list like any other born Grumani, with nothing left to reveal.
