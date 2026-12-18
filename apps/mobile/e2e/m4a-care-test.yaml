@@ -37,23 +37,16 @@ appId: app.grumani
 - tapOn:
     id: create-nickname
 - inputText: Mark
-- tapOn:
-    id: create-group-name
-- inputText: Care
 - hideKeyboard
-- tapOn:
-    id: size-minus
-- tapOn:
-    id: size-minus
-- tapOn:
-    id: size-minus
-- tapOn:
-    id: size-minus
-- assertVisible:
-    id: size-value
-    text: "1"
-- tapOn:
-    id: create-next
+# On the iPhone, putting the keyboard away can press its return key, which is the same as Next: tap Next only if it
+# is still there. The group's size does not matter here (the care test uses its own seeded group).
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
 - extendedWaitUntil:
     visible:
       id: build-who

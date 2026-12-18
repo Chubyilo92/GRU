@@ -233,6 +233,16 @@ appId: app.grumani
 # The grumani:// form goes through the same link handling as grumani.app/i/CODE; the check build is not signed with
 # the store key, so Android would not hand it the https form (that part is checked on a real phone).
 - openLink: "grumani://i/${maestro.copiedText}"
+# The iPhone asks 'Open in "Grumani"?' before it hands over a link opened this way (M4a: the journey now answers it).
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
 - extendedWaitUntil:
     visible:
       id: invited-open
