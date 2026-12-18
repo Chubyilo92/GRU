@@ -65,12 +65,25 @@ appId: app.grumani
       id: group-continue-building
     timeout: 20000
 - assertVisible: "Continue building"
-- scrollUntilVisible:
-    element:
-      id: group-code
-    direction: DOWN
-    timeout: 15000
 - assertVisible: "1 of 5"
+# Swipe up from inside the sheet (a swipe in the middle of the screen lands on the dimmed area above it).
+- swipe:
+    from:
+      id: group-continue-building
+    direction: UP
+- runFlow:
+    when:
+      notVisible:
+        id: group-code
+    commands:
+      - swipe:
+          from:
+            id: group-invite
+          direction: UP
+- extendedWaitUntil:
+    visible:
+      id: group-code
+    timeout: 10000
 - takeScreenshot: 03-group-with-code
 - copyTextFrom:
     id: group-code
