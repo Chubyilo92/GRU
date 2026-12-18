@@ -10,6 +10,14 @@ export interface DeviceServices {
   share(message: string): Promise<void>;
   /** The app version shown in Settings. */
   appVersion: string;
+  /** M3: copy text (the invite link). */
+  copy?(text: string): Promise<void>;
+  /** M3: a light, medium or strong buzz (the promise ring). */
+  buzz?(strength: 'light' | 'medium' | 'heavy'): void;
+  /** M3: the phone's own notification permission box (live board, first arrival). */
+  askNotifications?(): Promise<void>;
+  /** M3: an incoming grumani.app/i/CODE link: the code, now and every time one arrives. Returns a stop function. */
+  onInviteLink?(handler: (code: string) => void): () => void;
 }
 
 /**

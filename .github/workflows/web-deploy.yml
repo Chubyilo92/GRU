@@ -7,7 +7,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/web/public/**'
+      - 'apps/web/**'
+      - 'packages/avatar/src/**'
+      - 'packages/config/src/**'
       - 'infra/aws/outputs.json'
 
 permissions:
@@ -29,6 +31,29 @@ jobs:
           f=infra/aws/outputs.json
           for k in region deployRoleArn bucket distributionId; do echo "$k=$(jq -r ".$k" $f)" >> "$GITHUB_OUTPUT"; done
           if [ -n "$(jq -r .deployRoleArn $f)" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "infra/aws/outputs.json is not filled in yet: nothing deployed" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/setup-node@v4
+        if: steps.ids.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.ids.outputs.ready == 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Build the web build page (apps/web/public/start/app.js)
+        if: steps.ids.outputs.ready == 'true'
+        run: node apps/web/build.mjs
+      # Sam's layer pictures (about 7,000 small WebP files) are made from the drawing engine, and made again only when
+      # the drawing or the catalogue changes.
+      - name: Sam layer pictures (cached)
+        if: steps.ids.outputs.ready == 'true'
+        id: layers
+        uses: actions/cache@v4
+        with:
+          path: apps/web/public/sam/layers
+          key: sam-layers-${{ hashFiles('packages/avatar/src/**', 'packages/avatar/scripts/**', 'packages/config/src/parts.ts') }}
+      - name: Make the layer pictures
+        if: steps.ids.outputs.ready == 'true' && steps.layers.outputs.cache-hit != 'true'
+        run: npm run pictures -w @grumani/avatar -- layers
       - uses: aws-actions/configure-aws-credentials@v4
         if: steps.ids.outputs.ready == 'true'
         with:
@@ -46,6 +71,8 @@ jobs:
         working-directory: apps/web/public
         run: |
           if [ -d sam ]; then aws s3 sync sam "s3://${{ steps.ids.outputs.bucket }}/sam" --delete --cache-control 'public, max-age=31536000, immutable'; fi
+          # The list of layer pictures changes when the drawing does: short cache.
+          if [ -f sam/layers/manifest.json ]; then aws s3 cp sam/layers/manifest.json "s3://${{ steps.ids.outputs.bucket }}/sam/layers/manifest.json" --content-type application/json --cache-control 'public, max-age=300'; fi
       - name: Upload app link files (served as JSON, no redirect)
         if: steps.ids.outputs.ready == 'true'
         working-directory: apps/web/public/.well-known
@@ -61,6 +88,6 @@ jobs:
         if: steps.ids.outputs.ready == 'true'
         run: |
           sleep 20
-          for u in / /delete-account /.well-known/apple-app-site-association /.well-known/assetlinks.json; do
+          for u in / /start/ /start/app.js /i/ABCDEFGH /sam/layers/manifest.json /delete-account /.well-known/apple-app-site-association /.well-known/assetlinks.json; do
             code=$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "https://grumani.app$u"); echo "$u -> $code" | tee -a "$GITHUB_STEP_SUMMARY"
           done

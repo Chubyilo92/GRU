@@ -1,5 +1,8 @@
 import 'react-native-url-polyfill/auto';
-import { AppState, Platform, Share } from 'react-native';
+import { AppState, Linking, Platform, Share } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
+import type * as NotificationsModule from 'expo-notifications';
 import { createClient } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
@@ -87,4 +90,41 @@ export const device: DeviceServices = {
     }
   },
   appVersion: Constants.expoConfig?.version ?? '0.0.0',
+  async copy(text) {
+    try {
+      await Clipboard.setStringAsync(text);
+    } catch {
+      // Copying is a convenience; the link is also on screen.
+    }
+  },
+  buzz(strength) {
+    const style = strength === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : strength === 'medium' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light;
+    void Haptics.impactAsync(style).catch(() => {});
+  },
+  async askNotifications() {
+    try {
+      // Loaded only here, so a phone without the module (Expo Go) simply skips the box.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Notifications = require('expo-notifications') as typeof NotificationsModule;
+      const current = await Notifications.getPermissionsAsync();
+      if (current.status === 'undetermined') await Notifications.requestPermissionsAsync();
+    } catch {
+      // Fail open: no permission box is never a broken screen.
+    }
+  },
+  onInviteLink(handler) {
+    const read = (link: string | null | undefined) => {
+      const code = link ? inviteCodeFromLink(link) : null;
+      if (code) handler(code);
+    };
+    void Linking.getInitialURL().then(read).catch(() => {});
+    const sub = Linking.addEventListener('url', ({ url: link }) => read(link));
+    return () => sub.remove();
+  },
 };
+
+/** grumani.app/i/CODE (and grumani://i/CODE) to CODE. */
+export function inviteCodeFromLink(link: string): string | null {
+  const m = link.match(/^(?:https:\/\/(?:www\.)?grumani\.app|grumani:\/)\/i\/([A-Za-z0-9]{8})(?:[/?#]|$)/);
+  return m ? m[1]!.toUpperCase() : null;
+}

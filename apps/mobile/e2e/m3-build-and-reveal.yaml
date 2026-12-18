@@ -1,0 +1,428 @@
+# M3: building him together, on a real phone (Android emulator and iPhone simulator on GitHub), driven by Maestro.
+# Person A (Mark) creates a group of 2, chooses Boy, picks his hair, names him Gary, sees the invite and the live
+# board, and copies the code. The app is wiped (a new person, Sara): "I was invited", the code, her nickname, she finds
+# the hair taken by Mark, picks the face, votes for Gary and lands on the board ("2 of 12 parts picked").
+# Then Sara starts a Grumani of her own for 1 person, picks one part, presses Finish early and walks the reveal and
+# the promise (the 8 hour timer itself is tested on the mocked clock in backend/tests/build.server.test.ts).
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+# A cold start after clearing the app sometimes leaves the emulator on its home screen: open the app again.
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- tapOn:
+    id: create-group-name
+- inputText: The Lads
+- hideKeyboard
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- assertVisible:
+    id: size-value
+    text: "2"
+- tapOn:
+    id: create-next
+
+# 3 · Who is he?
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- assertVisible: "Who is your Grumani?"
+- takeScreenshot: m3-01-who-is-your-grumani
+- tapOn:
+    id: who-m
+- tapOn:
+    id: who-next
+
+# 4 · Pick your parts, 5 · Options
+- extendedWaitUntil:
+    visible:
+      id: build-parts
+    timeout: 20000
+- assertVisible: "You can add up to 6 parts. 0 chosen."
+- takeScreenshot: m3-02-pick-your-parts
+- tapOn:
+    id: part-hair
+- extendedWaitUntil:
+    visible:
+      id: build-option
+    timeout: 20000
+- assertVisible: "Pick his hair"
+- tapOn:
+    id: option-3
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m3-03-pick-his-hair
+- tapOn:
+    id: option-choose
+- extendedWaitUntil:
+    visible: "You can add up to 6 parts. 1 chosen."
+    timeout: 20000
+- takeScreenshot: m3-04-hair-ticked
+- tapOn:
+    id: parts-done
+
+# 5b · What kind of group? (creator only, once)
+- extendedWaitUntil:
+    visible:
+      id: group-type-sheet
+    timeout: 20000
+- takeScreenshot: m3-05-group-type
+- tapOn:
+    id: type-skip
+
+# 6 · Name him
+- extendedWaitUntil:
+    visible:
+      id: build-name
+    timeout: 20000
+- tapOn:
+    id: name-input
+- inputText: Gary
+- hideKeyboard
+- takeScreenshot: m3-06-name-him
+- tapOn:
+    id: name-suggest
+
+# 7 · Invite your group
+- extendedWaitUntil:
+    visible:
+      id: build-invite
+    timeout: 20000
+- assertVisible: "Invite your group"
+- takeScreenshot: m3-07-invite
+- tapOn:
+    id: invite-continue
+
+# 8 · Live board (and the phone's notification box the first time)
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn:
+          text: "Allow"
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: build-board
+    timeout: 20000
+- assertVisible: "Gary is being built"
+- takeScreenshot: m3-08-live-board
+
+# Every tab while he is being built, then the code from the group sheet (Me > the group)
+- tapOn:
+    id: page-back
+- tapOn:
+    id: tab-home
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-home
+- tapOn:
+    id: tab-chat
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-chat
+- tapOn:
+    id: tab-journey
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-journey
+- tapOn:
+    id: tab-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-shop
+- tapOn:
+    id: tab-me
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-08b-building-tab-me
+- tapOn: Me
+- tapOn:
+    id: "grumani-row-The Lads"
+- extendedWaitUntil:
+    visible:
+      id: group-code
+    timeout: 20000
+- copyTextFrom:
+    id: group-code
+
+# Sara: the same phone wiped, so a brand new account.
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-invited
+    timeout: 30000
+    optional: true
+# A cold start after clearing the app sometimes leaves the emulator on its home screen: open the app again.
+- runFlow:
+    when:
+      notVisible:
+        id: start-invited
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-invited
+    timeout: 45000
+- tapOn:
+    id: start-invited
+- tapOn:
+    id: code-input
+- inputText: ${maestro.copiedText}
+- tapOn:
+    id: code-continue
+- extendedWaitUntil:
+    visible:
+      id: join-nickname-input
+    timeout: 20000
+- tapOn:
+    id: join-nickname-input
+- inputText: Sara
+- hideKeyboard
+- tapOn:
+    id: join-continue
+
+# Sara picks: the hair is Mark's (greyed, with his name).
+- extendedWaitUntil:
+    visible:
+      id: build-parts
+    timeout: 20000
+# On iPhone the row reads as one element ("Hair, Mark"), so match the name inside it.
+- assertVisible: ".*Mark.*"
+- takeScreenshot: m3-09-sara-parts-hair-taken
+- tapOn:
+    id: part-face
+- extendedWaitUntil:
+    visible:
+      id: build-option
+    timeout: 20000
+- tapOn:
+    id: option-2
+- tapOn:
+    id: option-choose
+- extendedWaitUntil:
+    visible: "You can add up to 6 parts. 1 chosen."
+    timeout: 20000
+- tapOn:
+    id: parts-done
+- extendedWaitUntil:
+    visible:
+      id: build-name
+    timeout: 20000
+- tapOn:
+    id: name-vote-Gary
+- extendedWaitUntil:
+    visible: "Voted"
+    timeout: 20000
+- takeScreenshot: m3-10-sara-voted-gary
+- tapOn:
+    id: name-skip
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn:
+          text: "Allow"
+          optional: true
+- extendedWaitUntil:
+    visible: "2 of 12 parts picked"
+    timeout: 20000
+- takeScreenshot: m3-11-sara-board-2-of-12
+
+# Sara starts her own, for 1 person, and finishes early: the reveal and the promise.
+- tapOn:
+    id: page-back
+- tapOn: Me
+- tapOn:
+    id: me-new-grumani
+- tapOn:
+    id: create-group-name
+- inputText: Solo
+- hideKeyboard
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+# Neither: they/them from here on.
+- tapOn:
+    id: who-n
+- tapOn:
+    id: who-next
+- extendedWaitUntil:
+    visible:
+      id: build-parts
+    timeout: 20000
+- tapOn:
+    id: part-top
+- extendedWaitUntil:
+    visible: "Pick their top"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: build-option
+    timeout: 20000
+- tapOn:
+    id: option-3
+- tapOn:
+    id: option-choose
+- extendedWaitUntil:
+    visible: "You can add up to 12 parts. 1 chosen."
+    timeout: 20000
+- tapOn:
+    id: parts-done
+- extendedWaitUntil:
+    visible:
+      id: group-type-sheet
+    timeout: 20000
+- tapOn:
+    id: type-skip
+- extendedWaitUntil:
+    visible:
+      id: build-name
+    timeout: 20000
+- tapOn:
+    id: name-skip
+- extendedWaitUntil:
+    visible:
+      id: build-invite
+    timeout: 20000
+- tapOn:
+    id: invite-continue
+- extendedWaitUntil:
+    visible:
+      id: board-finish
+    timeout: 20000
+- tapOn:
+    id: board-finish
+- extendedWaitUntil:
+    visible: "Finish now? Unpicked parts are randomised."
+    timeout: 10000
+- takeScreenshot: m3-12-finish-early
+- tapOn:
+    id: finish-confirm
+
+# 9 · The reveal, then 10 · the promise
+- extendedWaitUntil:
+    visible:
+      id: reveal-1
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m3-13-reveal-your-goal
+- tapOn:
+    id: reveal-1
+- extendedWaitUntil:
+    visible:
+      id: reveal-2
+    timeout: 10000
+- assertVisible: ".*they're born at rock bottom.*"
+
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m3-14-reveal-day-0
+- tapOn:
+    id: reveal-2
+- extendedWaitUntil:
+    visible:
+      id: reveal-3
+    timeout: 10000
+- takeScreenshot: m3-15-reveal-back-on-track
+- tapOn:
+    id: reveal-meet
+- extendedWaitUntil:
+    visible:
+      id: promise-hold
+    timeout: 20000
+- takeScreenshot: m3-16-promise
+# Maestro's long press lasts about 3 seconds: the ring closes at 2, "Promised." shows for 1, then Home.
+- longPressOn:
+    id: promise-hold
+- extendedWaitUntil:
+    visible:
+      id: home-with-group
+    timeout: 20000
+- assertVisible: "Solo"
+- assertNotVisible:
+    id: promise
+- takeScreenshot: m3-18-home-after-the-promise
+# Every tab once born.
+- tapOn:
+    id: tab-home
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-home
+- tapOn:
+    id: tab-chat
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-chat
+- tapOn:
+    id: tab-journey
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-journey
+- tapOn:
+    id: tab-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-shop
+- tapOn:
+    id: tab-me
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m3-19-born-tab-me

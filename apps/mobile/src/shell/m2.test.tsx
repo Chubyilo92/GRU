@@ -118,11 +118,11 @@ describe('first open: the start screen', () => {
 });
 
 describe('creating a group (phone 1)', () => {
-  it('"Who\'s building him?" creates the group with this phone\'s time zone and opens it with its invite', async () => {
-    const { api, store, shared } = await renderApp();
+  it('"Who\'s building the Grumani?" creates the group with this phone\'s time zone and goes on to "Who is your Grumani?" (M3: building first)', async () => {
+    const { api, store } = await renderApp();
     await fireEvent.press(await screen.findByTestId('start-new'));
     expect(await store.getItem(AGE_CONFIRMED_KEY)).toBeTruthy();
-    expect(screen.getByText("Who's building him?")).toBeTruthy();
+    expect(screen.getByText("Who's building the Grumani?")).toBeTruthy();
     expect(screen.getByPlaceholderText('e.g. The Lads, Boss Ladies')).toBeTruthy();
     expect(screen.getByTestId('size-value').props.children).toBe(5);
     expect(screen.getByTestId('size-split').props.children).toBe('2 of you add 3 parts, 3 of you add 2.');
@@ -134,11 +134,8 @@ describe('creating a group (phone 1)', () => {
     await fireEvent.changeText(screen.getByTestId('create-group-name'), 'The Lads');
     await fireEvent.press(screen.getByTestId('create-next'));
     await waitFor(() => expect(api.createGroup).toHaveBeenCalledWith({ nickname: 'Mark', groupName: 'The Lads', groupSize: 7, timezone: 'Europe/Rome' }));
-    expect(await screen.findByTestId('group-sheet')).toBeTruthy();
-    expect(await screen.findByText('2 of 5')).toBeTruthy();
-    expect(screen.getByTestId('group-code').props.children).toBe('ABCDEFGH');
-    await fireEvent.press(screen.getByTestId('group-invite'));
-    expect(shared).toEqual(['Help us build a human. Get Grumani, tap "I was invited" and type the code ABCDEFGH. https://grumani.app/i/ABCDEFGH']);
+    expect(await screen.findByTestId('build-who')).toBeTruthy();
+    expect(screen.queryByTestId('group-sheet')).toBeNull();
   });
 
   it('the stepper stays between 1 and 12', async () => {
@@ -154,7 +151,7 @@ describe('creating a group (phone 1)', () => {
 });
 
 describe('joining with a code (phone 2)', () => {
-  it('"I was invited": code, nickname, joined, the group opens', async () => {
+  it('"I was invited": code, nickname, joined, then the build (never the invite first)', async () => {
     const api = fakeApi({
       redeem: jest.fn(async (body: { nickname?: string }) =>
         body.nickname ? { result: 'joined', groupId: 'g1', alreadyMember: false } : { result: 'preview', groupId: 'g1', groupName: 'The Lads', memberCount: 1, maxMembers: 12 },
@@ -168,7 +165,8 @@ describe('joining with a code (phone 2)', () => {
     await fireEvent.changeText(screen.getByTestId('join-nickname-input'), 'Sara');
     await fireEvent.press(screen.getByTestId('join-continue'));
     await waitFor(() => expect(api.redeem).toHaveBeenLastCalledWith({ code: 'ABCDEFGH', nickname: 'Sara' }));
-    expect(await screen.findByTestId('group-sheet')).toBeTruthy();
+    expect(await screen.findByTestId('build-entry')).toBeTruthy();
+    expect(screen.queryByTestId('group-sheet')).toBeNull();
   });
 
   it('a nickname already in the group asks for a letter', async () => {
@@ -204,7 +202,7 @@ describe('joining with a code (phone 2)', () => {
       await fireEvent.press(screen.getByTestId('code-continue'));
       expect(await screen.findByText(line)).toBeTruthy();
       await fireEvent.press(screen.getByTestId('refused-start-own'));
-      expect(await screen.findByText("Who's building him?")).toBeTruthy();
+      expect(await screen.findByText("Who's building the Grumani?")).toBeTruthy();
     });
   }
 
@@ -314,7 +312,7 @@ describe('notices, Home and Settings', () => {
     expect(await screen.findByText('No Grumani yet')).toBeTruthy();
     expect(screen.getByTestId('home-empty-room')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-start'));
-    expect(await screen.findByText("Who's building him?")).toBeTruthy();
+    expect(await screen.findByText("Who's building the Grumani?")).toBeTruthy();
   });
 
   it('back up with Apple on iPhone, then the row says so', async () => {

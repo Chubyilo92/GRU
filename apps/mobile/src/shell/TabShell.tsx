@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigation } from '../shared/navigation';
 import { View } from 'react-native';
 import { TabBar } from '@grumani/ui';
 import { ScreenHost } from './ScreenHost';
@@ -9,6 +10,11 @@ import { journeyRouter } from './journeyRouter';
 export function TabShell({ screens = defaultScreens }: { screens?: readonly ScreenDefinition[] }) {
   const [active, setActive] = useState(screens[0]?.key ?? 'home');
   const current = screens.find((s) => s.key === active) ?? screens[0];
+  // nav.home() (after the promise) shows the Home tab.
+  const { homeSignal } = useNavigation();
+  useEffect(() => {
+    if (homeSignal) setActive(screens[0]?.key ?? 'home');
+  }, [homeSignal, screens]);
   // The journey router has exactly one entry today and draws nothing extra (ARCHITECTURE-RULES 8.3).
   journeyRouter.current();
   return (

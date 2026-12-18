@@ -1,11 +1,19 @@
 name: Phone check (Android emulator and iPhone simulator)
-# Builds the Android app on GitHub (no Expo build used), runs it on an Android emulator and walks the M2 journey
-# with Maestro: start, create a group, copy the code, a second person joins from Me > "Enter a code", "2 of 5".
-# Screenshots of every step are attached to the run (Artifacts: phone-check-screens). Free; no owner steps.
+# Builds the app on GitHub (no Expo build used), runs it on an Android emulator and an iPhone simulator and walks every
+# journey in apps/mobile/e2e with Maestro. Screenshots of every step go to the branches phone-check-screens and
+# phone-check-screens-ios. Free; no owner steps.
+# The app talks to a test backend started on the same GitHub machine (apps/web/dev-server.ts: the real /v1 code on an
+# in-memory database), never to the live project, so a pull request can be checked before anything is deployed
+# (owner, 17 Dec 2026). Only these check builds allow plain http to that local server.
 on:
   workflow_dispatch:
+    inputs:
+      full_build:
+        description: 'Build the apps from scratch (do this before handing a milestone over)'
+        type: boolean
+        default: false
   pull_request:
-    paths: ['apps/mobile/**', 'packages/ui/**', 'packages/config/**', 'packages/api/**', '.github/workflows/emulator-check.yml']
+    paths: ['apps/mobile/**', 'packages/**', 'backend/**', 'apps/web/dev-server.ts', '.github/workflows/emulator-check.yml']
 
 permissions:
   contents: write
@@ -16,11 +24,24 @@ jobs:
     timeout-minutes: 75
     env:
       EXPO_PUBLIC_TEST_TOOLS: 'true'
-      EXPO_PUBLIC_SUPABASE_URL: https://erjpscoucymdpqzhqiwk.supabase.co
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:8787
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
     steps:
       - uses: actions/checkout@v4
+      - name: Which native app this is (computed before anything is installed or generated)
+        id: native
+        run: echo "key=${{ hashFiles('package-lock.json', 'apps/mobile/package.json', 'apps/mobile/app.json', 'apps/mobile/eas.json', 'apps/mobile/plugins/**', 'apps/mobile/**/*.png', 'apps/mobile/**/*.jpg', 'apps/mobile/**/*.webp', 'apps/mobile/**/*.ttf', 'apps/mobile/**/*.mp3', 'packages/**/*.png', 'packages/**/*.jpg', 'packages/**/*.webp', 'packages/**/*.ttf', '.github/workflows/emulator-check.yml') }}" >> "$GITHUB_OUTPUT"
+      # Speed (owner, 17 Dec): the compiled app is kept and reused while nothing native changes. The key covers every
+      # file that changes the native app or its pictures and fonts; anything else (screens, rules, text) is JavaScript,
+      # which is bundled fresh every run and put into the kept app. Run by hand with full_build to build from scratch.
+      - name: Kept app (native parts unchanged)
+        id: kept
+        if: github.event.inputs.full_build != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .native-cache/grumani.apk
+          key: android-app-${{ steps.native.outputs.key }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,12 +51,46 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci
-      - name: Build the app (x86_64, for the emulator)
+      - name: Build the app from scratch (x86_64, for the emulator)
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           cd apps/mobile
           npx expo prebuild --platform android --no-install
+          # Check build only: allow plain http to the test backend on this machine.
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/.native-cache"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/.native-cache/grumani.apk"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/grumani.apk"
+      - name: Keep the compiled app for the next runs
+        if: steps.kept.outputs.cache-hit != 'true' && github.event.inputs.full_build != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .native-cache/grumani.apk
+          key: android-app-${{ steps.native.outputs.key }}
+      - name: Put this run's JavaScript into the kept app
+        if: steps.kept.outputs.cache-hit == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/js/assets" "$RUNNER_TEMP/js/res"
+          cd apps/mobile
+          npx expo export:embed --platform android --dev false --bytecode --entry-file index.ts \
+            --bundle-output "$RUNNER_TEMP/js/assets/index.android.bundle" --assets-dest "$RUNNER_TEMP/js/res"
+          cp "$GITHUB_WORKSPACE/.native-cache/grumani.apk" "$RUNNER_TEMP/unsigned.apk"
+          cd "$RUNNER_TEMP/js"
+          zip -q -d "$RUNNER_TEMP/unsigned.apk" 'META-INF/*' || true
+          zip -q -0 "$RUNNER_TEMP/unsigned.apk" assets/index.android.bundle
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$TOOLS/zipalign" -f -p 4 "$RUNNER_TEMP/unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/check.keystore" -storepass android -keypass android -alias check \
+            -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Phone check" -noprompt
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/check.keystore" --ks-pass pass:android --ks-key-alias check \
+            --out "$RUNNER_TEMP/grumani.apk" "$RUNNER_TEMP/aligned.apk"
+          echo "Kept app + fresh JavaScript: $(du -h "$RUNNER_TEMP/grumani.apk" | cut -f1)"
+      - name: Start the test backend
+        run: |
+          nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -56,7 +111,11 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             sleep 30
             adb install -r "$RUNNER_TEMP/grumani.apk"
+            adb reverse tcp:8787 tcp:8787
             mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/ --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; maestro hierarchy --compact | head -c 6000; adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL" | tail -60; exit 1)
+      - name: Test backend log
+        if: always()
+        run: tail -60 "$RUNNER_TEMP/test-backend.log" || true
       # Screenshots also go to the branch phone-check-screens, so they can be read without downloading artifacts.
       - name: Save the screenshots to a branch
         if: always()
@@ -86,11 +145,22 @@ jobs:
     timeout-minutes: 90
     env:
       EXPO_PUBLIC_TEST_TOOLS: 'true'
-      EXPO_PUBLIC_SUPABASE_URL: https://erjpscoucymdpqzhqiwk.supabase.co
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:8787
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
     steps:
       - uses: actions/checkout@v4
+      - name: Which native app this is (computed before anything is installed or generated)
+        id: native
+        run: echo "key=${{ hashFiles('package-lock.json', 'apps/mobile/package.json', 'apps/mobile/app.json', 'apps/mobile/eas.json', 'apps/mobile/plugins/**', 'apps/mobile/**/*.png', 'apps/mobile/**/*.jpg', 'apps/mobile/**/*.webp', 'apps/mobile/**/*.ttf', 'apps/mobile/**/*.mp3', 'packages/**/*.png', 'packages/**/*.jpg', 'packages/**/*.webp', 'packages/**/*.ttf', '.github/workflows/emulator-check.yml') }}" >> "$GITHUB_OUTPUT"
+      # The compiled iPhone app is kept the same way as the Android one (see the android job).
+      - name: Kept app (native parts unchanged)
+        id: kept
+        if: github.event.inputs.full_build != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .native-cache/Grumani.app
+          key: ios-app-${{ steps.native.outputs.key }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -102,27 +172,65 @@ jobs:
       - run: npm ci
       # Some of the app's Swift packages need Swift 6.2 (Xcode 26).
       - uses: maxim-lobanov/setup-xcode@v1
+        if: steps.kept.outputs.cache-hit != 'true'
         with:
           xcode-version: latest-stable
-      - name: Build the app for the iPhone simulator
+      - name: Build the app from scratch for the iPhone simulator
+        if: steps.kept.outputs.cache-hit != 'true'
         run: |
           cd apps/mobile
           npx expo prebuild --platform ios
+          # Check build only: allow plain http to the test backend on this machine.
+          /usr/libexec/PlistBuddy -c 'Delete :NSAppTransportSecurity' ios/Grumani/Info.plist || true
+          /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity dict' -c 'Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true' ios/Grumani/Info.plist
           cd ios
           xcodebuild -workspace Grumani.xcworkspace -scheme Grumani -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p "$GITHUB_WORKSPACE/.native-cache"
+          cp -R "$(find build/Build/Products -name '*.app' -maxdepth 3 | head -1)" "$GITHUB_WORKSPACE/.native-cache/Grumani.app"
+      - name: Keep the compiled app for the next runs
+        if: steps.kept.outputs.cache-hit != 'true' && github.event.inputs.full_build != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .native-cache/Grumani.app
+          key: ios-app-${{ steps.native.outputs.key }}
+      - name: Put this run's JavaScript into the kept app
+        if: steps.kept.outputs.cache-hit == 'true'
+        run: |
+          cd apps/mobile
+          npx expo export:embed --platform ios --dev false --bytecode --entry-file index.ts \
+            --bundle-output "$GITHUB_WORKSPACE/.native-cache/Grumani.app/main.jsbundle" --assets-dest "$GITHUB_WORKSPACE/.native-cache/Grumani.app"
+      - name: Start the test backend
+        run: |
+          nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Run the journey on the iPhone simulator
+        env:
+          # A busy Mac can take minutes to start Maestro's iPhone driver.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
         run: |
           UDID=$(xcrun simctl list devices available -j | node -e "const d=JSON.parse(require('fs').readFileSync(0)).devices;for(const k of Object.keys(d).filter(k=>k.includes('iOS')).reverse()){const p=d[k].find(x=>/^iPhone 1[5-7]( Pro)?$/.test(x.name));if(p){console.log(p.udid);break}}")
           echo "Simulator $UDID"
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$(find apps/mobile/ios/build/Build/Products -name '*.app' -maxdepth 3 | head -1)"
+          xcrun simctl install "$UDID" "$GITHUB_WORKSPACE/.native-cache/Grumani.app"
           mkdir -p screens-ios && cd screens-ios
-          maestro --device "$UDID" test ../apps/mobile/e2e/ || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
+          # Maestro's iPhone driver sometimes fails to start on a busy Mac: try the whole run up to three times.
+          set -o pipefail
+          ok=0
+          for attempt in 1 2 3; do
+            if maestro --device "$UDID" test ../apps/mobile/e2e/ 2>&1 | tee "maestro-$attempt.log"; then ok=1; break; fi
+            grep -q "IOSDriverTimeoutException\|driver not ready" "maestro-$attempt.log" || break
+            echo "Driver did not start; trying again ($attempt)"
+          done
+          [ "$ok" = 1 ] || (xcrun simctl io "$UDID" screenshot 99-where-it-stopped.png; maestro --device "$UDID" hierarchy --compact | head -c 6000; exit 1)
+      - name: Test backend log
+        if: always()
+        run: tail -60 "$RUNNER_TEMP/test-backend.log" || true
       - name: Save the screenshots to a branch
         if: always()
         run: |

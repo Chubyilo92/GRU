@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { ageVerdict, systemClock } from '@grumani/core';
 import type { Me } from '@grumani/api';
 import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
 import { CreateGroupScreen, EnterCodeScreen, GroupSheet, JoinNicknameScreen, NoticeSheet, RefusedScreen } from '../features/groups';
+import { BoardScreen, BuildEntry, InvitedScreen, InviteScreen, NameScreen, OptionScreen, PartsScreen, PromiseScreen, RevealScreen, WhoScreen } from '../features/build';
 import { MeProvider } from '../shared/me';
 import { NavigationProvider, type Navigation, type Route } from '../shared/navigation';
 import { useAppServices } from '../shared/services';
@@ -39,10 +40,43 @@ function RouteView({ route }: { route: Route }) {
       return <RestoreScreen />;
     case 'communityRules':
       return null;
+    case 'buildEntry':
+      return <BuildEntry groupId={route.groupId} />;
+    case 'buildWho':
+      return <WhoScreen groupId={route.groupId} />;
+    case 'buildParts':
+      return <PartsScreen groupId={route.groupId} />;
+    case 'buildOption':
+      return <OptionScreen groupId={route.groupId} card={route.card} />;
+    case 'buildName':
+      return <NameScreen groupId={route.groupId} />;
+    case 'buildInvite':
+      return <InviteScreen groupId={route.groupId} />;
+    case 'buildBoard':
+      return <BoardScreen groupId={route.groupId} />;
+    case 'reveal':
+      return <RevealScreen groupId={route.groupId} />;
+    case 'promise':
+      return <PromiseScreen groupId={route.groupId} />;
+    case 'invite':
+      return <InvitedScreen code={route.code} />;
   }
 }
 
 const SHEETS = new Set<Route['name']>(['group', 'communityRules']);
+
+/**
+ * What the phone's own back (Android's back button or gesture) does on the page on top, the same as its ‹ arrow
+ * (02 section 8b): the reveal and the promise are forward only, so back does nothing there; the live board and the
+ * refused page go back to Home, as their arrows do; everything else closes the top page. Sheets drawn as a Modal get
+ * the back press themselves first (their own Close or Cancel).
+ */
+export function backAction(top: Route | undefined): 'leave-app' | 'stay' | 'home' | 'close' {
+  if (!top) return 'leave-app';
+  if (top.name === 'reveal' || top.name === 'promise') return 'stay';
+  if (top.name === 'buildBoard' || top.name === 'refused') return 'home';
+  return 'close';
+}
 const isSheet = (route: Route) => SHEETS.has(route.name) || (route.name === 'enterCode' && route.variant === 'sheet') || (route.name === 'refused' && route.reason === 'too_many_groups');
 
 /** The signed-in app: the tabs, the pages and sheets opened over them, and the one-time notices. */
@@ -51,8 +85,14 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
   const me = useScreenData<Me>({ key: 'account', store, fetcher: () => api.me(), validate: isMe, isEmpty: () => false });
   const refresh = me.refresh;
 
+  const [homeSignal, setHomeSignal] = useState(0);
   const nav: Navigation = useMemo(
     () => ({
+      home: () => {
+        setStack(() => []);
+        setHomeSignal((n) => n + 1);
+      },
+      homeSignal,
       open: (route) => setStack((s) => [...s, route]),
       replace: (route) => setStack((s) => [...s.slice(0, -1), route]),
       back: () => setStack((s) => s.slice(0, -1)),
@@ -60,8 +100,35 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       refreshMe: refresh,
       signedOut: onSignedOut,
     }),
-    [setStack, refresh, onSignedOut],
+    [setStack, refresh, onSignedOut, homeSignal],
   );
+
+  const top = stack[stack.length - 1];
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      const what = backAction(top);
+      if (what === 'leave-app') return false;
+      if (what === 'home') nav.reset();
+      else if (what === 'close') nav.back();
+      return true;
+    });
+    return () => sub.remove();
+  }, [top, nav]);
+
+  // A link opened while the app is in use (01 Flow 4): the invite page on top of whatever is open.
+  const { device } = useAppServices();
+  useEffect(() => device.onInviteLink?.((code) => setStack((s) => [...s, { name: 'invite', code }])), [device, setStack]);
+
+  // Anyone who reaches the app another way (built on the web, joined after birth, or was away at the birth) sees the
+  // reveal if they missed it, then the promise, before their first Home of that Grumani (01 section 3b.12).
+  const opened = useRef(new Set<string>());
+  useEffect(() => {
+    if (stack.length > 0) return;
+    const due = me.data?.groups.find((g) => g.pendingReveal && !opened.current.has(g.id));
+    if (!due) return;
+    opened.current.add(due.id);
+    setStack(() => [{ name: 'buildEntry', groupId: due.id }]);
+  }, [me.data, stack.length, setStack]);
 
   const notice = stack.length === 0 ? me.data?.notices[0] : undefined;
   const [hidden, setHidden] = useState<number[]>([]);
@@ -140,6 +207,14 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
     },
     [store],
   );
+
+  // A grumani.app/i/CODE link that opened the app before the start screen was passed: the invite page, whose own
+  // button carries the age line (01 Flow 4 screen 1).
+  const { device } = useAppServices();
+  useEffect(() => {
+    if (phase !== 'start') return;
+    return device.onInviteLink?.((code) => continueTo({ name: 'invite', code }));
+  }, [phase, device, continueTo]);
 
   const onSignedOut = useCallback(() => {
     setStackState([]);

@@ -24,12 +24,13 @@ function useRedeem(fromSheet = false) {
         return true;
       case 'joined':
         nav.refreshMe();
-        nav.reset({ name: 'group', groupId: result.groupId });
+        // Building him comes first: the parts (or the board, the reveal or Home), never the invite (M3).
+        nav.reset({ name: 'buildEntry', groupId: result.groupId });
         return false;
       case 'merged':
         nav.refreshMe();
         if (result.leftOut.length > 0) nav.reset({ name: 'refused', reason: 'too_many_groups', groupName: result.leftOut[0] ?? null });
-        else nav.reset(result.groupIds[0] ? { name: 'group', groupId: result.groupIds[0] } : undefined);
+        else nav.reset(result.groupIds[0] ? { name: 'buildEntry', groupId: result.groupIds[0] } : undefined);
         return false;
       case 'refused':
         if (result.reason === 'not_found') {

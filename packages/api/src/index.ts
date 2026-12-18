@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { JOURNEY_TYPES } from '@grumani/config';
+import { BASES, CARD_IDS, JOURNEY_TYPES } from '@grumani/config';
 
 /**
  * The one schema file for the API (ARCHITECTURE-RULES 6). Edge Functions live under /v1.
@@ -39,6 +39,10 @@ export const groupSummarySchema = z.object({
   role: roleSchema,
   memberCount: z.number().int(),
   maxMembers: z.number().int(),
+  /** M3: his name (once born; before that the leading suggestion is on the build). */
+  mascotName: z.string().nullable().optional(),
+  /** M3: born, and this person has not made the promise yet: the reveal and the promise come before Home. */
+  pendingReveal: z.boolean().optional(),
 });
 export type GroupSummary = z.infer<typeof groupSummarySchema>;
 
@@ -130,6 +134,114 @@ export const mergeResponseSchema = z.object({ kept: z.array(z.string()), leftOut
 export const webGuestRequestSchema = z.object({ botToken: z.string() });
 export const webGuestResponseSchema = z.object({ personalCode: z.string() });
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// M3: building him together, the reveal and the promise
+// ---------------------------------------------------------------------------------------------------------------
+
+const baseSchema = z.enum(BASES);
+const cardSchema = z.enum(CARD_IDS);
+export const groupTypeSchema = z.enum(['close_friends', 'family', 'school', 'sports', 'housemates', 'club', 'work', 'other']);
+
+export const builtLookSchema = z.object({
+  base: baseSchema,
+  tone: z.number().int(),
+  ey: z.number().int(),
+  ecol: z.number().int(),
+  br: z.number().int(),
+  no: z.number().int(),
+  mo: z.number().int(),
+  style: z.string(),
+  hcol: z.number().int(),
+  top: z.string(),
+  bottom: z.string(),
+  shoes: z.string(),
+  hat: z.string(),
+  acc: z.string(),
+});
+
+export const buildCardSchema = z.object({
+  card: cardSchema,
+  /** Who chose it (never what they chose, except for your own cards). */
+  pickedBy: z.object({ userId: z.string(), nickname: z.string(), isMe: z.boolean() }).nullable(),
+  myOption: z.string().nullable(),
+});
+
+export const buildMemberSchema = z.object({
+  userId: z.string(),
+  nickname: z.string(),
+  initial: z.string(),
+  isMe: z.boolean(),
+  isCreator: z.boolean(),
+  done: z.boolean(),
+});
+
+export const nameEntrySchema = z.object({ id: z.string(), name: z.string(), votes: z.number().int(), mine: z.boolean() });
+
+export const buildViewSchema = z.object({
+  groupId: z.string(),
+  groupName: z.string(),
+  state: z.enum(['building', 'born', 'active', 'archived']),
+  isCreator: z.boolean(),
+  base: baseSchema.nullable(),
+  groupSize: z.number().int(),
+  endsAt: z.string(),
+  serverTime: z.string(),
+  inviteCode: z.string(),
+  inviteLink: z.string(),
+  allowance: z.number().int(),
+  myPicks: z.number().int(),
+  myDone: z.boolean(),
+  pickedCount: z.number().int(),
+  cards: z.array(buildCardSchema),
+  members: z.array(buildMemberSchema),
+  /** Nicknames of the people who have not picked yet ("waiting for Jon and Luke"). */
+  waitingFor: z.array(z.string()),
+  /** The latest picks, newest first ("Sara added his hair"). */
+  recent: z.array(z.object({ nickname: z.string(), card: cardSchema })),
+  canFinishEarly: z.boolean(),
+  groupTypeAsked: z.boolean(),
+  names: z.array(nameEntrySchema),
+  myVote: z.string().nullable(),
+  /** The name he has now: the leading suggestion, or Sam. At birth, the winner. */
+  name: z.string(),
+  /** Only once he is born. */
+  birth: z
+    .object({
+      bornAt: z.string(),
+      look: builtLookSchema,
+      /** Cards nobody picked, and what he got ("Nobody picked his shoes, so he got Boots."). */
+      filled: z.array(z.object({ card: cardSchema, option: z.string() })),
+      revealSeen: z.boolean(),
+      promised: z.boolean(),
+    })
+    .nullable(),
+});
+export type BuildView = z.infer<typeof buildViewSchema>;
+export type BuildCard = z.infer<typeof buildCardSchema>;
+export type BuiltLookView = z.infer<typeof builtLookSchema>;
+
+export const setBaseRequestSchema = z.object({ base: baseSchema });
+export const pickRequestSchema = z.object({ card: cardSchema, option: z.string() });
+export const suggestNameRequestSchema = z.object({ name: z.string() });
+export const voteNameRequestSchema = z.object({ suggestionId: z.string() });
+export const groupTypeRequestSchema = z.object({ type: groupTypeSchema.nullable(), other: z.string().optional() });
+
+/** What an invite link shows before joining (01 Flow 3 and 4, screen 1). Public: the code is the key. */
+export const invitePreviewSchema = z.object({
+  result: z.enum(['open', 'born', 'full', 'link_changed', 'not_found', 'group_deleted']),
+  groupName: z.string().nullable(),
+  creatorNickname: z.string().nullable(),
+  base: baseSchema.nullable(),
+  name: z.string().nullable(),
+  pickedCount: z.number().int(),
+  groupSize: z.number().int(),
+  memberCount: z.number().int(),
+  endsAt: z.string().nullable(),
+  serverTime: z.string(),
+});
+export type InvitePreview = z.infer<typeof invitePreviewSchema>;
+
 /** Every endpoint in one table: the contract tests check each function against its entry. `:id` is a group id. */
 export const endpoints = {
   health: { method: 'GET', path: `/${API_VERSION}/health`, response: healthResponseSchema },
@@ -149,6 +261,18 @@ export const endpoints = {
   merge: { method: 'POST', path: `/${API_VERSION}/account/merge`, request: mergeRequestSchema, response: mergeResponseSchema },
   deleteAccount: { method: 'POST', path: `/${API_VERSION}/account/delete`, response: okResponseSchema },
   webGuest: { method: 'POST', path: `/${API_VERSION}/web/guest`, request: webGuestRequestSchema, response: webGuestResponseSchema },
+  build: { method: 'GET', path: `/${API_VERSION}/groups/:id/build`, response: buildViewSchema },
+  setBase: { method: 'POST', path: `/${API_VERSION}/groups/:id/build/base`, request: setBaseRequestSchema, response: buildViewSchema },
+  pick: { method: 'POST', path: `/${API_VERSION}/groups/:id/build/pick`, request: pickRequestSchema, response: buildViewSchema },
+  buildDone: { method: 'POST', path: `/${API_VERSION}/groups/:id/build/done`, response: buildViewSchema },
+  suggestName: { method: 'POST', path: `/${API_VERSION}/groups/:id/build/suggest`, request: suggestNameRequestSchema, response: buildViewSchema },
+  voteName: { method: 'POST', path: `/${API_VERSION}/groups/:id/build/vote`, request: voteNameRequestSchema, response: buildViewSchema },
+  groupType: { method: 'POST', path: `/${API_VERSION}/groups/:id/build/group-type`, request: groupTypeRequestSchema, response: buildViewSchema },
+  finishEarly: { method: 'POST', path: `/${API_VERSION}/groups/:id/build/finish`, response: buildViewSchema },
+  revealSeen: { method: 'POST', path: `/${API_VERSION}/groups/:id/reveal-seen`, response: buildViewSchema },
+  promise: { method: 'POST', path: `/${API_VERSION}/groups/:id/promise`, response: buildViewSchema },
+  /** Public (no sign-in): the invite page before anyone taps "Let's build". `:id` is the invite code. */
+  invite: { method: 'GET', path: `/${API_VERSION}/invites/:id`, response: invitePreviewSchema },
 } as const;
 
 export type Endpoints = typeof endpoints;
@@ -228,6 +352,17 @@ export function createApiClient(options: {
     mergeTicket: () => call('mergeTicket'),
     merge: (ticket: string) => call('merge', { body: { ticket } }),
     deleteAccount: () => call('deleteAccount'),
+    build: (id: string) => call('build', { id }),
+    setBase: (id: string, base: z.infer<typeof baseSchema>) => call('setBase', { id, body: { base } }),
+    pick: (id: string, card: z.infer<typeof cardSchema>, option: string) => call('pick', { id, body: { card, option } }),
+    buildDone: (id: string) => call('buildDone', { id }),
+    suggestName: (id: string, name: string) => call('suggestName', { id, body: { name } }),
+    voteName: (id: string, suggestionId: string) => call('voteName', { id, body: { suggestionId } }),
+    setGroupType: (id: string, type: z.infer<typeof groupTypeSchema> | null, other?: string) => call('groupType', { id, body: other === undefined ? { type } : { type, other } }),
+    finishEarly: (id: string) => call('finishEarly', { id }),
+    revealSeen: (id: string) => call('revealSeen', { id }),
+    promise: (id: string) => call('promise', { id }),
+    invite: (code: string) => call('invite', { id: code }),
   };
 }
 

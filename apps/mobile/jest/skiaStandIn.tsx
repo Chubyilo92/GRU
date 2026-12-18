@@ -14,3 +14,7 @@ export const Canvas = ({ children, testID, style }: { children?: ReactNode; test
 export const ImageSVG = () => null;
 export const Skia = { SVG: { MakeFromString: (s: string) => (s.startsWith('<svg') ? { stand_in: true } : null) } };
 export type SkSVG = object;
+export const Group = ({ children }: { children?: ReactNode }) => <>{children}</>;
+export const Paint = ({ children }: { children?: ReactNode }) => <>{children}</>;
+export const BlendColor = () => null;
+export const Path = () => null;

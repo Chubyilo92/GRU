@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { JoinRefusalReason } from '@grumani/api';
+import type { CardId } from '@grumani/config';
 
 /**
  * Where a screen can go, by name. Features ask for a route; the shell decides which feature draws it, so two
@@ -13,7 +14,20 @@ export type Route =
   | { name: 'group'; groupId: string }
   | { name: 'settings' }
   | { name: 'restore' }
-  | { name: 'communityRules' };
+  | { name: 'communityRules' }
+  // M3: building him together (01 Flows 2 and 4), the reveal and the promise.
+  /** Decides where a person belongs in a group's build right now (parts, board, reveal, promise or the group). */
+  | { name: 'buildEntry'; groupId: string }
+  | { name: 'buildWho'; groupId: string }
+  | { name: 'buildParts'; groupId: string }
+  | { name: 'buildOption'; groupId: string; card: CardId }
+  | { name: 'buildName'; groupId: string }
+  | { name: 'buildInvite'; groupId: string }
+  | { name: 'buildBoard'; groupId: string }
+  | { name: 'reveal'; groupId: string }
+  | { name: 'promise'; groupId: string }
+  /** A grumani.app/i/CODE link opened on this phone (01 Flow 4 screen 1). */
+  | { name: 'invite'; code: string };
 
 export interface Navigation {
   open(route: Route): void;
@@ -27,6 +41,10 @@ export interface Navigation {
   refreshMe(): void;
   /** Back to the very first screen (after deleting the account). */
   signedOut(): void;
+  /** Close everything and show the Home tab (after the promise: "it opens the Home screen"). */
+  home?(): void;
+  /** Goes up each time home() is called; the tab bar listens to it. */
+  homeSignal?: number;
 }
 
 const noop = () => {};

@@ -84,6 +84,10 @@ export const config = {
   /** 01-WEB-AND-ONBOARDING and GRUMANI memory of build rules. */
   build: {
     deadlineHours: 8,
+    /** M3 default: a suggested name is at most 20 characters, like a nickname (no number in the docs). */
+    nameMaxLength: 20,
+    /** M3 default: how many "Sara added his hair" lines the live board shows. */
+    liveLines: 3,
   },
 
   /** GRUMANI 4 "The group vote" and section 7. */
@@ -180,3 +184,4 @@ export type Config = typeof config;
 export { messages, fill } from './messages.ts';
 export type { Messages } from './messages.ts';
 export { communityRules } from './communityRules.ts';
+export * from './parts.ts';
