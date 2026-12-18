@@ -1,0 +1,14 @@
+name: Diagnose Turnstile (temporary)
+on:
+  push:
+    branches: [diag-turnstile]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Cloudflare about our secret with a dummy token (prints only Cloudflare's answer)
+        env:
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+        run: |
+          echo "secret length: ${#TURNSTILE_SECRET}; starts 0x4: $([[ "$TURNSTILE_SECRET" == 0x4* ]] && echo yes || echo no); has spaces/newlines: $([[ "$TURNSTILE_SECRET" =~ [[:space:]] ]] && echo yes || echo no)"
+          curl -sS https://challenges.cloudflare.com/turnstile/v0/siteverify --data-urlencode "secret=$TURNSTILE_SECRET" --data-urlencode "response=XXXX.DUMMY.TOKEN.XXXX"; echo
