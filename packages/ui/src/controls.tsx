@@ -169,7 +169,7 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
       <TextInput
         placeholderTextColor={colour.grey.text3}
         {...input}
-        style={{ borderWidth: 1, borderColor: error ? colour.red : colour.grey.line, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: 14, fontFamily: font.regular, fontSize: 16, color: colour.black }}
+        style={{ borderWidth: 1, borderColor: error ? colour.red : colour.grey.line, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: 14, fontFamily: font.regular, fontSize: 16, letterSpacing: 0, color: colour.black }}
       />
       {error ? <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.red }}>{error}</Text> : hint ? <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>{hint}</Text> : null}
     </View>

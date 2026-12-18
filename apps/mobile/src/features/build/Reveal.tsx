@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, Path } from '@shopify/react-native-skia';
-import { fill, messages } from '@grumani/config';
+import { config, fill, messages } from '@grumani/config';
 import { SamCanvas } from '@grumani/avatar/skia';
 import { Button, colour, font, InitialCircle, Page, radius, space } from '@grumani/ui';
 import { systemClock, timeLeft } from '@grumani/core';
@@ -16,10 +16,18 @@ const ROOM = require('../../../assets/rooms/room-messy.webp') as number;
 
 const t = messages.build;
 
-function Waiting({ testID }: { testID: string }) {
+/** Waiting for the build; with no connection, "Something went wrong." and Try again (these screens have no back). */
+function Waiting({ testID, failed, retry }: { testID: string; failed?: boolean; retry?: () => void }) {
   return (
-    <View testID={testID} style={{ flex: 1, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center' }}>
-      <ActivityIndicator color={colour.black} />
+    <View testID={testID} style={{ flex: 1, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl }}>
+      {failed && retry ? (
+        <>
+          <Text style={{ fontFamily: font.bold, fontSize: 22, color: colour.black }}>{config.resilience.errorTitle}</Text>
+          <Button testID={`${testID}-retry`} label={config.resilience.errorAction} onPress={retry} />
+        </>
+      ) : (
+        <ActivityIndicator color={colour.black} />
+      )}
     </View>
   );
 }
@@ -39,10 +47,15 @@ function Pill({ label, dark }: { label: string; dark?: boolean }) {
 export function RevealScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api, device } = useAppServices();
-  const { view, run } = useBuild(groupId);
+  const { view, run, failed, refresh } = useBuild(groupId);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const { width, height } = useWindowDimensions();
-  if (!view || !view.birth) return <Waiting testID="reveal" />;
+  const leaving = useRef(false);
+  // Still being built (someone opened the reveal too soon): the build decides where they belong.
+  useEffect(() => {
+    if (view && view.state === 'building') nav.reset({ name: 'buildEntry', groupId });
+  }, [view, nav, groupId]);
+  if (!view || !view.birth) return <Waiting testID="reveal" failed={failed} retry={() => void refresh()} />;
   const look = view.birth.look;
   const samHeight = Math.min(height * 0.55, width * 1.35);
 
@@ -91,6 +104,8 @@ export function RevealScreen({ groupId }: { groupId: string }) {
             testID="reveal-meet"
             label={say(t.meet, view)}
             onPress={() => {
+              if (leaving.current) return;
+              leaving.current = true;
               void run(() => api.revealSeen(groupId));
               nav.replace({ name: 'promise', groupId });
             }}
@@ -126,8 +141,9 @@ const HEART = 'M12 21 C12 21 3 14.5 3 8.5 C3 5.5 5.3 3.5 8 3.5 C9.8 3.5 11.2 4.5
 export function PromiseScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api, device } = useAppServices();
-  const { view, run } = useBuild(groupId);
+  const { view, run, failed, refresh } = useBuild(groupId);
   const [progress, setProgress] = useState(0);
+  const [problem, setProblem] = useState<string | null>(null);
   const [holding, setHolding] = useState(false);
   const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -142,6 +158,7 @@ export function PromiseScreen({ groupId }: { groupId: string }) {
 
   function pressIn() {
     if (done) return;
+    setProblem(null);
     setHolding(true);
     started.current = systemClock.now().getTime();
     buzzed.current = 0;
@@ -159,7 +176,14 @@ export function PromiseScreen({ groupId }: { groupId: string }) {
         device.buzz?.('heavy');
         setDone(true);
         setHolding(false);
-        void run(() => api.promise(groupId)).then(() => {
+        void run(() => api.promise(groupId)).then((r) => {
+          // Not saved (no connection): stay here with the ring empty so they can hold again. Never pretend it saved.
+          if (!r.ok) {
+            setDone(false);
+            setProgress(0);
+            setProblem(`${config.resilience.errorTitle} ${config.resilience.errorAction}`);
+            return;
+          }
           setTimeout(() => {
             nav.refreshMe();
             if (nav.home) nav.home();
@@ -176,7 +200,7 @@ export function PromiseScreen({ groupId }: { groupId: string }) {
     setProgress(0);
   }
 
-  if (!view || !view.birth) return <Waiting testID="promise" />;
+  if (!view || !view.birth) return <Waiting testID="promise" failed={failed} retry={() => void refresh()} />;
   return (
     <View testID="promise" style={{ flex: 1, backgroundColor: colour.grey.bg, alignItems: 'center', paddingTop: space.xxl * 2, paddingHorizontal: space.xl, gap: space.md }}>
       <Text style={{ fontFamily: font.semibold, fontSize: 12, letterSpacing: 1.2, color: colour.grey.text2 }}>{view.groupName.toLocaleUpperCase()}</Text>
@@ -212,7 +236,7 @@ export function PromiseScreen({ groupId }: { groupId: string }) {
         )}
       </Pressable>
       <Text testID="promise-label" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2, paddingBottom: space.xxl }}>
-        {done ? t.promised : t.hold}
+        {problem ?? (done ? t.promised : t.hold)}
       </Text>
     </View>
   );

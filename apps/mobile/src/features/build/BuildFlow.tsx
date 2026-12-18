@@ -7,7 +7,7 @@ import { SamCanvas } from '@grumani/avatar/skia';
 import { Button, colour, Field, font, Notice, Page, radius, Sheet, space, TextLink } from '@grumani/ui';
 import { useAppServices } from '../../shared/services';
 import { useNavigation } from '../../shared/navigation';
-import { useBuild, useTick } from './useBuild';
+import { useBuild, useOnce, useTick } from './useBuild';
 import { CardIcon } from './CardIcon';
 import { plainWith, regionOf, SamCrop, Silhouette, stateOf } from './SamViews';
 import { cardLabel, cardWord, optionWord, people, say, tileLabel } from './words';
@@ -15,13 +15,29 @@ import { cardLabel, cardWord, optionWord, people, say, tileLabel } from './words
 const t = messages.build;
 const LOOK_DAY = 10;
 
-function Loading({ testID }: { testID: string }) {
+/** Waiting for the first answer; with no connection, "Something went wrong." and Try again instead of a spinner. */
+function Loading({ testID, failed, retry }: { testID: string; failed?: boolean; retry?: () => void }) {
   const nav = useNavigation();
+  if (failed && retry) {
+    return (
+      <Page testID={testID} onBack={nav.back} title={config.resilience.errorTitle}>
+        <Button testID={`${testID}-retry`} label={config.resilience.errorAction} onPress={retry} />
+      </Page>
+    );
+  }
   return (
     <Page testID={testID} onBack={nav.back}>
       <ActivityIndicator color={colour.black} style={{ marginTop: space.xxl }} />
     </Page>
   );
+}
+
+/** Born while this screen was open (the 8 hours ran out, or the creator pressed Finish early): on to the reveal. */
+function useBornAway(view: BuildView | null, groupId: string) {
+  const nav = useNavigation();
+  useEffect(() => {
+    if (view && view.state !== 'building') nav.reset({ name: 'buildEntry', groupId });
+  }, [view, nav, groupId]);
 }
 
 /** The lime panel with his silhouette and the "Revealed at birth" tag (Grumani-onboarding-2.png). */
@@ -43,10 +59,12 @@ export function RevealedAtBirth({ base, height, testID }: { base: BuildBase | nu
  */
 export function BuildEntry({ groupId }: { groupId: string }) {
   const nav = useNavigation();
-  const { view, failed, refresh } = useBuild(groupId);
+  const { view, seq, failed, refresh } = useBuild(groupId);
   const done = useRef(false);
+  // Decide from a fresh answer only: a copy kept from earlier can be hours old (Done pressed since, or born).
+  const startSeq = useRef(seq);
   useEffect(() => {
-    if (!view || done.current) return;
+    if (!view || done.current || seq === startSeq.current) return;
     done.current = true;
     if (view.state === 'building') {
       if (view.isCreator && !view.base && view.myPicks === 0) nav.replace({ name: 'buildWho', groupId });
@@ -55,7 +73,7 @@ export function BuildEntry({ groupId }: { groupId: string }) {
     } else if (view.birth && !view.birth.revealSeen) nav.replace({ name: 'reveal', groupId });
     else if (view.birth && !view.birth.promised) nav.replace({ name: 'promise', groupId });
     else nav.replace({ name: 'group', groupId });
-  }, [view, groupId, nav]);
+  }, [view, seq, groupId, nav]);
   if (failed) {
     return (
       <Page testID="build-entry" onBack={nav.back} title={config.resilience.errorTitle}>
@@ -80,21 +98,24 @@ export function WhoScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api } = useAppServices();
   const { view, run } = useBuild(groupId);
+  const { once } = useOnce();
+  useBornAway(view, groupId);
   // Nothing is chosen for the creator: no he or she until they pick (owner, 17 Dec).
   const [chosen, setChosen] = useState<BuildBase | null>(view?.base ?? null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const { width } = useWindowDimensions();
   const cardWidth = (width - space.xl * 2 - space.sm * 2) / 3;
-  async function next() {
-    if (!chosen) return;
+  const next = once(async () => {
+    if (!chosen) return false;
     const base = chosen;
     setBusy(true);
     const r = await run(() => api.setBase(groupId, base));
     setBusy(false);
     if (r.ok) nav.replace({ name: 'buildParts', groupId });
-    else setProblem(r.message);
-  }
+    else if (r.code !== 'born') setProblem(r.message);
+    return r.ok;
+  });
 
   return (
     <Page testID="build-who" title={t.whoTitle} subtitle={t.whoLine} onBack={nav.back} footer={<Button testID="who-next" label={t.next} disabled={busy || !chosen} onPress={() => void next()} />}>
@@ -131,22 +152,26 @@ export function WhoScreen({ groupId }: { groupId: string }) {
 export function PartsScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api } = useAppServices();
-  const { view, run } = useBuild(groupId, { poll: true });
+  const { view, run, failed, refresh } = useBuild(groupId, { poll: true });
   const [problem, setProblem] = useState<string | null>(null);
   const [typeSheet, setTypeSheet] = useState<'auto' | 'done' | null>(null);
   const [busy, setBusy] = useState(false);
+  const { once } = useOnce();
+  // Shown by itself at most once on this screen, even if the answer to it could not be saved (no connection).
+  const autoShown = useRef(false);
 
   // 5b: once, the moment the creator has chosen all their parts.
   useEffect(() => {
-    if (view && view.state === 'building' && view.isCreator && !view.groupTypeAsked && view.myPicks >= view.allowance && typeSheet === null) setTypeSheet('auto');
+    if (view && view.state === 'building' && view.isCreator && !view.groupTypeAsked && view.myPicks >= view.allowance && typeSheet === null && !autoShown.current) {
+      autoShown.current = true;
+      setTypeSheet('auto');
+    }
   }, [view, typeSheet]);
 
   // Born while picking: the reveal.
-  useEffect(() => {
-    if (view && view.state !== 'building') nav.reset({ name: 'buildEntry', groupId });
-  }, [view, nav, groupId]);
+  useBornAway(view, groupId);
 
-  if (!view) return <Loading testID="build-parts" />;
+  if (!view) return <Loading testID="build-parts" failed={failed} retry={() => void refresh()} />;
 
   const allTaken = view.myPicks === 0 && view.cards.every((c) => c.pickedBy !== null);
   if (allTaken) {
@@ -157,18 +182,22 @@ export function PartsScreen({ groupId }: { groupId: string }) {
     );
   }
 
-  async function done(typeAnswered = false) {
+  const finish = once(async () => {
+    setBusy(true);
+    const r = await run(() => api.buildDone(groupId));
+    setBusy(false);
+    if (r.ok) nav.replace({ name: 'buildName', groupId });
+    else if (r.code !== 'born') setProblem(r.message);
+    return r.ok;
+  });
+  function done(typeAnswered = false) {
     if (!view) return;
     // The view captured here can be a moment old: once the type card was answered or skipped, never ask again.
     if (!typeAnswered && view.isCreator && !view.groupTypeAsked) {
       setTypeSheet('done');
       return;
     }
-    setBusy(true);
-    const r = await run(() => api.buildDone(groupId));
-    setBusy(false);
-    if (r.ok) nav.replace({ name: 'buildName', groupId });
-    else setProblem(r.message);
+    void finish();
   }
 
   function tap(card: CardId) {
@@ -189,7 +218,7 @@ export function PartsScreen({ groupId }: { groupId: string }) {
       title={t.partsTitle}
       subtitle={fill(t.partsLine, { a: view.allowance, s: view.allowance === 1 ? '' : 's', n: view.myPicks })}
       onBack={nav.back}
-      footer={<Button testID="parts-done" label={t.done} disabled={view.myPicks < 1 || busy} onPress={() => void done()} />}
+      footer={<Button testID="parts-done" label={t.done} disabled={view.myPicks < 1 || busy} onPress={() => done()} />}
     >
       {problem ? <Notice testID="parts-problem" text={problem} /> : null}
       <View>
@@ -221,7 +250,7 @@ export function PartsScreen({ groupId }: { groupId: string }) {
           onDone={() => {
             const after = typeSheet;
             setTypeSheet(null);
-            if (after === 'done') void done(true);
+            if (after === 'done') done(true);
           }}
         />
       ) : null}
@@ -234,7 +263,11 @@ function GroupTypeSheet({ groupId, onDone }: { groupId: string; onDone: () => vo
   const { view, run } = useBuild(groupId);
   const [chosen, setChosen] = useState<GroupType | null>(null);
   const [other, setOther] = useState('');
+  const answered = useRef(false);
   async function send(type: GroupType | null) {
+    // One answer: a double tap, or tapping a type and then the backdrop, sends it once.
+    if (answered.current) return;
+    answered.current = true;
     await run(() => api.setGroupType(groupId, type, type === 'other' && other.trim() ? other : undefined));
     onDone();
   }
@@ -273,13 +306,20 @@ const FACE_CARDS: readonly CardId[] = ['face', 'eyes', 'eyeColour', 'brows', 'no
 export function OptionScreen({ groupId, card }: { groupId: string; card: CardId }) {
   const nav = useNavigation();
   const { api } = useAppServices();
-  const { view, run } = useBuild(groupId);
+  const { view, run, failed, refresh } = useBuild(groupId);
   const { width } = useWindowDimensions();
+  const { once, locked } = useOnce();
+  useBornAway(view, groupId);
   const mine = view?.cards.find((c) => c.card === card)?.myOption ?? null;
   const options = cardOptions(card, view?.base ?? 'm');
   const [option, setOption] = useState<string>(mine ?? options[0]!);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The build arrived after this page opened (or the list changed): never keep an option that is not on it.
+  const optionsKey = options.join('|');
+  useEffect(() => {
+    if (!options.includes(option)) setOption(mine ?? options[0]!);
+  }, [optionsKey]);
 
   // Only this person's own choices, on the plain body (01 screen 5): never anyone else's.
   const myPicks = useMemo(() => {
@@ -289,14 +329,20 @@ export function OptionScreen({ groupId, card }: { groupId: string; card: CardId 
   }, [view]);
   const preview = (o: string) => stateOf(plainWith(view?.base ?? 'm', { ...myPicks, [card]: o }), LOOK_DAY, 'opt');
 
-  async function choose() {
+  const choose = once(async () => {
     setBusy(true);
     setProblem(null);
     const r = await run(() => api.pick(groupId, card, option));
     setBusy(false);
     if (r.ok) nav.back();
-    else setProblem(r.message);
-  }
+    else if (r.code !== 'born') setProblem(r.message);
+    return r.ok;
+  });
+  // Back while "Choose this" is on its way would close two pages.
+  const back = () => {
+    if (!locked()) nav.back();
+  };
+  if (!view && failed) return <Loading testID="build-option" failed retry={() => void refresh()} />;
 
   const inner = width - space.xl * 2;
   const thumb = (inner - space.sm * 3) / 4;
@@ -304,12 +350,12 @@ export function OptionScreen({ groupId, card }: { groupId: string; card: CardId 
     <Page
       testID="build-option"
       title={say(t.optionsTitle, view, { card: cardWord(card) })}
-      onBack={nav.back}
+      onBack={back}
       footer={
         <>
           <Button testID="option-choose" label={t.chooseThis} disabled={busy} onPress={() => void choose()} />
           <View style={{ alignItems: 'center', paddingTop: space.xs }}>
-            <TextLink testID="option-back" label={t.back} onPress={nav.back} />
+            <TextLink testID="option-back" label={t.back} onPress={back} />
           </View>
         </>
       }
@@ -348,21 +394,27 @@ export function OptionScreen({ groupId, card }: { groupId: string; card: CardId 
 export function NameScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api } = useAppServices();
-  const { view, run } = useBuild(groupId, { poll: true });
+  const { view, run, failed, refresh } = useBuild(groupId, { poll: true });
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  if (!view) return <Loading testID="build-name" />;
-  const next = () => nav.replace({ name: view.isCreator ? 'buildInvite' : 'buildBoard', groupId });
+  const { once, locked } = useOnce();
+  useBornAway(view, groupId);
+  if (!view) return <Loading testID="build-name" failed={failed} retry={() => void refresh()} />;
+  const isCreator = view.isCreator;
+  const next = () => {
+    if (!locked()) nav.replace({ name: isCreator ? 'buildInvite' : 'buildBoard', groupId });
+  };
 
-  async function suggest() {
+  const suggest = once(async () => {
     setBusy(true);
     setProblem(null);
     const r = await run(() => api.suggestName(groupId, name));
     setBusy(false);
-    if (r.ok) next();
-    else setProblem(r.message);
-  }
+    if (r.ok) nav.replace({ name: isCreator ? 'buildInvite' : 'buildBoard', groupId });
+    else if (r.code !== 'born') setProblem(r.message);
+    return r.ok;
+  });
   async function vote(id: string) {
     const r = await run(() => api.voteName(groupId, id));
     if (!r.ok) setProblem(r.message);
@@ -409,10 +461,11 @@ export function NameScreen({ groupId }: { groupId: string }) {
 export function InviteScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { device } = useAppServices();
-  const { view, serverNow } = useBuild(groupId);
+  const { view, serverNow, failed, refresh } = useBuild(groupId);
   const [copied, setCopied] = useState(false);
   useTick();
-  if (!view) return <Loading testID="build-invite" />;
+  useBornAway(view, groupId);
+  if (!view) return <Loading testID="build-invite" failed={failed} retry={() => void refresh()} />;
   const time = timeLeft(view.endsAt, serverNow());
   return (
     <Page
@@ -469,7 +522,7 @@ function Tile({ view, card }: { view: BuildView; card: CardId }) {
 export function BoardScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api, device, store } = useAppServices();
-  const { view, serverNow, run } = useBuild(groupId, { poll: true });
+  const { view, serverNow, run, failed, refresh } = useBuild(groupId, { poll: true });
   const [confirm, setConfirm] = useState(false);
   const [askLine, setAskLine] = useState(false);
   useTick(15000);
@@ -496,7 +549,7 @@ export function BoardScreen({ groupId }: { groupId: string }) {
     };
   }, [store, device]);
 
-  if (!view) return <Loading testID="build-board" />;
+  if (!view) return <Loading testID="build-board" failed={failed} retry={() => void refresh()} />;
   const now = serverNow();
   const time = timeLeft(view.endsAt, now);
   const k = view.pickedCount;

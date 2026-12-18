@@ -8,13 +8,14 @@ import { useAppServices } from '../../shared/services';
  * The server owns the truth: every answer replaces what we had. The live board asks again every few seconds while
  * he is being built (DECISIONS M3: asking again, not a live connection, keeps the backend simple).
  */
-const cache = new Map<string, { view: BuildView; offsetMs: number }>();
+const cache = new Map<string, { view: BuildView; offsetMs: number; seq: number }>();
+let seq = 0;
 const listeners = new Map<string, Set<() => void>>();
 
 export const POLL_MS = 4000;
 
 function publish(groupId: string, view: BuildView) {
-  cache.set(groupId, { view, offsetMs: new Date(view.serverTime).getTime() - systemClock.now().getTime() });
+  cache.set(groupId, { view, offsetMs: new Date(view.serverTime).getTime() - systemClock.now().getTime(), seq: ++seq });
   for (const l of listeners.get(groupId) ?? []) l();
 }
 
@@ -77,12 +78,37 @@ export function useBuild(groupId: string, opts: { poll?: boolean } = {}) {
   const entry = cache.get(groupId);
   return {
     view: entry?.view ?? null,
+    /** Goes up with every answer from the server (a screen that decides where to go waits for a fresh one). */
+    seq: entry?.seq ?? 0,
     /** The server's clock now (the countdown never trusts the phone's clock). */
     serverNow: () => new Date(systemClock.now().getTime() + (entry?.offsetMs ?? 0)),
     failed,
     refresh,
     run,
   };
+}
+
+/**
+ * One press at a time: a second tap while the first is still on its way is ignored (a double tap on "Choose this" must
+ * not close two pages). Returns a wrapper; `locked()` tells a screen to ignore other buttons meanwhile.
+ */
+export function useOnce() {
+  const busy = useRef(false);
+  const once = useCallback(
+    (fn: () => Promise<boolean | void>) => async () => {
+      if (busy.current) return;
+      busy.current = true;
+      try {
+        // A step that moves on keeps the lock (the page is leaving); anything else frees it for another try.
+        const leaving = await fn();
+        if (!leaving) busy.current = false;
+      } catch {
+        busy.current = false;
+      }
+    },
+    [],
+  );
+  return { once, locked: () => busy.current };
 }
 
 /** A clock that ticks every `ms` (the countdown). */

@@ -225,7 +225,7 @@ async function act(db: Db, deps: ServerDeps, groupId: string, userId: string, no
 }
 
 const requireBuilding = (g: GroupRow): void => {
-  if (g.state !== 'building') throw new ApiFailure(409, 'born', 'He has already been born.');
+  if (g.state !== 'building') throw new ApiFailure(409, 'born', messages.build.alreadyBorn);
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -344,7 +344,7 @@ export function revealSeen(deps: ServerDeps, userId: string, groupId: string, no
 
 export function promise(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<BuildView> {
   return act(deps.db, deps, groupId, userId, now, async (tx, { group }) => {
-    if (group.state === 'building') throw new ApiFailure(409, 'not_born', 'He is not born yet.');
+    if (group.state === 'building') throw new ApiFailure(409, 'not_born', messages.build.notBornYet);
     await tx.query(
       'update public.members set promised_at = coalesce(promised_at, $3), reveal_seen_at = coalesce(reveal_seen_at, $3) where group_id = $1 and user_id = $2',
       [groupId, userId, now.toISOString()],

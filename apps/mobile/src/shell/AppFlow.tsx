@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { ageVerdict, systemClock } from '@grumani/core';
 import type { Me } from '@grumani/api';
 import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
@@ -64,6 +64,19 @@ function RouteView({ route }: { route: Route }) {
 }
 
 const SHEETS = new Set<Route['name']>(['group', 'communityRules']);
+
+/**
+ * What the phone's own back (Android's back button or gesture) does on the page on top, the same as its ‹ arrow
+ * (02 section 8b): the reveal and the promise are forward only, so back does nothing there; the live board and the
+ * refused page go back to Home, as their arrows do; everything else closes the top page. Sheets drawn as a Modal get
+ * the back press themselves first (their own Close or Cancel).
+ */
+export function backAction(top: Route | undefined): 'leave-app' | 'stay' | 'home' | 'close' {
+  if (!top) return 'leave-app';
+  if (top.name === 'reveal' || top.name === 'promise') return 'stay';
+  if (top.name === 'buildBoard' || top.name === 'refused') return 'home';
+  return 'close';
+}
 const isSheet = (route: Route) => SHEETS.has(route.name) || (route.name === 'enterCode' && route.variant === 'sheet') || (route.name === 'refused' && route.reason === 'too_many_groups');
 
 /** The signed-in app: the tabs, the pages and sheets opened over them, and the one-time notices. */
@@ -89,6 +102,18 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
     }),
     [setStack, refresh, onSignedOut, homeSignal],
   );
+
+  const top = stack[stack.length - 1];
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      const what = backAction(top);
+      if (what === 'leave-app') return false;
+      if (what === 'home') nav.reset();
+      else if (what === 'close') nav.back();
+      return true;
+    });
+    return () => sub.remove();
+  }, [top, nav]);
 
   // A link opened while the app is in use (01 Flow 4): the invite page on top of whatever is open.
   const { device } = useAppServices();

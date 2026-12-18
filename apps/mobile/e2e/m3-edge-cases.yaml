@@ -1,0 +1,355 @@
+# M3 edge cases (owner, 18 Dec): using the build in ways we would not expect. Back at every step (Android's back
+# button, the arrow on iPhone), leaving a part without choosing, double taps, closing the app in the middle and
+# opening it again, Skip after typing a name, cancelling Finish early, and back on the reveal and the promise (forward
+# only: nothing happens). Same app, same test backend as m3-build-and-reveal.yaml.
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+# A cold start after clearing the app sometimes leaves the emulator on its home screen: open the app again.
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- tapOn:
+    id: create-group-name
+- inputText: Edge
+- hideKeyboard
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- assertVisible:
+    id: size-value
+    text: "1"
+- tapOn:
+    id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+
+# 1 · Back on "Who is your Grumani?": Home, the group kept.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: page-back
+- extendedWaitUntil:
+    visible:
+      id: home-open-group
+    timeout: 15000
+- takeScreenshot: m3e-01-back-from-who-home
+- tapOn:
+    id: home-open-group
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- takeScreenshot: m3e-02-reopened-same-question
+- tapOn:
+    id: who-m
+- tapOn:
+    id: who-next
+- extendedWaitUntil:
+    visible:
+      id: build-parts
+    timeout: 20000
+
+# 2 · A part looked at, an option tapped, then back: nothing saved.
+- tapOn:
+    id: part-hair
+- extendedWaitUntil:
+    visible:
+      id: build-option
+    timeout: 15000
+- tapOn:
+    id: option-3
+# Back without choosing.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: option-back
+- extendedWaitUntil:
+    visible:
+      id: build-parts
+    timeout: 15000
+- assertVisible: "You can add up to 12 parts. 0 chosen."
+- takeScreenshot: m3e-03-left-without-choosing
+
+# 3 · Double tap on "Choose this": saved once, one page closed (still on the list, 1 chosen).
+- tapOn:
+    id: part-hair
+- extendedWaitUntil:
+    visible:
+      id: option-choose
+    timeout: 15000
+- tapOn:
+    id: option-choose
+    repeat: 2
+    delay: 60
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "You can add up to 12 parts. 1 chosen."
+    timeout: 15000
+- assertVisible:
+    id: build-parts
+- takeScreenshot: m3e-04-double-tap-choose
+
+# 4 · Close the app in the middle of picking and open it again: the pick is still there.
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: home-open-group
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: home-open-group
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-open-group
+    timeout: 45000
+- tapOn:
+    id: home-open-group
+- extendedWaitUntil:
+    visible: "You can add up to 12 parts. 1 chosen."
+    timeout: 20000
+- takeScreenshot: m3e-05-after-closing-the-app
+
+# 5 · Done; the group type card closed with Skip; a name typed but Skip pressed (nothing sent).
+- tapOn:
+    id: parts-done
+- extendedWaitUntil:
+    visible:
+      id: type-skip
+    timeout: 15000
+- tapOn:
+    id: type-skip
+- extendedWaitUntil:
+    visible:
+      id: build-name
+    timeout: 15000
+- tapOn:
+    id: name-input
+- inputText: Tony
+- hideKeyboard
+- takeScreenshot: m3e-06-name-typed
+- tapOn:
+    id: name-skip
+- extendedWaitUntil:
+    visible:
+      id: build-invite
+    timeout: 15000
+- assertVisible: ".*Sam is being built.*"
+- tapOn:
+    id: invite-continue
+- extendedWaitUntil:
+    visible:
+      id: build-board
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+
+# 6 · Back on the board: Home. Opening the group again comes straight back to the board.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: page-back
+- extendedWaitUntil:
+    visible:
+      id: home-open-group
+    timeout: 15000
+- tapOn:
+    id: home-open-group
+- extendedWaitUntil:
+    visible:
+      id: build-board
+    timeout: 20000
+- takeScreenshot: m3e-07-back-to-the-board
+
+# 7 · Finish early, then Keep waiting: nothing happens. Then Finish.
+- extendedWaitUntil:
+    visible:
+      id: board-finish
+    timeout: 20000
+- tapOn:
+    id: board-finish
+- extendedWaitUntil:
+    visible:
+      id: finish-cancel
+    timeout: 10000
+- tapOn:
+    id: finish-cancel
+- assertVisible:
+    id: build-board
+- takeScreenshot: m3e-08-keep-waiting
+- tapOn:
+    id: board-finish
+- extendedWaitUntil:
+    visible:
+      id: finish-confirm
+    timeout: 10000
+- tapOn:
+    id: finish-confirm
+- extendedWaitUntil:
+    visible:
+      id: reveal-1
+    timeout: 30000
+
+# 8 · Back on the reveal does nothing (Android's back button; iPhone has no back on these screens at all)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- assertVisible:
+    id: reveal-1
+- takeScreenshot: m3e-09-back-on-reveal-stays
+- tapOn:
+    id: reveal-1
+- extendedWaitUntil:
+    visible:
+      id: reveal-2
+    timeout: 10000
+- tapOn:
+    id: reveal-2
+- extendedWaitUntil:
+    visible:
+      id: reveal-meet
+    timeout: 10000
+- tapOn:
+    id: reveal-meet
+- extendedWaitUntil:
+    visible:
+      id: promise-hold
+    timeout: 20000
+# 9 · Back on the promise does nothing (Android's back button; iPhone has no back on these screens at all)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- assertVisible:
+    id: promise-hold
+- takeScreenshot: m3e-10-back-on-promise-stays
+
+# 10 · Close the app before promising: it opens on the promise again (no skipping it).
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: promise-hold
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: promise-hold
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible:
+      id: promise-hold
+    timeout: 45000
+- takeScreenshot: m3e-11-promise-again-after-closing
+- longPressOn:
+    id: promise-hold
+- extendedWaitUntil:
+    visible:
+      id: home-with-group
+    timeout: 20000
+
+# 11 · Close and open once more: Home, not the promise again.
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: home-open-group
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: home-open-group
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-open-group
+    timeout: 45000
+- assertNotVisible:
+    id: promise-hold
+- takeScreenshot: m3e-12-home-after-promise-and-relaunch

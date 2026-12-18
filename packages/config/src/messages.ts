@@ -139,6 +139,9 @@ export const messages = {
     nameHim: 'Name {him}',
     // 01 section 3c.7.
     justTaken: 'Just taken by {nickname}',
+    /** Server answers when the build has moved on under someone (gender-neutral: the base may not be chosen). */
+    alreadyBorn: 'Your Grumani has already been born.',
+    notBornYet: 'Your Grumani is not born yet.',
     // M3 default: tapping a card when you have already used your allowance.
     allowanceFull: 'You have added all {a} of your parts. Tap one of yours to change it.',
     // 01 screen 5 and Grumani-onboarding-cards.png.

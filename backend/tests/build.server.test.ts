@@ -275,3 +275,144 @@ describe('the web page may call the API from the browser (CORS)', () => {
     expect(get.headers.get('access-control-allow-origin')).toBe('https://grumani.app');
   });
 });
+
+describe('edge cases (owner, 18 Dec): the same thing twice, at once, too late or too soon', () => {
+  const noPronoun = (m: string) => expect(m).not.toMatch(/\b(he|his|him|she|her)\b/i);
+
+  it('the same pick sent twice counts once; Done twice keeps the first time', async () => {
+    const mark = await s.person(id(1));
+    const g = await create(mark, 5);
+    expect((await pick(mark, g.id, 'hair', 'Afro')).status).toBe(200);
+    const again = buildViewSchema.parse((await pick(mark, g.id, 'hair', 'Afro')).body);
+    expect(again.myPicks).toBe(1);
+    expect(again.pickedCount).toBe(1);
+    await post(mark, g.id, 'build/done');
+    const first = (await s.db.query<{ t: string }>('select build_done_at::text as t from public.members where user_id = $1', [id(1)])).rows[0]!.t;
+    s.clock.advance(60_000);
+    expect((await post(mark, g.id, 'build/done')).status).toBe(200);
+    const second = (await s.db.query<{ t: string }>('select build_done_at::text as t from public.members where user_id = $1', [id(1)])).rows[0]!.t;
+    expect(second).toBe(first);
+  });
+
+  it('two people tap the same part at the same moment: one gets it, the other is told who did', async () => {
+    const mark = await s.person(id(1));
+    const sara = await s.person(id(2));
+    const g = await create(mark, 5);
+    await join(sara, g.inviteCode, 'Sara');
+    const [a, b] = await Promise.all([pick(mark, g.id, 'top', 'Hoodie'), pick(sara, g.id, 'top', 'White tee')]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const loser = a.status === 409 ? a : b;
+    expect(loser.body.error.message).toMatch(/^Just taken by (Mark|Sara)$/);
+    const v = await build(mark, g.id);
+    expect(v.pickedCount).toBe(1);
+  });
+
+  it('Finish early pressed twice (or on two phones) makes one birth', async () => {
+    const mark = await s.person(id(1));
+    const g = await create(mark, 1);
+    await pick(mark, g.id, 'hair', 'Afro');
+    await post(mark, g.id, 'build/done');
+    const [a, b] = await Promise.all([post(mark, g.id, 'build/finish'), post(mark, g.id, 'build/finish')]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    const born = await s.db.query<{ n: number }>(`select count(*)::int as n from public.events where name = 'Born'`);
+    expect(born.rows[0]!.n).toBe(1);
+    expect(buildViewSchema.parse(a.body).birth).toEqual(buildViewSchema.parse(b.body).birth);
+  });
+
+  it('only the creator can finish early or set the group type', async () => {
+    const mark = await s.person(id(1));
+    const sara = await s.person(id(2));
+    const g = await create(mark, 2);
+    await join(sara, g.inviteCode, 'Sara');
+    await pick(mark, g.id, 'hair', 'Afro');
+    await pick(sara, g.id, 'top', 'Hoodie');
+    await post(mark, g.id, 'build/done');
+    await post(sara, g.id, 'build/done');
+    expect((await post(sara, g.id, 'build/finish')).status).toBe(409);
+    expect((await post(sara, g.id, 'build/group-type', { type: 'work' })).status).toBe(403);
+    expect((await build(mark, g.id)).state).toBe('building');
+  });
+
+  it('too late: a pick, a name, a vote or a new body after birth are refused, in words with no he or she', async () => {
+    const mark = await s.person(id(1));
+    const g = await create(mark, 3);
+    await post(mark, g.id, 'build/suggest', { name: 'Gary' });
+    const gary = (await build(mark, g.id)).names[0]!;
+    // The 8 hours end while the person is still on a part: the very next tap is too late.
+    s.clock.advance(8 * 60 * 60 * 1000);
+    for (const res of [
+      await pick(mark, g.id, 'hair', 'Afro'),
+      await post(mark, g.id, 'build/suggest', { name: 'Tony' }),
+      await post(mark, g.id, 'build/vote', { suggestionId: gary.id }),
+      await post(mark, g.id, 'build/base', { base: 'f' }),
+    ]) {
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('born');
+      noPronoun(res.body.error.message);
+    }
+    const v = await build(mark, g.id);
+    expect(v.state).toBe('born');
+    expect(v.name).toBe('Gary');
+    expect(v.base).toBe('m');
+  });
+
+  it('too soon: the promise before birth is refused (no he or she); the reveal before birth changes nothing', async () => {
+    const mark = await s.person(id(1));
+    const g = await create(mark, 3);
+    const p = await post(mark, g.id, 'promise');
+    expect(p.status).toBe(409);
+    noPronoun(p.body.error.message);
+    const r = buildViewSchema.parse((await post(mark, g.id, 'reveal-seen')).body);
+    expect(r.state).toBe('building');
+    expect(r.birth).toBeNull();
+  });
+
+  it('the reveal and the promise sent twice keep the first time', async () => {
+    const mark = await s.person(id(1));
+    const g = await create(mark, 1);
+    await pick(mark, g.id, 'hair', 'Afro');
+    await post(mark, g.id, 'build/done');
+    await post(mark, g.id, 'build/finish');
+    await post(mark, g.id, 'promise');
+    const first = (await s.db.query<{ t: string }>('select promised_at::text as t from public.members where user_id = $1', [id(1)])).rows[0]!.t;
+    s.clock.advance(60_000);
+    expect((await post(mark, g.id, 'promise')).status).toBe(200);
+    expect((await post(mark, g.id, 'reveal-seen')).status).toBe(200);
+    const second = (await s.db.query<{ t: string }>('select promised_at::text as t from public.members where user_id = $1', [id(1)])).rows[0]!.t;
+    expect(second).toBe(first);
+  });
+
+  it('a vote for a name that does not exist, or belongs to another group, is refused', async () => {
+    const mark = await s.person(id(1));
+    const tom = await s.person(id(3));
+    const g = await create(mark, 3);
+    const other = await create(tom, 3);
+    await post(tom, other.id, 'build/suggest', { name: 'Tony' });
+    const tony = (await build(tom, other.id)).names[0]!;
+    expect((await post(mark, g.id, 'build/vote', { suggestionId: tony.id })).status).toBe(404);
+    expect((await post(mark, g.id, 'build/vote', { suggestionId: '999999' })).status).toBe(404);
+    expect((await post(mark, g.id, 'build/vote', { suggestionId: 'abc' })).status).toBe(404);
+  });
+
+  it('a name that is only spaces, or too long, is refused; the same name in different capitals is the same name', async () => {
+    const mark = await s.person(id(1));
+    const sara = await s.person(id(2));
+    const g = await create(mark, 3);
+    await join(sara, g.inviteCode, 'Sara');
+    expect((await post(mark, g.id, 'build/suggest', { name: '   ' })).status).toBe(400);
+    expect((await post(mark, g.id, 'build/suggest', { name: 'x'.repeat(40) })).status).toBe(400);
+    expect((await post(mark, g.id, 'build/suggest', { name: 'Gary' })).status).toBe(200);
+    expect((await post(sara, g.id, 'build/suggest', { name: 'GARY' })).status).toBe(409);
+  });
+
+  it('a part from the other body list is refused after the creator changes the body, and a hairstyle that no longer fits goes back to the pile', async () => {
+    const mark = await s.person(id(1));
+    const g = await create(mark, 3);
+    await post(mark, g.id, 'build/base', { base: 'm' });
+    const boyOnly = cardOptions('hair', 'm').find((h) => !cardOptions('hair', 'f').includes(h))!;
+    await pick(mark, g.id, 'hair', boyOnly);
+    const v = buildViewSchema.parse((await post(mark, g.id, 'build/base', { base: 'f' })).body);
+    expect(v.cards.find((c) => c.card === 'hair')!.pickedBy).toBeNull();
+    expect((await pick(mark, g.id, 'hair', boyOnly)).status).toBe(400);
+  });
+});
