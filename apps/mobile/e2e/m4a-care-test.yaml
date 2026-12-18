@@ -239,6 +239,12 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: care-test-others
+# Wait for the server's answer before the next press (the screen takes one press at a time).
+- scrollUntilVisible:
+    element:
+      text: ".*4 of 5 done"
+    direction: UP
+    timeout: 20000
 - scrollUntilVisible:
     element:
       id: care-test-skip-next
