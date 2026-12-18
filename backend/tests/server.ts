@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { PGlite } from '@electric-sql/pglite';
 import { createMockClock, type MockClock } from '@grumani/core';
 import { handle } from '../supabase/functions/api/handler';
@@ -14,8 +15,9 @@ export interface TestServer {
   deps: ServerDeps;
   apple: { revoked: string[]; exchanged: string[] };
   deletedUsers: string[];
+  alerts: { subject: string; body: string }[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: each test reads the fields it checks
-  call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string }): Promise<{ status: number; body: any }>;
+  call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string; headers?: Record<string, string> }): Promise<{ status: number; body: any }>;
   person(id: string): Promise<string>;
 }
 
@@ -33,6 +35,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
   const clock = createMockClock(start);
   const apple = { revoked: [] as string[], exchanged: [] as string[] };
   const deletedUsers: string[] = [];
+  const alerts: { subject: string; body: string }[] = [];
   let seed = 7;
   const wrapped: Db = {
     ...asSql(db),
@@ -51,6 +54,16 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
       async deleteUser(userId) {
         deletedUsers.push(userId);
         await db.query('delete from auth.users where id = $1', [userId]);
+      },
+      async createTestUser() {
+        const id = randomUUID();
+        await db.query('insert into auth.users (id) values ($1)', [id]);
+        return id;
+      },
+    },
+    alerts: {
+      async send(subject, body) {
+        alerts.push({ subject, body });
       },
     },
     apple: {
@@ -81,8 +94,9 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
     deps,
     apple,
     deletedUsers,
+    alerts,
     async call(method, path, opts = {}) {
-      const headers: Record<string, string> = { 'content-type': 'application/json' };
+      const headers: Record<string, string> = { 'content-type': 'application/json', ...(opts.headers ?? {}) };
       if (opts.token) headers.authorization = `Bearer ${opts.token}`;
       if (opts.address) headers['x-forwarded-for'] = opts.address;
       const res = await handle(

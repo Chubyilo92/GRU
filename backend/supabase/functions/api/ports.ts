@@ -29,6 +29,13 @@ export interface AuthVerifier {
 /** Removes a sign-in for good (Supabase Auth admin). Deleting it removes the person's rows too. */
 export interface AuthAdmin {
   deleteUser(userId: string): Promise<void>;
+  /** Dev tools (M4a): a sign-in nobody uses, for a pretend member of the seeded test group. Returns its id. */
+  createTestUser(): Promise<string>;
+}
+
+/** Tells the owner that something scheduled failed (docs/ERROR-MESSAGES.md: "Day close at 4am fails"). */
+export interface Alerts {
+  send(subject: string, body: string): Promise<void>;
 }
 
 /** Sign in with Apple REST API (Apple 5.1.1(v): revoke the token when the account is deleted). */
@@ -53,6 +60,7 @@ export interface ServerDeps {
   authAdmin: AuthAdmin;
   apple: AppleTokens;
   botCheck: BotCheck;
+  alerts: Alerts;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
 }

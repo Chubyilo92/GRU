@@ -244,6 +244,113 @@ export const invitePreviewSchema = z.object({
 export type InvitePreview = z.infer<typeof invitePreviewSchema>;
 
 /** Every endpoint in one table: the contract tests check each function against its entry. `:id` is a group id. */
+
+// ---------------------------------------------------------------------------------------------------------------
+// M4a: the care loop (the day, the jobs, Sam's progress) and the dev tools
+// ---------------------------------------------------------------------------------------------------------------
+
+export const JOB_KINDS = ['meal', 'breakfast', 'lunch', 'dinner', 'shower', 'morning_shower', 'night_shower', 'brain', 'gym', 'tidy'] as const;
+const jobKindSchema = z.enum(JOB_KINDS);
+const needSchema = z.enum(['hunger', 'hygiene', 'brain', 'fitness', 'tidy']);
+const moodSchema = z.enum(['happy', 'smug', 'starving', 'disgusted', 'sleepy', 'angry', 'sad', 'confused']);
+const dayOutcomeSchema = z.enum(['full', 'so_close', 'slipped', 'nothing', 'warning', 'frozen']);
+const share = z.number().min(0).max(1);
+
+export const careJobSchema = z.object({
+  kind: jobKindSchema,
+  need: needSchema,
+  state: z.enum(['assigned', 'done', 'rescued', 'missed']),
+  /** Whose job it is; null when that person left mid-day (anyone may rescue it at once). */
+  assignedTo: z.string().nullable(),
+  nickname: z.string().nullable(),
+  isMine: z.boolean(),
+  /** Who did it, when it is done or rescued. */
+  doneBy: z.string().nullable(),
+  /** Whether this person may do it right now, and whether that would be their own job or a rescue. */
+  canDo: z.boolean(),
+  as: z.enum(['done', 'rescued']).nullable(),
+});
+export type CareJob = z.infer<typeof careJobSchema>;
+
+export const careViewSchema = z.object({
+  groupId: z.string(),
+  groupName: z.string(),
+  /** Sam's name, base and the look the group built. */
+  name: z.string(),
+  base: baseSchema,
+  look: builtLookSchema,
+  timezone: z.string(),
+  /** The group's clock (the server's, plus any dev skip). No screen computes its own "today". */
+  now: z.string(),
+  day: z.object({
+    key: z.string(),
+    /** Calendar days since he was born (0 = the birth day). Sam's own day is in `sam.day`. */
+    number: z.number().int(),
+    phase: z.enum(['early', 'jobs', 'rescue']),
+    opensAt: z.string(),
+    jobsFrom: z.string(),
+    rescueFrom: z.string(),
+    closesAt: z.string(),
+  }),
+  sam: z.object({
+    day: z.number().int(),
+    bestDay: z.number().int(),
+    goalWarning: z.boolean(),
+    groupStreak: z.number().int(),
+    stage: z.enum(['rock_bottom', 'recovery', 'normal', 'glow_up', 'goal']),
+    daysToGoal: z.number().int(),
+    daysToNormal: z.number().int(),
+    flies: z.number().int(),
+    smellLines: z.number().int(),
+    /** What changes overnight if every job is done today ("Acne half gone"); null when nothing is listed. */
+    tomorrow: z.string().nullable(),
+    /** Asleep: everyone is away, so nothing changes. */
+    frozen: z.boolean(),
+  }),
+  needs: z.object({ hunger: share, hygiene: share, brain: share, fitness: share, tidy: share }),
+  mood: moodSchema,
+  line: z.string(),
+  jobs: z.array(careJobSchema),
+  jobsDone: z.number().int(),
+  jobsTotal: z.number().int(),
+  caress: z.object({
+    /** This person has no real job today, so the caress is their task. */
+    isMyTask: z.boolean(),
+    doneByMe: z.boolean(),
+    /** Everyone whose task today is the caress, and whether they have done it. */
+    people: z.array(z.object({ userId: z.string(), nickname: z.string(), done: z.boolean() })),
+  }),
+  me: z.object({
+    /** False for someone who joined after today's 4am: on the rota from tomorrow. */
+    onRota: z.boolean(),
+    streak: z.number().int(),
+    bestStreak: z.number().int(),
+  }),
+  /** How the last closed day went, for the morning reveal; null on the birth day. */
+  lastClose: z.object({ day: z.string(), outcome: dayOutcomeSchema, step: z.number().int(), samDayBefore: z.number().int(), samDayAfter: z.number().int(), jobsDone: z.number().int(), jobsTotal: z.number().int() }).nullable(),
+  /** Dev tools: this is the seeded test group, whose clock can be skipped. */
+  devSeed: z.boolean(),
+});
+export type CareView = z.infer<typeof careViewSchema>;
+
+export const doJobRequestSchema = z.object({
+  kind: jobKindSchema,
+  /** When the phone finished it (a job done offline is sent later); left out when sent straight away. */
+  doneAt: z.string().datetime().optional(),
+});
+export const caressRequestSchema = z.object({ doneAt: z.string().datetime().optional() });
+export const devSeedRequestSchema = z.object({ timezone: z.string().max(64).optional() });
+export const devSkipRequestSchema = z.object({ to: z.enum(['jobs', 'rescue', 'next_day']) });
+export const closeDaysResponseSchema = z.object({ ok: z.boolean(), closed: z.number().int(), failed: z.number().int() });
+export const jobsStatusSchema = z.object({
+  ok: z.boolean(),
+  /** Days that should have closed more than an hour ago and have not. */
+  overdue: z.number().int(),
+  lastRunAt: z.string().nullable(),
+  lastRunOk: z.boolean().nullable(),
+});
+export type JobsStatus = z.infer<typeof jobsStatusSchema>;
+
 export const endpoints = {
   health: { method: 'GET', path: `/${API_VERSION}/health`, response: healthResponseSchema },
   me: { method: 'GET', path: `/${API_VERSION}/me`, response: meSchema },
@@ -274,6 +381,17 @@ export const endpoints = {
   promise: { method: 'POST', path: `/${API_VERSION}/groups/:id/promise`, response: buildViewSchema },
   /** Public (no sign-in): the invite page before anyone taps "Let's build". `:id` is the invite code. */
   invite: { method: 'GET', path: `/${API_VERSION}/invites/:id`, response: invitePreviewSchema },
+  // M4a: the care loop.
+  care: { method: 'GET', path: `/${API_VERSION}/groups/:id/care`, response: careViewSchema },
+  doJob: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/job`, request: doJobRequestSchema, response: careViewSchema },
+  caress: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/caress`, request: caressRequestSchema, response: careViewSchema },
+  /** Dev tools only (off before the store launch): a seeded test group, and skipping its clock. */
+  devSeed: { method: 'POST', path: `/${API_VERSION}/dev/seed`, request: devSeedRequestSchema, response: careViewSchema },
+  devSkip: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/skip`, request: devSkipRequestSchema, response: careViewSchema },
+  devOthers: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/others`, response: careViewSchema },
+  /** The scheduler's knock (needs the server's own secret) and a public "is the 4am close healthy" answer. */
+  closeDays: { method: 'POST', path: `/${API_VERSION}/jobs/close-days`, response: closeDaysResponseSchema },
+  jobsStatus: { method: 'GET', path: `/${API_VERSION}/jobs/status`, response: jobsStatusSchema },
 } as const;
 
 export type Endpoints = typeof endpoints;
@@ -364,6 +482,13 @@ export function createApiClient(options: {
     revealSeen: (id: string) => call('revealSeen', { id }),
     promise: (id: string) => call('promise', { id }),
     invite: (code: string) => call('invite', { id: code }),
+    care: (id: string) => call('care', { id }),
+    doJob: (id: string, kind: (typeof JOB_KINDS)[number], doneAt?: string) => call('doJob', { id, body: doneAt ? { kind, doneAt } : { kind } }),
+    caress: (id: string, doneAt?: string) => call('caress', { id, body: doneAt ? { doneAt } : {} }),
+    devSeed: (timezone?: string) => call('devSeed', { body: timezone ? { timezone } : {} }),
+    devSkip: (id: string, to: 'jobs' | 'rescue' | 'next_day') => call('devSkip', { id, body: { to } }),
+    devOthers: (id: string) => call('devOthers', { id }),
+    jobsStatus: () => call('jobsStatus'),
   };
 }
 

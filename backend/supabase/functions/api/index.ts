@@ -70,6 +70,20 @@ const deps: ServerDeps = {
       }
       await db.query('delete from auth.users where id = $1', [userId]);
     },
+    // Dev tools (M4a): a sign-in nobody uses, with an address on our own domain that receives no mail.
+    async createTestUser() {
+      if (!admin) throw new Error('no admin key: cannot make a test user');
+      const { data, error } = await admin.auth.admin.createUser({ email: `test-member-${crypto.randomUUID()}@dev.grumani.app`, email_confirm: true });
+      if (error || !data.user) throw new Error(`could not make a test user: ${error?.message ?? 'no user'}`);
+      return data.user.id;
+    },
+  },
+  alerts: {
+    // The run is also written to job_runs, and the "Day close watch" on GitHub opens an issue (which emails the
+    // owner) when /v1/jobs/status is not ok. Direct email through SES joins here when sending is set up (M6a).
+    async send(subject, body) {
+      console.error(`ALERT: ${subject}\n${body}`);
+    },
   },
   apple: createAppleTokens({
     teamId: env('APPLE_TEAM_ID'),
