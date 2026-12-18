@@ -72,7 +72,7 @@ export function MeScreen({ testTools = [] }: { testTools?: readonly MeTestTool[]
       ) : null}
       <View style={{ backgroundColor: colour.white, borderRadius: radius.lg }}>
         {(me?.groups ?? []).map((g) => (
-          <GrumaniRow key={g.id} group={g} onPress={() => nav.open({ name: 'group', groupId: g.id })} />
+          <GrumaniRow key={g.id} group={g} onPress={() => (g.state === 'building' ? nav.open({ name: 'buildEntry', groupId: g.id }) : nav.home ? nav.home(g.id) : nav.open({ name: 'group', groupId: g.id }))} />
         ))}
       </View>
 

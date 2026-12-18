@@ -86,13 +86,16 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
   const refresh = me.refresh;
 
   const [homeSignal, setHomeSignal] = useState(0);
+  const [homeGroupId, setHomeGroupId] = useState<string | null>(null);
   const nav: Navigation = useMemo(
     () => ({
-      home: () => {
+      home: (groupId?: string) => {
         setStack(() => []);
+        if (groupId) setHomeGroupId(groupId);
         setHomeSignal((n) => n + 1);
       },
       homeSignal,
+      homeGroupId,
       open: (route) => setStack((s) => [...s, route]),
       replace: (route) => setStack((s) => [...s.slice(0, -1), route]),
       back: () => setStack((s) => s.slice(0, -1)),
@@ -100,7 +103,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       refreshMe: refresh,
       signedOut: onSignedOut,
     }),
-    [setStack, refresh, onSignedOut, homeSignal],
+    [setStack, refresh, onSignedOut, homeSignal, homeGroupId],
   );
 
   const top = stack[stack.length - 1];

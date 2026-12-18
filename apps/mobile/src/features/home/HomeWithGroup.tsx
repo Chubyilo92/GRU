@@ -1,4 +1,4 @@
-import { Image, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { messages } from '@grumani/config';
 import type { Me } from '@grumani/api';
 import { Button, colour, font, space } from '@grumani/ui';
@@ -18,10 +18,13 @@ export function HomeWithGroup({ group }: { group: Me['groups'][number] }) {
     <View testID="home-with-group" style={{ flex: 1, backgroundColor: colour.white }}>
       <Image testID="home-room" source={ROOM} resizeMode="cover" style={{ width: '100%', flex: 1 }} />
       <View style={{ flex: 1, marginTop: -28, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colour.white, padding: space.xl, gap: space.md }}>
-        <Text style={{ fontFamily: font.display, fontSize: 24, color: colour.black, textAlign: 'center' }}>{group.name}</Text>
-        <Text style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2, textAlign: 'center' }}>
-          {group.mascotName ?? messages.me.defaultName}{group.state === 'building' ? ` · ${messages.group.building}` : ''}
-        </Text>
+        {/* The group line: tap → the Group sheet (02 section 4: members, invite, leave, delete). */}
+        <Pressable testID="home-group-line" accessibilityRole="button" accessibilityLabel={group.name} onPress={() => nav.open({ name: 'group', groupId: group.id })} style={{ gap: space.xs }}>
+          <Text style={{ fontFamily: font.display, fontSize: 24, color: colour.black, textAlign: 'center' }}>{group.name}</Text>
+          <Text style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2, textAlign: 'center' }}>
+            {group.mascotName ?? messages.me.defaultName}{group.state === 'building' ? ` · ${messages.group.building}` : ''}
+          </Text>
+        </Pressable>
         <Button testID="home-open-group" label={group.state === 'building' ? messages.group.continueBuilding : messages.home.openGroup} onPress={() => nav.open(group.state === 'building' ? { name: 'buildEntry', groupId: group.id } : { name: 'group', groupId: group.id })} />
       </View>
     </View>

@@ -152,18 +152,27 @@ appId: app.grumani
       id: home-open-group
     timeout: 30000
     optional: true
-- runFlow:
-    when:
+- repeat:
+    times: 3
+    while:
       notVisible:
         id: home-open-group
     commands:
       - launchApp
+      - extendedWaitUntil:
+          visible:
+            id: home-open-group
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: home-open-group
     timeout: 45000
+# Back in through Me this time: tapping the Grumani opens its build where it was left.
 - tapOn:
-    id: home-open-group
+    id: tab-me
+- tapOn:
+    id: "grumani-row-Edge"
 - extendedWaitUntil:
     visible: "You can add up to 12 parts. 1 chosen."
     timeout: 20000
@@ -206,7 +215,7 @@ appId: app.grumani
     commands:
       - tapOn: "Allow"
 
-# 6 · Back on the board: Home. Opening the group again comes straight back to the board.
+# 6 · Back on the board: back to where they came from. Opening the group again comes straight back to the board.
 - runFlow:
     when:
       platform: Android
@@ -218,6 +227,13 @@ appId: app.grumani
     commands:
       - tapOn:
           id: page-back
+# Back goes to where they came from: Me (they came in through Me after closing the app).
+- extendedWaitUntil:
+    visible:
+      id: "grumani-row-Edge"
+    timeout: 15000
+- tapOn:
+    id: tab-home
 - extendedWaitUntil:
     visible:
       id: home-open-group
@@ -315,12 +331,18 @@ appId: app.grumani
       id: promise-hold
     timeout: 30000
     optional: true
-- runFlow:
-    when:
+- repeat:
+    times: 3
+    while:
       notVisible:
         id: promise-hold
     commands:
       - launchApp
+      - extendedWaitUntil:
+          visible:
+            id: promise-hold
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: promise-hold
@@ -346,12 +368,18 @@ appId: app.grumani
       id: home-open-group
     timeout: 30000
     optional: true
-- runFlow:
-    when:
+- repeat:
+    times: 3
+    while:
       notVisible:
         id: home-open-group
     commands:
       - launchApp
+      - extendedWaitUntil:
+          visible:
+            id: home-open-group
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: home-open-group

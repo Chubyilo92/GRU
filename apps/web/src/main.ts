@@ -71,7 +71,34 @@ async function token(): Promise<string | null> {
 
 const api = createWebApi(`${SUPABASE_URL}/functions/v1/api`, SUPABASE_KEY, token);
 
+/**
+ * The "are you a person" check takes a few seconds, so it starts in the background as soon as a page with a "Let's
+ * build" button opens (owner, 18 Dec: the button sat for 8 seconds). A token is single-use and lasts 5 minutes; one
+ * older than 4 minutes is not used. Nothing is created by this: the account is only made when the button is pressed.
+ */
+let warmCheck: { token: Promise<string>; at: number } | null = null;
+function warmTurnstile(): void {
+  if (warmCheck && systemClock.now().getTime() - warmCheck.at < 240_000) return;
+  const token = fetchTurnstileToken();
+  warmCheck = { token, at: systemClock.now().getTime() };
+  token.catch(() => {
+    if (warmCheck?.token === token) warmCheck = null;
+  });
+}
 function turnstileToken(): Promise<string> {
+  const ready = warmCheck && systemClock.now().getTime() - warmCheck.at < 240_000 ? warmCheck.token : null;
+  warmCheck = null;
+  // A warm check that failed in the background gets one fresh try.
+  return ready ? ready.catch(() => fetchTurnstileToken()) : fetchTurnstileToken();
+}
+function busy(id: string, on: boolean): void {
+  const b = $<HTMLButtonElement>(id);
+  b.disabled = on;
+  b.classList.toggle('busy', on);
+  b.setAttribute('aria-busy', String(on));
+}
+
+function fetchTurnstileToken(): Promise<string> {
   // The local screenshot server (apps/web/dev-server.ts) has no Cloudflare: its fake check takes 'human'.
   if (TURNSTILE_SITE_KEY === 'dev') return Promise.resolve('human');
   return new Promise((resolve, reject) => {
@@ -184,8 +211,9 @@ function yourGroup() {
   $('#plus').onclick = () => step(1);
   const nick = $<HTMLInputElement>('#nick');
   nick.oninput = () => ($<HTMLButtonElement>('#next').disabled = !checkNickname(nick.value).ok);
+  if (!load().personalCode) warmTurnstile();
   $<HTMLButtonElement>('#next').onclick = async () => {
-    $<HTMLButtonElement>('#next').disabled = true;
+    busy('#next', true);
     try {
       await ensureAccount();
       const g = await api.createGroup({ nickname: nick.value, groupName: $<HTMLInputElement>('#group').value, groupSize: size, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London' });
@@ -193,7 +221,7 @@ function yourGroup() {
       who(g.id);
     } catch (e) {
       problem(errorText(e));
-      $<HTMLButtonElement>('#next').disabled = false;
+      busy('#next', false);
     }
   };
 }
@@ -568,14 +596,15 @@ async function invitePage(code: string): Promise<void> {
     `<h1>${esc(fill(t.invitedTitle, { nickname: p.creatorNickname ?? '' }))}</h1>${revealed(p.base, 'big')}<p class="count">${esc(fill(t.invitedLine, { k: p.pickedCount, n: 12, time: timeLeft(p.endsAt ?? p.serverTime, new Date(p.serverTime)) }))}</p><p class="hint">${esc(t.invitedSmall)}</p><p class="problem"></p>`,
     { footer: `<button class="btn" id="go">${esc(t.letsBuild)}</button><p class="hint center">${esc(t.agree)}</p>` },
   );
+  if (!load().personalCode) warmTurnstile();
   $('#go').onclick = async () => {
-    $<HTMLButtonElement>('#go').disabled = true;
+    busy('#go', true);
     try {
       await ensureAccount();
       nickname(code);
     } catch (e) {
       problem(errorText(e));
-      $<HTMLButtonElement>('#go').disabled = false;
+      busy('#go', false);
     }
   };
 }

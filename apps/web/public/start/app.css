@@ -24,6 +24,9 @@ input { font: inherit; font-size: 16px; font-weight: 400; padding: 14px 16px; bo
 .foot { position: sticky; bottom: 0; padding: 12px 22px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 18%); display: flex; flex-direction: column; gap: 10px; }
 .btn { display: block; width: 100%; text-align: center; text-decoration: none; font: inherit; font-weight: 600; font-size: 16px; padding: 15px; border-radius: 12px; border: 0; background: var(--black); color: #fff; cursor: pointer; }
 .btn:disabled { background: var(--chip); color: var(--text3); cursor: default; }
+.btn.busy, .btn.busy:disabled { position: relative; background: var(--black); color: transparent; cursor: default; }
+.btn.busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -10px 0 0 -10px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .btn.secondary { background: #fff; color: var(--black); border: 1px solid var(--border); }
 .link { background: none; border: 0; font: inherit; font-size: 14px; color: var(--black); padding: 6px; cursor: pointer; }
 .pair { display: flex; gap: 10px; }

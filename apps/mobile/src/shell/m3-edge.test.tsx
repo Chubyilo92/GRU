@@ -220,19 +220,51 @@ describe('edge cases: no connection', () => {
 });
 
 describe('continue building a Grumani left half-built (owner, 18 Dec)', () => {
-  it('Home says "Continue building"; Me → the group → "Continue building" goes back to where they left off', async () => {
+  it('Home says "Continue building"; tapping the Grumani in Me opens its build where they left off', async () => {
     const api = fakeServer();
     api.state.base = 'm';
     api.picks.set('hair', { by: 'u1', option: 'Afro' });
     api.me.mockResolvedValue(buildingMe());
-    api.group.mockResolvedValue({ id: 'g1', name: 'The Lads', state: 'building', role: 'creator', memberCount: 2, maxMembers: 12, inviteCode: 'ABCDEFGH', inviteLink: 'https://grumani.app/i/ABCDEFGH', timezone: 'Europe/London', timezoneChanged: false, groupSize: 5, members: [{ userId: 'u1', nickname: 'Mark', initial: 'M', role: 'creator', state: 'active', isMe: true }] });
     await renderApp(api, { confirmed: true });
     expect(await screen.findByText('Continue building')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('tab-me'));
     await fireEvent.press(await screen.findByTestId('grumani-row-The Lads'));
-    await fireEvent.press(await screen.findByTestId('group-continue-building'));
     expect(await screen.findByTestId('build-parts')).toBeTruthy();
     expect(screen.getByText('You can add up to 3 parts. 1 chosen.')).toBeTruthy();
+    expect(screen.queryByTestId('group-body')).toBeNull();
+  });
+
+  it('after Done, the Grumani in Me opens the live board (the empty figure, the countdown and the parts picked)', async () => {
+    const api = fakeServer();
+    api.state.base = 'm';
+    api.state.done = true;
+    api.state.typeAsked = true;
+    api.picks.set('hair', { by: 'u1', option: 'Afro' });
+    api.me.mockResolvedValue(buildingMe());
+    await renderApp(api, { confirmed: true });
+    await fireEvent.press(await screen.findByTestId('tab-me'));
+    await fireEvent.press(await screen.findByTestId('grumani-row-The Lads'));
+    expect(await screen.findByTestId('build-board')).toBeTruthy();
+  });
+
+  it('a born Grumani in Me shows that Grumani on Home; the group line on Home opens the group sheet', async () => {
+    const api = fakeServer();
+    api.state.born = true;
+    api.state.revealSeen = true;
+    api.state.promised = true;
+    api.me.mockResolvedValue({ userId: 'u1', nickname: 'Mark', backupProvider: null, groups: [
+      { id: 'g2', name: 'Other', state: 'building', role: 'creator', memberCount: 1, maxMembers: 12 },
+      { id: 'g1', name: 'The Lads', state: 'born', role: 'creator', memberCount: 2, maxMembers: 12, mascotName: 'Gary' },
+    ], notices: [], maxGroups: 10 });
+    api.group.mockResolvedValue({ id: 'g1', name: 'The Lads', state: 'born', role: 'creator', memberCount: 2, maxMembers: 12, inviteCode: 'ABCDEFGH', inviteLink: 'https://grumani.app/i/ABCDEFGH', timezone: 'Europe/London', timezoneChanged: false, groupSize: 5, members: [{ userId: 'u1', nickname: 'Mark', initial: 'M', role: 'creator', state: 'active', isMe: true }] });
+    await renderApp(api, { confirmed: true });
+    expect(await screen.findByText('Other')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tab-me'));
+    await fireEvent.press(await screen.findByTestId('grumani-row-The Lads'));
+    expect(await screen.findByTestId('home-with-group')).toBeTruthy();
+    expect(screen.getByText('The Lads')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('home-group-line'));
+    expect(await screen.findByTestId('group-body')).toBeTruthy();
   });
 });
 
