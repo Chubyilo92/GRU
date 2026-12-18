@@ -2,6 +2,7 @@ import { useState, type ComponentType } from 'react';
 import Constants from 'expo-constants';
 import { StarterScreen, type StarterData } from '../features/starter';
 import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
+import { CareTestScreen } from '../features/care-test';
 import { MeScreen } from '../features/me';
 import { HomeEmpty, HomeWithGroup } from '../features/home';
 import { useMe } from '../shared/me';
@@ -34,10 +35,12 @@ const SHOW_TEST_TOOLS = __DEV__ || process.env.EXPO_PUBLIC_TEST_TOOLS === 'true'
 
 function MeTab({ data }: { data: StarterData }) {
   // M1a and M1b: the Sam and item test screens open from the test buttons (never in a store build).
-  const [test, setTest] = useState<'sam' | 'items' | null>(null);
+  const [test, setTest] = useState<'sam' | 'items' | 'care' | null>(null);
   const { crash, analytics, api } = useServices();
   if (SHOW_TEST_TOOLS && test === 'sam') return <SamTestScreen onBack={() => setTest(null)} />;
   if (SHOW_TEST_TOOLS && test === 'items') return <ItemTestScreen onBack={() => setTest(null)} />;
+  // M4a: the seeded test group, played against the real server rules (needs the account service).
+  if (SHOW_TEST_TOOLS && test === 'care' && api) return <CareTestScreen onBack={() => setTest(null)} />;
   // Before M2 wiring (or in old tests) there is no account service: keep the starter screen.
   if (!api) {
     return (
@@ -55,6 +58,7 @@ function MeTab({ data }: { data: StarterData }) {
     ? [
         { label: 'Sam test', testID: 'dev-sam-test', onPress: () => setTest('sam') },
         { label: 'Item test', testID: 'dev-item-test', onPress: () => setTest('items') },
+        { label: 'Care test', testID: 'dev-care-test', onPress: () => setTest('care') },
         { label: 'Send test crash', testID: 'dev-test-crash', onPress: () => crash.report(new Error('Grumani test crash'), { screen: 'me' }) },
         { label: 'Send test event', testID: 'dev-test-event', onPress: () => analytics.track('m0_test_event', { source: 'dev_tools' }) },
       ]

@@ -1,0 +1,288 @@
+# M4a: the care loop, moved a day at a time on a phone. Me > "Care test" opens the seeded test group (you, Sara, Mark,
+# Jon and Luke, Sam at rock bottom) on the test backend, which runs the real server rules. The journey skips the
+# test group's clock to 9pm, rescues all five jobs, skips to 4am and sees Sam on day 1; then a day where one job is
+# left undone ("So close", he stays on day 1). Same app and test backend as the M3 journeys.
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+# A cold start after clearing the app sometimes leaves the emulator on its home screen: open the app again.
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- tapOn:
+    id: create-group-name
+- inputText: Care
+- hideKeyboard
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- tapOn:
+    id: size-minus
+- assertVisible:
+    id: size-value
+    text: "1"
+- tapOn:
+    id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+# Leave the build (it stays as it is) and open Me > Care test.
+- tapOn:
+    id: page-back
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-01-care-test-start
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 0 of 30"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-02-day-0-rock-bottom
+# Today's five jobs, one each.
+- scrollUntilVisible:
+    element:
+      id: care-test-row-tidy
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-03-day-0-jobs
+# 9pm: the deadline has passed, Sam is angry and anyone can rescue.
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-rescue
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-rescue
+- scrollUntilVisible:
+    element:
+      id: care-test-phase
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-phase
+      text: "After 9pm: anyone can rescue"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-mood
+      text: "ANGRY"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-line
+      text: "5 of you ghosted me today"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-04-after-9pm-angry
+- scrollUntilVisible:
+    element:
+      id: care-test-job-meal
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-job-meal
+- extendedWaitUntil:
+    notVisible:
+      id: care-test-job-meal
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-job-shower
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-job-shower
+- extendedWaitUntil:
+    notVisible:
+      id: care-test-job-shower
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-job-brain
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-job-brain
+- extendedWaitUntil:
+    notVisible:
+      id: care-test-job-brain
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-job-gym
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-job-gym
+- extendedWaitUntil:
+    notVisible:
+      id: care-test-job-gym
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-job-tidy
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-job-tidy
+- extendedWaitUntil:
+    notVisible:
+      id: care-test-job-tidy
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-mood
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-mood
+      text: "HAPPY"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-05-all-five-rescued
+# 4:00am: the day closes and is scored once. All jobs done: +1.
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-next
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-next
+- scrollUntilVisible:
+    element:
+      id: care-test-sam-day
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 1 of 30"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-last
+      text: "Last night: All jobs done (5 of 5), day 0 to day 1"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-06-day-1
+# Day 2 of the calendar: the others do their jobs, yours is left. 4 of 5 is "So close": he stays on day 1.
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-jobs
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-jobs
+- scrollUntilVisible:
+    element:
+      id: care-test-phase
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-phase
+      text: "7am to 9pm: do your own job"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-others
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-others
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-next
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-next
+- scrollUntilVisible:
+    element:
+      id: care-test-sam-day
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 1 of 30"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-last
+      text: "Last night: So close (4 of 5), day 1 to day 1"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-07-so-close-stays-on-day-1
+# Back to Me: the test group is one of your Grumanis.
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-08-me-with-test-group
