@@ -90,7 +90,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - **Floor:** never below day 0.
 - **Kept when slipping:** points, items, colours, badges. The **streak resets**.
 - **Streaks:** your streak = days in a row you did your job or caress in that group; the group streak = days in a row every job got done. The Me tab shows your best.
-- For a group of 5 this is: 5 done = +1, 3–4 = stays, 0–2 = −1.
+- For a group of 5 this is: 5 done = +1, 3–4 = stays, 1–2 = −1, none at all = −2.
 - **At the goal (day 30):** the first bad day in a row is a warning only; the second slips him back one step (section 2). The steps above apply while he is below day 30.
 
 ### Instant vs overnight

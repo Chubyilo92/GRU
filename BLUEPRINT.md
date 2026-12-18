@@ -97,7 +97,7 @@ design/          boards, renderer, animation reference (already exists)
 
 **Group:** `building` -> `born` -> `active` -> `archived` (creator deletes). From `building`, the 8h timer or "finish early" moves to `born`. Never goes backwards.
 
-**Member:** `guest` (web only, a part claimed) -> `installed` (has the app, linked by code or link) -> `active` <-> `away` -> `left`. `removed` is a creator action on `away` or any member.
+**Member:** `guest` (web only, a part claimed) -> `installed` (has the app, linked by code or link) -> `active` <-> `away` -> `left`. A member becomes `active` the first time they are on a rota; a `guest` on the rota who never gets the app also goes `away` after 2 days (M4a). `removed` is a creator action on `away` or any member.
 
 **Part card (during build):** `open` -> `claimed` (by one guest) -> `picked`. Unclaimed at 8h -> `randomised`.
 
