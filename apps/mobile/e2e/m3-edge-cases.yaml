@@ -152,12 +152,18 @@ appId: app.grumani
       id: home-open-group
     timeout: 30000
     optional: true
-- runFlow:
-    when:
+- repeat:
+    times: 3
+    while:
       notVisible:
         id: home-open-group
     commands:
       - launchApp
+      - extendedWaitUntil:
+          visible:
+            id: home-open-group
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: home-open-group
@@ -325,12 +331,18 @@ appId: app.grumani
       id: promise-hold
     timeout: 30000
     optional: true
-- runFlow:
-    when:
+- repeat:
+    times: 3
+    while:
       notVisible:
         id: promise-hold
     commands:
       - launchApp
+      - extendedWaitUntil:
+          visible:
+            id: promise-hold
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: promise-hold
@@ -356,12 +368,18 @@ appId: app.grumani
       id: home-open-group
     timeout: 30000
     optional: true
-- runFlow:
-    when:
+- repeat:
+    times: 3
+    while:
       notVisible:
         id: home-open-group
     commands:
       - launchApp
+      - extendedWaitUntil:
+          visible:
+            id: home-open-group
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: home-open-group
