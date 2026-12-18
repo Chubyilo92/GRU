@@ -173,10 +173,17 @@ appId: app.grumani
 - tapOn: Me
 - tapOn:
     id: "grumani-row-The Lads"
+# "Continue building" comes first on a group still being built; the code is further down the sheet.
 - extendedWaitUntil:
     visible:
-      id: group-code
+      id: group-continue-building
     timeout: 20000
+- assertVisible: "Continue building"
+- scrollUntilVisible:
+    element:
+      id: group-code
+    direction: DOWN
+    timeout: 15000
 - copyTextFrom:
     id: group-code
 
