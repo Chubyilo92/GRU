@@ -1,4 +1,4 @@
-import { config, CARD_IDS, cardOptions, type BuildBase, type CardId } from '@grumani/config';
+import { config, CARD_IDS, cardOptions, everydayOptions, type BuildBase, type CardId } from '@grumani/config';
 
 /**
  * Building a Grumani together (M3): the rules. 01-WEB-AND-ONBOARDING section 2 ("The rules every flow follows").
@@ -109,7 +109,7 @@ export function canFinishEarly(f: { building: boolean; isCreator: boolean; membe
 /** At birth, every card nobody chose gets a random option (from the same creation catalogue). */
 export function randomFill(base: BuildBase, parts: readonly BuildPart[], randomInt: (n: number) => number): { card: CardId; option: string }[] {
   return openCards(parts).map((card) => {
-    const options = cardOptions(card, base);
+    const options = everydayOptions(card, base);
     return { card, option: options[randomInt(options.length)]! };
   });
 }

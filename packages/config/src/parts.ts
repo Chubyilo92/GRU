@@ -58,6 +58,20 @@ export function cardOptions(card: CardId, base: BuildBase): readonly string[] {
   }
 }
 
+/**
+ * A card nobody picked is filled at birth from everyday options only (owner, 18 Dec: a random purple mohawk with
+ * glasses and bunny slippers did not work): natural hair colours, ordinary clothes and shoes, no extra. The faces,
+ * skin and eyes keep their full lists. People can still pick anything themselves.
+ */
+const NOT_EVERYDAY: readonly string[] = ['Mohawk', 'Bald', 'Pink', 'Lilac', 'Blue', 'Mint', 'Cherry red', 'Platinum', 'Tank top', 'Crop top', 'Mini skirt', 'Shorts', 'Bunny slippers', 'Slides and socks'];
+
+export function everydayOptions(card: CardId, base: BuildBase): readonly string[] {
+  if (card === 'extra') return [NO_EXTRA];
+  const all = cardOptions(card, base);
+  const everyday = all.filter((o) => !NOT_EVERYDAY.includes(o));
+  return everyday.length > 0 ? everyday : all;
+}
+
 export function isCardId(v: string): v is CardId {
   return (CARD_IDS as readonly string[]).includes(v);
 }
