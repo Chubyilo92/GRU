@@ -42,7 +42,10 @@ export interface Navigation {
   /** Back to the very first screen (after deleting the account). */
   signedOut(): void;
   /** Close everything and show the Home tab (after the promise: "it opens the Home screen"). */
-  home?(): void;
+  /** Home, showing this Grumani when given one (otherwise the one used last). */
+  home?(groupId?: string): void;
+  /** The Grumani Home shows, when one was chosen (Me → a Grumani). */
+  homeGroupId?: string | null;
   /** Goes up each time home() is called; the tab bar listens to it. */
   homeSignal?: number;
 }

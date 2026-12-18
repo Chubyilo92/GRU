@@ -5,6 +5,7 @@ import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
 import { MeScreen } from '../features/me';
 import { HomeEmpty, HomeWithGroup } from '../features/home';
 import { useMe } from '../shared/me';
+import { useNavigation } from '../shared/navigation';
 import { useServices } from '../shared/services';
 
 /**
@@ -64,8 +65,11 @@ function MeTab({ data }: { data: StarterData }) {
 /** Home: "No Grumani yet" when the person has none (02 section 13); the room and the group otherwise, until the real Home (M4b). */
 function HomeTab({ data }: { data: StarterData }) {
   const { me } = useMe();
+  const { homeGroupId } = useNavigation();
   if (me && me.groups.length === 0) return <HomeEmpty />;
-  if (me && me.groups[0]) return <HomeWithGroup group={me.groups[0]} />;
+  // The Grumani picked from Me, else the one used last (first in the list).
+  const shown = me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];
+  if (shown) return <HomeWithGroup group={shown} />;
   return <StarterScreen data={data} />;
 }
 

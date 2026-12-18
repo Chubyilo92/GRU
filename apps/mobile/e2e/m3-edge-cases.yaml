@@ -162,8 +162,11 @@ appId: app.grumani
     visible:
       id: home-open-group
     timeout: 45000
+# Back in through Me this time: tapping the Grumani opens its build where it was left.
 - tapOn:
-    id: home-open-group
+    id: tab-me
+- tapOn:
+    id: "grumani-row-Edge"
 - extendedWaitUntil:
     visible: "You can add up to 12 parts. 1 chosen."
     timeout: 20000

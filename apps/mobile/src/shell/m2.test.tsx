@@ -235,7 +235,9 @@ describe('the Group sheet', () => {
     const out = await renderApp({ api, confirmed: true });
     await fireEvent.press(await screen.findByTestId('tab-me'));
     expect((await screen.findAllByTestId('grumani-row-title'))[0]?.props.children).toBe('The Lads');
-    await fireEvent.press(await screen.findByTestId('grumani-row-The Lads'));
+    // The group sheet opens from the group line on Home (02 section 4); a Grumani in Me opens the Grumani itself.
+    await fireEvent.press(screen.getByTestId('tab-home'));
+    await fireEvent.press(await screen.findByTestId('home-group-line'));
     await screen.findByTestId('group-body');
     return out;
   }

@@ -56,9 +56,11 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: page-back
-- tapOn: Me
+# The group sheet opens from the group line on Home (a Grumani in Me opens the Grumani itself).
 - tapOn:
-    id: "grumani-row-The Lads"
+    id: tab-home
+- tapOn:
+    id: home-group-line
 # "Continue building" comes first on a group still being built; the code is further down the sheet.
 - extendedWaitUntil:
     visible:
