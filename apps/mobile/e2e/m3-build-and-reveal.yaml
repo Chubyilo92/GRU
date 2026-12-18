@@ -229,13 +229,20 @@ appId: app.grumani
     visible:
       id: start-invited
     timeout: 45000
+# Sara opens Mark's invite link on a phone that has the app (the code typed by hand is covered by join-two-people).
+# The grumani:// form goes through the same link handling as grumani.app/i/CODE; the check build is not signed with
+# the store key, so Android would not hand it the https form (that part is checked on a real phone).
+- openLink: "grumani://i/${maestro.copiedText}"
+- extendedWaitUntil:
+    visible:
+      id: invited-open
+    timeout: 30000
+- assertVisible: "Mark invited you to build a Grumani"
+- assertVisible: ".*1 of 12 parts picked.*left.*"
+- assertVisible: "Revealed at birth"
+- takeScreenshot: m3-08c-invite-link-in-the-app
 - tapOn:
-    id: start-invited
-- tapOn:
-    id: code-input
-- inputText: ${maestro.copiedText}
-- tapOn:
-    id: code-continue
+    id: invited-build
 - extendedWaitUntil:
     visible:
       id: join-nickname-input
