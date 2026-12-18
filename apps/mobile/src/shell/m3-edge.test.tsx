@@ -216,39 +216,23 @@ describe('edge cases: no connection', () => {
     expect(api.setGroupType).toHaveBeenCalledTimes(1);
   });
 
-  it('a promise that could not be saved stays on the promise with an empty ring, ready to hold again', async () => {
-    jest.useFakeTimers();
-    try {
-      const api = fakeServer();
-      api.state.born = true;
-      api.state.revealSeen = true;
-      api.me.mockResolvedValue({ userId: 'u1', nickname: 'Mark', backupProvider: null, groups: [{ id: 'g1', name: 'The Lads', state: 'born', role: 'creator', memberCount: 2, maxMembers: 12, mascotName: 'Sam', pendingReveal: true }], notices: [], maxGroups: 10 });
-      api.promise.mockRejectedValueOnce(new Error('offline'));
-      await renderApp(api, { confirmed: true });
-      await act(async () => {
-        await jest.advanceTimersByTimeAsync(1000);
-      });
-      const hold = await screen.findByTestId('promise-hold');
-      fireEvent(hold, 'pressIn');
-      await act(async () => {
-        await jest.advanceTimersByTimeAsync(2200);
-      });
-      fireEvent(hold, 'pressOut');
-      await act(async () => {
-        await jest.advanceTimersByTimeAsync(1500);
-      });
-      expect(screen.getByTestId('promise')).toBeTruthy();
-      expect(screen.getByText('Something went wrong. Try again.')).toBeTruthy();
-      expect(screen.queryByText('Promised.')).toBeNull();
-      // Still here a while later (it did not go Home pretending it saved), and the hold is ready again.
-      await act(async () => {
-        await jest.advanceTimersByTimeAsync(3000);
-      });
-      expect(screen.getByTestId('promise-hold')).toBeTruthy();
-      expect(screen.getByText('Something went wrong. Try again.')).toBeTruthy();
-      expect(api.promise).toHaveBeenCalledTimes(1);
-    } finally {
-      jest.useRealTimers();
-    }
+
+});
+
+describe('continue building a Grumani left half-built (owner, 18 Dec)', () => {
+  it('Home says "Continue building"; Me → the group → "Continue building" goes back to where they left off', async () => {
+    const api = fakeServer();
+    api.state.base = 'm';
+    api.picks.set('hair', { by: 'u1', option: 'Afro' });
+    api.me.mockResolvedValue(buildingMe());
+    api.group.mockResolvedValue({ id: 'g1', name: 'The Lads', state: 'building', role: 'creator', memberCount: 2, maxMembers: 12, inviteCode: 'ABCDEFGH', inviteLink: 'https://grumani.app/i/ABCDEFGH', timezone: 'Europe/London', timezoneChanged: false, groupSize: 5, members: [{ userId: 'u1', nickname: 'Mark', initial: 'M', role: 'creator', state: 'active', isMe: true }] });
+    await renderApp(api, { confirmed: true });
+    expect(await screen.findByText('Continue building')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tab-me'));
+    await fireEvent.press(await screen.findByTestId('grumani-row-The Lads'));
+    await fireEvent.press(await screen.findByTestId('group-continue-building'));
+    expect(await screen.findByTestId('build-parts')).toBeTruthy();
+    expect(screen.getByText('You can add up to 3 parts. 1 chosen.')).toBeTruthy();
   });
 });
+

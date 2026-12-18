@@ -107,6 +107,12 @@ function GroupBody({
         {messages.me.defaultName} · {group.state === 'building' ? t.building : ''}
       </Text>
 
+      {group.state === 'building' ? (
+        <View style={{ marginTop: space.sm }}>
+          <Button testID="group-continue-building" label={t.continueBuilding} onPress={() => nav.replace({ name: 'buildEntry', groupId: group.id })} />
+        </View>
+      ) : null}
+
       <SectionLabel label={t.members} />
       {group.members.map((m) => (
         <View key={m.userId} testID={`member-${m.nickname}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 14, backgroundColor: m.isMe ? colour.white : colour.grey.bg, borderWidth: m.isMe ? 2 : 0, borderColor: colour.lime }}>

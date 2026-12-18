@@ -173,10 +173,28 @@ appId: app.grumani
 - tapOn: Me
 - tapOn:
     id: "grumani-row-The Lads"
+# "Continue building" comes first on a group still being built; the code is further down the sheet.
+- extendedWaitUntil:
+    visible:
+      id: group-continue-building
+    timeout: 20000
+- assertVisible: "Continue building"
+# Short swipes from inside the sheet until the code shows (a swipe in the middle of the screen lands on the dimmed
+# area above the sheet, and a long one goes past the code).
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        id: group-code
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 76%"
+          duration: 500
 - extendedWaitUntil:
     visible:
       id: group-code
-    timeout: 20000
+    timeout: 10000
 - copyTextFrom:
     id: group-code
 
@@ -356,24 +374,31 @@ appId: app.grumani
 - tapOn:
     id: finish-confirm
 
-# 9 · The reveal, then 10 · the promise
+# 9 · The reveal plays by itself: the Sam they built, then he drops in at rock bottom; then 10 · the promise
 - extendedWaitUntil:
     visible:
       id: reveal-1
     timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: m3-13-reveal-your-goal
-- tapOn:
-    id: reveal-1
+- assertVisible: ".*This is what you built together.*"
+# Screenshots back to back while it plays (about one every half second), to see the motion.
+- takeScreenshot: m3-13a-birth-frame
+- takeScreenshot: m3-13b-birth-frame
+- takeScreenshot: m3-13c-birth-frame
+- takeScreenshot: m3-13d-birth-frame
+- takeScreenshot: m3-13e-birth-frame
+- takeScreenshot: m3-13f-birth-frame
+- takeScreenshot: m3-13g-birth-frame
+- takeScreenshot: m3-13h-birth-frame
+- takeScreenshot: m3-13i-birth-frame
+- takeScreenshot: m3-13j-birth-frame
+- takeScreenshot: m3-13k-birth-frame
+- takeScreenshot: m3-13l-birth-frame
 - extendedWaitUntil:
     visible:
       id: reveal-2
-    timeout: 10000
+    timeout: 20000
 - assertVisible: ".*they're born at rock bottom.*"
-
-- waitForAnimationToEnd:
-    timeout: 4000
+- assertNotVisible: ".*Nobody picked.*"
 - takeScreenshot: m3-14-reveal-day-0
 - tapOn:
     id: reveal-2

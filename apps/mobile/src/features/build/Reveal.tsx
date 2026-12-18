@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, Path } from '@shopify/react-native-skia';
 import { config, fill, messages } from '@grumani/config';
 import { SamCanvas } from '@grumani/avatar/skia';
@@ -9,10 +9,8 @@ import { useAppServices } from '../../shared/services';
 import { useNavigation } from '../../shared/navigation';
 import { useBuild } from './useBuild';
 import { stateOf } from './SamViews';
-import { cardWord, say } from './words';
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- React Native bundles pictures through require
-const ROOM = require('../../../assets/rooms/room-messy.webp') as number;
+import { BirthReveal } from './BirthReveal';
+import { say } from './words';
 
 const t = messages.build;
 
@@ -32,14 +30,6 @@ function Waiting({ testID, failed, retry }: { testID: string; failed?: boolean; 
   );
 }
 
-function Pill({ label, dark }: { label: string; dark?: boolean }) {
-  return (
-    <View style={{ alignSelf: 'center', backgroundColor: dark ? colour.white : colour.limeTint, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 4 }}>
-      <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>{label}</Text>
-    </View>
-  );
-}
-
 /**
  * Birth and reveal (01 Flow 2 screen 9; Grumani-onboarding-3.png): first the Sam they built ("Your goal"), then the
  * twist (rock bottom, Day 0), then "Now can your group get [name] back on track?". Forward only (02 section 8b).
@@ -48,8 +38,8 @@ export function RevealScreen({ groupId }: { groupId: string }) {
   const nav = useNavigation();
   const { api, device } = useAppServices();
   const { view, run, failed, refresh } = useBuild(groupId);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const { width, height } = useWindowDimensions();
+  const [step, setStep] = useState<1 | 3>(1);
+  const { height } = useWindowDimensions();
   const leaving = useRef(false);
   // Still being built (someone opened the reveal too soon): the build decides where they belong.
   useEffect(() => {
@@ -57,40 +47,8 @@ export function RevealScreen({ groupId }: { groupId: string }) {
   }, [view, nav, groupId]);
   if (!view || !view.birth) return <Waiting testID="reveal" failed={failed} retry={() => void refresh()} />;
   const look = view.birth.look;
-  const samHeight = Math.min(height * 0.55, width * 1.35);
 
-  if (step === 1) {
-    return (
-      <Pressable testID="reveal-1" accessibilityRole="button" accessibilityLabel={say(t.revealOne, view)} accessibilityHint={t.tapToContinue} onPress={() => setStep(2)} style={{ flex: 1, backgroundColor: colour.grey.bg, paddingTop: space.xxl * 2, paddingHorizontal: space.xl, gap: space.md }}>
-        <Pill label={t.yourGoal} />
-        <Text style={{ textAlign: 'center', fontFamily: font.bold, fontSize: 28, color: colour.black }}>{say(t.revealOne, view)}</Text>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <SamCanvas testID="reveal-goal-sam" state={stateOf(look, 30, 'goal')} height={samHeight} />
-        </View>
-        {view.birth.filled.slice(0, 3).map((f) => (
-          <Text key={f.card} style={{ textAlign: 'center', fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
-            {say(t.filledLine, view, { card: cardWord(f.card), option: f.option })}
-          </Text>
-        ))}
-        <Text style={{ textAlign: 'center', fontFamily: font.regular, fontSize: 12, color: colour.grey.text3, paddingBottom: space.xl }}>{t.tapToContinue}</Text>
-      </Pressable>
-    );
-  }
-
-  if (step === 2) {
-    return (
-      <Pressable testID="reveal-2" accessibilityRole="button" accessibilityLabel={say(t.revealTwo, view)} accessibilityHint={t.tapToContinue} onPress={() => setStep(3)} style={{ flex: 1, backgroundColor: colour.black }}>
-        <Image source={ROOM} resizeMode="cover" style={{ position: 'absolute', width: '100%', height: '100%' }} />
-        <View style={{ paddingTop: space.xxl * 2, paddingHorizontal: space.xl, gap: space.md }}>
-          <Pill label={t.day0} dark />
-          <Text style={{ textAlign: 'center', fontFamily: font.bold, fontSize: 28, color: colour.white, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 }}>{say(t.revealTwo, view)}</Text>
-        </View>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <SamCanvas testID="reveal-day0-sam" state={stateOf(look, 0, 'd0')} height={samHeight} />
-        </View>
-      </Pressable>
-    );
-  }
+  if (step === 1) return <BirthReveal view={view} onDone={() => setStep(3)} />;
 
   const share = () => void device.share(say(t.shareBirthMessage, view, { group: view.groupName, link: view.inviteLink }));
   return (

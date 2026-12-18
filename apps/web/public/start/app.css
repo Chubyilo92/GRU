@@ -110,6 +110,16 @@ input { font: inherit; font-size: 16px; font-weight: 400; padding: 14px 16px; bo
 .reveal { flex: 1; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-top: 40px; cursor: pointer; }
 .reveal.dark { background: #3b3a30 url(/rooms/room-messy.webp) center / cover; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.7); margin: -8px -22px -24px; padding: 40px 22px 24px; }
 .reveal .hero { width: 68%; }
+/* The birth (owner, 18 Dec), after the approved birth reveal: the goal turns in; rock bottom drops in, squashes on
+   landing and the screen shakes. Off for people who ask their phone for less motion. */
+.reveal .turn-in { width: 100%; display: flex; justify-content: center; animation: turn-in .8s cubic-bezier(.2,.8,.2,1) both; }
+.reveal .drop { width: 100%; display: flex; justify-content: center; transform-origin: 50% 100%; animation: drop .45s cubic-bezier(.55,0,1,.45) .15s both, land .6s ease-out .6s; }
+.reveal.shake { animation: shake .32s linear .6s; }
+@keyframes turn-in { from { opacity: 0; transform: perspective(800px) rotateY(90deg); } to { opacity: 1; transform: none; } }
+@keyframes drop { from { transform: translateY(-110vh); } to { transform: translateY(0); } }
+@keyframes land { 0% { transform: scale(1.12, .84); } 35% { transform: scale(.95, 1.08); } 65% { transform: scale(1.03, .97); } 100% { transform: none; } }
+@keyframes shake { 0%, 100% { translate: 0; } 20% { translate: 9px; } 45% { translate: -9px; } 70% { translate: 5px; } 85% { translate: -3px; } }
+@media (prefers-reduced-motion: reduce) { .reveal .turn-in, .reveal .drop, .reveal.shake { animation: none; } }
 .mid { width: 50%; align-self: center; }
 .people { list-style: none; margin: 0; padding: 0; }
 .people li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }

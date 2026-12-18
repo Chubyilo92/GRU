@@ -130,12 +130,18 @@ async function settle(tx: Sql, deps: ServerDeps, group: GroupRow, now: Date, for
 }
 
 /** The caller's group, settled, or a 404 that says nothing about whether it exists. */
-async function mine(tx: Sql, deps: ServerDeps, groupId: string, userId: string, now: Date): Promise<{ group: GroupRow; members: MemberRow[]; me: MemberRow }> {
-  let group = await loadGroup(tx, groupId, true);
+async function mine(tx: Sql, deps: ServerDeps, groupId: string, userId: string, now: Date, lock = true): Promise<{ group: GroupRow; members: MemberRow[]; me: MemberRow }> {
+  let group = await loadGroup(tx, groupId, lock);
   if (!group || group.state === 'archived') throw new ApiFailure(404, 'not_found', 'Group not found.');
   const members = await loadMembers(tx, groupId);
   const me = members.find((m) => m.user_id === userId);
   if (!me || !isInGroup(me.state)) throw new ApiFailure(404, 'not_found', 'Group not found.');
+  if (!lock && group.state === 'building') {
+    // Reading only: lock and settle just when the birth is actually due (8 hours up, or all 12 picked).
+    const due = birthDue({ building: true, parts: buildParts(await loadParts(tx, groupId)), endsAt: endsAtOf(group), now });
+    if (!due) return { group, members, me };
+    group = (await loadGroup(tx, groupId, true))!;
+  }
   group = await settle(tx, deps, group, now);
   return { group, members, me };
 }
@@ -232,8 +238,20 @@ const requireBuilding = (g: GroupRow): void => {
 // Routes
 // ---------------------------------------------------------------------------------------------------------------
 
+/**
+ * The build, as every build screen asks for it every few seconds while he is being built. Read-only unless the birth
+ * is due: no lock on the group and at most one "last used" write a minute, so a phone checking in never holds up
+ * someone pressing Done or Choose this (owner, 18 Dec: Done was slow).
+ */
 export function getBuild(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<BuildView> {
-  return act(deps.db, deps, groupId, userId, now, async () => {});
+  return deps.db.transaction(async (tx) => {
+    await mine(tx, deps, groupId, userId, now, false);
+    await tx.query(
+      `update public.members set last_active = $3 where group_id = $1 and user_id = $2 and (last_active is null or last_active < $3::timestamptz - interval '1 minute')`,
+      [groupId, userId, now.toISOString()],
+    );
+    return view(tx, groupId, userId, now);
+  });
 }
 
 export function setBase(deps: ServerDeps, userId: string, groupId: string, base: BuildBase, now: Date): Promise<BuildView> {

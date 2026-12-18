@@ -154,3 +154,21 @@ describe('the catalogue the cards offer', () => {
     expect([look2.hat, look2.acc, look2.tone, look2.style]).toEqual(['None', 'Glasses', 7, 'Afro']);
   });
 });
+
+describe('cards nobody picked are filled from everyday options (owner, 18 Dec)', () => {
+  it('natural hair colours, ordinary clothes and shoes, no extra, never a mohawk or bald', () => {
+    for (const base of ['m', 'f', 'n'] as const) {
+      for (let seed = 0; seed < 40; seed++) {
+        const fill = randomFill(base, [], (n) => (seed * 7) % n);
+        const got = Object.fromEntries(fill.map((f) => [f.card, f.option]));
+        expect(fill).toHaveLength(12);
+        expect(got.extra).toBe('None');
+        expect(['Black', 'Dark brown', 'Brown', 'Auburn', 'Ginger', 'Dark blonde', 'Blonde']).toContain(got.hairColour);
+        expect(['Mohawk', 'Bald']).not.toContain(got.hair);
+        expect(['Bunny slippers', 'Slides and socks']).not.toContain(got.shoes);
+        expect(['Tank top', 'Crop top']).not.toContain(got.top);
+        expect(['Mini skirt', 'Shorts']).not.toContain(got.bottoms);
+      }
+    }
+  });
+});
