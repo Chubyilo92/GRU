@@ -209,7 +209,7 @@ appId: app.grumani
     commands:
       - tapOn: "Allow"
 
-# 6 · Back on the board: Home. Opening the group again comes straight back to the board.
+# 6 · Back on the board: back to where they came from. Opening the group again comes straight back to the board.
 - runFlow:
     when:
       platform: Android
@@ -221,6 +221,13 @@ appId: app.grumani
     commands:
       - tapOn:
           id: page-back
+# Back goes to where they came from: Me (they came in through Me after closing the app).
+- extendedWaitUntil:
+    visible:
+      id: "grumani-row-Edge"
+    timeout: 15000
+- tapOn:
+    id: tab-home
 - extendedWaitUntil:
     visible:
       id: home-open-group
