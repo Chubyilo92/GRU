@@ -165,6 +165,12 @@ describe('GRUMANI 8: the lines', () => {
       { userId: 'u3', nickname: 'Jon', away: false },
     ];
     expect(missedBy(jobs, members)).toEqual(['Mark']);
+    // Two different people are two people, whatever they are called.
+    const two = [
+      { userId: 'u1', nickname: 'Mark', away: false },
+      { userId: 'u2', nickname: 'Mark', away: false },
+    ];
+    expect(missedBy(jobs.slice(0, 2), two)).toEqual(['Mark', 'Mark']);
   });
 
   it('pronouns follow the base: Boy uses he, Girl uses she, Neither uses they', () => {

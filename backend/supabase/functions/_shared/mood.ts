@@ -54,11 +54,13 @@ export function moodFor(f: MoodFacts): Mood {
  * Away members are never named, and nobody is named just for skipping a caress (caresses are not jobs).
  */
 export function missedBy(jobs: readonly DayJob[], members: readonly { userId: string; nickname: string; away: boolean }[]): string[] {
+  const seen: string[] = [];
   const names: string[] = [];
   for (const job of jobs) {
-    if (jobIsDone(job) || !job.assignedTo) continue;
+    if (jobIsDone(job) || !job.assignedTo || seen.includes(job.assignedTo)) continue;
     const person = members.find((m) => m.userId === job.assignedTo);
-    if (!person || person.away || names.includes(person.nickname)) continue;
+    if (!person || person.away) continue;
+    seen.push(person.userId);
     names.push(person.nickname);
   }
   return names;

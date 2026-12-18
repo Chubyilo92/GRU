@@ -547,7 +547,9 @@ export async function jobsStatus(deps: ServerDeps, now: Date): Promise<JobsStatu
 // Dev tools (M4a): a seeded test group and its clock. Off before the store launch (app_config `dev_tools`).
 // ---------------------------------------------------------------------------------------------------------------
 
-const DEV_MEMBERS = ['Sara', 'Mark', 'Jon', 'Luke'] as const;
+/** Four of these join the test group; a spare is used if the person's own nickname is one of them. */
+const DEV_NAMES = ['Sara', 'Mark', 'Jon', 'Luke', 'Ana'] as const;
+const DEV_MEMBER_COUNT = 4;
 const DEV_GROUP_NAME = 'Test group';
 
 async function devToolsOn(db: Sql): Promise<boolean> {
@@ -581,12 +583,13 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
   if (inGroups >= config.groups.maxGroupsPerPerson) throw new ApiFailure(409, 'too_many_groups', messages.refused.tooManyStartTitle);
 
   const others: string[] = [];
-  for (let i = 0; i < DEV_MEMBERS.length; i++) others.push(await deps.authAdmin.createTestUser());
+  for (let i = 0; i < DEV_MEMBER_COUNT; i++) others.push(await deps.authAdmin.createTestUser());
   const zone = timezone && isTimeZone(timezone) ? timezone : 'Europe/London';
   const at = now.toISOString();
 
   const groupId = await deps.db.transaction(async (tx) => {
     const nickname = (await tx.query<{ nickname: string | null }>('select nickname from public.users where id = $1', [userId]))[0]?.nickname ?? 'You';
+    const names = DEV_NAMES.filter((n) => n.toLocaleLowerCase() !== nickname.trim().toLocaleLowerCase()).slice(0, DEV_MEMBER_COUNT);
     let code = '';
     for (let i = 0; i < 10 && !code; i++) {
       const tryCode = generateCode('invite', deps.randomInt);
@@ -597,7 +600,7 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
     const id = (await tx.query<{ id: string }>(
       `insert into public.groups (creator, timezone, name, invite_code, group_size, state, born_at, build_ends_at, base, mascot_name, look, group_type_asked, dev_seed, created_at)
        values ($1, $2, $3, $4, $5, 'born', $6, $6, 'm', $7, $8, true, true, $6) returning id`,
-      [userId, zone, DEV_GROUP_NAME, code, DEV_MEMBERS.length + 1, at, messages.me.defaultName, JSON.stringify(PLAIN_LOOK.m)],
+      [userId, zone, DEV_GROUP_NAME, code, DEV_MEMBER_COUNT + 1, at, messages.me.defaultName, JSON.stringify(PLAIN_LOOK.m)],
     ))[0]!.id;
     await tx.query(
       `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active, build_done_at, reveal_seen_at, promised_at)
@@ -605,11 +608,11 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
       [id, userId, nickname, at],
     );
     for (let i = 0; i < others.length; i++) {
-      await tx.query(`insert into public.users (id, kind, nickname, dev_seed, created_at, last_seen_at) values ($1, 'app', $2, true, $3, $3) on conflict (id) do update set dev_seed = true, nickname = $2`, [others[i], DEV_MEMBERS[i], at]);
+      await tx.query(`insert into public.users (id, kind, nickname, dev_seed, created_at, last_seen_at) values ($1, 'app', $2, true, $3, $3) on conflict (id) do update set dev_seed = true, nickname = $2`, [others[i], names[i], at]);
       await tx.query(
         `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active, build_done_at, reveal_seen_at, promised_at)
          values ($1, $2, 'member', 'installed', $3, $4, $4, $4, $4, $4)`,
-        [id, others[i], DEV_MEMBERS[i], at],
+        [id, others[i], names[i], at],
       );
     }
     const group = (await loadGroup(tx, id, true))!;

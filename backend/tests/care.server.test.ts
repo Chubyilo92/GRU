@@ -680,6 +680,15 @@ describe('dev tools: a seeded test group and its clock (off before the store lau
     expect(mine.groups[0]).toMatchObject({ name: 'Test group', state: 'active', memberCount: 5, pendingReveal: false, mascotName: 'Sam' });
   });
 
+  it('someone called Mark gets a test group with no second Mark in it', async () => {
+    const mark = await s.person(id(1));
+    await s.call('POST', '/v1/groups', { token: mark, body: { nickname: 'Mark', groupName: 'Mine', groupSize: 1, timezone: 'Europe/London' } });
+    const v = await seed(mark);
+    expect(v.jobs.map((j) => j.nickname).sort()).toEqual(['Ana', 'Jon', 'Luke', 'Mark', 'Sara']);
+    const night = await skip(mark, v.groupId, 'rescue');
+    expect(night.line).toBe('5 of you ghosted me today');
+  });
+
   it('moves a day at a time: your job, the others do theirs, skip to 4am, and Sam is on day 1', async () => {
     const me = await s.person(id(1));
     await s.call('GET', '/v1/me', { token: me });
