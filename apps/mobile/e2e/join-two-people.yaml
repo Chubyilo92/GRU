@@ -66,20 +66,18 @@ appId: app.grumani
     timeout: 20000
 - assertVisible: "Continue building"
 - assertVisible: "1 of 5"
-# Swipe up from inside the sheet (a swipe in the middle of the screen lands on the dimmed area above it).
-- swipe:
-    from:
-      id: group-continue-building
-    direction: UP
-- runFlow:
-    when:
+# Short swipes from inside the sheet until the code shows (a swipe in the middle of the screen lands on the dimmed
+# area above the sheet, and a long one goes past the code).
+- repeat:
+    times: 6
+    while:
       notVisible:
         id: group-code
     commands:
       - swipe:
-          from:
-            id: group-invite
-          direction: UP
+          start: "50%, 88%"
+          end: "50%, 76%"
+          duration: 500
 - extendedWaitUntil:
     visible:
       id: group-code
