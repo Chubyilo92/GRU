@@ -76,7 +76,7 @@ export const samLines: SamLines = {
       "Whoever has my meal today, I believe in you.",
       "Running on empty over here. Actually empty.",
       "My belly's rumbling so loud it's got its own echo.",
-      "I'd love some food before I start eating my words.",
+      "If I get any hungrier I'll start on the houseplants.",
       "Still not fed. Just mentioning it. Casually.",
       "There's a meal with my name on it and nobody's opened it.",
       "I'm one skipped meal away from chewing the curtains.",
@@ -202,7 +202,7 @@ export const samLines: SamLines = {
     "{who}, I counted on you. I counted wrong.",
     "{who} promised to look after me. I have it in writing.",
     "{who}, your job's still sitting here. So am I.",
-    "{who} missed 9pm. I'm naming a fly after you.",
+    "{who}, you missed 9pm. I'm naming a fly after you.",
     "{who}, there's still time to fix this. Barely."
   ],
   "ghosted": "{count} of you ghosted me today"
