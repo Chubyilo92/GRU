@@ -125,56 +125,106 @@ appId: app.grumani
       id: care-test-job-meal
     direction: DOWN
     timeout: 20000
-- tapOn:
+# Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: care-test-job-meal
+    commands:
+      - tapOn:
+          id: care-test-job-meal
+      - extendedWaitUntil:
+          notVisible:
+            id: care-test-job-meal
+          timeout: 10000
+          optional: true
+- assertNotVisible:
     id: care-test-job-meal
-- extendedWaitUntil:
-    notVisible:
-      id: care-test-job-meal
-    timeout: 20000
 - scrollUntilVisible:
     element:
       id: care-test-job-shower
     direction: DOWN
     timeout: 20000
-- tapOn:
+# Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: care-test-job-shower
+    commands:
+      - tapOn:
+          id: care-test-job-shower
+      - extendedWaitUntil:
+          notVisible:
+            id: care-test-job-shower
+          timeout: 10000
+          optional: true
+- assertNotVisible:
     id: care-test-job-shower
-- extendedWaitUntil:
-    notVisible:
-      id: care-test-job-shower
-    timeout: 20000
 - scrollUntilVisible:
     element:
       id: care-test-job-brain
     direction: DOWN
     timeout: 20000
-- tapOn:
+# Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: care-test-job-brain
+    commands:
+      - tapOn:
+          id: care-test-job-brain
+      - extendedWaitUntil:
+          notVisible:
+            id: care-test-job-brain
+          timeout: 10000
+          optional: true
+- assertNotVisible:
     id: care-test-job-brain
-- extendedWaitUntil:
-    notVisible:
-      id: care-test-job-brain
-    timeout: 20000
 - scrollUntilVisible:
     element:
       id: care-test-job-gym
     direction: DOWN
     timeout: 20000
-- tapOn:
+# Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: care-test-job-gym
+    commands:
+      - tapOn:
+          id: care-test-job-gym
+      - extendedWaitUntil:
+          notVisible:
+            id: care-test-job-gym
+          timeout: 10000
+          optional: true
+- assertNotVisible:
     id: care-test-job-gym
-- extendedWaitUntil:
-    notVisible:
-      id: care-test-job-gym
-    timeout: 20000
 - scrollUntilVisible:
     element:
       id: care-test-job-tidy
     direction: DOWN
     timeout: 20000
-- tapOn:
+# Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: care-test-job-tidy
+    commands:
+      - tapOn:
+          id: care-test-job-tidy
+      - extendedWaitUntil:
+          notVisible:
+            id: care-test-job-tidy
+          timeout: 10000
+          optional: true
+- assertNotVisible:
     id: care-test-job-tidy
-- extendedWaitUntil:
-    notVisible:
-      id: care-test-job-tidy
-    timeout: 20000
 - scrollUntilVisible:
     element:
       id: care-test-mood
@@ -326,6 +376,11 @@ appId: app.grumani
     visible:
       id: care-test-phase
       text: "7am to 9pm: do your own job"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-sam-day
+    direction: UP
     timeout: 20000
 - extendedWaitUntil:
     visible:
