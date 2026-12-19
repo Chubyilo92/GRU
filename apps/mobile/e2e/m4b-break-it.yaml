@@ -295,58 +295,121 @@ appId: app.grumani
     visible:
       id: tidy-piece-0
     timeout: 10000
-- swipe:
-    start: "50%, 82%"
-    end: "50%, 54%"
-    duration: 600
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-0
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "50%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: tidy-piece-1
     timeout: 10000
-- swipe:
-    start: "50%, 82%"
-    end: "64%, 54%"
-    duration: 600
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-1
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "64%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: tidy-piece-2
     timeout: 10000
-- swipe:
-    start: "50%, 82%"
-    end: "36%, 54%"
-    duration: 600
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-2
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "36%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: tidy-piece-3
     timeout: 10000
-- swipe:
-    start: "50%, 82%"
-    end: "71%, 54%"
-    duration: 600
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-3
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "71%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: tidy-piece-4
     timeout: 10000
-- swipe:
-    start: "50%, 82%"
-    end: "31%, 54%"
-    duration: 600
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-4
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "31%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: tidy-piece-5
     timeout: 10000
-- swipe:
-    start: "50%, 82%"
-    end: "57%, 54%"
-    duration: 600
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-5
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "57%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: tidy-piece-6
     timeout: 10000
-- swipe:
-    start: "50%, 82%"
-    end: "45%, 54%"
-    duration: 600
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-6
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "45%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: reward-card
