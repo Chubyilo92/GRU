@@ -229,12 +229,38 @@ describe('joining with a code (phone 2)', () => {
   });
 });
 
+describe('Me: your Grumanis (owner, 19 Dec)', () => {
+  it("each row shows the Grumani's name, with the group and his day underneath; one being built says so", async () => {
+    const api = fakeApi();
+    api.setMe({
+      nickname: 'Mark',
+      groups: [
+        { id: 'g1', name: 'The Lads', state: 'active', role: 'creator', memberCount: 5, maxMembers: 12, mascotName: 'Gary', pendingReveal: false, samDay: 6 },
+        { id: 'g2', name: 'Uni flat', state: 'active', role: 'member', memberCount: 3, maxMembers: 12, mascotName: 'Big Tony', pendingReveal: false, samDay: 0 },
+        { id: 'g3', name: 'Sunday football', state: 'building', role: 'member', memberCount: 2, maxMembers: 12 },
+      ],
+    });
+    await renderApp({ api, confirmed: true });
+    await fireEvent.press(await screen.findByTestId('tab-me'));
+    const titles = await screen.findAllByTestId('grumani-row-title');
+    const lines = screen.getAllByTestId('grumani-row-line');
+    expect(titles[0]).toHaveTextContent('Gary');
+    expect(lines[0]).toHaveTextContent('The Lads · Day 6');
+    expect(titles[1]).toHaveTextContent('Big Tony');
+    expect(lines[1]).toHaveTextContent('Uni flat · Day 0');
+    expect(titles[2]).toHaveTextContent('Being built');
+    expect(lines[2]).toHaveTextContent('Sunday football · Building');
+  });
+});
+
 describe('the Group sheet', () => {
   async function openGroup(api = fakeApi()) {
     api.setMe({ nickname: 'Mark', groups: [{ id: 'g1', name: 'The Lads', state: 'building', role: 'creator', memberCount: 2, maxMembers: 12 }] });
     const out = await renderApp({ api, confirmed: true });
     await fireEvent.press(await screen.findByTestId('tab-me'));
-    expect((await screen.findAllByTestId('grumani-row-title'))[0]?.props.children).toBe('The Lads');
+    // While being built he has no name yet: "Being built", with the group underneath (owner, 19 Dec).
+    expect((await screen.findAllByTestId('grumani-row-title'))[0]).toHaveTextContent('Being built');
+    expect((await screen.findAllByTestId('grumani-row-line'))[0]).toHaveTextContent('The Lads · Building');
     // The group sheet opens from the group line on Home (02 section 4); a Grumani in Me opens the Grumani itself.
     await fireEvent.press(screen.getByTestId('tab-home'));
     await fireEvent.press(await screen.findByTestId('home-group-line'));

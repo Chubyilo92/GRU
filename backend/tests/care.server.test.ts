@@ -677,7 +677,7 @@ describe('dev tools: a seeded test group and its clock (off before the store lau
     // It shows in the person's list like any other born Grumani, with nothing left to reveal.
     const mine = (await s.call('GET', '/v1/me', { token: me })).body;
     expect(mine.groups).toHaveLength(1);
-    expect(mine.groups[0]).toMatchObject({ name: 'Test group', state: 'active', memberCount: 5, pendingReveal: false, mascotName: 'Sam' });
+    expect(mine.groups[0]).toMatchObject({ name: 'Test group', state: 'active', memberCount: 5, pendingReveal: false, mascotName: 'Sam', samDay: 0 });
   });
 
   it('someone called Mark gets a test group with no second Mark in it', async () => {

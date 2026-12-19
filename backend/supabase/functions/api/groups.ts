@@ -231,8 +231,8 @@ export async function getMe(db: Sql, userId: string): Promise<Me> {
     'select nickname, backup_provider from public.users where id = $1',
     [userId],
   ))[0];
-  const groups = await db.query<GroupRow & { role: 'creator' | 'member'; member_count: number | string; mascot_name: string | null; promised_at: string | Date | null }>(
-    `select g.id, g.name, g.state, g.creator, g.timezone, g.invite_code, g.group_size, g.timezone_changed, m.role, g.mascot_name, m.promised_at,
+  const groups = await db.query<GroupRow & { role: 'creator' | 'member'; member_count: number | string; mascot_name: string | null; promised_at: string | Date | null; sam_day: number | null }>(
+    `select g.id, g.name, g.state, g.creator, g.timezone, g.invite_code, g.group_size, g.timezone_changed, m.role, g.mascot_name, m.promised_at, g.sam_day,
             (select count(*) from public.members x where x.group_id = g.id and x.state in ${IN_GROUP})::int as member_count
      from public.members m join public.groups g on g.id = m.group_id
      where m.user_id = $1 and m.state in ${IN_GROUP} and g.state <> 'archived'
@@ -257,6 +257,7 @@ export async function getMe(db: Sql, userId: string): Promise<Me> {
       maxMembers: config.groups.maxMembers,
       mascotName: g.mascot_name,
       pendingReveal: g.state !== 'building' && !g.promised_at,
+      samDay: g.state === 'building' ? null : Number(g.sam_day ?? 0),
     })),
     notices: notices.map((n) => {
       const payload = (typeof n.payload === 'string' ? JSON.parse(n.payload) : n.payload) as { groupName?: string; leftOut?: string[] };

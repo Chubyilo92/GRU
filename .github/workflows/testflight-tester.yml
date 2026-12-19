@@ -1,0 +1,37 @@
+name: TestFlight tester
+# Adds a person to Grumani's TestFlight, or sends their invitation again (scripts/testflight-tester.mjs).
+# Uses the App Store Connect key already in GitHub (ASC_PRIVATE_KEY). The address is hidden in the log.
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: The tester's email address
+        type: string
+        required: true
+      first_name:
+        description: First name (only used if they must be invited to the App Store Connect team)
+        type: string
+        default: ''
+      last_name:
+        description: Last name (same)
+        type: string
+        default: ''
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Hide the address in the log
+        run: echo "::add-mask::${{ inputs.email }}"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add or re-invite
+        env:
+          TESTER_EMAIL: ${{ inputs.email }}
+          TESTER_FIRST_NAME: ${{ inputs.first_name }}
+          TESTER_LAST_NAME: ${{ inputs.last_name }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: node scripts/testflight-tester.mjs
