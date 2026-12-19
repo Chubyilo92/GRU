@@ -84,3 +84,24 @@ notes = [523.25, 659.25, 783.99, 1046.5]
 fan = cat(*[tone(f, 0.11, 0.1, harm=((1, 1), (2, 0.4), (3, 0.15))) for f in notes[:-1]], tone(notes[-1], 0.6, 0.35, harm=((1, 1), (2, 0.4), (3, 0.15))))
 save('fanfare.wav', fan, 0.6)
 print('ok')
+
+# giggle: four quick "hee" bursts (a pulse train through two vowel resonances), each a little lower, for the caress
+def hee(f0, dur):
+    n = int(SR * dur); t = np.arange(n) / SR
+    f = f0 * (1 + 0.08 * np.sin(np.pi * t / dur))
+    ph = np.cumsum(f) / SR
+    src = np.zeros(n)
+    idx = np.where(np.diff(np.floor(ph)) > 0)[0]
+    src[idx] = 1.0
+    out = np.zeros(n)
+    for fc, bw, g in ((330, 80, 1.0), (2400, 200, 0.5), (3100, 260, 0.25)):
+        r = np.exp(-np.pi * bw / SR); th = 2 * np.pi * fc / SR
+        a1, a2 = 2 * r * np.cos(th), -r * r
+        y = np.zeros(n)
+        for i in range(n):
+            y[i] = src[i] + a1 * (y[i-1] if i > 0 else 0) + a2 * (y[i-2] if i > 1 else 0)
+        out += g * y
+    return out * env(n, 0.01, dur / 2.2)
+gig = cat(*[hee(f, 0.085) for f in (520, 560, 500, 460)], gap=0.045)
+save('giggle.wav', gig, 0.55)
+print('giggle ok')

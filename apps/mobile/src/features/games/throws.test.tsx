@@ -1,6 +1,6 @@
 import { config } from '@grumani/config';
 import { shotOf } from './Tidy';
-import { biteOf, makeDrops } from './Feed';
+import { contactOf, makeDrops } from './Feed';
 
 const H = 800;
 const start = { x: 200, y: H * 0.82 };
@@ -26,12 +26,36 @@ describe('tidy: a basketball-style throw (owner, 19 Dec)', () => {
   });
 });
 
-describe('feed: only his mouth counts (owner, 19 Dec)', () => {
-  it('in his mouth, off his face, or past him', () => {
-    expect(biteOf(200, 200, 280)).toBe('in');
-    expect(biteOf(200 + 280 * config.games.feedLipsHalf + 5, 200, 280)).toBe('in');
-    expect(biteOf(240, 200, 280)).toBe('face');
-    expect(biteOf(320, 200, 280)).toBe('miss');
+describe('feed: food meets the first part of him it comes to (owner, 19 Dec)', () => {
+  // A 400-point-tall Sam whose frame starts at 300; his frame is 262.5 wide, so his middle is at samX.
+  const samTop = 300;
+  const samH = 400;
+  const samX = 200;
+  const fall = (x: number, day = 0) => {
+    for (let y = -40; y < 1200; y += 8) {
+      const f = contactOf(x, y - 8, y, samX, samTop, samH, day);
+      if (f) return f;
+    }
+    return null;
+  };
+  it('lined up with his mouth, it falls past his face into his mouth', () => {
+    expect(fall(200)).toBe('in');
+    expect(fall(200 + 262.5 * config.games.feedLipsHalf + 5)).toBe('in');
+  });
+  it('anywhere else on his head, it bonks off the top of his head', () => {
+    expect(fall(240)).toBe('head');
+    expect(fall(160)).toBe('head');
+  });
+  it('on his body beside his head, it bounces off his shoulder; past him, it drops to the floor', () => {
+    expect(fall(100)).toBe('shoulder');
+    expect(fall(310)).toBe('shoulder');
+    expect(fall(20)).toBe('miss');
+    expect(fall(390)).toBe('miss');
+  });
+  it('moving under it late: past the top of his head and lined up, he still gets it; moving away, it hits his chin', () => {
+    // It has passed the top of his head while he stood to one side, then he slides under it.
+    expect(contactOf(260, samTop + samH * 0.39, samTop + samH * 0.41, 260, samTop, samH, 0)).toBe('in');
+    expect(contactOf(230, samTop + samH * 0.39, samTop + samH * 0.41, 200, samTop, samH, 0)).toBe('chin');
   });
   it('the food starts at once and every piece lands inside the minute', () => {
     const d = makeDrops(7);

@@ -27,7 +27,8 @@ export function HomeCare({ group }: { group: Me['groups'][number] }) {
   if (!view) return <HomeSkeleton failed={failed} onRetry={refresh} />;
   return (
     <View testID="home-care" style={{ flex: 1, backgroundColor: colour.grey.bg }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height || screenH })}>
-      <HomeBody view={view} width={size.w} height={size.h} offline={offline} submit={submit} />
+      {/* A fresh Home for each Grumani: a half-filled love meter never carries over to another group. */}
+      <HomeBody key={view.groupId} view={view} width={size.w} height={size.h} offline={offline} submit={submit} />
     </View>
   );
 }
@@ -75,6 +76,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
   }, [caressDue]);
   const [bump, setBump] = useState(0);
   const toldLoved = useRef(false);
+  const [cheer, setCheer] = useState(0);
   const [love, setLove] = useState(0);
   const [burst, setBurst] = useState<{ id: number; counted: boolean } | null>(null);
   const loveRef = useRef(0);
@@ -98,7 +100,9 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
         setCaressing(false);
         setHint(false);
         setBurst({ id: systemClock.now().getTime(), counted: true });
-        device.play?.('fanfare');
+        setCheer(systemClock.now().getTime());
+        device.play?.('giggle');
+        setTimeout(() => device.play?.('fanfare'), 450);
         device.buzz?.('heavy');
         void submit({ kind: 'caress' }).then((r) => {
           if (!r.ok && r.offline) setNote(messages.today.savedOffline);
@@ -182,6 +186,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
         height={roomH}
         caressing={caressing}
         hint={hint && !caressing}
+        cheer={cheer}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}
         buzz={() => device.buzz?.('light')}

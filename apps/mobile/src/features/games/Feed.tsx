@@ -32,26 +32,57 @@ export function makeDrops(seed: number): Drop[] {
   const drops: Drop[] = [];
   const half = g.feedPieces / 2;
   const lastCalm = calm - g.feedFallCalm - 0.4;
-  for (let i = 0; i < half; i++) drops.push({ i, x: 0.18 + rand() * 0.64, t0: g.feedFirstAt + (i * (lastCalm - g.feedFirstAt)) / (half - 1), fall: g.feedFallCalm, food: FOODS[i % FOODS.length]! });
+  for (let i = 0; i < half; i++) drops.push({ i, x: 0.2 + rand() * 0.6, t0: g.feedFirstAt + (i * (lastCalm - g.feedFirstAt)) / (half - 1), fall: g.feedFallCalm, food: FOODS[i % FOODS.length]! });
   const pairs = half / 2;
   for (let j = 0; j < pairs; j++) {
     const t0 = calm + 0.2 + (j * (g.feedFasterLastSeconds - g.feedFallFast - 1.2)) / pairs;
-    const a = 0.18 + rand() * 0.3;
+    const a = 0.2 + rand() * 0.3;
     drops.push({ i: half + 2 * j, x: a, t0, fall: g.feedFallFast, food: FOODS[(2 * j + 2) % FOODS.length]! });
-    drops.push({ i: half + 2 * j + 1, x: Math.min(0.82, a + 0.22 + rand() * 0.2), t0: t0 + 0.55, fall: g.feedFallFast, food: FOODS[(2 * j + 3) % FOODS.length]! });
+    drops.push({ i: half + 2 * j + 1, x: Math.min(0.8, a + 0.22 + rand() * 0.2), t0: t0 + 0.55, fall: g.feedFallFast, food: FOODS[(2 * j + 3) % FOODS.length]! });
   }
   return drops;
 }
 
-/** Whether a piece landing at `foodX` goes in a mouth at `mouthX` (pure, tested). 'face': it hits him, not his mouth. */
-export function biteOf(foodX: number, mouthX: number, samW: number): 'in' | 'face' | 'miss' {
-  const d = Math.abs(foodX - mouthX);
-  if (d <= samW * config.games.feedLipsHalf + 6) return 'in';
-  if (d <= samW * 0.3) return 'face';
-  return 'miss';
+/**
+ * Where Sam is, in shares of his 420 x 640 picture frame, measured on his drawings (days 0 to 6 at their fattest;
+ * the parts engine from day 7 sits a little higher): the top of his head, his mouth, his shoulders, and how wide his
+ * head and body are. Food meets the first part of him it comes to on the way down.
+ */
+export function bodyOf(day: number) {
+  const late = day >= 7;
+  return { headTop: late ? 0.16 : 0.18, mouth: late ? 0.37 : 0.405, shoulder: late ? 0.5 : 0.52, head: [0.29, 0.73] as const, body: late ? ([0.18, 0.82] as const) : ([0.06, 0.94] as const) };
 }
 
-type Fate = 'in' | 'face' | 'miss';
+/** How far left and right his middle can go, as shares of the screen width (every piece falls between 0.2 and 0.8). */
+export const REACH = [0.15, 0.85] as const;
+
+export type Fate = 'in' | 'head' | 'chin' | 'shoulder' | 'miss';
+
+/**
+ * What a piece of food meets as it falls past height `yPrev` to `y` (pure, tested). `foodX` and `samX` (the middle of
+ * his frame) in points; `samTop` and `samH` place his frame. Lined up with his mouth, it falls past his face into his
+ * open mouth; anywhere else on his head it bonks off the top of his head (or his chin, if he moved under it late); on
+ * his body it bounces off his shoulder; past him it drops to the floor. Returns null while it is still falling.
+ */
+export function contactOf(foodX: number, yPrev: number, y: number, samX: number, samTop: number, samH: number, day: number): Fate | null {
+  const w = samH * (420 / 640);
+  const b = bodyOf(day);
+  const u = (foodX - (samX - w / 2)) / w;
+  const lined = Math.abs(foodX - samX) <= w * config.games.feedLipsHalf + 6;
+  const at = (k: number) => samTop + samH * k;
+  const onHead = u >= b.head[0] && u <= b.head[1];
+  const onBody = u >= b.body[0] && u <= b.body[1];
+  if (onHead && !lined && yPrev < at(b.headTop) && y >= at(b.headTop)) return 'head';
+  if (y >= at(b.mouth) && yPrev < at(b.mouth)) {
+    if (lined) return 'in';
+    if (onHead) return 'chin';
+  }
+  if (onBody && !onHead && yPrev < at(b.shoulder) && y >= at(b.shoulder)) return 'shoulder';
+  if (y >= at(b.shoulder) + samH * 0.25) return 'miss';
+  return null;
+}
+
+
 
 export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, testSpeed = 1 }: GameProps) {
   const g = config.games;
@@ -65,16 +96,21 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
   const [samX, setSamX] = useState(width / 2);
   const startX = useRef(width / 2);
   const samXRef = useRef(width / 2);
-  const result = useRef(new Map<number, { fate: Fate; at: number; x: number }>());
+  const result = useRef(new Map<number, { fate: Fate; at: number; x: number; y: number; samX: number }>());
+  const lastY = useRef(new Map<number, number>());
   const [, force] = useState(0);
   const streak = useRef(0);
   const [word, setWord] = useState<{ id: number; text: string; good: boolean } | null>(null);
-  const [chomp, setChomp] = useState(0);
   const [moved, setMoved] = useState(false);
   const bite = useRef(new Animated.Value(0)).current;
+  const chewUntil = useRef(-1);
+  const winceUntil = useRef(-1);
   const samTop = height - samH - 60;
-  // His mouth: the middle of his drawing, 210 of its 640 units down (design/renderer: the mouth at y 206 to 212).
-  const mouthY = samTop + samH * (212 / 640);
+  const body = bodyOf(sam.day);
+  const mouthY = samTop + samH * body.mouth;
+  const floorY = height - 70;
+  // Every piece falls at its own steady speed: from above the screen to his mouth's height in `fall` seconds.
+  const yOf = (d: Drop, c: number) => -40 + ((mouthY + 40) / d.fall) * (c - d.t0);
 
   const responder = useMemo(
     () =>
@@ -85,34 +121,45 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
           startX.current = samXRef.current;
         },
         onPanResponderMove: (_e, gs) => {
-          const x = Math.max(samW * 0.35, Math.min(width - samW * 0.35, startX.current + gs.dx));
+          // His mouth can reach every piece: he may go partly off the side of the screen.
+          const x = Math.max(width * REACH[0], Math.min(width * REACH[1], startX.current + gs.dx));
           samXRef.current = x;
           setSamX(x);
           setMoved(true);
         },
+        // A second finger, a call or the system taking the touch: he simply stays where he is.
+        onPanResponderTerminationRequest: () => false,
       }),
     [width, samW],
   );
 
-  // Judge each piece as it reaches his mouth.
+  // Each piece meets the first part of him it comes to on the way down (contactOf).
   useEffect(() => {
     let changed = false;
     for (const d of drops) {
-      if (result.current.has(d.i) || clock < d.t0 + d.fall) continue;
-      const fate = biteOf(d.x * width, samXRef.current, samW);
-      result.current.set(d.i, { fate, at: clock, x: samXRef.current });
+      if (result.current.has(d.i) || clock < d.t0) continue;
+      const y = yOf(d, clock);
+      const prev = lastY.current.get(d.i) ?? -40;
+      lastY.current.set(d.i, y);
+      const fate = contactOf(d.x * width, prev, y, samXRef.current, samTop, samH, sam.day);
+      if (!fate) continue;
+      const contactY = fate === 'head' ? samTop + samH * body.headTop : fate === 'shoulder' ? samTop + samH * body.shoulder : fate === 'miss' ? y : mouthY;
+      result.current.set(d.i, { fate, at: clock, x: d.x * width, y: contactY, samX: samXRef.current });
       changed = true;
       onScored();
       if (fate === 'in') {
         device.play?.('chomp');
         device.buzz?.('light');
-        setChomp((c) => c + 1);
+        chewUntil.current = clock + 0.8;
         bite.setValue(1);
         Animated.timing(bite, { toValue: 0, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
         const n = ++streak.current;
         if (n === 1 || n % 3 === 0) setWord({ id: d.i, text: n >= 3 ? fill(t.inARow, { n }) : t.feedYum, good: true });
       } else {
-        if (fate === 'face') device.play?.('pop');
+        if (fate !== 'miss') {
+          device.play?.('pop');
+          winceUntil.current = clock + 0.45;
+        }
         streak.current = 0;
       }
     }
@@ -122,7 +169,7 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
       const got = [...result.current.values()].filter((r) => r.fate === 'in').length;
       onEnd({ score: { got, of: g.feedPieces } });
     }
-  }, [clock, drops, width, samW, onScored, onEnd, over, g.feedSeconds, g.feedPieces, device, bite, t]);
+  }, [clock, drops, width, samH, samTop, onScored, onEnd, over, g.feedSeconds, g.feedPieces, device, bite, t, sam.day, mouthY, body]);
 
   const caught = [...result.current.values()].filter((r) => r.fate === 'in').length;
   const missed = result.current.size - caught;
@@ -130,9 +177,17 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
     report({ score: { got: caught, of: g.feedPieces } });
   }, [caught, report, g.feedPieces]);
   const faster = clock >= g.feedSeconds - g.feedFasterLastSeconds;
-  // His mouth opens wide as food comes close above him.
-  const near = drops.some((d) => !result.current.has(d.i) && clock > d.t0 + d.fall - 0.7 && Math.abs(d.x * width - samX) < samW * 0.45);
-  const state: SamState = useMemo(() => ({ ...sam, mood: near ? 'starving' : chomp > 0 ? 'happy' : sam.mood }), [sam, near, chomp]);
+  // His mouth opens wide only for food that is lined up with it and close (owner: "if the positioning is right").
+  const lined = drops.some((d) => {
+    if (result.current.has(d.i) || clock < d.t0) return false;
+    const y = yOf(d, clock);
+    return y > samTop - samH * 0.35 && y < mouthY && Math.abs(d.x * width - samX) <= samW * g.feedLipsHalf * 1.8 + 6;
+  });
+  const chewing = clock < chewUntil.current;
+  const chewOpen = chewing && Math.floor((chewUntil.current - clock) / 0.13) % 2 === 0;
+  const wince = clock < winceUntil.current;
+  const mood: SamState['mood'] = lined || chewOpen ? 'starving' : wince ? 'confused' : chewing || caught > 0 ? 'happy' : sam.mood;
+  const state: SamState = useMemo(() => ({ ...sam, mood }), [sam, mood]);
 
   return (
     <GameFrame
@@ -151,51 +206,58 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
       }
     >
       <View style={{ position: 'absolute', left: 0, top: 0, width, height }} {...responder.panHandlers} testID="feed-area">
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: samX - samW / 2, top: samTop, transform: [{ scaleY: bite.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] }) }, { scaleX: bite.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }}>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: samX - samW / 2, top: samTop, transform: [{ translateY: bite.interpolate({ inputRange: [0, 1], outputRange: [0, 3] }) }, { scaleY: bite.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] }) }] }}>
           <SamLive state={state} height={samH} flies={0} smell={0} />
         </Animated.View>
-        {/* The food, in front of him: falling, then in his mouth, bouncing off his face, or on the floor. */}
+        {/* The food, in front of him: falling, then in his mouth, bonking off him, or on the floor. */}
         {drops.map((d) => {
-          const k = (clock - d.t0) / d.fall;
-          if (k < 0) return null;
+          if (clock < d.t0) return null;
           const r = result.current.get(d.i);
-          const fx = d.x * width;
           const size = 44;
-          let x = fx;
-          let y = -40 + Math.min(1, k) * (mouthY + 40);
+          let x = d.x * width;
+          let y = yOf(d, clock);
           let scale = 1;
           let opacity = 1;
-          let rot = k * 200;
+          let rot = (clock - d.t0) * 160;
           if (r) {
             const a = clock - r.at;
             if (r.fate === 'in') {
-              // Into his mouth: it shrinks away between his lips.
-              if (a > 0.18) return null;
-              x = r.x;
-              scale = 1 - a / 0.18;
-              y = mouthY;
-            } else if (r.fate === 'face') {
-              // Off his face: it pops up and away to the side, then drops out of sight.
-              if (a > 1.1) return null;
-              const side = fx < r.x ? -1 : 1;
-              x = fx + side * a * 160;
-              y = mouthY - 120 * a + 420 * a * a;
-              rot = k * 200 + a * 600 * side;
+              // Into his open mouth: it shrinks away between his lips while he chews.
+              if (a > 0.16) return null;
+              x = r.samX + (r.x - r.samX) * (1 - a / 0.16);
+              y = r.y;
+              scale = 1 - a / 0.16;
+            } else if (r.fate === 'miss') {
+              // Past him to the floor, a little bounce, then it fades.
+              const fallT = Math.max(0.01, (floorY - r.y) / ((mouthY + 40) / d.fall));
+              if (a > fallT + 0.6) return null;
+              y = a < fallT ? r.y + (floorY - r.y) * (a / fallT) : floorY - 14 * Math.sin(Math.min(1, (a - fallT) / 0.25) * Math.PI);
+              opacity = a < fallT + 0.3 ? 1 : 1 - (a - fallT - 0.3) / 0.3;
+              rot = 160 * (clock - d.t0);
             } else {
-              // Past him to the floor, then it fades.
-              if (a > 0.9) return null;
-              y = mouthY + Math.min(1, a * 3) * (height - 70 - mouthY);
-              opacity = a < 0.5 ? 1 : 1 - (a - 0.5) / 0.4;
-              rot = 180;
+              // A bonk: it bounces up and off to the side, away from the middle of him, and drops out of sight.
+              if (a > 1.2) return null;
+              const side = r.x < r.samX ? -1 : 1;
+              const up = r.fate === 'shoulder' ? 90 : 150;
+              x = r.x + side * a * (r.fate === 'shoulder' ? 140 : 180);
+              y = r.y - up * a * 2 + 900 * a * a;
+              rot = 160 * (r.at - d.t0) + a * 720 * side;
             }
           }
-          if (y > height + 40) return null;
+          if (y > height + 40 || y < -80) return null;
           return (
             <View key={d.i} pointerEvents="none" style={{ position: 'absolute', left: x - size / 2, top: y - size / 2, opacity, transform: [{ scale }, { rotate: `${rot}deg` }] }}>
               <ArtSvg svg={foodSvg(d.food)} width={size} height={size} />
             </View>
           );
         })}
+        {/* Crumbs while he chews. */}
+        {chewing
+          ? [0, 1, 2, 3].map((c) => {
+              const u = 0.8 - (chewUntil.current - clock);
+              return <View key={c} pointerEvents="none" style={{ position: 'absolute', left: samX - 10 + c * 7, top: mouthY + 10 + 120 * u * u + c * 3, width: 5, height: 5, borderRadius: 3, backgroundColor: '#D9A04A', opacity: Math.max(0, 1 - u / 0.8) }} />;
+            })
+          : null}
         {word ? <Word key={word.id} text={word.text} good={word.good} x={samX} y={samTop - 10} /> : null}
         {!moved ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: samTop - 60, alignItems: 'center' }}>

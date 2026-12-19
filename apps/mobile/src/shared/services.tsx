@@ -4,7 +4,7 @@ import type { ApiClient } from '@grumani/api';
 
 /** Small things a screen needs from the phone itself (kept here so tests can fake them). */
 /** The game sounds in apps/mobile/assets/sounds (two drafts from design/sounds, the rest made by scripts/make-sounds.py). */
-export type GameSound = 'reward' | 'perfect' | 'coin' | 'pop' | 'whoosh' | 'correct' | 'wrong' | 'swish' | 'rim' | 'chomp' | 'squeak' | 'tick' | 'fanfare';
+export type GameSound = 'reward' | 'perfect' | 'coin' | 'pop' | 'whoosh' | 'correct' | 'wrong' | 'swish' | 'rim' | 'chomp' | 'squeak' | 'tick' | 'fanfare' | 'giggle';
 
 export interface DeviceServices {
   /** The phone's time zone, for example "Europe/London". */

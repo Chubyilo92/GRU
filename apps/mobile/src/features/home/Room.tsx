@@ -67,11 +67,13 @@ export interface RoomProps {
   caressing?: boolean;
   /** Show the "Stroke his head" hint with a finger ring on his head. */
   hint?: boolean;
+  /** The love meter just filled: he throws his arms up, giggles, hops and says something sweet (a new number each time). */
+  cheer?: number;
   buzz?: () => void;
   testID?: string;
 }
 
-export function Room({ view, width, height, onStrokeStart, onStroke, caressing, hint, buzz, testID }: RoomProps) {
+export function Room({ view, width, height, onStrokeStart, onStroke, caressing, hint, cheer = 0, buzz, testID }: RoomProps) {
   const L = roomLayout(width, height);
   const tidyDone = view.jobs.some((j) => j.kind === 'tidy' && (j.state === 'done' || j.state === 'rescued'));
   const room = roomPicture(view.sam.day, tidyDone);
@@ -85,7 +87,26 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
   const stroke = useRef({ active: false, moved: 0, lastAt: 0, lastBuzz: 0, lastHeart: 0, total: 0, dir: 0 });
 
   // The head: the top third of his drawing (the caress is stroking his head, never a button).
-  const head = { x: L.samX + (L.samH * 420) / 640 * 0.28, y: L.samY + L.samH * 0.08, w: (L.samH * 420) / 640 * 0.44, h: L.samH * 0.3 };
+  const head = { x: L.samX + (L.samH * 420) / 640 * 0.28, y: L.samY + L.samH * 0.15, w: (L.samH * 420) / 640 * 0.44, h: L.samH * 0.3 };
+
+  // The cheer (owner, 19 Dec): arms up, happy and blushing, two hops, a ring of hearts and a sweet line, about 2.5 s.
+  const [cheering, setCheering] = useState(false);
+  useEffect(() => {
+    if (!cheer) return undefined;
+    setCheering(true);
+    const lines = messages.today.caressLines;
+    setLine(lines[cheer % lines.length] ?? null);
+    setHop((n) => n + 1);
+    const cx = head.x + head.w / 2;
+    const cy = head.y + head.h * 0.4;
+    for (let k = 0; k < 8; k++) addHeart(cx + Math.cos((k / 8) * Math.PI * 2) * head.w * 0.7, cy + Math.sin((k / 8) * Math.PI * 2) * head.h * 0.6);
+    const t1 = setTimeout(() => setHop((n) => n + 1), 600);
+    const t2 = setTimeout(() => setCheering(false), 2600);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [cheer]);
 
   const addHeart = (x: number, y: number) => {
     const v = new Animated.Value(0);
@@ -151,20 +172,20 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
       <View style={{ position: 'absolute', left: L.samX, top: L.samY }} pointerEvents="none">
         <SamLive
           testID="home-sam"
-          state={samStateOf(view, caressing ? 'happy' : undefined)}
+          state={cheering ? { ...samStateOf(view, 'happy'), pose: 'celebrate' } : samStateOf(view, caressing ? 'happy' : undefined)}
           height={L.samH}
           flies={washed ? 0 : view.sam.flies}
           smell={washed ? 0 : view.sam.smellLines}
           sparkle={view.sparkle}
-          eyesClosed={caressing}
-          blush={caressing}
+          eyesClosed={caressing && !cheering}
+          blush={caressing || cheering}
           lean={caressing ? lean : 0}
           hop={hop}
           idle={!view.sam.frozen}
         />
       </View>
       {/* His speech bubble, to the right of his head (Grumani-home.png). */}
-      {shown && !caressing ? (
+      {shown && (!caressing || cheering) ? (
         <View testID="home-bubble" style={{ position: 'absolute', right: 10, top: bubbleTop, maxWidth: Math.min(150, width * 0.36), backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
           <Text testID="home-line" style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colour.black }}>
             {view.sam.frozen ? '…' : shown}

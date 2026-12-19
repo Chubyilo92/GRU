@@ -33,6 +33,7 @@ const SOUNDS: Record<GameSound, number> = {
   squeak: require('../../../assets/sounds/squeak.wav'),
   tick: require('../../../assets/sounds/tick.wav'),
   fanfare: require('../../../assets/sounds/fanfare.wav'),
+  giggle: require('../../../assets/sounds/giggle.wav'),
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 

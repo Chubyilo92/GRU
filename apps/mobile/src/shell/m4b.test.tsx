@@ -260,6 +260,21 @@ describe('the caress is stroking his head (GRUMANI 4)', () => {
     expect(care.caress).not.toHaveBeenCalled();
   });
 
+  it('when the caress is yours, the finger and the words show on his head without pressing anything (owner, 19 Dec)', async () => {
+    const v = careView({ caress: { isMyTask: true, doneByMe: false, people: [{ userId: 'u1', nickname: 'Mark', done: false, isMe: true }] } }, [{ isMine: false, canDo: false }]);
+    await renderHome(fakeCare(v));
+    expect(await screen.findByTestId('stroke-hint')).toHaveTextContent('Stroke his head');
+    expect(screen.getByText('Rub back and forth until the love meter is full')).toBeTruthy();
+  });
+
+  it('once it has counted today, no finger and no Caress button: he is loved for today (not unlimited)', async () => {
+    const v = careView({ caress: { isMyTask: true, doneByMe: true, people: [{ userId: 'u1', nickname: 'Mark', done: true, isMe: true }] } }, [{ isMine: false, canDo: false }]);
+    await renderHome(fakeCare(v));
+    await screen.findByTestId('home-care');
+    expect(screen.queryByTestId('stroke-hint')).toBeNull();
+    expect(screen.queryByTestId('love-meter')).toBeNull();
+  });
+
   it('the love meter fills in about 10 seconds of stroking and is full once', () => {
     let love = 0;
     let fulls = 0;

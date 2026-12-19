@@ -19,7 +19,9 @@ export function useGameClock(paused: boolean, running = true): number {
     last.current = systemClock.now().getTime();
     const timer = setInterval(() => {
       const now = systemClock.now().getTime();
-      acc.current += (now - (last.current ?? now)) / 1000;
+      // At most 0.6 s per tick (still pictures tick every 0.5 s): after the phone was put away the game goes on where it stopped,
+      // instead of jumping ahead by the whole time away (owner, 19 Dec: try to break it).
+      acc.current += Math.min(0.6, (now - (last.current ?? now)) / 1000);
       last.current = now;
       setT(acc.current);
     }, still ? 500 : 33);
