@@ -33,7 +33,7 @@ jobs:
       - name: Sign-in settings (invisible accounts, Apple, Google)
         run: node scripts/supabase-deploy.mjs auth
       # A fixed version: "latest" asks GitHub's API first, which often refuses shared runners (rate limit, 18 Dec).
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 3.7.0
       - name: Edge Function code
