@@ -362,6 +362,8 @@ export const messages = {
     // Owner, 19 Dec: clearer caress instructions (wording for the owner's approval, docs/DECISIONS.md).
     strokeHintSub: 'Rub back and forth until the love meter is full',
     lovedToday: 'Loved for today',
+    // What he says when the love meter fills (owner, 19 Dec: "something cute"; for the owner's approval).
+    caressLines: ['Hehe. That tickles.', 'Again tomorrow? Same time?', "I'd purr if I knew how.", 'Best. Head rub. Ever.', "Okay, I'm a bit emotional now.", "My hair just went soft. Don't look."],
     loveMeter: 'Love meter',
     alreadyCounted: '{name} loves it (already counted today)',
     // Offline (ARCHITECTURE-RULES 10).
