@@ -13,9 +13,29 @@ import Constants from 'expo-constants';
 import Storage from 'expo-sqlite/kv-store';
 import { createApiClient, type ApiClient } from '@grumani/api';
 import { createSupabaseIdentity, type IdentityAdapter, type SupabaseAuthLike } from '@grumani/adapters';
-import type { DeviceServices } from '../../shared/services';
+import type { DeviceServices, GameSound } from '../../shared/services';
 import { isStillLink, setStillMotion } from '../../shared/stillMotion';
+
 import { oneAtATime } from './sqliteStore';
+
+/* eslint-disable @typescript-eslint/no-require-imports */
+const SOUNDS: Record<GameSound, number> = {
+  reward: require('../../../assets/sounds/reward-normal.wav'),
+  perfect: require('../../../assets/sounds/reward-perfect.wav'),
+  coin: require('../../../assets/sounds/coin.wav'),
+  pop: require('../../../assets/sounds/pop.wav'),
+  whoosh: require('../../../assets/sounds/whoosh.wav'),
+  correct: require('../../../assets/sounds/correct.wav'),
+  wrong: require('../../../assets/sounds/wrong.wav'),
+  swish: require('../../../assets/sounds/swish.wav'),
+  rim: require('../../../assets/sounds/rim.wav'),
+  chomp: require('../../../assets/sounds/chomp.wav'),
+  squeak: require('../../../assets/sounds/squeak.wav'),
+  tick: require('../../../assets/sounds/tick.wav'),
+  fanfare: require('../../../assets/sounds/fanfare.wav'),
+  giggle: require('../../../assets/sounds/giggle.wav'),
+};
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 /**
  * Wires the real Supabase client, Sign in with Apple and the system sign-in page into the identity adapter and the
@@ -109,8 +129,7 @@ export const device: DeviceServices = {
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { createAudioPlayer } = require('expo-audio') as typeof ExpoAudio;
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const source = sound === 'perfect' ? require('../../../assets/sounds/reward-perfect.wav') : require('../../../assets/sounds/reward-normal.wav');
+      const source = SOUNDS[sound] ?? SOUNDS.reward;
       const player = createAudioPlayer(source);
       player.play();
       setTimeout(() => player.remove(), 4000);

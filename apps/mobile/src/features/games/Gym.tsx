@@ -15,7 +15,7 @@ import type { GameProps } from './types';
  * the middle; tap the big "Lift" button when the marker is in the green and Sam does one rep. 8 reps. Perfect: all 8
  * in the green. Movement follows animations/code/gym.py (the dumbbell curl).
  */
-const ZONE = [0.38, 0.62] as const;
+const ZONE = config.games.gymZone;
 const SWEEP_MS = 1100;
 
 export function GymGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose }: GameProps) {
@@ -69,6 +69,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     const good = at.current >= ZONE[0] && at.current <= ZONE[1];
     onScored();
     device.buzz?.(good ? 'medium' : 'light');
+    device.play?.(good ? 'correct' : 'rim');
     setReps((r) => [...r, good]);
     setLifting(true);
     setFlash(good ? 'perfect' : null);

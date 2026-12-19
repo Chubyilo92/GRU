@@ -93,3 +93,31 @@ export function SamCanvas({ state, height, fallback, silhouette, testID }: SamCa
     </Canvas>
   );
 }
+
+export interface SamBlinkCanvasProps {
+  /** Sam as he is */
+  state: SamState;
+  /** the same Sam with his eyes shut */
+  shut: SamState;
+  /** show the eyes-shut picture */
+  eyesShut: boolean;
+  height: number;
+  testID?: string;
+}
+
+/**
+ * Sam and his blink in ONE canvas (two pictures, one shown). Two canvases swapped by opacity flickered on phones:
+ * a hidden Skia canvas may not keep its picture, so every blink could show an empty frame.
+ */
+export function SamBlinkCanvas({ state, shut, eyesShut, height, testID }: SamBlinkCanvasProps) {
+  const open = useMemo(() => samSkSvg(state, height), [state, height]);
+  const closed = useMemo(() => samSkSvg(shut, height), [shut, height]);
+  const width = height * SAM_ASPECT;
+  if (!open) return <SamFallback base={state.base} day={state.day} height={height} testID={testID ? `${testID}-fallback` : undefined} />;
+  const pic = eyesShut && closed ? closed : open;
+  return (
+    <Canvas testID={testID} style={{ width, height }}>
+      <ImageSVG svg={pic} x={0} y={0} width={width} height={height} />
+    </Canvas>
+  );
+}

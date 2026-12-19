@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { systemClock } from '@grumani/core';
 import { useStillMotion } from '../../shared/stillMotion';
 
@@ -17,13 +18,23 @@ export function useGameClock(paused: boolean, running = true): number {
       return undefined;
     }
     last.current = systemClock.now().getTime();
+    // Time with the app put away does not count: coming back, the game goes on where it stopped (owner, 19 Dec: try
+    // to break it). A slow tick while the app is open still counts in full.
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') last.current = systemClock.now().getTime();
+      else last.current = null;
+    });
     const timer = setInterval(() => {
+      if (last.current === null) return;
       const now = systemClock.now().getTime();
-      acc.current += (now - (last.current ?? now)) / 1000;
+      acc.current += Math.min(5, (now - last.current) / 1000);
       last.current = now;
       setT(acc.current);
     }, still ? 500 : 33);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
   }, [paused, running, still]);
   return t;
 }

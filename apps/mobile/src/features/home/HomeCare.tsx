@@ -27,7 +27,8 @@ export function HomeCare({ group }: { group: Me['groups'][number] }) {
   if (!view) return <HomeSkeleton failed={failed} onRetry={refresh} />;
   return (
     <View testID="home-care" style={{ flex: 1, backgroundColor: colour.grey.bg }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height || screenH })}>
-      <HomeBody view={view} width={size.w} height={size.h} offline={offline} submit={submit} />
+      {/* A fresh Home for each Grumani: a half-filled love meter never carries over to another group. */}
+      <HomeBody key={view.groupId} view={view} width={size.w} height={size.h} offline={offline} submit={submit} />
     </View>
   );
 }
@@ -68,6 +69,15 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
   // ---------------- the caress ----------------
   const [caressing, setCaressing] = useState(false);
   const [hint, setHint] = useState(false);
+  // Owner, 19 Dec: clearer caress. When a caress is yours today, the finger shows on his head until you start.
+  const caressDue = card.action?.type === 'caress' && !view.caress.doneByMe;
+  useEffect(() => {
+    if (caressDue) setHint(true);
+  }, [caressDue]);
+  const [bump, setBump] = useState(0);
+  const toldLoved = useRef(false);
+  const [cheer, setCheer] = useState(0);
+  const [quarter, setQuarter] = useState(0);
   const [love, setLove] = useState(0);
   const [burst, setBurst] = useState<{ id: number; counted: boolean } | null>(null);
   const loveRef = useRef(0);
@@ -80,36 +90,42 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
 
   const onStroke = useCallback(
     (dt: number) => {
+      // Counted once a day (GRUMANI 4): after that he still loves it (hearts, blush), but the meter stays full and no
+      // more points or bursts appear (owner, 19 Dec: "the caressing seems to be unlimited").
+      if (view.caress.doneByMe && !sent.current) return;
       const next = nextLove(loveRef.current, dt);
+      // Each quarter of the meter: a stronger tap, a pop, a burst of hearts and a little jump of the meter.
+      if (!next.full && Math.floor(next.love * 4) > Math.floor(loveRef.current * 4)) {
+        device.buzz?.('medium');
+        device.play?.('pop');
+        setQuarter((q) => q + 1);
+      }
       loveRef.current = next.love;
       setLove(next.love);
       if (next.full && !sent.current) {
         sent.current = true;
         setCaressing(false);
         setHint(false);
-        const counted = !view.caress.doneByMe;
-        setBurst({ id: systemClock.now().getTime(), counted });
-        if (counted) {
-          device.play?.('reward');
-          void submit({ kind: 'caress' }).then((r) => {
-            if (!r.ok && r.offline) setNote(messages.today.savedOffline);
-          });
-        } else {
-          setNote(fill(messages.today.alreadyCounted, { name: view.name }));
-        }
+        setBurst({ id: systemClock.now().getTime(), counted: true });
+        setCheer(systemClock.now().getTime());
+        device.play?.('giggle');
+        setTimeout(() => device.play?.('fanfare'), 450);
+        device.buzz?.('heavy');
+        void submit({ kind: 'caress' }).then((r) => {
+          if (!r.ok && r.offline) setNote(messages.today.savedOffline);
+        });
       }
     },
-    [view.caress.doneByMe, view.name, device, submit],
+    [view.caress.doneByMe, device, submit],
   );
   const onStrokeStart = useCallback(() => {
-    if (sent.current) {
-      // A new caress after a full one: it still animates (GRUMANI 4 "counts once a day").
-      sent.current = false;
-      loveRef.current = 0;
-      setLove(0);
+    setHint(false);
+    if (view.caress.doneByMe && !toldLoved.current) {
+      toldLoved.current = true;
+      setNote(fill(messages.today.alreadyCounted, { name: view.name }));
     }
     setCaressing(true);
-  }, []);
+  }, [view.caress.doneByMe, view.name]);
   useEffect(() => {
     if (!caressing) return undefined;
     // Lifting the finger for a moment keeps the meter; a long pause ends the caress look.
@@ -177,6 +193,8 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
         height={roomH}
         caressing={caressing}
         hint={hint && !caressing}
+        cheer={cheer}
+        quarter={quarter}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}
         buzz={() => device.buzz?.('light')}
@@ -185,7 +203,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
       <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <SwitcherPill view={view} onPress={() => setSwitcher(true)} />
         <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-          <WalletPill testID="home-wallet" points={shownPoints} glow={walletGlow} />
+          <WalletPill testID="home-wallet" points={shownPoints} glow={walletGlow} bump={bump} />
         </View>
       </View>
       <Pressable testID="home-group-line" accessibilityRole="button" onPress={() => nav.open({ name: 'group', groupId: view.groupId })} style={{ position: 'absolute', left: space.lg + 4, top: space.sm + 44, paddingVertical: 4 }}>
@@ -200,9 +218,9 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
           <Text style={{ textAlign: 'center', fontFamily: font.medium, fontSize: 12, color: colour.black }}>{config.resilience.offlineBar}</Text>
         </View>
       ) : null}
-      {hint || caressing || (love > 0 && love < 1) ? (
+      {(hint || caressing || (love > 0 && love < 1)) && !(view.caress.doneByMe && !sent.current && !caressing) ? (
         <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: panelTop - 64 }}>
-          <LoveMeter testID="love-meter" value={love} />
+          <LoveMeter testID="love-meter" value={view.caress.doneByMe && !sent.current ? 1 : love} done={view.caress.doneByMe || love >= 1} pulse={quarter} />
         </View>
       ) : null}
 
@@ -241,26 +259,26 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
 
       {burst ? (
         <>
-          {burst.counted ? (
-            <CoinBurst
-              key={burst.id}
-              count={3}
-              x={width / 2}
-              y={roomH * 0.35}
-              toX={walletX}
-              toY={walletY}
-              onCoin={(i) => {
-                device.buzz?.('light');
-                setWalletGlow(true);
-                setShownPoints((p) => p + (i === 2 ? config.points.caress - 2 : 1));
-              }}
-              onDone={() => {
-                setWalletGlow(false);
-                setBurst(null);
-              }}
-            />
-          ) : null}
-          <PointsPop key={`p${burst.id}`} testID="caress-points" text={burst.counted ? `+${config.points.caress}` : '♥'} x={width / 2 + 60} y={roomH * 0.3} />
+          <CoinBurst
+            key={burst.id}
+            count={config.points.caress}
+            x={width / 2}
+            y={roomH * 0.4}
+            toX={walletX}
+            toY={walletY}
+            onCoin={() => {
+              device.play?.('coin');
+              device.buzz?.('light');
+              setWalletGlow(true);
+              setBump((b) => b + 1);
+              setShownPoints((p) => p + 1);
+            }}
+            onDone={() => {
+              setWalletGlow(false);
+              setBurst(null);
+            }}
+          />
+          <PointsPop key={`p${burst.id}`} testID="caress-points" text={`+${config.points.caress}`} x={width / 2 + 60} y={roomH * 0.3} />
         </>
       ) : null}
 

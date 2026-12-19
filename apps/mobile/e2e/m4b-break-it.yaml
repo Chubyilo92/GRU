@@ -1,0 +1,463 @@
+# M4b "try to break it" (owner, 19 Dec): play the way nobody should. Double taps, taps everywhere, wrong swipes,
+# leaving at odd moments, closing the app mid-game, pressing Nice twice. After each, the app must still be in a sane
+# place: one game at a time, the job not lost, Home showing, never stuck.
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+# The seeded test group, at 9pm (anyone may rescue every job).
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 0 of 30"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-rescue
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-rescue
+- scrollUntilVisible:
+    element:
+      id: care-test-phase
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-phase
+      text: "After 9pm: anyone can rescue"
+    timeout: 20000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: grumani-row-Test group
+# Home as drawn: the room in the top half with Sam in it, the Today card and Today's jobs under him.
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: today-title
+      text: "Rescue Sam"
+    timeout: 20000
+- takeScreenshot: break-01-home
+# 1 · Double tap Rescue: one game opens, and its close still works.
+- doubleTapOn:
+    id: job-rescue-meal
+- extendedWaitUntil:
+    visible:
+      id: game-feed
+    timeout: 15000
+- tapOn:
+    id: game-close
+# (A slow test phone can take the whole minute to get here: then the game is over, the close does nothing and the
+# reward shows instead. Either way the app must be in a sane place.)
+- extendedWaitUntil:
+    visible:
+      id: leave-sheet
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: leave-sheet
+    commands:
+      - tapOn:
+          id: leave-go
+      - extendedWaitUntil:
+          visible:
+            id: home-care
+          timeout: 10000
+      # The go was not used: Rescue is still there.
+      - assertVisible:
+          id: job-rescue-meal
+- runFlow:
+    when:
+      visible:
+        id: reward-card
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 1500
+      - tapOn:
+          id: reward-nice
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 10000
+- takeScreenshot: break-02-back-home
+# 2 · Feed, played badly: taps everywhere, swipes up and down, close and keep playing twice, then wait for the end.
+- runFlow:
+    when:
+      visible:
+        id: job-rescue-meal
+    commands:
+      - tapOn:
+          id: job-rescue-meal
+      - extendedWaitUntil:
+          visible:
+            id: game-feed
+          timeout: 15000
+      # (The steps are slow on the test phones, so the minute may run out in here: then the close does nothing, as it
+      # should once the game is over, and the reward waits.)
+      - repeat:
+          times: 2
+          commands:
+            - tapOn:
+                point: "10%, 50%"
+            - tapOn:
+                point: "90%, 85%"
+            - swipe:
+                start: "50%, 80%"
+                end: "50%, 20%"
+                duration: 200
+            - swipe:
+                start: "10%, 70%"
+                end: "95%, 70%"
+                duration: 150
+            - tapOn:
+                id: game-close
+            - tapOn:
+                id: leave-keep
+                optional: true
+      - takeScreenshot: break-03-feed-messy
+      - extendedWaitUntil:
+          visible:
+            id: reward-card
+          timeout: 120000
+      # Nice pressed twice fast: back to Home once (not past it).
+      - tapOn:
+          id: reward-nice
+      - tapOn:
+          id: reward-nice
+          optional: true
+      - extendedWaitUntil:
+          visible:
+            id: home-care
+          timeout: 10000
+      - assertVisible:
+          id: today-list
+      - takeScreenshot: break-04-home-after-double-nice
+# 3 · Brain: every answer pressed at once, again and again.
+- tapOn:
+    id: job-rescue-brain
+- extendedWaitUntil:
+    visible:
+      id: brain-question
+    timeout: 20000
+- repeat:
+    times: 6
+    commands:
+      - tapOn:
+          id: brain-choice-0
+          optional: true
+      - tapOn:
+          id: brain-choice-3
+          optional: true
+      - tapOn:
+          id: brain-choice-1
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 60000
+- takeScreenshot: break-05-brain-reward
+- tapOn:
+    id: reward-nice
+# 4 · Gym: Lift hammered twenty times.
+- tapOn:
+    id: job-rescue-gym
+- extendedWaitUntil:
+    visible:
+      id: gym-lift
+    timeout: 15000
+- repeat:
+    times: 20
+    commands:
+      - tapOn:
+          id: gym-lift
+          optional: true
+# Taps landing after the game ends go to the reward (they skip to its card); Nice waits a moment before it answers.
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 20000
+    optional: true
+- takeScreenshot: break-06-gym-after-hammering
+- runFlow:
+    when:
+      visible:
+        id: reward-nice
+    commands:
+      - tapOn:
+          id: reward-nice
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          id: reward-nice
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 10000
+# 5 · Tidy: every wrong move (a tap, a swipe down, sideways, far too hard, far too soft), then real throws.
+- tapOn:
+    id: job-rescue-tidy
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-0
+    timeout: 15000
+- tapOn:
+    id: tidy-piece-0
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 95%"
+    duration: 300
+- swipe:
+    start: "50%, 82%"
+    end: "95%, 80%"
+    duration: 300
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 5%"
+    duration: 150
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-0
+    timeout: 5000
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 74%"
+    duration: 400
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-0
+    timeout: 5000
+- takeScreenshot: break-07-tidy-misses
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-0
+    timeout: 10000
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-0
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "50%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-1
+    timeout: 10000
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-1
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "64%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-2
+    timeout: 10000
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-2
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "36%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-3
+    timeout: 10000
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-3
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "71%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-4
+    timeout: 10000
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-4
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "31%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-5
+    timeout: 10000
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-5
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "57%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-6
+    timeout: 10000
+# A throw that misses comes back: throw it again (up to 3 times).
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: tidy-piece-6
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "45%, 54%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 20000
+- takeScreenshot: break-08-tidy-reward
+- tapOn:
+    id: reward-nice
+# 6 · Close the app in the middle of the shower, open it again: Home is back and the shower is still to do.
+- tapOn:
+    id: job-rescue-shower
+- extendedWaitUntil:
+    visible:
+      id: game-wash
+    timeout: 15000
+- swipe:
+    start: "40%, 45%"
+    end: "50%, 45%"
+    duration: 600
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-me
+    timeout: 30000
+- takeScreenshot: break-09-reopened

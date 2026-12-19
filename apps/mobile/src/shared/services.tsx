@@ -3,6 +3,9 @@ import type { AgeSignalsAdapter, AnalyticsAdapter, CrashAdapter, IdentityAdapter
 import type { ApiClient } from '@grumani/api';
 
 /** Small things a screen needs from the phone itself (kept here so tests can fake them). */
+/** The game sounds in apps/mobile/assets/sounds (two drafts from design/sounds, the rest made by scripts/make-sounds.py). */
+export type GameSound = 'reward' | 'perfect' | 'coin' | 'pop' | 'whoosh' | 'correct' | 'wrong' | 'swish' | 'rim' | 'chomp' | 'squeak' | 'tick' | 'fanfare' | 'giggle';
+
 export interface DeviceServices {
   /** The phone's time zone, for example "Europe/London". */
   timezone(): string;
@@ -15,7 +18,7 @@ export interface DeviceServices {
   /** M3: a light, medium or strong buzz (the promise ring). */
   buzz?(strength: 'light' | 'medium' | 'heavy'): void;
   /** M4b: a short reward sound (design/sounds/), following the phone's silent switch (GRUMANI 9). */
-  play?(sound: 'reward' | 'perfect'): void;
+  play?(sound: GameSound): void;
   /** M3: the phone's own notification permission box (live board, first arrival). */
   askNotifications?(): Promise<void>;
   /** M3: an incoming grumani.app/i/CODE link: the code, now and every time one arrives. Returns a stop function. */

@@ -359,6 +359,11 @@ export const messages = {
     dayLine: '{group} · Day {day} of 30',
     // The caress (GRUMANI 4, Grumani-caress.mp4).
     strokeHint: 'Stroke {his} head',
+    // Owner, 19 Dec: clearer caress instructions (wording for the owner's approval, docs/DECISIONS.md).
+    strokeHintSub: 'Rub back and forth until the love meter is full',
+    lovedToday: 'Loved for today',
+    // What he says when the love meter fills (owner, 19 Dec: "something cute"; for the owner's approval).
+    caressLines: ['Hehe. That tickles.', 'Again tomorrow? Same time?', "I'd purr if I knew how.", 'Best. Head rub. Ever.', "Okay, I'm a bit emotional now.", "My hair just went soft. Don't look."],
     loveMeter: 'Love meter',
     alreadyCounted: '{name} loves it (already counted today)',
     // Offline (ARCHITECTURE-RULES 10).
@@ -369,6 +374,18 @@ export const messages = {
     names: { feed: 'Meal', wash: 'Shower', brain: 'Brain', gym: 'Gym', tidy: 'Tidy' },
     caught: 'Caught {n}',
     missed: 'Missed {n}',
+    // Owner, 19 Dec: the games play like real mobile games (wording for the owner's approval, docs/DECISIONS.md).
+    tidyHint: 'Swipe up to throw it in the bin',
+    tidySwish: 'Swish!',
+    tidyRimIn: 'Off the rim!',
+    tidyShort: 'Too short',
+    tidyLong: 'Too far',
+    tidyWide: 'Too wide',
+    inARow: '{n} in a row!',
+    feedHint: 'Slide him so the food drops in his mouth',
+    feedYum: 'Yum!',
+    correct: 'Correct!',
+    notQuite: 'Not quite',
     faster: 'Faster',
     maths: 'Maths',
     trivia: 'Trivia',
@@ -395,7 +412,7 @@ export const messages = {
     perfectTitle: 'Perfect {thing}!',
     goodTitle: 'Good {thing}',
     things: { feed: 'meal', wash: 'shower', brain: 'brain', gym: 'workout', tidy: 'tidy-up' },
-    scoreLine: { feed: '{got} of {of} caught', wash: '{got} of {of} spots', brain: '{got} of {of} right', gym: '{got} of {of} in the green', tidy: '{got} of {of} binned' },
+    scoreLine: { feed: '{got} of {of} caught', wash: '{got} of {of} spots', brain: '{got} of {of} right', gym: '{got} of {of} in the green', tidy: '{got} of {of} in first time' },
     perfectBonus: 'Perfect · +50% bonus',
     hints: { feed: 'Catch them all for +50%', wash: 'Scrub every spot for +50%', brain: 'Get all 3 right for +50%', gym: 'Lift all 8 in the green for +50%', tidy: 'No misses for +50%' },
     jobsToday: '{done} of {total} jobs done today',

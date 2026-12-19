@@ -35,7 +35,17 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
   const [reward, setReward] = useState<null | { perfect: boolean; earned: number; before: number; capped: boolean; got: number; of: number; note: string | null; jobsLine: string }>(null);
   const sending = useRef(false);
   const game = gameOf(kind);
-  const walletBefore = useRef(view?.wallet.points ?? 0);
+  const walletBefore = useRef<number | null>(view?.wallet.points ?? null);
+  // Opened before the day had loaded: the wallet before the game is the first one seen (else the reward would count
+  // the whole wallet as earned).
+  if (walletBefore.current === null && view) walletBefore.current = view.wallet.points;
+  // Leaving the screen happens once, however many times a button is pressed (a double tap on Nice went back twice).
+  const gone = useRef(false);
+  const goBack = useCallback(() => {
+    if (gone.current) return;
+    gone.current = true;
+    nav.back();
+  }, [nav]);
 
   // One sequence at a time: Home holds Day complete until the game and its reward are closed.
   useEffect(() => {
@@ -48,7 +58,7 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
       if (sending.current) return;
       sending.current = true;
       setLeave(false);
-      const before = walletBefore.current;
+      const before = walletBefore.current ?? 0;
       const r = await submit({ kind, score: result.score, quizId: result.quizId });
       if (r.ok) {
         const job = r.view.jobs.find((j) => j.kind === kind);
@@ -65,11 +75,14 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
     [kind, submit],
   );
 
-  const askLeave = useCallback(() => setLeave(true), []);
+  const askLeave = useCallback(() => {
+    if (!sending.current) setLeave(true);
+  }, []);
   // Android's back does what the close does: it asks first (02 section 8b).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!reward) setLeave(true);
+      // Forward only once the game is over: while the job is being sent and during the reward, back does nothing.
+      if (!reward && !sending.current) setLeave(true);
       return true;
     });
     return () => sub.remove();
@@ -95,7 +108,7 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
         <Text style={{ fontFamily: font.semibold, fontSize: 18, color: colour.black, textAlign: 'center' }}>
           {mine.state === 'done' || mine.state === 'rescued' ? (mine.doneBy ? fill(messages.games.justDid, { who: mine.doneBy }) : messages.care.alreadyDone) : view.day.phase === 'early' ? messages.care.tooEarly : messages.care.notYours}
         </Text>
-        <Pressable testID="game-not-now-ok" accessibilityRole="button" onPress={() => nav.back()} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: space.xxl }}>
+        <Pressable testID="game-not-now-ok" accessibilityRole="button" onPress={goBack} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: space.xxl }}>
           <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.white }}>{messages.moments.ok}</Text>
         </Pressable>
       </View>
@@ -139,7 +152,7 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
               jobsLine={reward.jobsLine}
               capped={reward.capped}
               note={reward.note}
-              onNice={() => nav.back()}
+              onNice={goBack}
             />
           ) : null}
         </>
@@ -151,7 +164,7 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
         onLeave={() => {
           setLeave(false);
           // Before the first scoring move the go is not used up; after it the score so far counts.
-          if (!scored.current) nav.back();
+          if (!scored.current) goBack();
           else void finish(sofar.current);
         }}
       />

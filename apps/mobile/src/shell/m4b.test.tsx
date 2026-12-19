@@ -169,9 +169,12 @@ describe('the brain quiz: questions from the server, each answer checked there',
     // The phone was never given the answers.
     expect(JSON.stringify(await care.quizStart.mock.results[0]!.value)).not.toMatch(/"answer"|"right"/);
     for (const right of [1, 2, 0]) {
-      await fireEvent.press(await screen.findByTestId(`brain-choice-${right}`));
+      // Each answer has its moment (owner, 19 Dec): the next question's buttons open after it.
+      await waitFor(() => expect(screen.getByTestId(`brain-choice-${right}`)).toBeEnabled(), { timeout: 3000 });
+      await fireEvent.press(screen.getByTestId(`brain-choice-${right}`));
       await waitFor(() => expect(care.quizAnswer).toHaveBeenCalledTimes([1, 2, 0].indexOf(right) + 1));
     }
+    expect(played).toContain('correct');
     await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001' }), { timeout: 3000 });
     expect(await screen.findByTestId('reward-perfect')).toHaveTextContent('PERFECT!');
     expect(played).toContain('perfect');
@@ -192,8 +195,12 @@ describe('the brain quiz: questions from the server, each answer checked there',
     await fireEvent.press(await screen.findByTestId('brain-choice-0'));
     await waitFor(() => expect(care.quizAnswer).toHaveBeenCalledWith('g1', '00000000-0000-4000-8000-000000000001', 0, 0));
     expect(await screen.findByTestId('brain-line')).toBeTruthy();
-    await fireEvent.press(await screen.findByTestId('brain-choice-2'));
-    await fireEvent.press(await screen.findByTestId('brain-choice-0'));
+    // The wrong answer is shown for a moment ("Not quite"), then the next question opens.
+    expect(await screen.findByText('Not quite')).toBeTruthy();
+    for (const c of [2, 0]) {
+      await waitFor(() => expect(screen.getByTestId(`brain-choice-${c}`)).toBeEnabled(), { timeout: 3000 });
+      await fireEvent.press(screen.getByTestId(`brain-choice-${c}`));
+    }
     await waitFor(() => expect(care.doJob).toHaveBeenCalled(), { timeout: 3000 });
     await fireEvent.press(await screen.findByTestId('reward'));
     expect(await screen.findByTestId('reward-title')).toHaveTextContent('Good brain');
@@ -253,7 +260,22 @@ describe('the caress is stroking his head (GRUMANI 4)', () => {
     expect(care.caress).not.toHaveBeenCalled();
   });
 
-  it('the love meter fills in about 10 seconds of stroking and is full once', () => {
+  it('when the caress is yours, the finger and the words show on his head without pressing anything (owner, 19 Dec)', async () => {
+    const v = careView({ caress: { isMyTask: true, doneByMe: false, people: [{ userId: 'u1', nickname: 'Mark', done: false, isMe: true }] } }, [{ isMine: false, canDo: false }]);
+    await renderHome(fakeCare(v));
+    expect(await screen.findByTestId('stroke-hint')).toHaveTextContent('Stroke his head');
+    expect(screen.getByText('Rub back and forth until the love meter is full')).toBeTruthy();
+  });
+
+  it('once it has counted today, no finger and no Caress button: he is loved for today (not unlimited)', async () => {
+    const v = careView({ caress: { isMyTask: true, doneByMe: true, people: [{ userId: 'u1', nickname: 'Mark', done: true, isMe: true }] } }, [{ isMine: false, canDo: false }]);
+    await renderHome(fakeCare(v));
+    await screen.findByTestId('home-care');
+    expect(screen.queryByTestId('stroke-hint')).toBeNull();
+    expect(screen.queryByTestId('love-meter')).toBeNull();
+  });
+
+  it('the love meter fills in about 7 seconds of stroking and is full once (owner, 19 Dec: 30% shorter)', () => {
     let love = 0;
     let fulls = 0;
     for (let i = 0; i < 120; i++) {
@@ -263,7 +285,8 @@ describe('the caress is stroking his head (GRUMANI 4)', () => {
     }
     expect(love).toBe(1);
     expect(fulls).toBe(1);
-    expect(nextLove(0, 5).love).toBeCloseTo(0.5);
+    expect(nextLove(0, 3.5).love).toBeCloseTo(0.5);
+    expect(nextLove(0, 7).full).toBe(true);
   });
 });
 
@@ -321,5 +344,19 @@ describe('the group vote card (until the chat arrives, the Chat tab shows it)', 
     await fireEvent.press(screen.getByTestId('vote-for-Sara'));
     expect(await screen.findByTestId('vote-row-Sara')).toHaveTextContent('Sara1');
     expect(api.castVote).toHaveBeenCalledWith('g1', 'v1', 'u2');
+  });
+});
+
+describe('try to break it (owner, 19 Dec)', () => {
+  it('a Rescue double tap that slips past the button opens one game: Nice then lands on Home, not on a second game', async () => {
+    const v = careView({ day: { ...careView().day, phase: 'rescue' } }, [{ isMine: false, canDo: true, as: 'rescued' }]);
+    await renderHome(fakeCare(v));
+    const rescue = await screen.findByTestId('job-rescue-meal');
+    // Two presses at once, from two copies of the button (as two Homes under each other would give).
+    await act(async () => {
+      fireEvent.press(rescue);
+      fireEvent.press(rescue);
+    });
+    expect(await screen.findAllByTestId('game-feed')).toHaveLength(1);
   });
 });

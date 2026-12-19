@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, PanResponder, Text, View } from 'react-native';
-import { fill, messages, samLines } from '@grumani/config';
+import { config, fill, messages, samLines } from '@grumani/config';
 import { pronouns, systemClock } from '@grumani/core';
 import type { CareView } from '@grumani/api';
 import { heartSvg } from '@grumani/avatar';
@@ -24,8 +24,9 @@ export const ROOM_H = 546;
 const FEET: [number, number] = [345 - 40, 528];
 /** Sam's height in room units from head to feet (build_home.py SAMH), and his canvas: the drawing's frame is 640 high, he stands from 96 to 632. */
 const SAM_UNITS = 330;
-const SAM_FRAME = 640 / 536;
-const FEET_IN_FRAME = 632 / 640;
+// Sam's picture frame is SAM_UNITS room units tall with its bottom on his spot (build_home.py: height SAMH * s, top fy - sh).
+const SAM_FRAME = 1;
+const FEET_IN_FRAME = 1;
 /** build_home.py PAD: the room runs up behind the status bar. */
 export const ROOM_PAD = 30;
 
@@ -66,11 +67,15 @@ export interface RoomProps {
   caressing?: boolean;
   /** Show the "Stroke his head" hint with a finger ring on his head. */
   hint?: boolean;
+  /** A quarter of the meter was just reached (a new number each time): a little burst of hearts and a hop. */
+  quarter?: number;
+  /** The love meter just filled: he throws his arms up, giggles, hops and says something sweet (a new number each time). */
+  cheer?: number;
   buzz?: () => void;
   testID?: string;
 }
 
-export function Room({ view, width, height, onStrokeStart, onStroke, caressing, hint, buzz, testID }: RoomProps) {
+export function Room({ view, width, height, onStrokeStart, onStroke, caressing, hint, cheer = 0, quarter = 0, buzz, testID }: RoomProps) {
   const L = roomLayout(width, height);
   const tidyDone = view.jobs.some((j) => j.kind === 'tidy' && (j.state === 'done' || j.state === 'rescued'));
   const room = roomPicture(view.sam.day, tidyDone);
@@ -84,7 +89,34 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
   const stroke = useRef({ active: false, moved: 0, lastAt: 0, lastBuzz: 0, lastHeart: 0, total: 0, dir: 0 });
 
   // The head: the top third of his drawing (the caress is stroking his head, never a button).
-  const head = { x: L.samX + (L.samH * 420) / 640 * 0.28, y: L.samY + L.samH * 0.08, w: (L.samH * 420) / 640 * 0.44, h: L.samH * 0.3 };
+  const head = { x: L.samX + (L.samH * 420) / 640 * 0.28, y: L.samY + L.samH * 0.15, w: (L.samH * 420) / 640 * 0.44, h: L.samH * 0.3 };
+
+  // The cheer (owner, 19 Dec): arms up, happy and blushing, two hops, a ring of hearts and a sweet line, about 2.5 s.
+  const [cheering, setCheering] = useState(false);
+  useEffect(() => {
+    if (!cheer) return undefined;
+    setCheering(true);
+    const lines = messages.today.caressLines;
+    setLine(lines[cheer % lines.length] ?? null);
+    setHop((n) => n + 1);
+    const cx = head.x + head.w / 2;
+    const cy = head.y + head.h * 0.4;
+    for (let k = 0; k < 8; k++) addHeart(cx + Math.cos((k / 8) * Math.PI * 2) * head.w * 0.7, cy + Math.sin((k / 8) * Math.PI * 2) * head.h * 0.6);
+    const t1 = setTimeout(() => setHop((n) => n + 1), 600);
+    const t2 = setTimeout(() => setCheering(false), 2600);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [cheer]);
+
+  useEffect(() => {
+    if (!quarter) return;
+    const cx = head.x + head.w / 2;
+    const cy = head.y + head.h * 0.3;
+    for (let k = 0; k < 4; k++) addHeart(cx + (k - 1.5) * head.w * 0.3, cy - (k % 2) * 12);
+    setHop((n) => n + 1);
+  }, [quarter]);
 
   const addHeart = (x: number, y: number) => {
     const v = new Animated.Value(0);
@@ -113,9 +145,10 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
           s.total += dt;
           onStroke?.(dt);
           setLean(Math.max(-6, Math.min(6, g.dx / 12)));
-          // A small buzz on each stroke (a change of direction), hearts floating out of his head.
+          // A light tick all the way through the stroke (owner, 19 Dec: vibrations in between), and on each change of
+          // direction; hearts floating out of his head.
           const dir = Math.sign(g.vx);
-          if (dir !== 0 && dir !== s.dir && now - s.lastBuzz > 180) {
+          if (now - s.lastBuzz > config.caress.tickMs || (dir !== 0 && dir !== s.dir && now - s.lastBuzz > 90)) {
             s.lastBuzz = now;
             buzz?.();
           }
@@ -150,20 +183,20 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
       <View style={{ position: 'absolute', left: L.samX, top: L.samY }} pointerEvents="none">
         <SamLive
           testID="home-sam"
-          state={samStateOf(view, caressing ? 'happy' : undefined)}
+          state={cheering ? { ...samStateOf(view, 'happy'), pose: 'celebrate' } : samStateOf(view, caressing ? 'happy' : undefined)}
           height={L.samH}
           flies={washed ? 0 : view.sam.flies}
           smell={washed ? 0 : view.sam.smellLines}
           sparkle={view.sparkle}
-          eyesClosed={caressing}
-          blush={caressing}
+          eyesClosed={caressing && !cheering}
+          blush={caressing || cheering}
           lean={caressing ? lean : 0}
           hop={hop}
           idle={!view.sam.frozen}
         />
       </View>
       {/* His speech bubble, to the right of his head (Grumani-home.png). */}
-      {shown && !caressing ? (
+      {shown && (!caressing || cheering) ? (
         <View testID="home-bubble" style={{ position: 'absolute', right: 10, top: bubbleTop, maxWidth: Math.min(150, width * 0.36), backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
           <Text testID="home-line" style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colour.black }}>
             {view.sam.frozen ? '…' : shown}
@@ -193,33 +226,50 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
 }
 
 function StrokeHint({ x, y, name }: { x: number; y: number; name: ReturnType<typeof pronouns> }) {
+  // A finger rubbing his head left and right, a dashed path under it, and the words (owner, 19 Dec: clearer).
   const v = useRef(new Animated.Value(0)).current;
   const still = useStillMotion();
   useEffect(() => {
     if (still) return undefined;
-    const loop = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: 700, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 700, useNativeDriver: true })]));
+    const loop = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true })]));
     loop.start();
     return () => loop.stop();
   }, [v, still]);
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: x - 80, top: y - 60, width: 160, alignItems: 'center' }}>
-      <View style={{ backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm }}>
-        <Text testID="stroke-hint" style={{ fontFamily: font.semibold, fontSize: 13, color: colour.white }}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: x - 110, top: y - 88, width: 220, alignItems: 'center' }}>
+      <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm, alignItems: 'center' }}>
+        <Text testID="stroke-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
           {fill(messages.today.strokeHint, name)}
         </Text>
+        <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{messages.today.strokeHintSub}</Text>
       </View>
-      <Animated.View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: colour.white, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-14, 14] }) }] }} />
+      <View style={{ width: 96, height: 46 }}>
+        <View style={{ position: 'absolute', left: 4, right: 4, top: 8, height: 2, borderRadius: 1, borderWidth: 1, borderColor: colour.white, borderStyle: 'dashed' }} />
+        <Animated.View style={{ position: 'absolute', left: 30, top: 0, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-28, 28] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-12deg', '12deg'] }) }] }}>
+          <ArtSvg svg={FINGER} width={36} height={46} />
+        </Animated.View>
+      </View>
     </View>
   );
 }
 
-/** The love meter (GRUMANI 4: it fills in about 10 seconds of stroking). */
-export function LoveMeter({ value, testID }: { value: number; testID?: string }) {
+/** A pointing finger (white glove, black outline), tip at the top. */
+const FINGER =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 36 46"><path d="M14 3c2.2 0 4 1.8 4 4v13l2-.6c1.6-.4 3.2.5 3.6 2.1l.1.4 1.6-.4c1.6-.4 3.2.5 3.6 2.1l.1.5c1.7-.3 3.3.8 3.6 2.5l.4 2.4c.6 3.8-.2 7.6-2.4 10.7L29 42H12.5l-6.9-9.6c-1-1.4-.7-3.4.7-4.4 1.3-.9 3-.7 4 .4l.7.8V7c0-2.2 1.8-4 4-4z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="6" r="2.2" fill="#B8E62E"/></svg>';
+
+export function LoveMeter({ value, done, pulse = 0, testID }: { value: number; done?: boolean; pulse?: number; testID?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  // It jumps a little at each quarter (owner, 19 Dec: make it rewarding).
+  const k = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!pulse) return;
+    k.setValue(1.08);
+    Animated.spring(k, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 14 }).start();
+  }, [pulse, k]);
   return (
-    <View testID={testID} style={{ backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 6 }}>
+    <Animated.View testID={testID} style={{ backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 6, transform: [{ scale: k }] }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>{messages.today.loveMeter}</Text>
+        <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>{done ? messages.today.lovedToday : messages.today.loveMeter}</Text>
         <Text testID={testID ? `${testID}-pct` : undefined} style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>
           {pct}%
         </Text>
@@ -227,6 +277,6 @@ export function LoveMeter({ value, testID }: { value: number; testID?: string })
       <View style={{ height: 8, borderRadius: 4, backgroundColor: colour.grey.chip, overflow: 'hidden' }}>
         <View style={{ width: `${pct}%`, height: 8, borderRadius: 4, backgroundColor: colour.lime }} />
       </View>
-    </View>
+    </Animated.View>
   );
 }

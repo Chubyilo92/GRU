@@ -119,7 +119,7 @@ When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the 
 - If that completes the day → **Day complete** sequence (before/after, stats counting up, tomorrow's preview) plays over Home. Drawn 13 Dec (`design/screens/Grumani-journey.png`): beat 1 "DAY 6 DONE!" with yesterday's Sam next to today's and one line saying what changed (chime, confetti, firm vibration); beat 2 a card with Jobs, Streak and Group pot counting up with coin clinks, then a greyed, locked peek at tomorrow's change ("His two missing teeth come back") and the button "See you tomorrow".
 
 ### 3.3 Caress
-- On Home, stroke Sam. Hearts, vibration, love meter. After about 10 seconds: celebration, +5. Counts once a day; later strokes still animate but say "Sam loves it (already counted today)".
+- On Home, stroke Sam. Hearts, vibration, love meter. After about 7 seconds (owner, 19 Dec): celebration, +5. Counts once a day; later strokes still animate but say "Sam loves it (already counted today)".
 
 ### 3.4 Decorate mode
 - Pencil icon → the room's spots light up (the 12 spots: back wall, left wall, right wall, window, ceiling, bed, desk, seat, rugs, flooring, corner, wall colour), plus the **Grumani mark** above the bed (never empty). Tap a slot → a tray of **owned** items for that slot; tap to place. "Get more" at the end of the tray opens Shop filtered to that slot. Done leaves the mode.
