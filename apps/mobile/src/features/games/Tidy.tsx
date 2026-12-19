@@ -116,6 +116,7 @@ export function TidyGame({ sam, width, height, room, ceiling, onScored, onEnd, r
           <Animated.View
             key={p.i}
             testID={`tidy-piece-${p.i}`}
+            accessible
             {...responders[p.i]!.panHandlers}
             style={{ position: 'absolute', left: p.x - PIECE_W / 2, top: p.y - PIECE_H / 2, width: PIECE_W + 20, height: PIECE_H + 20, alignItems: 'center', justifyContent: 'center', transform: p.pos.getTranslateTransform() }}
           >

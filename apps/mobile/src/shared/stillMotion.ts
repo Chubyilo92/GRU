@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Test builds only: "still pictures" for the Android phone check. Google's emulator tool waits for the screen to go
- * quiet before every step (up to 10 seconds each time), so Sam's breathing, blinking and flies and a game's 30 frames
- * a second made one journey take over an hour. The Android journey opens grumani://test/still (read only when the test
- * tools are on, never in a store build); from then on the loops stand still and a game's clock moves twice a second.
- * The rules, timers and scores are the same; only the drawing is calmer. The iPhone journey keeps the real motion.
+ * Test builds only: "still pictures" for the phone check. The phone test tools (Android's and the iPhone's) wait for
+ * the screen to go quiet before every step (up to 10 seconds each time), so Sam's breathing, blinking and flies and a
+ * game's 30 frames a second made one journey take over an hour. The journeys open grumani://test/still (read only when
+ * the test tools are on, never in a store build); from then on the loops stand still and a game's clock moves twice a
+ * second. The rules, timers and scores are the same; only the drawing is calmer.
  */
 let still = false;
 const listeners = new Set<() => void>();
@@ -31,7 +31,7 @@ export function useStillMotion(): boolean {
   );
 }
 
-/** The link the Android journey opens. */
+/** The link the journeys open. */
 export function isStillLink(link: string): boolean {
   return /^grumani:\/\/test\/still(?:[/?#]|$)/.test(link);
 }

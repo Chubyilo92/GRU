@@ -131,7 +131,7 @@ export const device: DeviceServices = {
   },
   onInviteLink(handler) {
     const read = (link: string | null | undefined) => {
-      // Test builds only: the Android phone check's "still pictures" link (see shared/stillMotion.ts).
+      // Test builds only: the phone check's "still pictures" link (see shared/stillMotion.ts).
       if (link && process.env.EXPO_PUBLIC_TEST_TOOLS === 'true' && isStillLink(link)) {
         setStillMotion(true);
         return;

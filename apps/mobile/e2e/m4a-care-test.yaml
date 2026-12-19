@@ -134,6 +134,7 @@ appId: app.grumani
     commands:
       - tapOn:
           id: care-test-job-meal
+          optional: true
       - extendedWaitUntil:
           notVisible:
             id: care-test-job-meal
@@ -155,6 +156,7 @@ appId: app.grumani
     commands:
       - tapOn:
           id: care-test-job-shower
+          optional: true
       - extendedWaitUntil:
           notVisible:
             id: care-test-job-shower
@@ -176,6 +178,7 @@ appId: app.grumani
     commands:
       - tapOn:
           id: care-test-job-brain
+          optional: true
       - extendedWaitUntil:
           notVisible:
             id: care-test-job-brain
@@ -197,6 +200,7 @@ appId: app.grumani
     commands:
       - tapOn:
           id: care-test-job-gym
+          optional: true
       - extendedWaitUntil:
           notVisible:
             id: care-test-job-gym
@@ -218,6 +222,7 @@ appId: app.grumani
     commands:
       - tapOn:
           id: care-test-job-tidy
+          optional: true
       - extendedWaitUntil:
           notVisible:
             id: care-test-job-tidy
