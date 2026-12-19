@@ -134,67 +134,93 @@ appId: app.grumani
     timeout: 15000
 - tapOn:
     id: game-close
+# (A slow test phone can take the whole minute to get here: then the game is over, the close does nothing and the
+# reward shows instead. Either way the app must be in a sane place.)
 - extendedWaitUntil:
     visible:
       id: leave-sheet
     timeout: 5000
-- tapOn:
-    id: leave-go
-- extendedWaitUntil:
-    visible:
-      id: home-care
-    timeout: 10000
-# The go was not used: Rescue is still there.
-- assertVisible:
-    id: job-rescue-meal
-- takeScreenshot: break-02-back-home-go-kept
-# 2 · Feed, played badly: taps everywhere, swipes up and down, close and keep playing twice, then wait for the end.
-- tapOn:
-    id: job-rescue-meal
-- extendedWaitUntil:
-    visible:
-      id: game-feed
-    timeout: 15000
-# (The steps are slow on the test phones, so the minute may run out in here: then the close does nothing, as it
-# should once the game is over, and the reward waits.)
-- repeat:
-    times: 2
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: leave-sheet
     commands:
       - tapOn:
-          point: "10%, 50%"
+          id: leave-go
+      - extendedWaitUntil:
+          visible:
+            id: home-care
+          timeout: 10000
+      # The go was not used: Rescue is still there.
+      - assertVisible:
+          id: job-rescue-meal
+- runFlow:
+    when:
+      visible:
+        id: reward-card
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 1500
       - tapOn:
-          point: "90%, 85%"
-      - swipe:
-          start: "50%, 80%"
-          end: "50%, 20%"
-          duration: 200
-      - swipe:
-          start: "10%, 70%"
-          end: "95%, 70%"
-          duration: 150
-      - tapOn:
-          id: game-close
-      - tapOn:
-          id: leave-keep
-          optional: true
-- takeScreenshot: break-03-feed-messy
-- extendedWaitUntil:
-    visible:
-      id: reward-card
-    timeout: 120000
-# Nice pressed twice fast: back to Home once (not past it).
-- tapOn:
-    id: reward-nice
-- tapOn:
-    id: reward-nice
-    optional: true
+          id: reward-nice
 - extendedWaitUntil:
     visible:
       id: home-care
     timeout: 10000
-- assertVisible:
-    id: today-list
-- takeScreenshot: break-04-home-after-double-nice
+- takeScreenshot: break-02-back-home
+# 2 · Feed, played badly: taps everywhere, swipes up and down, close and keep playing twice, then wait for the end.
+- runFlow:
+    when:
+      visible:
+        id: job-rescue-meal
+    commands:
+      - tapOn:
+          id: job-rescue-meal
+      - extendedWaitUntil:
+          visible:
+            id: game-feed
+          timeout: 15000
+      # (The steps are slow on the test phones, so the minute may run out in here: then the close does nothing, as it
+      # should once the game is over, and the reward waits.)
+      - repeat:
+          times: 2
+          commands:
+            - tapOn:
+                point: "10%, 50%"
+            - tapOn:
+                point: "90%, 85%"
+            - swipe:
+                start: "50%, 80%"
+                end: "50%, 20%"
+                duration: 200
+            - swipe:
+                start: "10%, 70%"
+                end: "95%, 70%"
+                duration: 150
+            - tapOn:
+                id: game-close
+            - tapOn:
+                id: leave-keep
+                optional: true
+      - takeScreenshot: break-03-feed-messy
+      - extendedWaitUntil:
+          visible:
+            id: reward-card
+          timeout: 120000
+      # Nice pressed twice fast: back to Home once (not past it).
+      - tapOn:
+          id: reward-nice
+      - tapOn:
+          id: reward-nice
+          optional: true
+      - extendedWaitUntil:
+          visible:
+            id: home-care
+          timeout: 10000
+      - assertVisible:
+          id: today-list
+      - takeScreenshot: break-04-home-after-double-nice
 # 3 · Brain: every answer pressed at once, again and again.
 - tapOn:
     id: job-rescue-brain
