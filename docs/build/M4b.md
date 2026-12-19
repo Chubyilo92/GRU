@@ -10,6 +10,15 @@
 - Home screen, the care jobs, the mini-games (close top left asks "Leave the game?"), brain quiz from `content/brain-quiz.json` with server-side answer check, who-is-most-likely, day-complete and reward screens (forward only).
 - Home banners with the 7 day hide.
 
+**It is a game, not a form (owner, 19 Dec, after seeing the M4a Care test screen).** Care test is only a test tool; nothing in M4b may look like it. Everything below is already designed; port it, do not invent it:
+- **Sam is alive on Home at all times** (GRUMANI 10 "Always running"): breathing, blinking, weight shift and glances (`animations/code/idle.py`, `loops.py`, `kit.py`), flies circling and smell lines for his day, the sparkle after a perfect score. Arms close to the body; no head-turn idle.
+- **Sam's 8 mood faces** (GRUMANI 8) and **his poses** are drawn in `design/renderer/extras.py` (`expression`, `expr_mouth`) and `design/renderer/poses.py` (idle, wave, eat, shower, quiz, gym, tidy, reveal, celebrate, slump). M1b left them for "the milestone that shows them": that is this one. Port them with golden checks like M1.
+- **Every job happens in his room, with Sam doing it**: feed, wash (boy and girl), brain, gym and tidy, matching `animations/videos/Grumani-task-done-*.mp4` and `animations/code/{feed,wash_gary,wash_gina,brain,gym,tidy}` for movement and timing, inside the game frame of `design/screens/Grumani-games.png`.
+- **The caress is stroking Sam's head on the screen**, never a button: hearts float out, a small vibration per stroke, he closes his eyes, blushes and leans into the finger, a love meter fills in about 10 seconds (GRUMANI 4; `animations/videos/Grumani-caress.mp4`, `animations/code/caress.py`).
+- **Day complete, the reward moment, morning reveal, so close and slipped back** play as in their videos (`animations/videos/`), with the sounds in `design/sounds/` and the vibrations in GRUMANI 4 "Every reward feels good".
+- **Home as drawn** (`design/screens/Grumani-home.png`, `Grumani-home-alldone.png`, `Grumani-today-states.png`, `Grumani-rescue.png`): the room in the top half with Sam in it, the Today card and the job list under it. Home refreshes by itself, so a job done on one phone shows on the others in seconds.
+- Before handing over, compare screenshots and short screen recordings from the Phone check with the pictures and the videos, and fix what does not match.
+
 ## Owner steps in this chat
 - None.
 
