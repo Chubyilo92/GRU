@@ -146,6 +146,14 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
     })();
   }, [view, store]);
 
+  // One press at a time: a double tap on Do it or Rescue opens one game, never two (the owner's "try to break it").
+  const opening = useRef(0);
+  const openGame = (kind: CareView['jobs'][number]['kind']) => {
+    const now = systemClock.now().getTime();
+    if (now - opening.current < 1200) return;
+    opening.current = now;
+    nav.open({ name: 'game', groupId: view.groupId, kind });
+  };
   const act = () => {
     device.buzz?.('light');
     const a = card.action;
@@ -154,7 +162,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
       setHint(true);
       return;
     }
-    nav.open({ name: 'game', groupId: view.groupId, kind: a.kind });
+    openGame(a.kind);
   };
   const squash = useSquash();
   const walletX = width - 60;
@@ -226,7 +234,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
         <ProgressBar done={view.jobsDone} total={view.jobsTotal} />
         <ScrollView testID="today-list" contentContainerStyle={{ paddingBottom: space.xl }}>
           {rows.map((r, i) => (
-            <JobRowView key={r.key} row={r} first={i === 0} onRescue={(kind) => nav.open({ name: 'game', groupId: view.groupId, kind: kind as CareView['jobs'][number]['kind'] })} />
+            <JobRowView key={r.key} row={r} first={i === 0} onRescue={(kind) => openGame(kind as CareView['jobs'][number]['kind'])} />
           ))}
         </ScrollView>
       </View>

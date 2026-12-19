@@ -138,6 +138,14 @@ describe('a job is its mini-game, full screen (02 3.2), with one frame (Grumani-
     expect(api.doJob).not.toHaveBeenCalled();
   });
 
+  it('a double tap on Do it opens one game, not two', async () => {
+    await renderHome();
+    const action = await screen.findByTestId('today-action');
+    await fireEvent.press(action);
+    await fireEvent.press(action);
+    expect(await screen.findAllByTestId('game-screen')).toHaveLength(1);
+  });
+
   it("Android's back in a game asks the same question, never closes it straight away", async () => {
     await renderHome();
     await fireEvent.press(await screen.findByTestId('today-action'));
