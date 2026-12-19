@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BackHandler, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { fill, messages } from '@grumani/config';
+import { gameOf, isPerfect } from '@grumani/core';
+import type { CareView } from '@grumani/api';
+import { colour, font, radius, space } from '@grumani/ui';
+import { setPlaying, useCare } from '../../shared/care';
+import { useNavigation } from '../../shared/navigation';
+import { roomOf, samOf } from './scene';
+import { LeaveSheet } from './Frame';
+import { Reward, rewardWords } from './Reward';
+import { FeedGame } from './Feed';
+import { WashGame } from './Wash';
+import { BrainGame } from './Brain';
+import { GymGame } from './Gym';
+import { TidyGame } from './Tidy';
+import type { GameProps, GameResult } from './types';
+
+/**
+ * A job's mini-game, full screen (02 section 3.2), M4b. The close top left asks "Leave the game?": before the first
+ * scoring move the go is not used up; after it the score so far counts. At the end the server is told "I did the job"
+ * with the score (the brain quiz is scored on the server), the reward moment plays, and "Nice" goes back to Home,
+ * where Sam's surface problem has already cleared.
+ */
+type Kind = CareView['jobs'][number]['kind'];
+
+export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
+  const nav = useNavigation();
+  const { view, submit } = useCare(groupId);
+  const { width: screenW, height: screenH } = useWindowDimensions();
+  const [size, setSize] = useState({ w: screenW, h: screenH });
+  const [leave, setLeave] = useState(false);
+  const scored = useRef(false);
+  const sofar = useRef<GameResult>({});
+  const [reward, setReward] = useState<null | { perfect: boolean; earned: number; before: number; capped: boolean; got: number; of: number; note: string | null; jobsLine: string }>(null);
+  const sending = useRef(false);
+  const game = gameOf(kind);
+  const walletBefore = useRef(view?.wallet.points ?? 0);
+
+  // One sequence at a time: Home holds Day complete until the game and its reward are closed.
+  useEffect(() => {
+    setPlaying(true);
+    return () => setPlaying(false);
+  }, []);
+
+  const finish = useCallback(
+    async (result: GameResult) => {
+      if (sending.current) return;
+      sending.current = true;
+      setLeave(false);
+      const before = walletBefore.current;
+      const r = await submit({ kind, score: result.score, quizId: result.quizId });
+      if (r.ok) {
+        const job = r.view.jobs.find((j) => j.kind === kind);
+        const got = job?.score?.got ?? result.score?.got ?? 0;
+        const of = job?.score?.of ?? result.score?.of ?? 3;
+        const earned = Math.max(0, r.view.wallet.points - before);
+        setReward({ perfect: job?.perfect === true, earned, before, capped: r.view.wallet.capReached && earned === 0, got, of, note: null, jobsLine: fill(messages.games.jobsToday, { done: r.view.jobsDone, total: r.view.jobsTotal }) });
+      } else {
+        const got = result.score?.got ?? 0;
+        const of = result.score?.of ?? 3;
+        setReward({ perfect: result.score ? isPerfect(result.score) : false, earned: 0, before, capped: false, got, of, note: r.offline ? messages.today.savedOffline : r.message, jobsLine: '' });
+      }
+    },
+    [kind, submit],
+  );
+
+  const askLeave = useCallback(() => setLeave(true), []);
+  // Android's back does what the close does: it asks first (02 section 8b).
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!reward) setLeave(true);
+      return true;
+    });
+    return () => sub.remove();
+  }, [reward]);
+
+  const onScored = useCallback(() => {
+    scored.current = true;
+  }, []);
+  const report = useCallback((r: GameResult) => {
+    sofar.current = r;
+  }, []);
+  const onEnd = useCallback((r: GameResult) => void finish(r), [finish]);
+
+  const sam = useMemo(() => (view ? samOf(view) : null), [view]);
+  const scene = view ? roomOf(view) : null;
+  const mine = view?.jobs.find((j) => j.kind === kind);
+
+  if (!view || !sam || !scene) return <View testID="game-loading" style={{ flex: 1, backgroundColor: colour.grey.bg }} />;
+  // Someone else just did it (02 section 13: "Mark just did it"), or it cannot be done now.
+  if (!reward && mine && !mine.canDo && !sending.current) {
+    return (
+      <View testID="game-not-now" style={{ flex: 1, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.lg }}>
+        <Text style={{ fontFamily: font.semibold, fontSize: 18, color: colour.black, textAlign: 'center' }}>
+          {mine.state === 'done' || mine.state === 'rescued' ? (mine.doneBy ? fill(messages.games.justDid, { who: mine.doneBy }) : messages.care.alreadyDone) : view.day.phase === 'early' ? messages.care.tooEarly : messages.care.notYours}
+        </Text>
+        <Pressable testID="game-not-now-ok" accessibilityRole="button" onPress={() => nav.back()} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: space.xxl }}>
+          <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.white }}>{messages.moments.ok}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const props: GameProps = {
+    groupId,
+    kind,
+    sam,
+    name: view.name,
+    flies: view.needs.hygiene >= 1 ? 0 : view.sam.flies,
+    smell: view.needs.hygiene >= 1 ? 0 : view.sam.smellLines,
+    width: size.w,
+    height: size.h,
+    room: scene.source,
+    ceiling: scene.ceiling,
+    paused: leave || !!reward,
+    onScored,
+    onEnd,
+    report,
+    onClose: askLeave,
+  };
+  const words = reward ? rewardWords(game, reward.perfect, reward.got, reward.of) : null;
+  return (
+    <View testID="game-screen" style={{ flex: 1, backgroundColor: scene.ceiling }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {size.w > 0 ? (
+        <>
+          {game === 'feed' ? <FeedGame {...props} /> : game === 'wash' ? <WashGame {...props} /> : game === 'brain' ? <BrainGame {...props} /> : game === 'gym' ? <GymGame {...props} /> : <TidyGame {...props} />}
+          {reward && words ? (
+            <Reward
+              sam={sam}
+              width={size.w}
+              height={size.h}
+              perfect={reward.perfect}
+              earned={reward.earned}
+              walletBefore={reward.before}
+              title={words.title}
+              scoreLine={words.scoreLine}
+              hint={words.hint}
+              jobsLine={reward.jobsLine}
+              capped={reward.capped}
+              note={reward.note}
+              onNice={() => nav.back()}
+            />
+          ) : null}
+        </>
+      ) : null}
+      <LeaveSheet
+        visible={leave && !reward}
+        scored={scored.current}
+        onKeep={() => setLeave(false)}
+        onLeave={() => {
+          setLeave(false);
+          // Before the first scoring move the go is not used up; after it the score so far counts.
+          if (!scored.current) nav.back();
+          else void finish(sofar.current);
+        }}
+      />
+    </View>
+  );
+}

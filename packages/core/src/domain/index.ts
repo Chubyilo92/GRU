@@ -7,3 +7,5 @@ export * from './grumani/day';
 export * from './grumani/care';
 export * from './grumani/rota';
 export * from './grumani/mood';
+export * from './grumani/games';
+export * from './grumani/vote';

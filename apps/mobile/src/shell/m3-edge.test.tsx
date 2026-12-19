@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { BackHandler } from 'react-native';
 import { ApiRequestError, type Me } from '@grumani/api';
 import { fakeServer, renderApp } from './m3Fake';
+import { careView, fakeCare } from '../shared/careFake';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Edge cases (owner, 18 Dec): people using it in ways we would not expect.
@@ -257,12 +258,15 @@ describe('continue building a Grumani left half-built (owner, 18 Dec)', () => {
       { id: 'g1', name: 'The Lads', state: 'born', role: 'creator', memberCount: 2, maxMembers: 12, mascotName: 'Gary' },
     ], notices: [], maxGroups: 10 });
     api.group.mockResolvedValue({ id: 'g1', name: 'The Lads', state: 'born', role: 'creator', memberCount: 2, maxMembers: 12, inviteCode: 'ABCDEFGH', inviteLink: 'https://grumani.app/i/ABCDEFGH', timezone: 'Europe/London', timezoneChanged: false, groupSize: 5, members: [{ userId: 'u1', nickname: 'Mark', initial: 'M', role: 'creator', state: 'active', isMe: true }] });
+    // M4b: a born Grumani's Home is the room with Sam, the Today card and the jobs.
+    const care = fakeCare(careView({ name: 'Gary' }));
+    Object.assign(api, { care: care.care });
     await renderApp(api, { confirmed: true });
     expect(await screen.findByText('Other')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('tab-me'));
     await fireEvent.press(await screen.findByTestId('grumani-row-The Lads'));
-    expect(await screen.findByTestId('home-with-group')).toBeTruthy();
-    expect(screen.getByText('The Lads')).toBeTruthy();
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.getByTestId('home-name')).toHaveTextContent('Gary');
     await fireEvent.press(screen.getByTestId('home-group-line'));
     expect(await screen.findByTestId('group-body')).toBeTruthy();
   });

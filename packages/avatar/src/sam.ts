@@ -119,6 +119,10 @@ export interface SamState {
   pose?: PoseName;
   /** M4b: eyes closed (the blink in the idle animation) */
   blink?: boolean;
+  /** M4b: leave out the flies and smell lines (the phone draws them moving around him instead) */
+  noFlies?: boolean;
+  /** M4b: blushing (the caress; the old engine's own blush, days 0 to 6) */
+  blush?: boolean;
 }
 
 export type Mood = 'happy' | 'smug' | 'starving' | 'disgusted' | 'sleepy' | 'angry' | 'sad' | 'confused';
@@ -189,7 +193,7 @@ function draw(state: SamState): Drawn {
     const step = RECOVERY[dd]!;
     const opts = {
       needs: step.needs,
-      fx: state.blink ? { ...step.fx, blink: true } : step.fx,
+      fx: { ...step.fx, ...(state.blink ? { blink: true } : {}), ...(state.noFlies ? { flies: 0, smell: 0 } : {}), ...(state.blush ? { blush: 1 } : {}) },
       tone: look.tone,
       hcol: look.hcol,
       bg: false,

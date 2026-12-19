@@ -321,13 +321,15 @@ export const careViewSchema = z.object({
     isMyTask: z.boolean(),
     doneByMe: z.boolean(),
     /** Everyone whose task today is the caress, and whether they have done it. */
-    people: z.array(z.object({ userId: z.string(), nickname: z.string(), done: z.boolean() })),
+    people: z.array(z.object({ userId: z.string(), nickname: z.string(), done: z.boolean(), isMe: z.boolean() })),
   }),
   me: z.object({
     /** False for someone who joined after today's 4am: on the rota from tomorrow. */
     onRota: z.boolean(),
     streak: z.number().int(),
     bestStreak: z.number().int(),
+    /** M4b: points this person earned in this group today (jobs, rescues and the caress), for the Today card. */
+    earnedToday: z.number().int(),
   }),
   /** How the last closed day went, for the morning reveal; null on the birth day. */
   lastClose: z.object({ day: z.string(), outcome: dayOutcomeSchema, step: z.number().int(), samDayBefore: z.number().int(), samDayAfter: z.number().int(), jobsDone: z.number().int(), jobsTotal: z.number().int() }).nullable(),

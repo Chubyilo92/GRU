@@ -5,7 +5,8 @@ import { StarterScreen, type StarterData } from '../features/starter';
 import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
 import { CareTestScreen } from '../features/care-test';
 import { MeScreen } from '../features/me';
-import { HomeEmpty, HomeWithGroup } from '../features/home';
+import { HomeCare, HomeEmpty, HomeWithGroup } from '../features/home';
+import { VoteTab } from '../features/vote';
 import { useMe } from '../shared/me';
 import { useNavigation } from '../shared/navigation';
 import { useServices } from '../shared/services';
@@ -83,7 +84,18 @@ function HomeTab({ data }: { data: StarterData }) {
   if (me && me.groups.length === 0) return <HomeEmpty />;
   // The Grumani picked from Me, else the one used last (first in the list).
   const shown = me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];
+  // M4b: a born Grumani's Home is the room with Sam, the Today card and the jobs; one being built keeps the build button.
+  if (shown && shown.state !== 'building' && !shown.pendingReveal) return <HomeCare key={shown.id} group={shown} />;
   if (shown) return <HomeWithGroup group={shown} />;
+  return <StarterScreen data={data} />;
+}
+
+/** Chat arrives in M6a; until then the Chat tab shows the group vote card of the Grumani on Home (M4b). */
+function ChatTab({ data }: { data: StarterData }) {
+  const { me } = useMe();
+  const { homeGroupId } = useNavigation();
+  const shown = me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];
+  if (shown && shown.state !== 'building' && !shown.pendingReveal) return <VoteTab groupId={shown.id} name={shown.mascotName ?? 'Sam'} />;
   return <StarterScreen data={data} />;
 }
 
@@ -93,7 +105,7 @@ function PlainScreen({ data }: { data: StarterData }) {
 
 export const screens: readonly ScreenDefinition[] = [
   { key: 'home', label: 'Home', emptyText: 'Nothing here yet.', load: loadStarterData, Component: HomeTab },
-  { key: 'chat', label: 'Chat', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
+  { key: 'chat', label: 'Chat', emptyText: 'Nothing here yet.', load: loadStarterData, Component: ChatTab },
   { key: 'journey', label: 'Journey', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
   { key: 'shop', label: 'Shop', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
   { key: 'me', label: 'Me', emptyText: 'Nothing here yet.', load: loadStarterData, Component: MeTab },

@@ -66,7 +66,9 @@ export function pose(g: string, level: number, s: string, name: PoseName, kw: Av
     p = { L: [44, 150, true], R: [256, 150, true] };
     lifted = 26;
   } else if (name === 'slump') p = { head: [0, 8, 9] };
-  let [inner, defs] = avatar(g, level, s, { ...kw, pose: p });
+  const drawn = avatar(g, level, s, { ...kw, pose: p });
+  let inner = drawn[0];
+  const defs = drawn[1];
   const H = { ...HANDS };
   if (name === 'eat' && H.R) extra += `<g transform="translate(${f2(H.R[0] - 8, 0)} ${f2(H.R[1] - 10, 0)}) scale(1.7)">${burger(0, 0)}</g>`;
   if (name === 'shower') {

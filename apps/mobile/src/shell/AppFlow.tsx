@@ -5,6 +5,7 @@ import type { Me } from '@grumani/api';
 import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
 import { CreateGroupScreen, EnterCodeScreen, GroupSheet, JoinNicknameScreen, NoticeSheet, RefusedScreen } from '../features/groups';
 import { BoardScreen, BuildEntry, InvitedScreen, InviteScreen, NameScreen, OptionScreen, PartsScreen, PromiseScreen, RevealScreen, WhoScreen } from '../features/build';
+import { GameScreen } from '../features/games';
 import { MeProvider } from '../shared/me';
 import { NavigationProvider, type Navigation, type Route } from '../shared/navigation';
 import { useAppServices } from '../shared/services';
@@ -60,6 +61,8 @@ function RouteView({ route }: { route: Route }) {
       return <PromiseScreen groupId={route.groupId} />;
     case 'invite':
       return <InvitedScreen code={route.code} />;
+    case 'game':
+      return <GameScreen groupId={route.groupId} kind={route.kind} />;
   }
 }
 
@@ -73,7 +76,8 @@ const SHEETS = new Set<Route['name']>(['group', 'communityRules']);
  */
 export function backAction(top: Route | undefined): 'leave-app' | 'stay' | 'home' | 'close' {
   if (!top) return 'leave-app';
-  if (top.name === 'reveal' || top.name === 'promise') return 'stay';
+  // A mini-game asks "Leave the game?" itself (its own back handler); Day complete and the reward are forward only.
+  if (top.name === 'reveal' || top.name === 'promise' || top.name === 'game') return 'stay';
   if (top.name === 'buildBoard' || top.name === 'refused') return 'home';
   return 'close';
 }

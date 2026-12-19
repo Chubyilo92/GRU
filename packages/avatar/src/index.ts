@@ -18,3 +18,4 @@ export {
 export { NotPortedYet, CLASH, clashes } from './engine/outfit';
 export { PALETTE, METALS } from './engine/colours';
 export { toSkiaSvg } from './skiaSvg';
+export { flySvg, smellSvg, sparkleSvg, heartSvg, coinSvg, confettiSvg, foodSvg, FOODS, rubbishSvg, RUBBISH, binSvg, spongeSvg, dirtSvg, sudsSvg } from './art';

@@ -19,9 +19,6 @@ import { mk } from './layers';
 import { PyRandom, fx, pyInt, pyRound, pyRoundN, range } from './py';
 
 export class NotPortedYet extends Error {}
-const notYet = (what: string): never => {
-  throw new NotPortedYet(`${what} are not part of the avatar engine yet: they arrive with the milestone that shows them (docs/DECISIONS.md, M1b).`);
-};
 
 const g3 = (d: string, name: string, c1: string, c2: string): string => lin(d + name, [[0, c1], [1, c2]], { x2: '1', y2: '1' });
 

@@ -57,13 +57,9 @@ describe('GRUMANI 4 Brain: 1 maths question made by the app, then 2 trivia from 
   it('a person never sees the same trivia question twice until they have seen all of them', () => {
     const rand = seeded('seen');
     const seen: number[] = [];
-    let restarted = false;
-    while (!restarted) {
+    for (;;) {
       const r = pickTrivia(BANK, seen, [], rand);
-      if (r.restarted) {
-        restarted = true;
-        break;
-      }
+      if (r.restarted) break;
       for (const p of r.picks) {
         expect(seen).not.toContain(p.id);
         seen.push(p.id!);

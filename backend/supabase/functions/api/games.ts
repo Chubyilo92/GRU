@@ -7,7 +7,7 @@ import { ballotProblem, groupGetsVote, isVoteDay, questionAt, questionOrder, tal
 import { brainQuiz } from '../_shared/brainQuiz.ts';
 import { voteQuestions, voteQuestionsByType } from '../_shared/voteQuestions.ts';
 import { ApiFailure } from './groups.ts';
-import { groupNow, iso, latestDay, loadJobs, loadMembers, mine, ON_ROTA_STATES, parse, ready, windowOf, type CareGroup, type CareMember, type DayRow } from './care.ts';
+import { groupNow, iso, latestDay, loadJobs, mine, ON_ROTA_STATES, parse, ready, windowOf, type CareGroup, type CareMember, type DayRow } from './care.ts';
 import type { ServerDeps, Sql } from './ports.ts';
 
 /**

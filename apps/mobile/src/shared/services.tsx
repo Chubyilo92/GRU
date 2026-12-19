@@ -14,6 +14,8 @@ export interface DeviceServices {
   copy?(text: string): Promise<void>;
   /** M3: a light, medium or strong buzz (the promise ring). */
   buzz?(strength: 'light' | 'medium' | 'heavy'): void;
+  /** M4b: a short reward sound (design/sounds/), following the phone's silent switch (GRUMANI 9). */
+  play?(sound: 'reward' | 'perfect'): void;
   /** M3: the phone's own notification permission box (live board, first arrival). */
   askNotifications?(): Promise<void>;
   /** M3: an incoming grumani.app/i/CODE link: the code, now and every time one arrives. Returns a stop function. */

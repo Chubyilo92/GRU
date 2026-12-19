@@ -383,9 +383,16 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
     caress: {
       isMyTask: !hasRealJob(userId),
       doneByMe: myCaress?.state === 'caressed',
-      people: jobs.filter((j) => j.kind === 'caress' && j.on_rota && j.assigned_to).map((j) => ({ userId: j.assigned_to!, nickname: nick(j.assigned_to) ?? '', done: j.state === 'caressed' })),
+      people: jobs.filter((j) => j.kind === 'caress' && j.on_rota && j.assigned_to).map((j) => ({ userId: j.assigned_to!, nickname: nick(j.assigned_to) ?? '', done: j.state === 'caressed', isMe: j.assigned_to === userId })),
     },
-    me: { onRota: jobs.some((j) => j.assigned_to === userId && j.on_rota), streak: me.streak, bestStreak: me.best_streak },
+    me: {
+      onRota: jobs.some((j) => j.assigned_to === userId && j.on_rota),
+      streak: me.streak,
+      bestStreak: me.best_streak,
+      earnedToday: jobs
+        .filter((j) => j.done_by === userId && (j.state === 'done' || j.state === 'rescued' || j.state === 'caressed'))
+        .reduce((sum, j) => sum + pointsFor(j.kind === 'caress' ? 'caress' : j.perfect ? 'perfect_job' : 'job'), 0),
+    },
     lastClose: lastClosed
       ? {
           day: lastClosed.day,
