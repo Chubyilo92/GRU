@@ -345,3 +345,17 @@ describe('the group vote card (until the chat arrives, the Chat tab shows it)', 
     expect(api.castVote).toHaveBeenCalledWith('g1', 'v1', 'u2');
   });
 });
+
+describe('try to break it (owner, 19 Dec)', () => {
+  it('a Rescue double tap that slips past the button opens one game: Nice then lands on Home, not on a second game', async () => {
+    const v = careView({ day: { ...careView().day, phase: 'rescue' } }, [{ isMine: false, canDo: true, as: 'rescued' }]);
+    await renderHome(fakeCare(v));
+    const rescue = await screen.findByTestId('job-rescue-meal');
+    // Two presses at once, from two copies of the button (as two Homes under each other would give).
+    await act(async () => {
+      fireEvent.press(rescue);
+      fireEvent.press(rescue);
+    });
+    expect(await screen.findAllByTestId('game-feed')).toHaveLength(1);
+  });
+});

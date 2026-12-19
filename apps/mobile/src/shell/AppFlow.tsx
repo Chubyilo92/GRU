@@ -102,7 +102,13 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       },
       homeSignal,
       homeGroupId,
-      open: (route) => setStack((s) => [...s, route]),
+      // The same screen twice in a row is never opened (a double tap that slips past a button's own guard, or two
+      // copies of Home under each other, opened two games; found by the break-it journey).
+      open: (route) =>
+        setStack((s) => {
+          const top = s[s.length - 1];
+          return top && JSON.stringify(top) === JSON.stringify(route) ? s : [...s, route];
+        }),
       replace: (route) => setStack((s) => [...s.slice(0, -1), route]),
       back: () => setStack((s) => s.slice(0, -1)),
       reset: (route) => setStack(() => (route ? [route] : [])),

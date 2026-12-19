@@ -187,3 +187,4 @@ One line each: what was decided, why, date. The coding session adds a line whene
 - 19 Dec 2026 (break-it journey): Feed counts as started only when the player first moves Sam; food that falls before that is not a scoring move, so leaving early keeps the go (it was counted as used). Nothing more is judged once the minute is up. Game hints hide under the leave sheet and the reward.
 - 19 Dec 2026 (break-it journey): Nice on the reward answers only after the card has been up 0.7 s, so a finger still hammering Lift (where Nice appears) does not skip the reward.
 - 19 Dec 2026 (break-it journey): Tidy's score line reads "{got} of {of} in first time" (it read "5 of 7 binned" when all 7 were binned with 2 misses); for the owner's approval.
+- 19 Dec 2026 (break-it journey): the app never opens the same screen twice in a row (a double tap on Rescue that slipped past the button's guard opened two games; Nice then showed "Mark just did it" from the second).
