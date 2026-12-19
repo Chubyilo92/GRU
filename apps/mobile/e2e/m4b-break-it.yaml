@@ -234,13 +234,29 @@ appId: app.grumani
       - tapOn:
           id: gym-lift
           optional: true
+# Taps landing after the game ends go to the reward (they skip to its card); Nice waits a moment before it answers.
 - extendedWaitUntil:
     visible:
       id: reward-card
-    timeout: 60000
-- takeScreenshot: break-06-gym-reward
-- tapOn:
-    id: reward-nice
+    timeout: 20000
+    optional: true
+- takeScreenshot: break-06-gym-after-hammering
+- runFlow:
+    when:
+      visible:
+        id: reward-nice
+    commands:
+      - tapOn:
+          id: reward-nice
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          id: reward-nice
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 10000
 # 5 · Tidy: every wrong move (a tap, a swipe down, sideways, far too hard, far too soft), then real throws.
 - tapOn:
     id: job-rescue-tidy

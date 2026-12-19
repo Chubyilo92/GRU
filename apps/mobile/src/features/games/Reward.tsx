@@ -4,6 +4,7 @@ import { fill, messages } from '@grumani/config';
 import { confettiSvg, coinSvg, type SamState } from '@grumani/avatar';
 import { ArtSvg } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
+import { systemClock } from '@grumani/core';
 import { useAppServices } from '../../shared/services';
 import { CoinBurst, GOLD, GOLD_LIGHT, Rays, WalletPill } from '../../shared/rewardFx';
 import { SamLive } from '../../shared/samLive';
@@ -70,9 +71,18 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
     };
   }, [perfect, device, stamp, big]);
 
+  // Nice only answers once the card has been up a moment: a finger still hammering the game's button (Lift sits where
+  // Nice appears) must not skip the reward (found by the break-it journey).
+  const cardAt = useRef(0);
   useEffect(() => {
-    if (beat === 3) Animated.spring(card, { toValue: 1, useNativeDriver: true, speed: 12, bounciness: 6 }).start();
+    if (beat !== 3) return;
+    cardAt.current = systemClock.now().getTime();
+    Animated.spring(card, { toValue: 1, useNativeDriver: true, speed: 12, bounciness: 6 }).start();
   }, [beat, card]);
+  const nice = () => {
+    if (systemClock.now().getTime() - cardAt.current < 700) return;
+    onNice();
+  };
 
   const coins = note || capped || earned <= 0 ? 0 : Math.min(15, earned);
   const samH = Math.min(height * 0.5, width * 1.2);
@@ -159,7 +169,7 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
             <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>{hint}</Text>
           )}
           <Text style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>{jobsLine}</Text>
-          <Pressable testID="reward-nice" accessibilityRole="button" onPress={onNice} style={{ alignSelf: 'stretch', marginTop: space.sm, backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>
+          <Pressable testID="reward-nice" accessibilityRole="button" onPress={nice} style={{ alignSelf: 'stretch', marginTop: space.sm, backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>
             <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.white }}>{t.nice}</Text>
           </Pressable>
         </Animated.View>
