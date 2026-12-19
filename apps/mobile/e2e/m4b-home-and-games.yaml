@@ -190,21 +190,31 @@ appId: app.grumani
       id: game-wash
     timeout: 20000
 - takeScreenshot: m4b-08-wash-scrub
-- repeat:
-    times: 6
-    commands:
-      - swipe:
-          start: "35%, 35%"
-          end: "65%, 45%"
-          duration: 700
-      - swipe:
-          start: "65%, 55%"
-          end: "35%, 65%"
-          duration: 700
-      - swipe:
-          start: "40%, 75%"
-          end: "60%, 85%"
-          duration: 700
+# Scrub each dirty spot in turn: a slow rub across the spot (face, chest, sides, tummy, legs; Wash.tsx SPOTS).
+- swipe:
+    start: "41%, 42%"
+    end: "49%, 43%"
+    duration: 1500
+- swipe:
+    start: "53%, 54%"
+    end: "61%, 55%"
+    duration: 1500
+- swipe:
+    start: "35%, 57%"
+    end: "43%, 58%"
+    duration: 1500
+- swipe:
+    start: "58%, 63%"
+    end: "66%, 64%"
+    duration: 1500
+- swipe:
+    start: "44%, 67%"
+    end: "52%, 68%"
+    duration: 1500
+- swipe:
+    start: "52%, 78%"
+    end: "60%, 79%"
+    duration: 1500
 - extendedWaitUntil:
     visible: "Rinsing"
     timeout: 20000
