@@ -8,6 +8,7 @@ import { ArtSvg } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
 import { SamLive } from '../../shared/samLive';
 import { roomPicture, samStateOf } from '../../shared/scene';
+import { useStillMotion } from '../../shared/stillMotion';
 
 export { samStateOf };
 
@@ -193,11 +194,13 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
 
 function StrokeHint({ x, y, name }: { x: number; y: number; name: ReturnType<typeof pronouns> }) {
   const v = useRef(new Animated.Value(0)).current;
+  const still = useStillMotion();
   useEffect(() => {
+    if (still) return undefined;
     const loop = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: 700, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 700, useNativeDriver: true })]));
     loop.start();
     return () => loop.stop();
-  }, [v]);
+  }, [v, still]);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x - 80, top: y - 60, width: 160, alignItems: 'center' }}>
       <View style={{ backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm }}>

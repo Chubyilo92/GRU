@@ -32,6 +32,15 @@ appId: app.grumani
     visible:
       id: start-new
     timeout: 45000
+# Android only: still pictures (see apps/mobile/src/shared/stillMotion.ts), so the emulator tool does not wait up to
+# 10 seconds before every step while Sam breathes. The iPhone run keeps the real motion.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - openLink: "grumani://test/still"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     id: start-new
 - tapOn:
@@ -352,7 +361,7 @@ appId: app.grumani
     id: promise-hold
 - extendedWaitUntil:
     visible:
-      id: home-with-group
+      id: home-care
     timeout: 20000
 
 # 11 · Close and open once more: Home, not the promise again.
@@ -365,24 +374,24 @@ appId: app.grumani
       - tapOn: "Wait"
 - extendedWaitUntil:
     visible:
-      id: home-open-group
+      id: home-care
     timeout: 30000
     optional: true
 - repeat:
     times: 3
     while:
       notVisible:
-        id: home-open-group
+        id: home-care
     commands:
       - launchApp
       - extendedWaitUntil:
           visible:
-            id: home-open-group
+            id: home-care
           timeout: 20000
           optional: true
 - extendedWaitUntil:
     visible:
-      id: home-open-group
+      id: home-care
     timeout: 45000
 - assertNotVisible:
     id: promise-hold

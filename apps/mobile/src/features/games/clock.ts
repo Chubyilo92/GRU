@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { systemClock } from '@grumani/core';
+import { useStillMotion } from '../../shared/stillMotion';
 
 /**
  * The game's own clock in seconds (M4b): it stops while "Leave the game?" is open and goes on from there, so a
@@ -9,6 +10,7 @@ export function useGameClock(paused: boolean, running = true): number {
   const [t, setT] = useState(0);
   const acc = useRef(0);
   const last = useRef<number | null>(null);
+  const still = useStillMotion();
   useEffect(() => {
     if (paused || !running) {
       last.current = null;
@@ -20,9 +22,9 @@ export function useGameClock(paused: boolean, running = true): number {
       acc.current += (now - (last.current ?? now)) / 1000;
       last.current = now;
       setT(acc.current);
-    }, 33);
+    }, still ? 500 : 33);
     return () => clearInterval(timer);
-  }, [paused, running]);
+  }, [paused, running, still]);
   return t;
 }
 

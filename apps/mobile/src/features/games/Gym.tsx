@@ -6,6 +6,7 @@ import { SAM_ASPECT } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
 import { useAppServices } from '../../shared/services';
 import { SamLive } from '../../shared/samLive';
+import { useStillMotion } from '../../shared/stillMotion';
 import { Chip, CountPill, GameFrame } from './Frame';
 import type { GameProps } from './types';
 
@@ -22,6 +23,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   const g = config.games;
   const t = messages.games;
   const marker = useRef(new Animated.Value(0)).current;
+  const still = useStillMotion();
   const at = useRef(0);
   const [reps, setReps] = useState<boolean[]>([]);
   const [lifting, setLifting] = useState(false);
@@ -35,7 +37,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     return () => marker.removeListener(id);
   }, [marker]);
   useEffect(() => {
-    if (paused || over) {
+    if (paused || over || still) {
       marker.stopAnimation();
       return undefined;
     }
@@ -50,7 +52,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     );
     loop.start();
     return () => loop.stop();
-  }, [paused, over, marker]);
+  }, [paused, over, marker, still]);
 
   const inGreen = reps.filter(Boolean).length;
   useEffect(() => {

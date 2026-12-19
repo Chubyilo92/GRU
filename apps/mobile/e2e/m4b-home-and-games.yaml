@@ -32,6 +32,15 @@ appId: app.grumani
     visible:
       id: start-new
     timeout: 45000
+# Android only: still pictures (see apps/mobile/src/shared/stillMotion.ts), so the emulator tool does not wait up to
+# 10 seconds before every step while Sam breathes. The iPhone run keeps the real motion.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - openLink: "grumani://test/still"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     id: start-new
 - tapOn:
@@ -168,10 +177,11 @@ appId: app.grumani
     id: reward-nice
 # Back on Home: the meal row is done.
 - extendedWaitUntil:
-    visible:
-      id: job-state-meal
-      text: "Done ✓"
+    notVisible:
+      id: job-rescue-meal
     timeout: 20000
+- assertVisible:
+    id: job-state-meal
 # ---------------- Wash: scrub, then the shower rinses him ----------------
 - tapOn:
     id: job-rescue-shower
@@ -207,11 +217,13 @@ appId: app.grumani
 - takeScreenshot: m4b-10-wash-reward
 - tapOn:
     id: reward-nice
+# A rescue: the row now says who rescued it and its Rescue button has gone.
 - extendedWaitUntil:
-    visible:
-      id: job-state-shower
-      text: "Done ✓"
+    notVisible:
+      id: job-rescue-shower
     timeout: 20000
+- assertVisible:
+    id: job-state-shower
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: m4b-11-home-clean
@@ -249,11 +261,13 @@ appId: app.grumani
 - takeScreenshot: m4b-14-brain-reward
 - tapOn:
     id: reward-nice
+# A rescue: the row now says who rescued it and its Rescue button has gone.
 - extendedWaitUntil:
-    visible:
-      id: job-state-brain
-      text: "Done ✓"
+    notVisible:
+      id: job-rescue-brain
     timeout: 20000
+- assertVisible:
+    id: job-state-brain
 # ---------------- Gym: 8 lifts ----------------
 - tapOn:
     id: job-rescue-gym
@@ -276,11 +290,13 @@ appId: app.grumani
 - takeScreenshot: m4b-16-gym-reward
 - tapOn:
     id: reward-nice
+# A rescue: the row now says who rescued it and its Rescue button has gone.
 - extendedWaitUntil:
-    visible:
-      id: job-state-gym
-      text: "Done ✓"
+    notVisible:
+      id: job-rescue-gym
     timeout: 20000
+- assertVisible:
+    id: job-state-gym
 # ---------------- Tidy: flick the rubbish into the bin (the last job of the day) ----------------
 - tapOn:
     id: job-rescue-tidy

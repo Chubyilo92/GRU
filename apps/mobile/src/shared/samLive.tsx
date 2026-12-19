@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { flySvg, smellSvg, sparkleSvg, type SamState } from '@grumani/avatar';
 import { ArtSvg, SamCanvas, SAM_ASPECT } from '@grumani/avatar/skia';
+import { useStillMotion } from './stillMotion';
 
 /**
  * Sam alive (GRUMANI 10 "Always running", M4b): breathing (4 s), blinking (every 3 to 5 s), a slow weight shift,
@@ -30,7 +31,6 @@ export interface SamLiveProps {
   idle?: boolean;
   testID?: string;
 }
-
 /** Where the engine puts its flies and smell lines (studio2.avatar spots), in the 420 x 640 frame. */
 const FLY_SPOTS: [number, number][] = [[118, 90], [306, 62], [310, 360], [116, 520], [100, 250], [322, 200], [160, 40], [270, 30], [94, 400], [330, 480]];
 const SMELL_SPOTS: [number, number][] = [[100, 420], [320, 420], [90, 300], [330, 300], [110, 200], [310, 200]];
@@ -41,12 +41,13 @@ const SPARKLES: [number, number][] = Array.from({ length: 6 }, (_, k) => {
 
 function useLoop(ms: number, delay = 0, enabled = true): Animated.Value {
   const v = useRef(new Animated.Value(0)).current;
+  const still = useStillMotion();
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled || still) return undefined;
     const loop = Animated.loop(Animated.sequence([Animated.delay(delay), Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true })]));
     loop.start();
     return () => loop.stop();
-  }, [v, ms, delay, enabled]);
+  }, [v, ms, delay, enabled, still]);
   return v;
 }
 
@@ -118,8 +119,9 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
 
   // Blinking every 3 to 5 seconds.
   const [blinking, setBlinking] = useState(false);
+  const still = useStillMotion();
   useEffect(() => {
-    if (!idle) return undefined;
+    if (!idle || still) return undefined;
     let t: ReturnType<typeof setTimeout>;
     const next = () => {
       t = setTimeout(() => {
@@ -132,7 +134,7 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
     };
     next();
     return () => clearTimeout(t);
-  }, [idle]);
+  }, [idle, still]);
 
   // Breathing (4 s) from the feet, and a slow weight shift (7 s).
   const breath = useLoop(4000, 0, idle);
