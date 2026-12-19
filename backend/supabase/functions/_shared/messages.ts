@@ -359,6 +359,9 @@ export const messages = {
     dayLine: '{group} · Day {day} of 30',
     // The caress (GRUMANI 4, Grumani-caress.mp4).
     strokeHint: 'Stroke {his} head',
+    // Owner, 19 Dec: clearer caress instructions (wording for the owner's approval, docs/DECISIONS.md).
+    strokeHintSub: 'Rub back and forth until the love meter is full',
+    lovedToday: 'Loved for today',
     loveMeter: 'Love meter',
     alreadyCounted: '{name} loves it (already counted today)',
     // Offline (ARCHITECTURE-RULES 10).
@@ -369,6 +372,18 @@ export const messages = {
     names: { feed: 'Meal', wash: 'Shower', brain: 'Brain', gym: 'Gym', tidy: 'Tidy' },
     caught: 'Caught {n}',
     missed: 'Missed {n}',
+    // Owner, 19 Dec: the games play like real mobile games (wording for the owner's approval, docs/DECISIONS.md).
+    tidyHint: 'Swipe up to throw it in the bin',
+    tidySwish: 'Swish!',
+    tidyRimIn: 'Off the rim!',
+    tidyShort: 'Too short',
+    tidyLong: 'Too far',
+    tidyWide: 'Too wide',
+    inARow: '{n} in a row!',
+    feedHint: 'Slide him so the food drops in his mouth',
+    feedYum: 'Yum!',
+    correct: 'Correct!',
+    notQuite: 'Not quite',
     faster: 'Faster',
     maths: 'Maths',
     trivia: 'Trivia',

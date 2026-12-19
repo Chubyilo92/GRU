@@ -205,6 +205,13 @@ export const config = {
     feedFasterLastSeconds: 20,
     /** Feed: 36 pieces in the minute (picture: "36 of 36 caught"). */
     feedPieces: 36,
+    /** Feed (owner, 19 Dec): the food drops in front of him and only counts if it goes in his mouth: the opening is
+     * this share of his drawing's width each side of the middle (about his lips). The first piece comes at once and
+     * falls in this many seconds (calm, then the faster last part). */
+    feedLipsHalf: 0.06,
+    feedFirstAt: 0.3,
+    feedFallCalm: 2.0,
+    feedFallFast: 1.5,
     /** Brain: 1 maths question and 2 trivia from two different categories, one 30-second timer for all three (rules). */
     brainSeconds: 30,
     brainMaths: 1,
@@ -221,6 +228,12 @@ export const config = {
     rinseSeconds: 2,
     /** Tidy: pieces of rubbish to flick into the bin (picture: "4 / 7"). */
     tidyPieces: 7,
+    /** Tidy (owner, 19 Dec: a basketball-style throw): where the bin stands for each piece, as a share of the screen
+     * width from the middle (a fixed pattern, never random), and how exact a throw must be: a power of 1 lands in the
+     * bin; within tidyPowerIn it goes in, within tidyPowerRim it bounces off the rim and in. */
+    tidyBinOffsets: [0, 0.16, -0.16, 0.24, -0.22, 0.08, -0.06],
+    tidyPowerIn: 0.16,
+    tidyPowerRim: 0.26,
   },
 
   /** GRUMANI 9 and section 16 (8, 9, 10). */

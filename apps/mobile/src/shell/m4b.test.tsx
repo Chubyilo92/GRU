@@ -169,9 +169,12 @@ describe('the brain quiz: questions from the server, each answer checked there',
     // The phone was never given the answers.
     expect(JSON.stringify(await care.quizStart.mock.results[0]!.value)).not.toMatch(/"answer"|"right"/);
     for (const right of [1, 2, 0]) {
-      await fireEvent.press(await screen.findByTestId(`brain-choice-${right}`));
+      // Each answer has its moment (owner, 19 Dec): the next question's buttons open after it.
+      await waitFor(() => expect(screen.getByTestId(`brain-choice-${right}`)).toBeEnabled(), { timeout: 3000 });
+      await fireEvent.press(screen.getByTestId(`brain-choice-${right}`));
       await waitFor(() => expect(care.quizAnswer).toHaveBeenCalledTimes([1, 2, 0].indexOf(right) + 1));
     }
+    expect(played).toContain('correct');
     await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001' }), { timeout: 3000 });
     expect(await screen.findByTestId('reward-perfect')).toHaveTextContent('PERFECT!');
     expect(played).toContain('perfect');
@@ -192,8 +195,12 @@ describe('the brain quiz: questions from the server, each answer checked there',
     await fireEvent.press(await screen.findByTestId('brain-choice-0'));
     await waitFor(() => expect(care.quizAnswer).toHaveBeenCalledWith('g1', '00000000-0000-4000-8000-000000000001', 0, 0));
     expect(await screen.findByTestId('brain-line')).toBeTruthy();
-    await fireEvent.press(await screen.findByTestId('brain-choice-2'));
-    await fireEvent.press(await screen.findByTestId('brain-choice-0'));
+    // The wrong answer is shown for a moment ("Not quite"), then the next question opens.
+    expect(await screen.findByText('Not quite')).toBeTruthy();
+    for (const c of [2, 0]) {
+      await waitFor(() => expect(screen.getByTestId(`brain-choice-${c}`)).toBeEnabled(), { timeout: 3000 });
+      await fireEvent.press(screen.getByTestId(`brain-choice-${c}`));
+    }
     await waitFor(() => expect(care.doJob).toHaveBeenCalled(), { timeout: 3000 });
     await fireEvent.press(await screen.findByTestId('reward'));
     expect(await screen.findByTestId('reward-title')).toHaveTextContent('Good brain');
