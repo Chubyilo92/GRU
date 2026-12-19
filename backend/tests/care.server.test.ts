@@ -815,7 +815,7 @@ describe('trying to break it: things people are not expected to do', () => {
     expect((await post('job', { kind: 'meal', doneAt: '2026-12-17 20:00' })).status).toBe(400);
     expect((await post('caress', { doneAt: 12 })).status).toBe(400);
     expect((await s.call('POST', `/v1/groups/not-a-group/care/job`, { token: g.tokens[0], body: { kind: 'meal' } })).status).toBe(404);
-    expect((await s.call('GET', `/v1/groups/${g.id.replace(/.$/, '0')}/care`, { token: g.tokens[0] })).status).toBe(404);
+    expect((await s.call('GET', `/v1/groups/${g.id.replace(/.$/, g.id.endsWith('0') ? '1' : '0')}/care`, { token: g.tokens[0] })).status).toBe(404);
     expect((await care(g)).jobsDone).toBe(0);
   });
 
