@@ -90,6 +90,8 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
   const { device } = useAppServices();
   const drops = useMemo(() => makeDrops(sam.day + 7), [sam.day]);
   const [over, setOver] = useState(false);
+  // Once the minute is up nothing more is judged (a last tick could still count a piece after the score was sent).
+  const ended = useRef(false);
   const clock = useGameClock(paused, !over) * testSpeed;
   const samH = height * 0.5;
   const samW = samH * SAM_ASPECT;
@@ -126,15 +128,19 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
           samXRef.current = x;
           setSamX(x);
           setMoved(true);
+          // The first scoring move is the player's own (moving him), never food that fell while they had not started:
+          // leaving before that keeps the go (02 section 3.2; found by the break-it journey).
+          onScored();
         },
         // A second finger, a call or the system taking the touch: he simply stays where he is.
         onPanResponderTerminationRequest: () => false,
       }),
-    [width, samW],
+    [width, samW, onScored],
   );
 
   // Each piece meets the first part of him it comes to on the way down (contactOf).
   useEffect(() => {
+    if (ended.current) return;
     let changed = false;
     for (const d of drops) {
       if (result.current.has(d.i) || clock < d.t0) continue;
@@ -146,7 +152,6 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
       const contactY = fate === 'head' ? samTop + samH * body.headTop : fate === 'shoulder' ? samTop + samH * body.shoulder : fate === 'miss' ? y : mouthY;
       result.current.set(d.i, { fate, at: clock, x: d.x * width, y: contactY, samX: samXRef.current });
       changed = true;
-      onScored();
       if (fate === 'in') {
         device.play?.('chomp');
         device.buzz?.('light');
@@ -165,11 +170,12 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
     }
     if (changed) force((n) => n + 1);
     if (!over && clock >= g.feedSeconds) {
+      ended.current = true;
       setOver(true);
       const got = [...result.current.values()].filter((r) => r.fate === 'in').length;
       onEnd({ score: { got, of: g.feedPieces } });
     }
-  }, [clock, drops, width, samH, samTop, onScored, onEnd, over, g.feedSeconds, g.feedPieces, device, bite, t, sam.day, mouthY, body]);
+  }, [clock, drops, width, samH, samTop, onEnd, over, g.feedSeconds, g.feedPieces, device, bite, t, sam.day, mouthY, body]);
 
   const caught = [...result.current.values()].filter((r) => r.fate === 'in').length;
   const missed = result.current.size - caught;
@@ -259,7 +265,7 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
             })
           : null}
         {word ? <Word key={word.id} text={word.text} good={word.good} x={samX} y={samTop - 10} /> : null}
-        {!moved ? (
+        {!moved && !paused && !over ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: samTop - 60, alignItems: 'center' }}>
             <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6 }}>
               <Text testID="feed-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
