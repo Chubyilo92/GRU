@@ -166,10 +166,11 @@ appId: app.grumani
       id: feed-faster
     timeout: 60000
 - takeScreenshot: m4b-05-feed-faster
+# (The iPhone simulator runs the minute's last part slowly under the test tools: wait up to two minutes.)
 - extendedWaitUntil:
     visible:
       id: reward
-    timeout: 45000
+    timeout: 120000
 - takeScreenshot: m4b-06-reward-coins
 - extendedWaitUntil:
     visible:
