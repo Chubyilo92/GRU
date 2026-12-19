@@ -16,8 +16,8 @@ function GrumaniRow({ group, onPress }: { group: GroupSummary; onPress: () => vo
   const building = group.state === 'building';
   return (
     <Pressable testID={`grumani-row-${group.name}`} accessibilityRole="button" onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: colour.grey.line }}>
-      {/* Until Sam is born (M3) nobody may see him, so the row shows the group's letter, not a face. */}
-      <InitialCircle letter={([...group.name.trim()][0] ?? '?').toLocaleUpperCase()} size={44} />
+      {/* Until his face is drawn small here, the circle shows the first letter of the name in the row. */}
+      <InitialCircle letter={([...(building ? group.name : (group.mascotName ?? t.me.defaultName)).trim()][0] ?? '?').toLocaleUpperCase()} size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           {/* Owner, 19 Dec (as Grumani-me.png): the Grumani's name in big letters, the group and his day underneath. */}
