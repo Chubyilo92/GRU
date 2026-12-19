@@ -1,0 +1,22 @@
+{
+ "about": "Ceiling colour at the top of each room picture (the room runs up behind the status bar).",
+ "crop": [
+  40,
+  0,
+  560,
+  546
+ ],
+ "ceiling": {
+  "day0": "#3E3C31",
+  "day1": "#3B3A33",
+  "day2": "#3A3832",
+  "day3": "#383733",
+  "day4": "#373634",
+  "day5": "#363633",
+  "day6": "#E2DDCF",
+  "day7": "#E5E0D3",
+  "day8": "#EDE7DD",
+  "day9": "#EEEAE1",
+  "day10": "#F1ECE4"
+ }
+}

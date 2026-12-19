@@ -1,0 +1,555 @@
+# M4b: Home, the jobs, the mini-games and the reward, on a phone against the test backend (the real server rules).
+# Me > "Care test" opens the seeded test group (you, Sara, Mark, Jon and Luke; Sam at rock bottom) and skips its clock
+# to 9pm, so this one person may rescue all five jobs and play every game. Then Home: the room with Sam, the Today
+# card and the jobs; each job's game (feed, wash, brain, gym, tidy) with the reward moment; the last job sets off
+# Day complete; the caress by stroking his head; the vote tab; the next morning's reveal; and "Leave the game?".
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+# The seeded test group, at 9pm (anyone may rescue every job).
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 0 of 30"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-rescue
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-rescue
+- scrollUntilVisible:
+    element:
+      id: care-test-phase
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-phase
+      text: "After 9pm: anyone can rescue"
+    timeout: 20000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: grumani-row-Test group
+# Home as drawn: the room in the top half with Sam in it, the Today card and Today's jobs under him.
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: today-title
+      text: "Rescue Sam"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4b-01-home-rescue
+# Tap Sam: he hops and says something new.
+- tapOn:
+    id: sam-touch
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: m4b-02-home-tap-sam
+# The switcher opens the Grumani sheet (× top right).
+- tapOn:
+    id: home-switcher
+- extendedWaitUntil:
+    visible:
+      id: switcher-sheet
+    timeout: 10000
+- takeScreenshot: m4b-03-switcher
+- tapOn:
+    id: sheet-close
+# ---------------- Feed: one minute of food falling ----------------
+- tapOn:
+    id: job-rescue-meal
+- extendedWaitUntil:
+    visible:
+      id: game-feed
+    timeout: 20000
+- swipe:
+    start: "50%, 75%"
+    end: "30%, 75%"
+    duration: 600
+- takeScreenshot: m4b-04-feed
+- swipe:
+    start: "30%, 75%"
+    end: "70%, 75%"
+    duration: 900
+- extendedWaitUntil:
+    visible:
+      id: feed-faster
+    timeout: 60000
+- takeScreenshot: m4b-05-feed-faster
+- extendedWaitUntil:
+    visible:
+      id: reward
+    timeout: 45000
+- takeScreenshot: m4b-06-reward-coins
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: m4b-07-reward-summary
+- tapOn:
+    id: reward-nice
+# Back on Home: the meal row is done.
+- extendedWaitUntil:
+    notVisible:
+      id: job-rescue-meal
+    timeout: 20000
+- assertVisible:
+    id: job-state-meal
+# ---------------- Wash: scrub, then the shower rinses him ----------------
+- tapOn:
+    id: job-rescue-shower
+- extendedWaitUntil:
+    visible:
+      id: game-wash
+    timeout: 20000
+- takeScreenshot: m4b-08-wash-scrub
+# Scrub each dirty spot in turn: a slow rub across the spot (face, chest, sides, tummy, legs; Wash.tsx SPOTS).
+- swipe:
+    start: "41%, 42%"
+    end: "49%, 43%"
+    duration: 1500
+- swipe:
+    start: "53%, 54%"
+    end: "61%, 55%"
+    duration: 1500
+- swipe:
+    start: "35%, 57%"
+    end: "43%, 58%"
+    duration: 1500
+- swipe:
+    start: "58%, 63%"
+    end: "66%, 64%"
+    duration: 1500
+- swipe:
+    start: "44%, 67%"
+    end: "52%, 68%"
+    duration: 1500
+- swipe:
+    start: "52%, 78%"
+    end: "60%, 79%"
+    duration: 1500
+- extendedWaitUntil:
+    visible: "Rinsing"
+    timeout: 20000
+    optional: true
+- takeScreenshot: m4b-09-wash-rinse
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 25000
+- takeScreenshot: m4b-10-wash-reward
+- tapOn:
+    id: reward-nice
+# A rescue: the row now says who rescued it and its Rescue button has gone.
+- extendedWaitUntil:
+    notVisible:
+      id: job-rescue-shower
+    timeout: 20000
+- assertVisible:
+    id: job-state-shower
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: m4b-11-home-clean
+# ---------------- Brain: 3 questions from the server, checked there ----------------
+- tapOn:
+    id: job-rescue-brain
+- extendedWaitUntil:
+    visible:
+      id: brain-question
+    timeout: 20000
+- takeScreenshot: m4b-12-brain-maths
+- tapOn:
+    id: brain-choice-0
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: m4b-13-brain-answered
+- extendedWaitUntil:
+    visible:
+      id: brain-choice-1
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: brain-choice-1
+- extendedWaitUntil:
+    visible:
+      id: brain-choice-2
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: brain-choice-2
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 20000
+- takeScreenshot: m4b-14-brain-reward
+- tapOn:
+    id: reward-nice
+# A rescue: the row now says who rescued it and its Rescue button has gone.
+- extendedWaitUntil:
+    notVisible:
+      id: job-rescue-brain
+    timeout: 20000
+- assertVisible:
+    id: job-state-brain
+# ---------------- Gym: 8 lifts ----------------
+- tapOn:
+    id: job-rescue-gym
+- extendedWaitUntil:
+    visible:
+      id: gym-lift
+    timeout: 20000
+- takeScreenshot: m4b-15-gym
+- repeat:
+    times: 8
+    commands:
+      - tapOn:
+          id: gym-lift
+      - waitForAnimationToEnd:
+          timeout: 700
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 20000
+- takeScreenshot: m4b-16-gym-reward
+- tapOn:
+    id: reward-nice
+# A rescue: the row now says who rescued it and its Rescue button has gone.
+- extendedWaitUntil:
+    notVisible:
+      id: job-rescue-gym
+    timeout: 20000
+- assertVisible:
+    id: job-state-gym
+# ---------------- Tidy: flick the rubbish into the bin (the last job of the day) ----------------
+- tapOn:
+    id: job-rescue-tidy
+- extendedWaitUntil:
+    visible:
+      id: game-tidy
+    timeout: 20000
+- takeScreenshot: m4b-17-tidy
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        id: reward
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: tidy-piece-0
+          commands:
+            - swipe:
+                from:
+                  id: tidy-piece-0
+                direction: LEFT
+                duration: 250
+      - runFlow:
+          when:
+            visible:
+              id: tidy-piece-1
+          commands:
+            - swipe:
+                from:
+                  id: tidy-piece-1
+                direction: LEFT
+                duration: 250
+      - runFlow:
+          when:
+            visible:
+              id: tidy-piece-2
+          commands:
+            - swipe:
+                from:
+                  id: tidy-piece-2
+                direction: LEFT
+                duration: 250
+      - runFlow:
+          when:
+            visible:
+              id: tidy-piece-3
+          commands:
+            - swipe:
+                from:
+                  id: tidy-piece-3
+                direction: LEFT
+                duration: 250
+      - runFlow:
+          when:
+            visible:
+              id: tidy-piece-4
+          commands:
+            - swipe:
+                from:
+                  id: tidy-piece-4
+                direction: LEFT
+                duration: 250
+      - runFlow:
+          when:
+            visible:
+              id: tidy-piece-5
+          commands:
+            - swipe:
+                from:
+                  id: tidy-piece-5
+                direction: LEFT
+                duration: 250
+      - runFlow:
+          when:
+            visible:
+              id: tidy-piece-6
+          commands:
+            - swipe:
+                from:
+                  id: tidy-piece-6
+                direction: LEFT
+                duration: 250
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 20000
+- takeScreenshot: m4b-18-tidy-reward
+- tapOn:
+    id: reward-nice
+# The last job sets off Day complete on Home.
+- extendedWaitUntil:
+    visible:
+      id: day-complete-title
+    timeout: 20000
+- takeScreenshot: m4b-19-day-complete
+- tapOn:
+    id: day-complete
+- extendedWaitUntil:
+    visible:
+      id: see-you-tomorrow
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: m4b-20-day-complete-numbers
+- tapOn:
+    id: see-you-tomorrow
+- extendedWaitUntil:
+    visible:
+      id: today-title
+      text: "All done. See you tomorrow"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: m4b-21-home-all-done
+# ---------------- The caress: stroke his head (anyone can, any time; it counts once a day) ----------------
+- repeat:
+    times: 14
+    commands:
+      - swipe:
+          from:
+            id: sam-touch
+          direction: RIGHT
+          duration: 900
+- takeScreenshot: m4b-22-caress
+- extendedWaitUntil:
+    visible:
+      id: caress-points
+    timeout: 15000
+    optional: true
+- takeScreenshot: m4b-23-caress-done
+# ---------------- The vote tab (no vote on day 0) ----------------
+- tapOn:
+    id: tab-chat
+- extendedWaitUntil:
+    visible:
+      id: vote-tab
+    timeout: 20000
+- takeScreenshot: m4b-24-vote-tab
+# ---------------- The next morning: the reveal plays over Home, once ----------------
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- tapOn:
+    id: care-test-seed
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-next
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-next
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-jobs
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-jobs
+- scrollUntilVisible:
+    element:
+      id: care-test-sam-day
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 1 of 30"
+    timeout: 20000
+- tapOn:
+    id: care-test-back
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: moment-title
+      text: "Good morning"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4b-25-good-morning
+- tapOn:
+    id: moment-ok
+# ---------------- "Leave the game?": before the first scoring move the go is not used up ----------------
+- extendedWaitUntil:
+    visible:
+      id: today-action
+    timeout: 20000
+- takeScreenshot: m4b-26-home-day-1
+- tapOn:
+    id: today-action
+- extendedWaitUntil:
+    visible:
+      id: game-close
+    timeout: 20000
+- tapOn:
+    id: game-close
+- extendedWaitUntil:
+    visible: "Leave the game?"
+    timeout: 10000
+- takeScreenshot: m4b-27-leave-the-game
+- tapOn:
+    id: leave-keep
+# Android's own back asks the same question (an iPhone has no back key: the cross again).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: game-close
+- extendedWaitUntil:
+    visible: "Leave the game?"
+    timeout: 10000
+- tapOn:
+    id: leave-go
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: today-action
+    timeout: 20000
+- takeScreenshot: m4b-28-back-home-go-not-used

@@ -3,6 +3,7 @@ import { AppState, Linking, Platform, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import type * as NotificationsModule from 'expo-notifications';
+import type * as ExpoAudio from 'expo-audio';
 import { createClient } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
@@ -13,6 +14,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { createApiClient, type ApiClient } from '@grumani/api';
 import { createSupabaseIdentity, type IdentityAdapter, type SupabaseAuthLike } from '@grumani/adapters';
 import type { DeviceServices } from '../../shared/services';
+import { isStillLink, setStillMotion } from '../../shared/stillMotion';
 import { oneAtATime } from './sqliteStore';
 
 /**
@@ -101,6 +103,21 @@ export const device: DeviceServices = {
     const style = strength === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : strength === 'medium' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light;
     void Haptics.impactAsync(style).catch(() => {});
   },
+  play(sound) {
+    // Draft sounds from design/sounds/ (GRUMANI 4). expo-audio's default audio mode leaves "play in silent mode" off,
+    // so the phone's silent switch mutes them (GRUMANI 9). Sound is decoration: any failure is ignored.
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { createAudioPlayer } = require('expo-audio') as typeof ExpoAudio;
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const source = sound === 'perfect' ? require('../../../assets/sounds/reward-perfect.wav') : require('../../../assets/sounds/reward-normal.wav');
+      const player = createAudioPlayer(source);
+      player.play();
+      setTimeout(() => player.remove(), 4000);
+    } catch {
+      // No sound is never a broken screen.
+    }
+  },
   async askNotifications() {
     try {
       // Loaded only here, so a phone without the module (Expo Go) simply skips the box.
@@ -114,6 +131,11 @@ export const device: DeviceServices = {
   },
   onInviteLink(handler) {
     const read = (link: string | null | undefined) => {
+      // Test builds only: the phone check's "still pictures" link (see shared/stillMotion.ts).
+      if (link && process.env.EXPO_PUBLIC_TEST_TOOLS === 'true' && isStillLink(link)) {
+        setStillMotion(true);
+        return;
+      }
       const code = link ? inviteCodeFromLink(link) : null;
       if (code) handler(code);
     };

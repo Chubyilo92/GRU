@@ -46,13 +46,17 @@ function pretendServer() {
       doneBy: done.has(kind) ? PEOPLE[i]! : null,
       canDo: !done.has(kind) && phase !== 'early' && (i === 0 || phase === 'rescue'),
       as: done.has(kind) || phase === 'early' ? null : i === 0 ? 'done' : phase === 'rescue' ? 'rescued' : null,
+      perfect: false,
+      score: null,
     })),
     jobsDone: done.size,
     jobsTotal: 5,
     caress: { isMyTask: false, doneByMe: done.has('caress'), people: [] },
-    me: { onRota: true, streak: samDay, bestStreak: samDay },
+    me: { onRota: true, streak: samDay, bestStreak: samDay, earnedToday: done.size * 10 },
     lastClose: last,
     devSeed: true,
+    sparkle: false,
+    wallet: { points: done.size * 10, today: done.size * 10, capReached: false },
   });
   return {
     devSeed: jest.fn(async (_timezone?: string) => view()),

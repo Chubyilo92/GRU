@@ -5,7 +5,11 @@
  * the one drawing API renderSam(state), and the web layers and bundled fallback pictures (see scripts/).
  */
 export { renderSam, resolveWearing, UnknownItem, dayParams, clampDay, GOLDEN_LOOKS, FIRST_DAY, LAST_DAY, LAST_OLD_ENGINE_DAY, OLD_VIEWBOX, PARTS_VIEWBOX } from './sam';
-export type { Base, SamLook, SamState, Wearing, DayParams } from './sam';
+export type { Base, SamLook, SamState, Wearing, DayParams, Mood } from './sam';
+export { PARTS_POSE } from './sam';
+export { POSE_NAMES, type PoseName } from './engine/poses';
+export { OUTFIT_POSES } from './engine/outfit';
+export { MOODS } from './engine/extras';
 export {
   TONES, HAIR_COLS, EYE_COLS, EYES, BROWS, NOSES, MOUTHS, MALE_HAIR, FEMALE_HAIR,
   TOPS, BOTTOMS, SHOES, HATS, ACCS, PREMIUM_TOPS, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_HATS, PREMIUM_ACCS, PREMIUM_FROM_OUTFIT, PREMIUM_ITEMS,
@@ -14,3 +18,4 @@ export {
 export { NotPortedYet, CLASH, clashes } from './engine/outfit';
 export { PALETTE, METALS } from './engine/colours';
 export { toSkiaSvg } from './skiaSvg';
+export { flySvg, smellSvg, sparkleSvg, heartSvg, coinSvg, confettiSvg, foodSvg, FOODS, rubbishSvg, RUBBISH, binSvg, spongeSvg, dirtSvg, sudsSvg } from './art';

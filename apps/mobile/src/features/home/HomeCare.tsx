@@ -1,0 +1,325 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { config, fill, messages } from '@grumani/config';
+import type { CareView, Me } from '@grumani/api';
+import { colour, font, radius, space } from '@grumani/ui';
+import { useCare, usePlaying } from '../../shared/care';
+import { useNavigation } from '../../shared/navigation';
+import { useAppServices } from '../../shared/services';
+import { CoinBurst, PointsPop, WalletPill, useSquash } from '../../shared/rewardFx';
+import { LoveMeter, Room, ROOM_PAD } from './Room';
+import { jobRows, nextLove, todayCard, type JobRow } from './today';
+import { DayComplete, MorningMoment, momentFor } from './Moments';
+import { SwitcherSheet, SwitcherPill } from './Switcher';
+import { systemClock } from '@grumani/core';
+
+/**
+ * Home for a born Grumani (02 section 3; Grumani-home.png, -home-alldone.png, -today-states.png, -rescue.png), M4b.
+ * The room fills the top half with Sam in it; the Today card and Today's jobs sit under him and never cover him.
+ * Home refreshes by itself, so a job done on one phone shows on the others in seconds. Big moments (the morning
+ * reveal, so close, slipped back, Day complete) play over this same Home, once each.
+ */
+export function HomeCare({ group }: { group: Me['groups'][number] }) {
+  const { view, offline, failed, refresh, submit } = useCare(group.id, { poll: true });
+  const { width: screenW, height: screenH } = useWindowDimensions();
+  // The window's size until the first layout says exactly how much room Home has (it sits above the tab bar).
+  const [size, setSize] = useState({ w: screenW, h: Math.round(screenH * 0.88) });
+  if (!view) return <HomeSkeleton failed={failed} onRetry={refresh} />;
+  return (
+    <View testID="home-care" style={{ flex: 1, backgroundColor: colour.grey.bg }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height || screenH })}>
+      <HomeBody view={view} width={size.w} height={size.h} offline={offline} submit={submit} />
+    </View>
+  );
+}
+
+function HomeSkeleton({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  // ARCHITECTURE-RULES 9.1: the first ever open shows grey shapes in the layout, never a blank or a lone spinner.
+  return (
+    <View testID="home-skeleton" style={{ flex: 1, backgroundColor: colour.grey.bg }}>
+      <View style={{ height: '50%', backgroundColor: colour.grey.soft }} />
+      <View style={{ padding: space.lg, gap: space.md }}>
+        <View style={{ height: 56, borderRadius: radius.lg, backgroundColor: colour.white }} />
+        {[0, 1, 2, 3].map((k) => (
+          <View key={k} style={{ height: 36, borderRadius: radius.sm, backgroundColor: colour.grey.chip }} />
+        ))}
+        {failed ? (
+          <Pressable testID="home-retry" onPress={onRetry} style={{ alignSelf: 'center', padding: space.md }}>
+            <Text style={{ fontFamily: font.semibold, color: colour.black }}>
+              {config.resilience.errorTitle} {config.resilience.errorAction}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function HomeBody({ view, width, height, offline, submit }: { view: CareView; width: number; height: number; offline: boolean; submit: ReturnType<typeof useCare>['submit'] }) {
+  const nav = useNavigation();
+  const { device, store } = useAppServices();
+  // The room fills the top half (CLAUDE.md "Home layout"); the panel slides over its bottom edge.
+  const roomH = Math.round(Math.min(height * 0.53, width * 1.124 + ROOM_PAD));
+  const panelTop = roomH - 20;
+  const card = todayCard(view);
+  const rows = jobRows(view);
+  const [switcher, setSwitcher] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  // ---------------- the caress ----------------
+  const [caressing, setCaressing] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [love, setLove] = useState(0);
+  const [burst, setBurst] = useState<{ id: number; counted: boolean } | null>(null);
+  const loveRef = useRef(0);
+  const sent = useRef(false);
+  const [walletGlow, setWalletGlow] = useState(false);
+  const [shownPoints, setShownPoints] = useState(view.wallet.points);
+  useEffect(() => {
+    if (!burst) setShownPoints(view.wallet.points);
+  }, [view.wallet.points, burst]);
+
+  const onStroke = useCallback(
+    (dt: number) => {
+      const next = nextLove(loveRef.current, dt);
+      loveRef.current = next.love;
+      setLove(next.love);
+      if (next.full && !sent.current) {
+        sent.current = true;
+        setCaressing(false);
+        setHint(false);
+        const counted = !view.caress.doneByMe;
+        setBurst({ id: systemClock.now().getTime(), counted });
+        if (counted) {
+          device.play?.('reward');
+          void submit({ kind: 'caress' }).then((r) => {
+            if (!r.ok && r.offline) setNote(messages.today.savedOffline);
+          });
+        } else {
+          setNote(fill(messages.today.alreadyCounted, { name: view.name }));
+        }
+      }
+    },
+    [view.caress.doneByMe, view.name, device, submit],
+  );
+  const onStrokeStart = useCallback(() => {
+    if (sent.current) {
+      // A new caress after a full one: it still animates (GRUMANI 4 "counts once a day").
+      sent.current = false;
+      loveRef.current = 0;
+      setLove(0);
+    }
+    setCaressing(true);
+  }, []);
+  useEffect(() => {
+    if (!caressing) return undefined;
+    // Lifting the finger for a moment keeps the meter; a long pause ends the caress look.
+    const t = setTimeout(() => setCaressing(false), 1600);
+    return () => clearTimeout(t);
+  }, [caressing, love]);
+
+  // ---------------- big moments, once each ----------------
+  const [moment, setMoment] = useState<ReturnType<typeof momentFor>>(null);
+  const [dayDone, setDayDone] = useState(false);
+  const playing = usePlaying();
+  const prev = useRef<CareView | null>(null);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = view;
+    const k = `screen:moment:${view.groupId}`;
+    void (async () => {
+      const seen = JSON.parse((await store.getItem(k).catch(() => null)) ?? '{}') as Record<string, boolean>;
+      // The last job of the day sets off Day complete (on every phone that is looking).
+      const dk = `done:${view.day.key}`;
+      if (!seen[dk] && view.jobsTotal > 0 && view.jobsDone === view.jobsTotal && before && before.day.key === view.day.key && before.jobsDone < before.jobsTotal) {
+        seen[dk] = true;
+        await store.setItem(k, JSON.stringify(seen)).catch(() => {});
+        setDayDone(true);
+        return;
+      }
+      // First open after the 4am close: the morning reveal, so close, or slipped back.
+      const m = momentFor(view);
+      if (m && !seen[`close:${view.lastClose?.day}`]) {
+        seen[`close:${view.lastClose?.day}`] = true;
+        await store.setItem(k, JSON.stringify(seen)).catch(() => {});
+        setMoment(m);
+      }
+    })();
+  }, [view, store]);
+
+  // One press at a time: a double tap on Do it or Rescue opens one game, never two (the owner's "try to break it").
+  const opening = useRef(0);
+  const openGame = (kind: CareView['jobs'][number]['kind']) => {
+    const now = systemClock.now().getTime();
+    if (now - opening.current < 1200) return;
+    opening.current = now;
+    nav.open({ name: 'game', groupId: view.groupId, kind });
+  };
+  const act = () => {
+    device.buzz?.('light');
+    const a = card.action;
+    if (!a) return;
+    if (a.type === 'caress') {
+      setHint(true);
+      return;
+    }
+    openGame(a.kind);
+  };
+  const squash = useSquash();
+  const walletX = width - 60;
+  const walletY = 26;
+
+  return (
+    <View style={{ flex: 1 }}>
+      <Room
+        testID="home-room-area"
+        view={view}
+        width={width}
+        height={roomH}
+        caressing={caressing}
+        hint={hint && !caressing}
+        onStroke={onStroke}
+        onStrokeStart={onStrokeStart}
+        buzz={() => device.buzz?.('light')}
+      />
+      {/* The top bar and the group line sit on his ceiling. */}
+      <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <SwitcherPill view={view} onPress={() => setSwitcher(true)} />
+        <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+          <WalletPill testID="home-wallet" points={shownPoints} glow={walletGlow} />
+        </View>
+      </View>
+      <Pressable testID="home-group-line" accessibilityRole="button" onPress={() => nav.open({ name: 'group', groupId: view.groupId })} style={{ position: 'absolute', left: space.lg + 4, top: space.sm + 44, paddingVertical: 4 }}>
+        <Text style={{ fontFamily: font.medium, fontSize: 13, color: colour.black }}>
+          {fill(messages.today.dayLine, { group: view.groupName, day: view.sam.day })}
+          {view.sam.groupStreak > 0 ? ` · ${view.sam.groupStreak}` : ''}
+          {'  ›'}
+        </Text>
+      </Pressable>
+      {offline ? (
+        <View testID="offline-bar" style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colour.grey.chip, paddingVertical: 4 }}>
+          <Text style={{ textAlign: 'center', fontFamily: font.medium, fontSize: 12, color: colour.black }}>{config.resilience.offlineBar}</Text>
+        </View>
+      ) : null}
+      {hint || caressing || (love > 0 && love < 1) ? (
+        <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: panelTop - 64 }}>
+          <LoveMeter testID="love-meter" value={love} />
+        </View>
+      ) : null}
+
+      {/* The bottom half: the Today card and Today's jobs (always open, scrolling). */}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: panelTop, bottom: 0, backgroundColor: colour.grey.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: space.md, paddingTop: space.md }}>
+        <Animated.View style={squash.style}>
+          <View testID="today-card" style={{ backgroundColor: colour.white, borderRadius: radius.lg + 2, paddingVertical: space.sm + 2, paddingLeft: space.lg, paddingRight: space.sm + 2, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 }}>
+            <View style={{ flex: 1 }}>
+              <Text testID="today-title" style={{ fontFamily: font.bold, fontSize: 16, color: colour.black }}>
+                {card.title}
+              </Text>
+              <Text testID="today-sub" style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2, marginTop: 2 }}>
+                {note ?? card.sub}
+              </Text>
+            </View>
+            {card.action ? (
+              <Pressable testID="today-action" accessibilityRole="button" onPress={act} onPressIn={squash.onPressIn} onPressOut={squash.onPressOut} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: 10 }}>
+                <Text style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>{card.action.label}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </Animated.View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.md, marginBottom: space.xs, paddingHorizontal: 4 }}>
+          <Text style={{ fontFamily: font.display, fontSize: 12, letterSpacing: 0.3, color: colour.black }}>{messages.today.listTitle.toUpperCase()}</Text>
+          <Text testID="today-count" style={{ fontFamily: font.display, fontSize: 12, letterSpacing: 0.3, color: colour.black }}>
+            {fill(messages.today.listDone, { done: view.jobsDone, total: view.jobsTotal }).toUpperCase()}
+          </Text>
+        </View>
+        <ProgressBar done={view.jobsDone} total={view.jobsTotal} />
+        <ScrollView testID="today-list" contentContainerStyle={{ paddingBottom: space.xl }}>
+          {rows.map((r, i) => (
+            <JobRowView key={r.key} row={r} first={i === 0} onRescue={(kind) => openGame(kind as CareView['jobs'][number]['kind'])} />
+          ))}
+        </ScrollView>
+      </View>
+
+      {burst ? (
+        <>
+          {burst.counted ? (
+            <CoinBurst
+              key={burst.id}
+              count={3}
+              x={width / 2}
+              y={roomH * 0.35}
+              toX={walletX}
+              toY={walletY}
+              onCoin={(i) => {
+                device.buzz?.('light');
+                setWalletGlow(true);
+                setShownPoints((p) => p + (i === 2 ? config.points.caress - 2 : 1));
+              }}
+              onDone={() => {
+                setWalletGlow(false);
+                setBurst(null);
+              }}
+            />
+          ) : null}
+          <PointsPop key={`p${burst.id}`} testID="caress-points" text={burst.counted ? `+${config.points.caress}` : '♥'} x={width / 2 + 60} y={roomH * 0.3} />
+        </>
+      ) : null}
+
+      {dayDone && !playing ? <DayComplete view={view} width={width} height={height} onDone={() => setDayDone(false)} /> : null}
+      {moment && !dayDone && !playing ? <MorningMoment view={view} moment={moment} width={width} height={height} onDone={() => setMoment(null)} /> : null}
+      <SwitcherSheet visible={switcher} current={view.groupId} onClose={() => setSwitcher(false)} />
+    </View>
+  );
+}
+
+/** The day's progress fills with a little bounce per job (docs/build/M4b.md "Finch feel"). */
+function ProgressBar({ done, total }: { done: number; total: number }) {
+  const v = useRef(new Animated.Value(total ? done / total : 0)).current;
+  useEffect(() => {
+    Animated.spring(v, { toValue: total ? done / total : 0, useNativeDriver: false, speed: 10, bounciness: 12 }).start();
+  }, [done, total, v]);
+  return (
+    <View testID="today-progress" style={{ height: 6, borderRadius: 3, backgroundColor: colour.grey.chip, marginHorizontal: 4, marginBottom: space.xs, overflow: 'hidden' }}>
+      <Animated.View style={{ height: 6, borderRadius: 3, backgroundColor: colour.lime, width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />
+    </View>
+  );
+}
+
+function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onRescue: (kind: string) => void }) {
+  const pointsStyle =
+    row.pointsTone === 'green' ? { color: colour.doneGreen, backgroundColor: colour.doneGreenTint } : row.pointsTone === 'lime' ? { color: colour.black, backgroundColor: colour.limeTint } : { color: colour.grey.text2, backgroundColor: colour.grey.chip };
+  return (
+    <View
+      testID={`job-row-${row.key}`}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingVertical: 8,
+        paddingHorizontal: row.mine ? 8 : 4,
+        marginHorizontal: row.mine ? -4 : 0,
+        borderRadius: row.mine ? 12 : 0,
+        backgroundColor: row.mine ? colour.limeTint : 'transparent',
+        borderTopWidth: first || row.mine ? 0 : 1,
+        borderTopColor: colour.grey.line,
+      }}
+    >
+      <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: row.mine ? colour.lime : colour.grey.chip, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontFamily: font.bold, fontSize: 11, color: row.mine ? colour.black : colour.grey.text2 }}>{row.initials}</Text>
+      </View>
+      <Text style={{ flex: 1, fontFamily: font.regular, fontSize: 14, color: colour.black }} numberOfLines={1}>
+        <Text style={{ fontFamily: font.bold }}>{row.what}</Text> · {row.who}
+      </Text>
+      <Text style={{ fontFamily: font.bold, fontSize: 12, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3, overflow: 'hidden', ...pointsStyle }}>{row.points}</Text>
+      {'button' in row.state ? (
+        <Pressable testID={`job-rescue-${row.key}`} accessibilityRole="button" onPress={() => onRescue((row.state as { kind: string }).kind)} style={{ borderWidth: 1.5, borderColor: colour.red, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 4, minWidth: 64, alignItems: 'center' }}>
+          <Text style={{ fontFamily: font.bold, fontSize: 12, color: colour.red }}>{messages.today.rescue}</Text>
+        </Pressable>
+      ) : (
+        <Text testID={`job-state-${row.key}`} style={{ minWidth: 84, maxWidth: 140, flexShrink: 1, textAlign: 'right', fontFamily: font.semibold, fontSize: 13, color: row.state.tone === 'green' ? colour.doneGreen : row.state.tone === 'red' ? colour.red : colour.grey.text3 }} numberOfLines={1}>
+          {row.state.text}
+        </Text>
+      )}
+    </View>
+  );
+}
+

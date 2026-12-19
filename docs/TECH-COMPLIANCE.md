@@ -60,6 +60,12 @@ The owner decided: no name or message word filter, as WhatsApp does. GIFs are li
 ## M4a (18 Dec 2026)
 No row in this file is marked for M4a (it is server rules only: no new library, no native change, no store-facing screen). The yearly Apple and Google rows were re-checked anyway and updated above.
 
+## M4b (19 Dec 2026)
+No row in this file is marked for M4b. M4b adds no native package: sounds use `expo-audio` and vibration `expo-haptics`, both already in the app since M0 (SDK 58 versions, New Architecture, included in Expo Go), so its screens reach the phones by an over-the-air update. Checked by web search on 19 Dec:
+- **Sounds follow the silent switch** (GRUMANI section 9): `expo-audio`'s `playsInSilentMode` is left at its default (off), so on iPhone the ring/silent switch mutes them. Nothing to change.
+- **Vibration on Android:** `expo-haptics` adds the `VIBRATE` permission itself (already in the built apps); no new permission prompt.
+- **Apple, new and due before M7:** App Store Connect has new **age rating content descriptors** (from 16 Nov 2026); every app must have them answered by **12 January 2027**, or updates cannot be submitted. Owner step in App Store Connect (answer truthfully for chat, user content and GIFs, as in section 2). Apple's April 2027 iOS 27 SDK rule is unchanged (see section 2).
+
 ## Sources checked 14 Dec 2026
 Expo New Architecture guide and SDK 55 to 58 changelogs (SDK 58 re-checked at M0); Apple's "Upcoming requirements" page (re-checked at M0); Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the Klipy developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.
 

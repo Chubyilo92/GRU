@@ -1,0 +1,196 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, View } from 'react-native';
+import { flySvg, smellSvg, sparkleSvg, type SamState } from '@grumani/avatar';
+import { ArtSvg, SamCanvas, SAM_ASPECT } from '@grumani/avatar/skia';
+import { useStillMotion } from './stillMotion';
+
+/**
+ * Sam alive (GRUMANI 10 "Always running", M4b): breathing (4 s), blinking (every 3 to 5 s), a slow weight shift,
+ * flies circling him (never through his face; gone once washed), smell lines rising, and the sparkle all day after a
+ * perfect score. The movement follows animations/code/idle.py, loops.py and kit.py: the body breathes from the feet,
+ * arms stay close to the body, no head-turn idle. The drawing itself is renderSam (the golden-checked engine); only
+ * whole pictures are swapped (the blink) and moved, so the phone never redraws Sam frame by frame.
+ */
+export interface SamLiveProps {
+  state: SamState;
+  height: number;
+  /** How many flies and smell lines his day has (0 once washed). */
+  flies?: number;
+  smell?: number;
+  /** A perfect score today: he sparkles for the rest of the day. */
+  sparkle?: boolean;
+  /** Eyes held closed (the caress). */
+  eyesClosed?: boolean;
+  /** Blushing (the caress). */
+  blush?: boolean;
+  /** Lean towards the finger, in degrees (the caress). */
+  lean?: number;
+  /** Changes every time he should react (a tap): a small hop. */
+  hop?: number;
+  /** Breathing, blinking and the weight shift (off for still before/after pictures). */
+  idle?: boolean;
+  testID?: string;
+}
+/** Where the engine puts its flies and smell lines (studio2.avatar spots), in the 420 x 640 frame. */
+const FLY_SPOTS: [number, number][] = [[118, 90], [306, 62], [310, 360], [116, 520], [100, 250], [322, 200], [160, 40], [270, 30], [94, 400], [330, 480]];
+const SMELL_SPOTS: [number, number][] = [[100, 420], [320, 420], [90, 300], [330, 300], [110, 200], [310, 200]];
+const SPARKLES: [number, number][] = Array.from({ length: 6 }, (_, k) => {
+  const a = (k * 2 * Math.PI) / 6 + 0.4;
+  return [210 + 170 * Math.cos(a) * 0.95, 300 + 280 * Math.sin(a) * 0.8] as [number, number];
+});
+
+function useLoop(ms: number, delay = 0, enabled = true): Animated.Value {
+  const v = useRef(new Animated.Value(0)).current;
+  const still = useStillMotion();
+  useEffect(() => {
+    if (!enabled || still) return undefined;
+    const loop = Animated.loop(Animated.sequence([Animated.delay(delay), Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true })]));
+    loop.start();
+    return () => loop.stop();
+  }, [v, ms, delay, enabled, still]);
+  return v;
+}
+
+function Fly({ x, y, k, scale }: { x: number; y: number; k: number; scale: number }) {
+  const t = useLoop(1800 + (k % 4) * 450, k * 90);
+  const flap = useLoop(120, 0);
+  const r = (10 + (k % 3) * 5) * scale;
+  // A small loop around the fly's own spot (never across his face), as kit.py flies_smell does.
+  const steps = 12;
+  const input = Array.from({ length: steps + 1 }, (_, i) => i / steps);
+  const dir = k % 2 ? 1 : -1;
+  const tx = t.interpolate({ inputRange: input, outputRange: input.map((i) => Math.cos(dir * i * 2 * Math.PI + k) * r) });
+  const ty = t.interpolate({ inputRange: input, outputRange: input.map((i) => Math.sin(dir * i * 2 * Math.PI + k) * r * 0.6) });
+  const up = flap.interpolate({ inputRange: [0, 0.5, 0.51, 1], outputRange: [1, 1, 0, 0] });
+  const w = 28 * scale * 0.9;
+  const h = 22 * scale * 0.9;
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: x * scale - w / 2, top: y * scale - h / 2, transform: [{ translateX: tx }, { translateY: ty }] }}>
+      <Animated.View style={{ opacity: up }}>
+        <ArtSvg svg={flySvg(0)} width={w} height={h} />
+      </Animated.View>
+      <Animated.View style={{ position: 'absolute', opacity: Animated.subtract(1, up) }}>
+        <ArtSvg svg={flySvg(1)} width={w} height={h} />
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+function Smell({ x, y, k, scale }: { x: number; y: number; k: number; scale: number }) {
+  const t = useLoop(2400, k * 300);
+  const w = 30 * scale * 1.3;
+  const h = 66 * scale * 1.3;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x * scale - w / 2,
+        top: y * scale - h,
+        opacity: t.interpolate({ inputRange: [0, 0.2, 0.75, 1], outputRange: [0, 0.9, 0.6, 0] }),
+        transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [8 * scale, -26 * scale] }) }],
+      }}
+    >
+      <ArtSvg svg={smellSvg()} width={w} height={h} />
+    </Animated.View>
+  );
+}
+
+function Twinkle({ x, y, k, scale }: { x: number; y: number; k: number; scale: number }) {
+  const t = useLoop(1600, k * 260);
+  const s = 24 * scale * 1.2;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: x * scale - s / 2, top: y * scale - s / 2, opacity: t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.35, 1, 0.35] }), transform: [{ scale: t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.6, 1.1, 0.6] }) }] }}
+    >
+      <ArtSvg svg={sparkleSvg(k % 2 ? '#FFE680' : '#FFFFFF')} width={s} height={s} />
+    </Animated.View>
+  );
+}
+
+export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, idle = true, testID }: SamLiveProps) {
+  const width = height * SAM_ASPECT;
+  const scale = height / 640;
+  const oldEngine = state.day <= 6;
+  // Days 0 to 6 blush with the old engine's own blush; from day 7 two soft cheeks are laid over the face.
+  const drawn = useMemo<SamState>(() => ({ ...state, noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine]);
+  const closed = useMemo<SamState>(() => ({ ...state, noFlies: true, blink: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine]);
+
+  // Blinking every 3 to 5 seconds.
+  const [blinking, setBlinking] = useState(false);
+  const still = useStillMotion();
+  useEffect(() => {
+    if (!idle || still) return undefined;
+    let t: ReturnType<typeof setTimeout>;
+    const next = () => {
+      t = setTimeout(() => {
+        setBlinking(true);
+        t = setTimeout(() => {
+          setBlinking(false);
+          next();
+        }, 130);
+      }, 3000 + Math.random() * 2000);
+    };
+    next();
+    return () => clearTimeout(t);
+  }, [idle, still]);
+
+  // Breathing (4 s) from the feet, and a slow weight shift (7 s).
+  const breath = useLoop(4000, 0, idle);
+  const shift = useLoop(7000, 0, idle);
+  const steps = [0, 0.25, 0.5, 0.75, 1];
+  const sy = breath.interpolate({ inputRange: steps, outputRange: steps.map((i) => 1 + 0.012 * Math.sin(i * 2 * Math.PI)) });
+  const syShift = breath.interpolate({ inputRange: steps, outputRange: steps.map((i) => (-0.012 * Math.sin(i * 2 * Math.PI) * height) / 2) });
+  const rot = shift.interpolate({ inputRange: steps, outputRange: steps.map((i) => `${0.7 * Math.sin(i * 2 * Math.PI)}deg`) });
+  const sway = shift.interpolate({ inputRange: steps, outputRange: steps.map((i) => 1.5 * scale * 3 * Math.sin(i * 2 * Math.PI)) });
+
+  // A tap: a small hop with a squash on landing.
+  const jump = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!hop) return;
+    jump.setValue(0);
+    Animated.timing(jump, { toValue: 1, duration: 520, easing: Easing.linear, useNativeDriver: true }).start();
+  }, [hop, jump]);
+  const hopY = jump.interpolate({ inputRange: [0, 0.15, 0.5, 0.8, 1], outputRange: [0, 4 * scale, -34 * scale, 0, 0] });
+  const hopS = jump.interpolate({ inputRange: [0, 0.15, 0.5, 0.8, 0.9, 1], outputRange: [1, 0.96, 1.03, 1, 0.97, 1] });
+
+  const leanV = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(leanV, { toValue: lean, useNativeDriver: true, speed: 8, bounciness: 6 }).start();
+  }, [lean, leanV]);
+  const leanDeg = leanV.interpolate({ inputRange: [-10, 10], outputRange: ['-10deg', '10deg'] });
+
+  const eyesShut = eyesClosed || blinking;
+  return (
+    <View testID={testID} style={{ width, height }} pointerEvents="box-none">
+      <Animated.View
+        style={{
+          width,
+          height,
+          transform: [{ translateY: Animated.add(syShift, hopY) }, { translateX: sway }, { scaleY: Animated.multiply(sy, hopS) }, { rotate: rot }, { rotate: leanDeg }],
+        }}
+      >
+        <View style={{ position: 'absolute', opacity: eyesShut ? 0 : 1 }}>
+          <SamCanvas testID={testID ? `${testID}-sam` : undefined} state={drawn} height={height} />
+        </View>
+        {/* The blink picture is kept ready under him, so closing the eyes never waits for a drawing. */}
+        <View style={{ position: 'absolute', opacity: eyesShut ? 1 : 0 }}>
+          <SamCanvas state={closed} height={height} />
+        </View>
+        {blush && !oldEngine
+          ? [180, 240].map((cx) => (
+              <View key={cx} pointerEvents="none" style={{ position: 'absolute', left: (cx - 16) * scale, top: (206 - 8) * scale, width: 32 * scale, height: 16 * scale, borderRadius: 16 * scale, backgroundColor: '#FF7A9A', opacity: 0.4 }} />
+            ))
+          : null}
+      </Animated.View>
+      {FLY_SPOTS.slice(0, Math.max(0, Math.min(10, flies))).map(([x, y], k) => (
+        <Fly key={`f${k}`} x={x} y={y} k={k} scale={scale} />
+      ))}
+      {SMELL_SPOTS.slice(0, Math.max(0, Math.min(6, smell))).map(([x, y], k) => (
+        <Smell key={`s${k}`} x={x} y={y} k={k} scale={scale} />
+      ))}
+      {sparkle ? SPARKLES.map(([x, y], k) => <Twinkle key={`t${k}`} x={x} y={y} k={k} scale={scale} />) : null}
+    </View>
+  );
+}

@@ -13,15 +13,12 @@ import { brow, eye, mouth, nose } from './facekit';
 import { hair } from './hairkit';
 import { coolSmile, smellLines } from './studio2';
 import * as premium from './premium';
-import { faith, hijab } from './extras';
+import { expression, exprMouth, faith, hijab, pyf } from './extras';
 import { recolor, recolor1 } from './colours';
 import { mk } from './layers';
 import { PyRandom, fx, pyInt, pyRound, pyRoundN, range } from './py';
 
 export class NotPortedYet extends Error {}
-const notYet = (what: string): never => {
-  throw new NotPortedYet(`${what} are not part of the avatar engine yet: they arrive with the milestone that shows them (docs/DECISIONS.md, M1b).`);
-};
 
 const g3 = (d: string, name: string, c1: string, c2: string): string => lin(d + name, [[0, c1], [1, c2]], { x2: '1', y2: '1' });
 
@@ -51,7 +48,12 @@ export interface DressOpts {
   acc2?: string;
   acc2_c?: string | null;
   expr?: string | null;
-  pose?: unknown;
+  /** M4b: arms turned at the shoulder and elbow, and a prop (outfit.py POSES). */
+  pose?: OutfitPose | null;
+  /** M4b: eyes closed for a blink (the old engine's blink, at the same eye places). Not in outfit.py. */
+  blink?: boolean;
+  /** internal: the body without the head extras, for cutting the posed arms (outfit.py _core) */
+  _core?: boolean;
   /** days 7 to 9 of the path: counts that carry on from day 6 instead of following bad */
   marks?: Marks | null;
 }
@@ -75,8 +77,6 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const marks: Marks = opts.marks ?? {};
   const grime = marks.grime ?? true;
   const { top_c = null, bottom_c = null, shoes_c = null, hat_c = null, acc_c = null } = opts;
-  if (opts.expr) notYet('Mood faces');
-  if (opts.pose) notYet('Poses');
 
   let sk: string[] = [...TONES[ti]![1]];
   if (bad) {
@@ -255,12 +255,21 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     o += E(150, 176, 3, 8, { fill: hl, opacity: fx(gl * 0.4, 2), filter: B(d + 'b2') });
   }
   const bc = browCol(hcol, hc);
-  o += mk('eyes') + eye(124, 152, -1, ey, f, d, sk) + eye(176, 152, 1, ey, f, d, sk);
-  o += mk('brows') + brow(-1, br, bc, d) + brow(1, br, bc, d);
-  o += mk('nose') + nose(no, sk, d, hl);
-  o += mk('mouth');
-  if (bad > 0.55) o += badMouth(sk, d, bad);
-  else o += gl >= 0.6 ? coolSmile(sk, f, d, 206, gl) : mouth(mo, sk, f, d);
+  if (opts.expr) {
+    // A mood face (same eye and mouth places as days 0 to 6): replaces the eyes, brows and mouth; the nose stays.
+    o += expression(opts.expr, f, d, sk, [bc, bc, bc, bc], 0, (y) => coolSmile(sk, f, d, y, 1)) + nose(no, sk, d, hl) + exprMouth(opts.expr, sk, f);
+  } else {
+    o += mk('eyes') + eye(124, 152, -1, ey, f, d, sk) + eye(176, 152, 1, ey, f, d, sk);
+    o += mk('brows') + brow(-1, br, bc, d) + brow(1, br, bc, d);
+    o += mk('nose') + nose(no, sk, d, hl);
+    o += mk('mouth');
+    if (bad > 0.55) o += badMouth(sk, d, bad);
+    else o += gl >= 0.6 ? coolSmile(sk, f, d, 206, gl) : mouth(mo, sk, f, d);
+  }
+  if (opts.blink) {
+    // The old engine's blink (studio2.avatar fx "blink"), at the same eye places.
+    for (const cx of [124, 176]) o += E(cx, 151, 21, 12, { fill: sk[1]! }) + P(`M${cx - 18} 153 Q${cx} 160 ${cx + 18} 153`, { fill: 'none', stroke: '#1F130B', stroke_width: 3.2, stroke_linecap: 'round' });
+  }
   if (bad) o += neglectFace(W, chinY, cw, sk, d, bad, marks.acne, marks.stubble);
   o += mk('hair-front') + front_hair;
   if (bad > 0.5 && style === 'Bald' && hat === 'None') o += wildSidesO(W, hc, d, bad, f);
@@ -275,8 +284,108 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   if (acc2 !== 'None' && !clashes(hat, acc2)) o += recolor1(accLayer(acc2, W, S, d), opts.acc2_c ?? null);
   o += mk('fx');
   if (bad) o += fliesAndSmell(bad, S, d, marks.flies, marks.smell);
+  if (opts._core) return [o, defs];
+  if (opts.pose) {
+    // The arms are cut from a copy without hair, so long hair stays on the head and does not swing with the arms.
+    const [src] = dress(g, ti, s, { top, bottom, shoes, hat: 'None', acc: 'None', style: 'Bald', hcol, ecol, bg: false, neg, glow, ey, br, no, mo, top_c, bottom_c, shoes_c, bad, _core: true });
+    const [posed, extra] = poseArms(o, opts.pose, S, aw, d, src);
+    o = posed;
+    defs += extra;
+  }
   return [under + o, defs];
 }
+
+// ---------------- poses (M4b): cut each arm at the shoulder and elbow and turn it, so any top works ----------------
+export interface OutfitPose {
+  /** [upper arm degrees, forearm degrees]; L is the viewer's left arm. Positive turns clockwise on screen. */
+  L?: [number, number];
+  R?: [number, number];
+  prop?: 'dumbbells' | 'binbag';
+  /** filled in by the drawing: where each hand ended up */
+  hands?: Record<'L' | 'R', [number, number]>;
+}
+
+function rot(px: number, py: number, cx: number, cy: number, deg: number): [number, number] {
+  const a = (deg * Math.PI) / 180;
+  const [dx, dy] = [px - cx, py - cy];
+  return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
+}
+
+function poseArms(o: string, pose: OutfitPose, S: number, aw: number, d: string, src: string): [string, string] {
+  let defs = '';
+  let holes = '';
+  let parts = '';
+  const hands = {} as Record<'L' | 'R', [number, number]>;
+  const [sy, ey_, hy] = [298, 352, 412]; // shoulder pivot, elbow, hand
+  for (const [side, sg] of [['L', -1], ['R', 1]] as const) {
+    const [up, fo] = pose[side] ?? [0, 0];
+    const cx = 150 + sg * (S + 1 + aw / 2);
+    const [x_in, x_out] = [150 + sg * (S + 1), 150 + sg * (S + aw + 30)];
+    const [lo, hi] = [pyf(Math.min(x_in, x_out)), pyf(Math.max(x_in, x_out))];
+    if (!(up || fo)) {
+      hands[side] = [cx, hy];
+      continue;
+    }
+    holes += `M${lo} ${sy} H${hi} V426 H${lo} Z `;
+    const [cu, cf] = [`${d}cu${side}`, `${d}cf${side}`];
+    defs += `<clipPath id="${cu}"><path d="M${lo} ${sy} H${hi} V${ey_} H${lo} Z"/></clipPath>`;
+    defs += `<clipPath id="${cf}"><path d="M${lo} ${ey_ - 2} H${hi} V426 H${lo} Z"/></clipPath>`;
+    const fore = `<g transform="rotate(${up} ${fx(cx, 1)} ${sy}) rotate(${fo} ${fx(cx, 1)} ${ey_})"><g clip-path="url(#${cf})">${src}</g></g>`;
+    const upper = `<g transform="rotate(${up} ${fx(cx, 1)} ${sy})"><g clip-path="url(#${cu})">${src}</g></g>`;
+    const joint = `<circle cx="${fx(cx, 1)}" cy="${ey_}" r="${fx(aw * 0.5 + 2, 1)}"/>`;
+    defs += `<clipPath id="${cf}j">${joint}</clipPath>`;
+    const elbow = `<g transform="rotate(${up} ${fx(cx, 1)} ${sy})"><g clip-path="url(#${cf}j)">${src}</g></g>`;
+    parts += fore + upper + elbow;
+    const [hx, hyy] = rot(cx, hy, cx, ey_, fo);
+    hands[side] = rot(hx, hyy, cx, sy, up);
+  }
+  pose.hands = hands;
+  if (!parts) return [o, defs];
+  const body_clip = `${d}body`;
+  defs += `<clipPath id="${body_clip}"><path clip-rule="evenodd" d="M-200 -200 H600 V900 H-200 Z ${holes}"/></clipPath>`;
+  const shoulder = `${d}sh`;
+  const caps = (['L', 'R'] as const)
+    .map((side) => [side, side === 'L' ? -1 : 1] as const)
+    .filter(([side]) => {
+      const v = pose[side] ?? [0, 0];
+      return !(v[0] === 0 && v[1] === 0);
+    })
+    .map(([, sg]) => `<circle cx="${fx(150 + sg * (S + 1 + aw / 2), 1)}" cy="${sy}" r="${fx(aw * 0.62 + 3, 1)}"/>`)
+    .join('');
+  defs += `<clipPath id="${shoulder}">${caps}</clipPath>`;
+  const out = `<g clip-path="url(#${body_clip})">${o}</g>` + parts + `<g clip-path="url(#${shoulder})">${o}</g>`;
+  return [out + props(pose, hands), defs];
+}
+
+function props(pose: OutfitPose, hands: Record<'L' | 'R', [number, number]>): string {
+  let o = '';
+  if (pose.prop === 'dumbbells') {
+    for (const side of ['L', 'R'] as const) {
+      const [x, y] = hands[side];
+      o +=
+        `<g transform="translate(${fx(x, 1)} ${fx(y, 1)}) rotate(0)"><rect x="-22" y="-4" width="44" height="8" rx="3" fill="#5C6068"/>` +
+        '<rect x="-30" y="-13" width="11" height="26" rx="3" fill="#2E3138"/><rect x="19" y="-13" width="11" height="26" rx="3" fill="#2E3138"/>' +
+        '<rect x="-28" y="-11" width="3" height="22" rx="1.5" fill="#5C6068"/><rect x="21" y="-11" width="3" height="22" rx="1.5" fill="#5C6068"/></g>';
+    }
+  }
+  if (pose.prop === 'binbag') {
+    const [x, y] = hands.R;
+    o +=
+      `<g transform="translate(${fx(x, 1)} ${fx(y - 4, 1)})"><path d="M-6 0 Q-30 18 -34 60 Q-30 96 0 100 Q30 96 34 60 Q30 18 6 0 Z" fill="#2B2D33"/>` +
+      '<path d="M-6 0 Q-10 -10 0 -12 Q10 -10 6 0" fill="none" stroke="#2B2D33" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M-18 40 Q-22 70 -10 88" stroke="#4A4D55" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>';
+  }
+  return o;
+}
+
+/** outfit.py POSES: the parts engine's poses (days 7 on). */
+export const OUTFIT_POSES: Record<'celebrate' | 'gym' | 'rinse' | 'tidy' | 'wave', OutfitPose> = {
+  celebrate: { L: [150, -25], R: [-150, 25] },
+  gym: { L: [40, -150], R: [-40, 150], prop: 'dumbbells' },
+  rinse: { L: [95, 85], R: [-95, -85] },
+  tidy: { L: [0, 0], R: [-8, 0], prop: 'binbag' },
+  wave: { L: [0, 0], R: [-150, -20] },
+};
 
 // ---------------- tops ----------------
 function topLayer(kind: string, S: number, f: boolean, d: string): [string, string] {

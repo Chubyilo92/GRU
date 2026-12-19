@@ -9,7 +9,9 @@
 import { el } from './engine/svg';
 import { ACCS, BOTTOMS, HATS, PARTS_MARKS, PREMIUM_ACCS, PREMIUM_BOTTOMS, PREMIUM_HATS, PREMIUM_SHOES, PREMIUM_TOPS, RECOVERY, SHOES, TOPS } from './engine/data';
 import { avatar } from './engine/studio2';
-import { clashes, dress } from './engine/outfit';
+import { clashes, dress, OUTFIT_POSES } from './engine/outfit';
+import { pose, type PoseName } from './engine/poses';
+import type { MoodFace } from './engine/extras';
 import { fx } from './engine/py';
 import { cut, draws, pruneDefs, withMarks } from './engine/layers';
 
@@ -111,7 +113,37 @@ export interface SamState {
   bad?: number;
   /** prefix for gradient and filter ids; give each Sam on one page its own */
   id?: string;
+  /** M4b: one of Sam's 8 mood faces (GRUMANI 8); none draws the day's own face */
+  mood?: Mood;
+  /** M4b: a pose for the animations (design/renderer/poses.py on days 0 to 6, outfit.py POSES from day 7) */
+  pose?: PoseName;
+  /** M4b: eyes closed (the blink in the idle animation) */
+  blink?: boolean;
+  /** M4b: leave out the flies and smell lines (the phone draws them moving around him instead) */
+  noFlies?: boolean;
+  /** M4b: blushing (the caress; the old engine's own blush, days 0 to 6) */
+  blush?: boolean;
 }
+
+export type Mood = 'happy' | 'smug' | 'starving' | 'disgusted' | 'sleepy' | 'angry' | 'sad' | 'confused';
+const FACE: Record<Mood, MoodFace> = { happy: 'Happy', smug: 'Smug', starving: 'Starving', disgusted: 'Disgusted', sleepy: 'Sleepy', angry: 'Angry', sad: 'Sad', confused: 'Confused' };
+
+/**
+ * The parts engine (day 7 on) has its own five poses (outfit.py POSES); the other key poses of poses.py are drawn
+ * by the old engine only, so from day 7 those show his arms at rest (docs/DECISIONS.md, M4b).
+ */
+export const PARTS_POSE: Record<PoseName, keyof typeof OUTFIT_POSES | null> = {
+  idle: null,
+  wave: 'wave',
+  eat: null,
+  shower: 'rinse',
+  quiz: null,
+  gym: 'gym',
+  tidy: 'tidy',
+  reveal: 'celebrate',
+  celebrate: 'celebrate',
+  slump: null,
+};
 
 export class UnknownItem extends Error {}
 
@@ -156,18 +188,22 @@ function draw(state: SamState): Drawn {
   const p = dayParams(dd);
   const key = state.id ?? `g${base}${dd}`;
   const worn = resolveWearing(look, state.wearing);
+  const expr = state.mood ? FACE[state.mood] : null;
   if (p.engine === 'old') {
     const step = RECOVERY[dd]!;
-    const [inner, defs] = avatar(base, -1, key, {
+    const opts = {
       needs: step.needs,
-      fx: step.fx,
+      fx: { ...step.fx, ...(state.blink ? { blink: true } : {}), ...(state.noFlies ? { flies: 0, smell: 0 } : {}), ...(state.blush ? { blush: 1 } : {}) },
       tone: look.tone,
       hcol: look.hcol,
       bg: false,
       face: { ey: look.ey, br: look.br, no: look.no, ecol: look.ecol },
-    });
+      expr,
+    };
+    const [inner, defs] = state.pose && state.pose !== 'idle' ? pose(base, -1, key, state.pose, opts) : avatar(base, -1, key, opts);
     return { inner, defs, viewBox: OLD_VIEWBOX, radius: '16px', transform: null };
   }
+  const posed = state.pose ? PARTS_POSE[state.pose] : null;
   const bad = state.bad ?? p.bad;
   const c = state.wearing?.colours ?? {};
   const [inner, defs] = dress(base, look.tone, key, {
@@ -196,6 +232,9 @@ function draw(state: SamState): Drawn {
     // days 7 to 9: the marks keep counting down from day 6; girls get no face stubble (decided 15 Dec).
     // Neglect set by hand (test screen, golden items) shows the full neglect marks instead.
     marks: state.bad === undefined && PARTS_MARKS[dd] ? { ...PARTS_MARKS[dd], ...(base === 'f' ? { stubble: 0 } : {}) } : null,
+    expr,
+    pose: posed ? { ...OUTFIT_POSES[posed] } : null,
+    blink: state.blink,
   });
   return { inner, defs, viewBox: PARTS_VIEWBOX, radius: '14px', transform: `translate(150 632) scale(${fx(PARTS_SCALE, 3)}) translate(-150 -632)` };
 }

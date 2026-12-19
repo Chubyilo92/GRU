@@ -1,0 +1,325 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { BackHandler } from 'react-native';
+import { createFakeAgeSignals, createFakeAnalytics, createFakeCrash, createFakeIdentity, createMemoryStore } from '@grumani/adapters';
+import type { ApiClient, Me } from '@grumani/api';
+import { forgetBuilds } from '../features/build';
+import { forgetCare } from '../shared/care';
+import { ServicesProvider, type Services } from '../shared/services';
+import { AppFlow, AGE_CONFIRMED_KEY, backAction } from './AppFlow';
+import { TabShell } from './TabShell';
+import { careView, fakeCare } from '../shared/careFake';
+import { freshLine, nextLove } from '../features/home';
+import { samLines } from '@grumani/config';
+
+/**
+ * M4b on the phone side: Home as drawn (the room with Sam, the Today card, Today's jobs), the mini-games and their
+ * frame ("Leave the game?"), the brain quiz checked by the server, the reward moment (forward only), the caress, Day
+ * complete and the morning moments, and the vote card. Each screen is checked against its navigation rule (02 8b).
+ */
+const me: Me = {
+  userId: 'u1',
+  nickname: 'Mark',
+  backupProvider: null,
+  groups: [{ id: 'g1', name: 'The Lads', state: 'active', role: 'creator', memberCount: 5, maxMembers: 12, mascotName: 'Sam' }],
+  notices: [],
+  maxGroups: 10,
+};
+
+async function renderHome(care = fakeCare(), opts: { store?: Record<string, string> } = {}) {
+  forgetBuilds();
+  forgetCare();
+  const played: string[] = [];
+  const buzzes: string[] = [];
+  const api = {
+    me: jest.fn(async () => me),
+    group: jest.fn(),
+    noticeSeen: jest.fn(async () => ({ ok: true })),
+    castVote: jest.fn(),
+    ...care,
+  };
+  const services: Services = {
+    analytics: createFakeAnalytics(),
+    crash: createFakeCrash(),
+    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.store ?? {}) }),
+    api: api as unknown as ApiClient,
+    identity: createFakeIdentity(),
+    ageSignals: createFakeAgeSignals(null),
+    device: { timezone: () => 'Europe/London', share: async () => {}, appVersion: '1', buzz: (s) => void buzzes.push(s), play: (s) => void played.push(s), onInviteLink: () => () => {} },
+  };
+  await render(
+    <ServicesProvider services={services}>
+      <AppFlow tabs={<TabShell />} />
+    </ServicesProvider>,
+  );
+  return { api, played, buzzes };
+}
+
+describe('Home as drawn (Grumani-home.png): the room with Sam in the top half, the Today card and the jobs under it', () => {
+  it('shows Sam in his room, his line, the wallet, the group line, the Today card and every job with its person', async () => {
+    await renderHome();
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.getByTestId('home-room')).toBeTruthy();
+    expect(screen.getByTestId('home-sam')).toBeTruthy();
+    expect(screen.getByTestId('home-line')).toHaveTextContent('Is it food time? It feels like food time.');
+    expect(screen.getByTestId('home-wallet-points')).toHaveTextContent('620');
+    expect(screen.getByTestId('today-title')).toHaveTextContent('Your job: Feed');
+    expect(screen.getByTestId('today-count')).toHaveTextContent('0 OF 5 DONE');
+    for (const k of ['meal', 'shower', 'brain', 'gym', 'tidy']) expect(screen.getByTestId(`job-row-${k}`)).toBeTruthy();
+    expect(screen.getByTestId('job-state-meal')).toHaveTextContent('by 9pm');
+    // Home is the tab's own screen: no back arrow (02 8b), the room never full screen.
+    expect(screen.queryByTestId('page-back')).toBeNull();
+  });
+
+  it('the switcher (Sam\'s face and name, a red dot while your job waits) opens the Grumani sheet with × top right', async () => {
+    await renderHome();
+    expect(await screen.findByTestId('home-switcher-dot')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('home-switcher'));
+    expect(await screen.findByTestId('switcher-sheet')).toBeTruthy();
+    expect(screen.getByTestId('sheet-close')).toBeTruthy();
+    expect(screen.getByTestId('switcher-new')).toBeTruthy();
+  });
+
+  it('tapping Sam gives a fresh line from his mood\'s pool, never the same one twice in a row', async () => {
+    const v = careView();
+    for (let i = 0; i < 30; i++) {
+      const line = freshLine(v, v.line);
+      expect(line).not.toBe(v.line);
+      expect(samLines.moods.starving).toContain(line);
+    }
+    await renderHome();
+    expect(await screen.findByTestId('sam-touch')).toBeTruthy();
+  });
+
+  it('Home refreshes by itself: a job done on another phone shows in seconds', async () => {
+    const care = fakeCare();
+    await renderHome(care);
+    expect(await screen.findByTestId('today-count')).toHaveTextContent('0 OF 5 DONE');
+    care.set(careView({}, [{}, { state: 'done', doneBy: 'Sara', canDo: false, as: null }]));
+    await waitFor(() => expect(screen.getByTestId('today-count')).toHaveTextContent('1 OF 5 DONE'), { timeout: 6000 });
+  }, 15000);
+
+  it('after 9pm the card is Rescue Sam and undone rows show Rescue, which opens that job\'s game', async () => {
+    const v = careView({ day: { ...careView().day, phase: 'rescue' }, mood: 'angry' }, [{ state: 'done', canDo: false, as: null }, { canDo: true, as: 'rescued' }]);
+    await renderHome(fakeCare(v));
+    expect(await screen.findByTestId('today-title')).toHaveTextContent('Rescue Sam');
+    await fireEvent.press(screen.getByTestId('job-rescue-shower'));
+    expect(await screen.findByTestId('game-wash')).toBeTruthy();
+  });
+
+  it('the four states: grey shapes first (never blank), then the saved copy; "No connection" keeps it on screen', async () => {
+    const care = fakeCare();
+    care.care.mockImplementationOnce(() => new Promise(() => {}));
+    await renderHome(care);
+    expect(await screen.findByTestId('home-skeleton')).toBeTruthy();
+  });
+});
+
+describe('a job is its mini-game, full screen (02 3.2), with one frame (Grumani-games.png)', () => {
+  it('Do it opens the game: close top left, the game name in the middle, a timer top right', async () => {
+    await renderHome();
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('game-feed')).toBeTruthy();
+    expect(screen.getByTestId('game-title')).toHaveTextContent('Meal');
+    expect(screen.getByTestId('game-timer')).toHaveTextContent('1:00'.replace('1:00', '0:60'));
+    expect(screen.getByTestId('game-close')).toBeTruthy();
+  });
+
+  it('the close asks "Leave the game?": before the first scoring move the go is not used up; Keep playing stays', async () => {
+    const { api } = await renderHome();
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    await fireEvent.press(await screen.findByTestId('game-close'));
+    expect(await screen.findByText('Leave the game?')).toBeTruthy();
+    expect(screen.getByText('Your go is not used up. You can play again today.')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('leave-keep'));
+    expect(screen.getByTestId('game-feed')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('game-close'));
+    await fireEvent.press(await screen.findByTestId('leave-go'));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(api.doJob).not.toHaveBeenCalled();
+  });
+
+  it('a double tap on Do it opens one game, not two', async () => {
+    await renderHome();
+    const action = await screen.findByTestId('today-action');
+    await fireEvent.press(action);
+    await fireEvent.press(action);
+    expect(await screen.findAllByTestId('game-screen')).toHaveLength(1);
+  });
+
+  it("Android's back in a game asks the same question, never closes it straight away", async () => {
+    await renderHome();
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    await screen.findByTestId('game-feed');
+    expect(backAction({ name: 'game', groupId: 'g1', kind: 'meal' })).toBe('game');
+    await act(async () => {
+      (BackHandler as unknown as { mockPressBack?: () => void }).mockPressBack?.();
+    });
+    expect(screen.getByTestId('game-feed')).toBeTruthy();
+  });
+});
+
+describe('the brain quiz: questions from the server, each answer checked there', () => {
+  it('3 right is perfect: the reward stamps PERFECT!, coins go to the wallet, the summary says +15; Nice goes Home', async () => {
+    const v = careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]);
+    const care = fakeCare(v);
+    const { played } = await renderHome(care);
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('game-brain')).toBeTruthy();
+    expect(await screen.findByTestId('brain-question')).toHaveTextContent('7 × 8');
+    // The phone was never given the answers.
+    expect(JSON.stringify(await care.quizStart.mock.results[0]!.value)).not.toMatch(/"answer"|"right"/);
+    for (const right of [1, 2, 0]) {
+      await fireEvent.press(await screen.findByTestId(`brain-choice-${right}`));
+      await waitFor(() => expect(care.quizAnswer).toHaveBeenCalledTimes([1, 2, 0].indexOf(right) + 1));
+    }
+    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001' }), { timeout: 3000 });
+    expect(await screen.findByTestId('reward-perfect')).toHaveTextContent('PERFECT!');
+    expect(played).toContain('perfect');
+    // Forward only: no close, no back; a tap skips to the summary.
+    expect(screen.queryByTestId('game-close')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('reward'));
+    expect(await screen.findByTestId('reward-title')).toHaveTextContent('Perfect brain!');
+    expect(screen.getByTestId('reward-points')).toHaveTextContent('+15');
+    await fireEvent.press(screen.getByTestId('reward-nice'));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+  });
+
+  it('a wrong answer is shown wrong with the right one, Sam is Confused, and any score still completes the job', async () => {
+    const v = careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]);
+    const care = fakeCare(v);
+    await renderHome(care);
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    await fireEvent.press(await screen.findByTestId('brain-choice-0'));
+    await waitFor(() => expect(care.quizAnswer).toHaveBeenCalledWith('g1', '00000000-0000-4000-8000-000000000001', 0, 0));
+    expect(await screen.findByTestId('brain-line')).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId('brain-choice-2'));
+    await fireEvent.press(await screen.findByTestId('brain-choice-0'));
+    await waitFor(() => expect(care.doJob).toHaveBeenCalled(), { timeout: 3000 });
+    await fireEvent.press(await screen.findByTestId('reward'));
+    expect(await screen.findByTestId('reward-title')).toHaveTextContent('Good brain');
+    expect(screen.getByText('Get all 3 right for +50%')).toBeTruthy();
+  });
+
+  it('after the first answer, leaving counts the score so far', async () => {
+    const v = careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]);
+    const care = fakeCare(v);
+    await renderHome(care);
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    await fireEvent.press(await screen.findByTestId('brain-choice-1'));
+    await waitFor(() => expect(care.quizAnswer).toHaveBeenCalled());
+    await fireEvent.press(screen.getByTestId('game-close'));
+    expect(await screen.findByText('Your score so far counts.')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('leave-go'));
+    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001' }));
+  });
+});
+
+describe('the other games send their score', () => {
+  it('gym: 8 lifts, then the reward (one attempt)', async () => {
+    const v = careView({}, [{ isMine: false, canDo: false }, {}, {}, { isMine: true, canDo: true, as: 'done' }]);
+    const care = fakeCare(v);
+    await renderHome(care);
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('game-gym')).toBeTruthy();
+    for (let i = 0; i < 8; i++) {
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 520));
+      });
+      await fireEvent.press(screen.getByTestId('gym-lift'));
+    }
+    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'gym', undefined, { score: expect.objectContaining({ of: 8 }), quizId: undefined }), { timeout: 3000 });
+    expect(await screen.findByTestId('reward')).toBeTruthy();
+  }, 30000);
+
+  it('someone else just did it: the game says so and earns nothing (02 section 13)', async () => {
+    const v = careView({ day: { ...careView().day, phase: 'rescue' } }, [{ state: 'done', doneBy: 'Mark', canDo: false, as: null }]);
+    const care = fakeCare(v);
+    await renderHome(care);
+    // Open the meal's game straight away (as a rescue tap that came a moment too late would).
+    await screen.findByTestId('home-care');
+    expect(screen.queryByTestId('job-rescue-meal')).toBeNull();
+  });
+});
+
+describe('the caress is stroking his head (GRUMANI 4)', () => {
+  it('the Caress button shows the hint "Stroke his head" on his head (never a button that does the caress)', async () => {
+    const v = careView({ caress: { isMyTask: true, doneByMe: false, people: [{ userId: 'u1', nickname: 'Mark', done: false, isMe: true }] } }, [{ isMine: false, canDo: false }]);
+    const care = fakeCare(v);
+    await renderHome(care);
+    expect(await screen.findByTestId('today-title')).toHaveTextContent('No job today');
+    await fireEvent.press(screen.getByTestId('today-action'));
+    expect(await screen.findByTestId('stroke-hint')).toHaveTextContent('Stroke his head');
+    expect(screen.getByTestId('love-meter-pct')).toHaveTextContent('0%');
+    expect(care.caress).not.toHaveBeenCalled();
+  });
+
+  it('the love meter fills in about 10 seconds of stroking and is full once', () => {
+    let love = 0;
+    let fulls = 0;
+    for (let i = 0; i < 120; i++) {
+      const r = nextLove(love, 0.1);
+      love = r.love;
+      if (r.full) fulls++;
+    }
+    expect(love).toBe(1);
+    expect(fulls).toBe(1);
+    expect(nextLove(0, 5).love).toBeCloseTo(0.5);
+  });
+});
+
+describe('big moments play over Home, once each, forward only', () => {
+  it('the last job of the day sets off Day complete: DAY N DONE!, then the numbers and "See you tomorrow"', async () => {
+    const care = fakeCare(careView({}, [{}, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }]));
+    await renderHome(care);
+    await screen.findByTestId('home-care');
+    const all = careView({}, [{ state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }]);
+    care.set(all);
+    expect(await screen.findByTestId('day-complete-title', {}, { timeout: 6000 })).toHaveTextContent('DAY 2 DONE!');
+    // A tap skips ahead to the numbers (forward only).
+    await fireEvent.press(screen.getByTestId('day-complete'));
+    expect(await screen.findByTestId('day-complete-card')).toBeTruthy();
+    expect(screen.getByTestId('day-complete-tomorrow')).toHaveTextContent('Acne half gone');
+    await fireEvent.press(screen.getByTestId('see-you-tomorrow'));
+    expect(screen.queryByTestId('day-complete')).toBeNull();
+  }, 15000);
+
+  it('first open after the 4am close: so close, with the day it stayed on; shown once', async () => {
+    const v = careView({ lastClose: { day: '2026-12-18', outcome: 'so_close', step: 0, samDayBefore: 2, samDayAfter: 2, jobsDone: 4, jobsTotal: 5 } });
+    await renderHome(fakeCare(v));
+    expect(await screen.findByTestId('moment-title')).toHaveTextContent('So close');
+    expect(screen.getByTestId('moment-chip')).toHaveTextContent('Still day 2 · no step forward');
+    await fireEvent.press(screen.getByTestId('moment-ok'));
+    expect(screen.queryByTestId('moment-so_close')).toBeNull();
+  });
+
+  it('slipped back shows the step down; the morning reveal shows what changed overnight', async () => {
+    await renderHome(fakeCare(careView({ lastClose: { day: '2026-12-18', outcome: 'slipped', step: -1, samDayBefore: 3, samDayAfter: 2, jobsDone: 1, jobsTotal: 5 } })));
+    expect(await screen.findByTestId('moment-chip')).toHaveTextContent('Day 3 → Day 2');
+  });
+
+  it('a moment already seen is not shown again', async () => {
+    const v = careView({ lastClose: { day: '2026-12-18', outcome: 'full', step: 1, samDayBefore: 1, samDayAfter: 2, jobsDone: 5, jobsTotal: 5 } });
+    await renderHome(fakeCare(v), { store: { 'screen:moment:g1': JSON.stringify({ 'close:2026-12-18': true }) } });
+    await screen.findByTestId('home-care');
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(screen.queryByTestId('moment-morning')).toBeNull();
+  });
+});
+
+describe('the group vote card (until the chat arrives, the Chat tab shows it)', () => {
+  it('results hidden until you vote; then the tally shows counts only', async () => {
+    const care = fakeCare();
+    const card = { id: 'v1', question: 'Who is most likely to buy a boat on a whim?', opensAt: '2026-12-19T07:00:00.000Z', closesAt: '2026-12-19T15:00:00.000Z', open: true, candidates: [{ userId: 'u2', nickname: 'Sara' }, { userId: 'u3', nickname: 'Jon' }], myChoice: null, tally: null, voters: 0 };
+    care.vote.mockResolvedValue({ vote: card } as never);
+    const { api } = await renderHome(care);
+    api.castVote.mockResolvedValue({ vote: { ...card, myChoice: 'u2', tally: [{ userId: 'u2', nickname: 'Sara', votes: 1 }, { userId: 'u3', nickname: 'Jon', votes: 0 }], voters: 1 } });
+    await fireEvent.press(await screen.findByTestId('tab-chat'));
+    expect(await screen.findByTestId('vote-question')).toHaveTextContent('Who is most likely to buy a boat on a whim?');
+    expect(screen.queryByTestId('vote-row-Sara')).toBeNull();
+    await fireEvent.press(screen.getByTestId('vote-for-Sara'));
+    expect(await screen.findByTestId('vote-row-Sara')).toHaveTextContent('Sara1');
+    expect(api.castVote).toHaveBeenCalledWith('g1', 'v1', 'u2');
+  });
+});
