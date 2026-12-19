@@ -17,6 +17,14 @@
 - **The caress is stroking Sam's head on the screen**, never a button: hearts float out, a small vibration per stroke, he closes his eyes, blushes and leans into the finger, a love meter fills in about 10 seconds (GRUMANI 4; `animations/videos/Grumani-caress.mp4`, `animations/code/caress.py`).
 - **Day complete, the reward moment, morning reveal, so close and slipped back** play as in their videos (`animations/videos/`), with the sounds in `design/sounds/` and the vibrations in GRUMANI 4 "Every reward feels good".
 - **Home as drawn** (`design/screens/Grumani-home.png`, `Grumani-home-alldone.png`, `Grumani-today-states.png`, `Grumani-rescue.png`): the room in the top half with Sam in it, the Today card and the job list under it. Home refreshes by itself, so a job done on one phone shows on the others in seconds.
+- **The feel: Finch, in Grumani's look (owner, 19 Dec).** Finch is the reference for how it feels, not how it looks (our look stays: white, black, lime accent, no gradients, no purple; the colour lives in Sam and his room, never in the UI around them). What to take from Finch, all of it already in the rules:
+  - Sam is the centre of Home and always on screen; the jobs sit under him and never cover him.
+  - He answers everything at once: tap him and he reacts with a fresh line (02 section 3); stroke him and it is the caress; finish a job and the change shows on him there and then (flies gone, clean, fed), before any card appears.
+  - Every finished job is a small celebration in the same place: Sam's pose, the coins flying to the wallet, the counter rolling up, a sound and a buzz (GRUMANI 4 "Every reward feels good"). Small for a normal job, big for perfect.
+  - The day's progress is something you watch fill: the Today card's bar fills with a little bounce per job, and the last job sets off Day complete.
+  - Everything moves softly: buttons squash slightly when pressed and spring back, sheets and cards slide with a spring, numbers count up, never jump. Light buzz on presses that do something. Any tap skips a sequence (GRUMANI 10).
+  - Calm screens: one thing to do at a time, nothing cluttered (Finch's common complaint is that it feels messy).
+  - Where Grumani differs from Finch on purpose: neglect is visible and Sam is savage about it; that is the joke, and it stays.
 - Before handing over, compare screenshots and short screen recordings from the Phone check with the pictures and the videos, and fix what does not match.
 
 ## Owner steps in this chat
