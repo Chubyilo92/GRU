@@ -7,6 +7,7 @@ import { B, C, E, G, P, R, blur, el, hex2, hx, lin, mix, rad } from './svg';
 import { EYE_COLS, HAIR_COLS, TONES, type Fx, type Needs } from './data';
 import { eye as keye, brow as kbrow, nose as knose } from './facekit';
 import { wildSides } from './hairkit';
+import { expression, exprMouth } from './extras';
 import { degrees, fx as f2, get, pyInt, pyRound, pyRoundN, range } from './py';
 
 /** studio2.rnd: repeatable pseudo-random number for a seed. */
@@ -152,7 +153,6 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
   const tone = opts.tone ?? null;
   const hcol = opts.hcol ?? null;
   const bg = opts.bg ?? true;
-  if (opts.expr) throw new Error('Mood faces (extras.expression) are not ported yet.');
   let late = '';
   const f = g === 'f';
   let b = Math.max(0.0, -level);
@@ -522,6 +522,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     h += P(`M${104} ${130 + tilt * 0.3} Q122 ${118 + tilt} 142 ${126 + tilt * 0.6} L142 ${130 + tilt * 0.6} Q122 ${124 + tilt} 104 ${134 + tilt * 0.3} Z`, { fill: bc });
     h += P(`M158 ${126 - tilt * 0.6} Q178 ${118 - tilt} 196 ${130 - tilt * 0.3} L196 ${134 - tilt * 0.3} Q178 ${124 - tilt} 158 ${130 - tilt * 0.6} Z`, { fill: bc });
   }
+  const _hb = h;
   // nose
   h += mk('nose');
   if (hasParts) {
@@ -533,6 +534,7 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     h += E(150, 183, 4, 3, { fill: '#FFFFFF', opacity: '.35', filter: B(d + 'b2') });
     h += E(144, 189, 2.6, 1.7, { fill: sk[3]!, opacity: '.7' }) + E(156, 189, 2.6, 1.7, { fill: sk[3]!, opacity: '.7' });
   }
+  const _hn = h;
   h += mk('mouth');
   const _h_m = h;
   // mouth
@@ -562,6 +564,20 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     h += E(150, my + 6, 6, 2.2, { fill: '#FFFFFF', opacity: f ? '.45' : '.25', filter: B(d + 'b2') });
   }
   if (hide.has('mouth')) h = _h_m;
+  if (opts.expr) {
+    // A mood face replaces the neutral eyes, brows and mouth; the nose and the neglect marks stay (M4b).
+    const ef = expression(opts.expr, f, d, sk, [bc, bc, bc, bc], 0, (y) => coolSmile(sk, f, d, y, 1));
+    let em = ef + exprMouth(opts.expr, sk, f);
+    const yel = get(fxo, 'yellow', bY);
+    // Yellow teeth carry into every mood mouth until they heal.
+    if (yel > 0) em = em.replaceAll('#FBFAF4', mix('#F4F1E6', mix('#E2C44A', '#B8962A', yel), Math.min(1, yel * 2.5)));
+    if (get(fxo, 'teeth_missing', bY >= 0.8)) {
+      // The two missing teeth stay missing in every mood.
+      const gaps: Record<string, [number, number, number, number][]> = { Happy: [[140, 203, 5, 5.5], [155, 202.5, 5, 5.5]], Angry: [[141, 205, 5, 8], [155, 205, 5, 8]], Disgusted: [[155, 199, 4, 5]] };
+      for (const [x, y_, w_, h_] of gaps[opts.expr] ?? []) em += R(x, y_, w_, h_, 1, { fill: '#3A1414' });
+    }
+    h = _h0 + _hn.slice(_hb.length) + G(em, `translate(0 ${f2(fat * (opts.expr !== 'Sleepy' && opts.expr !== 'Confused' ? 6 : 3), 1)})`);
+  }
   // acne
   for (const k of range(pyRound(bY * 24 * get(fxo, 'acne', 1)))) {
     const x = 150 + (rnd(k + 100) - 0.5) * (W * 1.5);

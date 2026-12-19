@@ -1,0 +1,1161 @@
+{
+ "about": "M4b golden drawings (mood faces, poses, blink) from design/renderer, made by make.py. Compare as rendered pixels.",
+ "files": [
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "happy",
+   "file": "male-day-00-mood-happy.svg",
+   "sha1": "00112aae1c29"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "smug",
+   "file": "male-day-00-mood-smug.svg",
+   "sha1": "c81cc28fe486"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "starving",
+   "file": "male-day-00-mood-starving.svg",
+   "sha1": "fb0c227aafe1"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "disgusted",
+   "file": "male-day-00-mood-disgusted.svg",
+   "sha1": "ea7790088ebf"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "sleepy",
+   "file": "male-day-00-mood-sleepy.svg",
+   "sha1": "cb5e741635e3"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "angry",
+   "file": "male-day-00-mood-angry.svg",
+   "sha1": "16d41bc2c35d"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "sad",
+   "file": "male-day-00-mood-sad.svg",
+   "sha1": "149bbb124fba"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "confused",
+   "file": "male-day-00-mood-confused.svg",
+   "sha1": "3a38765ade27"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "happy",
+   "file": "male-day-03-mood-happy.svg",
+   "sha1": "d61ac6c1be75"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "smug",
+   "file": "male-day-03-mood-smug.svg",
+   "sha1": "f5919f461bb3"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "starving",
+   "file": "male-day-03-mood-starving.svg",
+   "sha1": "5b6837f078b5"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "disgusted",
+   "file": "male-day-03-mood-disgusted.svg",
+   "sha1": "3bb9989aa033"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "sleepy",
+   "file": "male-day-03-mood-sleepy.svg",
+   "sha1": "8cbecfbac8e5"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "angry",
+   "file": "male-day-03-mood-angry.svg",
+   "sha1": "37fba34c8051"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "sad",
+   "file": "male-day-03-mood-sad.svg",
+   "sha1": "b2b36aaa0a46"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "confused",
+   "file": "male-day-03-mood-confused.svg",
+   "sha1": "a951a912e07a"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "happy",
+   "file": "male-day-06-mood-happy.svg",
+   "sha1": "2091af208189"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "smug",
+   "file": "male-day-06-mood-smug.svg",
+   "sha1": "76e0c4e6d39c"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "starving",
+   "file": "male-day-06-mood-starving.svg",
+   "sha1": "4f7651d38a5d"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "disgusted",
+   "file": "male-day-06-mood-disgusted.svg",
+   "sha1": "80a6b4f0e3d8"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "sleepy",
+   "file": "male-day-06-mood-sleepy.svg",
+   "sha1": "9147b4a86ff3"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "angry",
+   "file": "male-day-06-mood-angry.svg",
+   "sha1": "ae9bd7492774"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "sad",
+   "file": "male-day-06-mood-sad.svg",
+   "sha1": "9674bc691950"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "mood": "confused",
+   "file": "male-day-06-mood-confused.svg",
+   "sha1": "0f91a4c7f052"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "happy",
+   "file": "male-day-07-mood-happy.svg",
+   "sha1": "e8b0154f2f64"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "smug",
+   "file": "male-day-07-mood-smug.svg",
+   "sha1": "6dbe81ccbe89"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "starving",
+   "file": "male-day-07-mood-starving.svg",
+   "sha1": "119ef3255ca7"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "disgusted",
+   "file": "male-day-07-mood-disgusted.svg",
+   "sha1": "dec94f4e76de"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "sleepy",
+   "file": "male-day-07-mood-sleepy.svg",
+   "sha1": "21ce6886d1bd"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "angry",
+   "file": "male-day-07-mood-angry.svg",
+   "sha1": "ebad9c441f73"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "sad",
+   "file": "male-day-07-mood-sad.svg",
+   "sha1": "c6551fe46362"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "mood": "confused",
+   "file": "male-day-07-mood-confused.svg",
+   "sha1": "74458886afb3"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "happy",
+   "file": "male-day-10-mood-happy.svg",
+   "sha1": "d8c632daa766"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "smug",
+   "file": "male-day-10-mood-smug.svg",
+   "sha1": "3a73198ffea4"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "starving",
+   "file": "male-day-10-mood-starving.svg",
+   "sha1": "cf65b19338c0"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "disgusted",
+   "file": "male-day-10-mood-disgusted.svg",
+   "sha1": "6bc4588910da"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "sleepy",
+   "file": "male-day-10-mood-sleepy.svg",
+   "sha1": "46ca0555ce94"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "angry",
+   "file": "male-day-10-mood-angry.svg",
+   "sha1": "ad3147484432"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "sad",
+   "file": "male-day-10-mood-sad.svg",
+   "sha1": "db87e9151c5f"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "confused",
+   "file": "male-day-10-mood-confused.svg",
+   "sha1": "afdeceb304cd"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "happy",
+   "file": "male-day-30-mood-happy.svg",
+   "sha1": "8e5c02b3cb1c"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "smug",
+   "file": "male-day-30-mood-smug.svg",
+   "sha1": "27e68b65eae5"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "starving",
+   "file": "male-day-30-mood-starving.svg",
+   "sha1": "ba900e3dc829"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "disgusted",
+   "file": "male-day-30-mood-disgusted.svg",
+   "sha1": "e4f471ccba81"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "sleepy",
+   "file": "male-day-30-mood-sleepy.svg",
+   "sha1": "d83fc10e0296"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "angry",
+   "file": "male-day-30-mood-angry.svg",
+   "sha1": "40314edc26c9"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "sad",
+   "file": "male-day-30-mood-sad.svg",
+   "sha1": "105fe78557db"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "confused",
+   "file": "male-day-30-mood-confused.svg",
+   "sha1": "a5db06423a96"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "wave",
+   "file": "male-day-00-pose-wave.svg",
+   "sha1": "88f8d7d5be41"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "eat",
+   "file": "male-day-00-pose-eat.svg",
+   "sha1": "5826fb3e0d37"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "shower",
+   "file": "male-day-00-pose-shower.svg",
+   "sha1": "3fa17d5c7d1b"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "quiz",
+   "file": "male-day-00-pose-quiz.svg",
+   "sha1": "fe02b91962a0"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "gym",
+   "file": "male-day-00-pose-gym.svg",
+   "sha1": "5491e4f037fd"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "tidy",
+   "file": "male-day-00-pose-tidy.svg",
+   "sha1": "0e2b459391b2"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "reveal",
+   "file": "male-day-00-pose-reveal.svg",
+   "sha1": "3c3710f8048c"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "celebrate",
+   "file": "male-day-00-pose-celebrate.svg",
+   "sha1": "f0a01d417a7d"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "pose": "slump",
+   "file": "male-day-00-pose-slump.svg",
+   "sha1": "02e960bc0649"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "wave",
+   "file": "male-day-04-pose-wave.svg",
+   "sha1": "c1971cdebcbf"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "eat",
+   "file": "male-day-04-pose-eat.svg",
+   "sha1": "1212c201c5ae"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "shower",
+   "file": "male-day-04-pose-shower.svg",
+   "sha1": "a62cee469cfa"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "quiz",
+   "file": "male-day-04-pose-quiz.svg",
+   "sha1": "273e75184866"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "gym",
+   "file": "male-day-04-pose-gym.svg",
+   "sha1": "9ff9dfd3efdf"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "tidy",
+   "file": "male-day-04-pose-tidy.svg",
+   "sha1": "60d38b4f6dc2"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "reveal",
+   "file": "male-day-04-pose-reveal.svg",
+   "sha1": "dbeb5d369115"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "celebrate",
+   "file": "male-day-04-pose-celebrate.svg",
+   "sha1": "0dbb50a0639d"
+  },
+  {
+   "base": "m",
+   "day": 4,
+   "pose": "slump",
+   "file": "male-day-04-pose-slump.svg",
+   "sha1": "285ada34aa0a"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "pose": "wave",
+   "file": "male-day-07-pose-wave.svg",
+   "sha1": "41125a497652"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "pose": "shower",
+   "file": "male-day-07-pose-shower.svg",
+   "sha1": "8af4799af2df"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "pose": "gym",
+   "file": "male-day-07-pose-gym.svg",
+   "sha1": "3f66b9343280"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "pose": "tidy",
+   "file": "male-day-07-pose-tidy.svg",
+   "sha1": "dae2d0f41c63"
+  },
+  {
+   "base": "m",
+   "day": 7,
+   "pose": "celebrate",
+   "file": "male-day-07-pose-celebrate.svg",
+   "sha1": "b176a4e54597"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "pose": "wave",
+   "file": "male-day-30-pose-wave.svg",
+   "sha1": "c5d9290b020e"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "pose": "shower",
+   "file": "male-day-30-pose-shower.svg",
+   "sha1": "137f069aada4"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "pose": "gym",
+   "file": "male-day-30-pose-gym.svg",
+   "sha1": "57de2441a610"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "pose": "tidy",
+   "file": "male-day-30-pose-tidy.svg",
+   "sha1": "4a3eb1b61408"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "pose": "celebrate",
+   "file": "male-day-30-pose-celebrate.svg",
+   "sha1": "04a881a090d5"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "blink": true,
+   "file": "male-day-00-blink.svg",
+   "sha1": "e586417889ef"
+  },
+  {
+   "base": "m",
+   "day": 6,
+   "blink": true,
+   "file": "male-day-06-blink.svg",
+   "sha1": "33ee6979a879"
+  },
+  {
+   "base": "m",
+   "day": 0,
+   "mood": "happy",
+   "pose": "celebrate",
+   "file": "male-day-00-celebrate-happy.svg",
+   "sha1": "7c03336f4202"
+  },
+  {
+   "base": "m",
+   "day": 3,
+   "mood": "smug",
+   "pose": "gym",
+   "file": "male-day-03-gym-smug.svg",
+   "sha1": "d54a13d06bbc"
+  },
+  {
+   "base": "m",
+   "day": 10,
+   "mood": "happy",
+   "pose": "celebrate",
+   "file": "male-day-10-celebrate-happy.svg",
+   "sha1": "8d2091a22c8d"
+  },
+  {
+   "base": "m",
+   "day": 30,
+   "mood": "disgusted",
+   "pose": "tidy",
+   "file": "male-day-30-tidy-disgusted.svg",
+   "sha1": "524be474db45"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "happy",
+   "file": "female-day-00-mood-happy.svg",
+   "sha1": "c11c78cb9cf0"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "smug",
+   "file": "female-day-00-mood-smug.svg",
+   "sha1": "6f5b8f9b7488"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "starving",
+   "file": "female-day-00-mood-starving.svg",
+   "sha1": "c61a55916b3d"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "disgusted",
+   "file": "female-day-00-mood-disgusted.svg",
+   "sha1": "6de2c49ef121"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "sleepy",
+   "file": "female-day-00-mood-sleepy.svg",
+   "sha1": "1638c9fd498a"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "angry",
+   "file": "female-day-00-mood-angry.svg",
+   "sha1": "a4c3aa8940e3"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "sad",
+   "file": "female-day-00-mood-sad.svg",
+   "sha1": "469e30ef8720"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "confused",
+   "file": "female-day-00-mood-confused.svg",
+   "sha1": "3b63bfdd2df1"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "happy",
+   "file": "female-day-03-mood-happy.svg",
+   "sha1": "051ce651b652"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "smug",
+   "file": "female-day-03-mood-smug.svg",
+   "sha1": "44d7a47f67fa"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "starving",
+   "file": "female-day-03-mood-starving.svg",
+   "sha1": "68269d43598b"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "disgusted",
+   "file": "female-day-03-mood-disgusted.svg",
+   "sha1": "e64497929b31"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "sleepy",
+   "file": "female-day-03-mood-sleepy.svg",
+   "sha1": "754a99cbb700"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "angry",
+   "file": "female-day-03-mood-angry.svg",
+   "sha1": "f9428413225e"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "sad",
+   "file": "female-day-03-mood-sad.svg",
+   "sha1": "200621a4d7d7"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "confused",
+   "file": "female-day-03-mood-confused.svg",
+   "sha1": "9c153de4b0fb"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "happy",
+   "file": "female-day-06-mood-happy.svg",
+   "sha1": "2fb3a6e0d674"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "smug",
+   "file": "female-day-06-mood-smug.svg",
+   "sha1": "c0856541af5b"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "starving",
+   "file": "female-day-06-mood-starving.svg",
+   "sha1": "3fab2735caf5"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "disgusted",
+   "file": "female-day-06-mood-disgusted.svg",
+   "sha1": "a8ffb684ddb4"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "sleepy",
+   "file": "female-day-06-mood-sleepy.svg",
+   "sha1": "aad717f13ee2"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "angry",
+   "file": "female-day-06-mood-angry.svg",
+   "sha1": "577e6f7d12b6"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "sad",
+   "file": "female-day-06-mood-sad.svg",
+   "sha1": "6e98a6e28531"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "mood": "confused",
+   "file": "female-day-06-mood-confused.svg",
+   "sha1": "ff04b4499db7"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "happy",
+   "file": "female-day-07-mood-happy.svg",
+   "sha1": "b7eb2519a604"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "smug",
+   "file": "female-day-07-mood-smug.svg",
+   "sha1": "4a8ac5012703"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "starving",
+   "file": "female-day-07-mood-starving.svg",
+   "sha1": "2e1f30cb2c62"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "disgusted",
+   "file": "female-day-07-mood-disgusted.svg",
+   "sha1": "26324deca449"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "sleepy",
+   "file": "female-day-07-mood-sleepy.svg",
+   "sha1": "60c0024e46c4"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "angry",
+   "file": "female-day-07-mood-angry.svg",
+   "sha1": "6ca5d3e23d12"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "sad",
+   "file": "female-day-07-mood-sad.svg",
+   "sha1": "0e7fcc953248"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "mood": "confused",
+   "file": "female-day-07-mood-confused.svg",
+   "sha1": "c4606c7ff6aa"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "happy",
+   "file": "female-day-10-mood-happy.svg",
+   "sha1": "f2834290ef23"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "smug",
+   "file": "female-day-10-mood-smug.svg",
+   "sha1": "1c7028cf6421"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "starving",
+   "file": "female-day-10-mood-starving.svg",
+   "sha1": "7deb0be5af26"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "disgusted",
+   "file": "female-day-10-mood-disgusted.svg",
+   "sha1": "34d30cb675e2"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "sleepy",
+   "file": "female-day-10-mood-sleepy.svg",
+   "sha1": "d043820bb7f6"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "angry",
+   "file": "female-day-10-mood-angry.svg",
+   "sha1": "e1e0b7255d66"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "sad",
+   "file": "female-day-10-mood-sad.svg",
+   "sha1": "4dfdb749eccd"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "confused",
+   "file": "female-day-10-mood-confused.svg",
+   "sha1": "54decbc3709f"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "happy",
+   "file": "female-day-30-mood-happy.svg",
+   "sha1": "5e2f4f83c24f"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "smug",
+   "file": "female-day-30-mood-smug.svg",
+   "sha1": "252c8429925a"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "starving",
+   "file": "female-day-30-mood-starving.svg",
+   "sha1": "68a75c7b2607"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "disgusted",
+   "file": "female-day-30-mood-disgusted.svg",
+   "sha1": "b6880a6eb636"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "sleepy",
+   "file": "female-day-30-mood-sleepy.svg",
+   "sha1": "3d6d390078ef"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "angry",
+   "file": "female-day-30-mood-angry.svg",
+   "sha1": "9261ba463df2"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "sad",
+   "file": "female-day-30-mood-sad.svg",
+   "sha1": "d41350fc92b6"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "confused",
+   "file": "female-day-30-mood-confused.svg",
+   "sha1": "6e66b1740de7"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "wave",
+   "file": "female-day-00-pose-wave.svg",
+   "sha1": "a4b6ad6a2b1e"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "eat",
+   "file": "female-day-00-pose-eat.svg",
+   "sha1": "c3c391ad075a"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "shower",
+   "file": "female-day-00-pose-shower.svg",
+   "sha1": "48f4d0ffd306"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "quiz",
+   "file": "female-day-00-pose-quiz.svg",
+   "sha1": "bd084136f534"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "gym",
+   "file": "female-day-00-pose-gym.svg",
+   "sha1": "d8120bf59c6f"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "tidy",
+   "file": "female-day-00-pose-tidy.svg",
+   "sha1": "e56a597d1419"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "reveal",
+   "file": "female-day-00-pose-reveal.svg",
+   "sha1": "58b93c9b6435"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "celebrate",
+   "file": "female-day-00-pose-celebrate.svg",
+   "sha1": "a890f9b06023"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "pose": "slump",
+   "file": "female-day-00-pose-slump.svg",
+   "sha1": "6d693edbf4de"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "wave",
+   "file": "female-day-04-pose-wave.svg",
+   "sha1": "9139b2416a11"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "eat",
+   "file": "female-day-04-pose-eat.svg",
+   "sha1": "793c238df7e9"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "shower",
+   "file": "female-day-04-pose-shower.svg",
+   "sha1": "bc8be1d27578"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "quiz",
+   "file": "female-day-04-pose-quiz.svg",
+   "sha1": "1bbec4b3eb5f"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "gym",
+   "file": "female-day-04-pose-gym.svg",
+   "sha1": "2fddeacbe310"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "tidy",
+   "file": "female-day-04-pose-tidy.svg",
+   "sha1": "c5ae92ea62b0"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "reveal",
+   "file": "female-day-04-pose-reveal.svg",
+   "sha1": "5f01a6a1ad3f"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "celebrate",
+   "file": "female-day-04-pose-celebrate.svg",
+   "sha1": "e9d6b21b143b"
+  },
+  {
+   "base": "f",
+   "day": 4,
+   "pose": "slump",
+   "file": "female-day-04-pose-slump.svg",
+   "sha1": "b23addecb524"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "pose": "wave",
+   "file": "female-day-07-pose-wave.svg",
+   "sha1": "35d70bd70eff"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "pose": "shower",
+   "file": "female-day-07-pose-shower.svg",
+   "sha1": "28c5cafd4e65"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "pose": "gym",
+   "file": "female-day-07-pose-gym.svg",
+   "sha1": "5edb361eb54b"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "pose": "tidy",
+   "file": "female-day-07-pose-tidy.svg",
+   "sha1": "7b1680c92a73"
+  },
+  {
+   "base": "f",
+   "day": 7,
+   "pose": "celebrate",
+   "file": "female-day-07-pose-celebrate.svg",
+   "sha1": "54e5d128374a"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "pose": "wave",
+   "file": "female-day-30-pose-wave.svg",
+   "sha1": "11cbc3aa7e1c"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "pose": "shower",
+   "file": "female-day-30-pose-shower.svg",
+   "sha1": "c9834898b3b3"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "pose": "gym",
+   "file": "female-day-30-pose-gym.svg",
+   "sha1": "347ed8696cc2"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "pose": "tidy",
+   "file": "female-day-30-pose-tidy.svg",
+   "sha1": "1a7cdf8eaf84"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "pose": "celebrate",
+   "file": "female-day-30-pose-celebrate.svg",
+   "sha1": "6147c4f936ef"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "blink": true,
+   "file": "female-day-00-blink.svg",
+   "sha1": "5e6e69916672"
+  },
+  {
+   "base": "f",
+   "day": 6,
+   "blink": true,
+   "file": "female-day-06-blink.svg",
+   "sha1": "3f17abefcf9a"
+  },
+  {
+   "base": "f",
+   "day": 0,
+   "mood": "happy",
+   "pose": "celebrate",
+   "file": "female-day-00-celebrate-happy.svg",
+   "sha1": "e4633319f648"
+  },
+  {
+   "base": "f",
+   "day": 3,
+   "mood": "smug",
+   "pose": "gym",
+   "file": "female-day-03-gym-smug.svg",
+   "sha1": "e2b2ec8fc6c3"
+  },
+  {
+   "base": "f",
+   "day": 10,
+   "mood": "happy",
+   "pose": "celebrate",
+   "file": "female-day-10-celebrate-happy.svg",
+   "sha1": "9d52e5597397"
+  },
+  {
+   "base": "f",
+   "day": 30,
+   "mood": "disgusted",
+   "pose": "tidy",
+   "file": "female-day-30-tidy-disgusted.svg",
+   "sha1": "040c9ceb30b8"
+  }
+ ]
+}
