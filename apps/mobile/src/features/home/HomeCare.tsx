@@ -315,7 +315,7 @@ function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onR
           <Text style={{ fontFamily: font.bold, fontSize: 12, color: colour.red }}>{messages.today.rescue}</Text>
         </Pressable>
       ) : (
-        <Text testID={`job-state-${row.key}`} style={{ width: 84, textAlign: 'right', fontFamily: font.semibold, fontSize: 13, color: row.state.tone === 'green' ? colour.doneGreen : row.state.tone === 'red' ? colour.red : colour.grey.text3 }} numberOfLines={1}>
+        <Text testID={`job-state-${row.key}`} style={{ minWidth: 84, maxWidth: 140, flexShrink: 1, textAlign: 'right', fontFamily: font.semibold, fontSize: 13, color: row.state.tone === 'green' ? colour.doneGreen : row.state.tone === 'red' ? colour.red : colour.grey.text3 }} numberOfLines={1}>
           {row.state.text}
         </Text>
       )}

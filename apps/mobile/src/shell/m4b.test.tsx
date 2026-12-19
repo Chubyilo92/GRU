@@ -150,7 +150,7 @@ describe('a job is its mini-game, full screen (02 3.2), with one frame (Grumani-
     await renderHome();
     await fireEvent.press(await screen.findByTestId('today-action'));
     await screen.findByTestId('game-feed');
-    expect(backAction({ name: 'game', groupId: 'g1', kind: 'meal' })).toBe('stay');
+    expect(backAction({ name: 'game', groupId: 'g1', kind: 'meal' })).toBe('game');
     await act(async () => {
       (BackHandler as unknown as { mockPressBack?: () => void }).mockPressBack?.();
     });

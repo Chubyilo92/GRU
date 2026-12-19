@@ -74,10 +74,12 @@ const SHEETS = new Set<Route['name']>(['group', 'communityRules']);
  * refused page go back to Home, as their arrows do; everything else closes the top page. Sheets drawn as a Modal get
  * the back press themselves first (their own Close or Cancel).
  */
-export function backAction(top: Route | undefined): 'leave-app' | 'stay' | 'home' | 'close' {
+export function backAction(top: Route | undefined): 'leave-app' | 'stay' | 'home' | 'close' | 'game' {
   if (!top) return 'leave-app';
-  // A mini-game asks "Leave the game?" itself (its own back handler); Day complete and the reward are forward only.
-  if (top.name === 'reveal' || top.name === 'promise' || top.name === 'game') return 'stay';
+  // A mini-game asks "Leave the game?" itself: the press is passed on to the game's own back handler (React runs the
+  // game's effect before this one, so this handler is asked first). Day complete and the reward are forward only.
+  if (top.name === 'game') return 'game';
+  if (top.name === 'reveal' || top.name === 'promise') return 'stay';
   if (top.name === 'buildBoard' || top.name === 'refused') return 'home';
   return 'close';
 }
@@ -114,7 +116,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       const what = backAction(top);
-      if (what === 'leave-app') return false;
+      if (what === 'leave-app' || what === 'game') return false;
       if (what === 'home') nav.reset();
       else if (what === 'close') nav.back();
       return true;
