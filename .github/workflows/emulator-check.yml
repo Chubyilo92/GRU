@@ -34,7 +34,7 @@ jobs:
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Which native app this is (computed before anything is installed or generated)
         id: native
         run: echo "key=${{ hashFiles('package-lock.json', 'apps/mobile/package.json', 'apps/mobile/app.json', 'apps/mobile/eas.json', 'apps/mobile/plugins/**', 'apps/mobile/**/*.png', 'apps/mobile/**/*.jpg', 'apps/mobile/**/*.webp', 'apps/mobile/**/*.ttf', 'apps/mobile/**/*.mp3', 'packages/**/*.png', 'packages/**/*.jpg', 'packages/**/*.webp', 'packages/**/*.ttf', '.github/workflows/emulator-check.yml') }}" >> "$GITHUB_OUTPUT"
@@ -157,7 +157,7 @@ jobs:
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Which native app this is (computed before anything is installed or generated)
         id: native
         run: echo "key=${{ hashFiles('package-lock.json', 'apps/mobile/package.json', 'apps/mobile/app.json', 'apps/mobile/eas.json', 'apps/mobile/plugins/**', 'apps/mobile/**/*.png', 'apps/mobile/**/*.jpg', 'apps/mobile/**/*.webp', 'apps/mobile/**/*.ttf', 'apps/mobile/**/*.mp3', 'packages/**/*.png', 'packages/**/*.jpg', 'packages/**/*.webp', 'packages/**/*.ttf', '.github/workflows/emulator-check.yml') }}" >> "$GITHUB_OUTPUT"
