@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { flySvg, smellSvg, sparkleSvg, type SamState } from '@grumani/avatar';
-import { ArtSvg, SamCanvas, SAM_ASPECT } from '@grumani/avatar/skia';
+import { ArtSvg, SamBlinkCanvas, SAM_ASPECT } from '@grumani/avatar/skia';
 import { useStillMotion } from './stillMotion';
 
 /**
@@ -171,13 +171,7 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
           transform: [{ translateY: Animated.add(syShift, hopY) }, { translateX: sway }, { scaleY: Animated.multiply(sy, hopS) }, { rotate: rot }, { rotate: leanDeg }],
         }}
       >
-        <View style={{ position: 'absolute', opacity: eyesShut ? 0 : 1 }}>
-          <SamCanvas testID={testID ? `${testID}-sam` : undefined} state={drawn} height={height} />
-        </View>
-        {/* The blink picture is kept ready under him, so closing the eyes never waits for a drawing. */}
-        <View style={{ position: 'absolute', opacity: eyesShut ? 1 : 0 }}>
-          <SamCanvas state={closed} height={height} />
-        </View>
+        <SamBlinkCanvas testID={testID ? `${testID}-sam` : undefined} state={drawn} shut={closed} eyesShut={!!eyesShut} height={height} />
         {blush && !oldEngine
           ? [180, 240].map((cx) => (
               <View key={cx} pointerEvents="none" style={{ position: 'absolute', left: (cx - 16) * scale, top: (206 - 8) * scale, width: 32 * scale, height: 16 * scale, borderRadius: 16 * scale, backgroundColor: '#FF7A9A', opacity: 0.4 }} />

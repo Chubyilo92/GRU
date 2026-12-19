@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, View } from 'react-native';
+import { Animated, Easing, PanResponder, View } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
-import { dirtSvg, spongeSvg, sudsSvg, type SamState } from '@grumani/avatar';
+import { dirtSvg, sparkleSvg, spongeSvg, sudsSvg, type SamState } from '@grumani/avatar';
 import { ArtSvg, SAM_ASPECT } from '@grumani/avatar/skia';
 import { SamLive } from '../../shared/samLive';
+import { useAppServices } from '../../shared/services';
+import { useStillMotion } from '../../shared/stillMotion';
 import { Chip, CountPill, GameFrame, TimerPill } from './Frame';
 import { useGameClock } from './clock';
 import type { GameProps } from './types';
@@ -35,6 +37,11 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
   const [scrubbing, setScrubbing] = useState<number | null>(null);
   const last = useRef(0);
   const scored = useRef(false);
+  const { device } = useAppServices();
+  // The touch's place on the page minus the area's own place (locationX can be measured from another view on phones).
+  const origin = useRef({ x: 0, y: 0 });
+  const lastSqueak = useRef(0);
+  const [flash, setFlash] = useState<{ id: number; i: number } | null>(null);
 
   const clean = dirt.filter((d) => d <= 0).length;
   useEffect(() => {
@@ -48,11 +55,12 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: (e) => {
           last.current = systemClock.now().getTime();
+          origin.current = { x: e.nativeEvent.pageX - e.nativeEvent.locationX, y: e.nativeEvent.pageY - e.nativeEvent.locationY };
           setFinger({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY });
         },
         onPanResponderMove: (e) => {
-          const x = e.nativeEvent.locationX;
-          const y = e.nativeEvent.locationY;
+          const x = e.nativeEvent.pageX - origin.current.x;
+          const y = e.nativeEvent.pageY - origin.current.y;
           setFinger({ x, y });
           const now = systemClock.now().getTime();
           const dt = Math.min(0.1, (now - last.current) / 1000) * testSpeed;
@@ -66,6 +74,16 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
           }
           const next = [...dirtRef.current];
           next[k] = Math.max(0, next[k]! - dt / SCRUB_SECONDS);
+          if (now - lastSqueak.current > 260) {
+            lastSqueak.current = now;
+            device.play?.('squeak');
+          }
+          if (next[k] === 0 && dirtRef.current[k]! > 0) {
+            // A spot comes clean: a pop, a tap and a twinkle where it was.
+            device.play?.('pop');
+            device.buzz?.('light');
+            setFlash({ id: now, i: k });
+          }
           dirtRef.current = next;
           setDirt(next);
         },
@@ -74,7 +92,7 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
           setScrubbing(null);
         },
       }),
-    [left, top, scale, onScored, testSpeed],
+    [left, top, scale, onScored, testSpeed, device],
   );
 
   // Every spot clean, or the time is up: the shower runs by itself, then he is clean.
@@ -84,15 +102,17 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
   }, [clean, clock, phase, g.washSpots, g.washSeconds]);
   useEffect(() => {
     if (phase === 'rinse') {
+      device.play?.('whoosh');
       const tm = setTimeout(() => setPhase('clean'), (g.rinseSeconds * 1000) / testSpeed);
       return () => clearTimeout(tm);
     }
     if (phase === 'clean') {
+      device.play?.('correct');
       const tm = setTimeout(() => onEnd({ score: { got: dirtRef.current.filter((d) => d <= 0).length, of: g.washSpots } }), 1600 / testSpeed);
       return () => clearTimeout(tm);
     }
     return undefined;
-  }, [phase, onEnd, g.rinseSeconds, g.washSpots, testSpeed]);
+  }, [phase, onEnd, g.rinseSeconds, g.washSpots, testSpeed, device]);
 
   const state: SamState = useMemo(() => ({ ...sam, pose: phase === 'rinse' ? 'shower' : undefined, mood: phase === 'clean' ? 'happy' : sam.mood }), [sam, phase]);
   return (
@@ -124,6 +144,8 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
             )
           : null}
       </View>
+      {flash && phase === 'scrub' ? <Twinkle key={flash.id} x={left + SPOTS[flash.i]![0] * scale} y={top + SPOTS[flash.i]![1] * scale} /> : null}
+      {phase === 'rinse' ? <Shower width={width} height={height} /> : null}
       {phase === 'scrub' ? <View testID="wash-area" style={{ position: 'absolute', left: 0, top: 0, width, height }} {...responder.panHandlers} /> : null}
       {finger && phase === 'scrub' ? (
         <View pointerEvents="none" style={{ position: 'absolute', left: finger.x - 30, top: finger.y - 22 }}>
@@ -143,5 +165,41 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
         </View>
       ) : null}
     </GameFrame>
+  );
+}
+
+/** A twinkle where a spot came clean. */
+function Twinkle({ x, y }: { x: number; y: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 600, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [v]);
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: x - 30, top: y - 30, opacity: v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }), transform: [{ scale: v.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.3, 1.3, 0.9] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }] }}>
+      <ArtSvg svg={sparkleSvg('#FFFFFF')} width={60} height={60} />
+    </Animated.View>
+  );
+}
+
+/** The shower running: streaks of water falling over him while the suds wash off. */
+function Shower({ width, height }: { width: number; height: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const still = useStillMotion();
+  useEffect(() => {
+    if (still) return undefined;
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 520, easing: Easing.linear, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [v, still]);
+  const streaks = Array.from({ length: 22 }, (_, k) => ({ k, x: width * (0.22 + ((k * 37) % 56) / 100), len: 40 + ((k * 13) % 40), off: ((k * 29) % 100) / 100 }));
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width, height, overflow: 'hidden' }}>
+      {streaks.map((s) => (
+        <Animated.View
+          key={s.k}
+          style={{ position: 'absolute', left: s.x, top: -s.len, width: 3, height: s.len, borderRadius: 2, backgroundColor: 'rgba(160,210,255,0.75)', transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [s.off * height, s.off * height + height * 0.9] }) }] }}
+        />
+      ))}
+    </View>
   );
 }

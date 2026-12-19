@@ -69,6 +69,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     const good = at.current >= ZONE[0] && at.current <= ZONE[1];
     onScored();
     device.buzz?.(good ? 'medium' : 'light');
+    device.play?.(good ? 'correct' : 'rim');
     setReps((r) => [...r, good]);
     setLifting(true);
     setFlash(good ? 'perfect' : null);

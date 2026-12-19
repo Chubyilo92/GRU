@@ -24,8 +24,9 @@ export const ROOM_H = 546;
 const FEET: [number, number] = [345 - 40, 528];
 /** Sam's height in room units from head to feet (build_home.py SAMH), and his canvas: the drawing's frame is 640 high, he stands from 96 to 632. */
 const SAM_UNITS = 330;
-const SAM_FRAME = 640 / 536;
-const FEET_IN_FRAME = 632 / 640;
+// Sam's picture frame is SAM_UNITS room units tall with its bottom on his spot (build_home.py: height SAMH * s, top fy - sh).
+const SAM_FRAME = 1;
+const FEET_IN_FRAME = 1;
 /** build_home.py PAD: the room runs up behind the status bar. */
 export const ROOM_PAD = 30;
 
@@ -193,33 +194,43 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
 }
 
 function StrokeHint({ x, y, name }: { x: number; y: number; name: ReturnType<typeof pronouns> }) {
+  // A finger rubbing his head left and right, a dashed path under it, and the words (owner, 19 Dec: clearer).
   const v = useRef(new Animated.Value(0)).current;
   const still = useStillMotion();
   useEffect(() => {
     if (still) return undefined;
-    const loop = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: 700, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 700, useNativeDriver: true })]));
+    const loop = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true })]));
     loop.start();
     return () => loop.stop();
   }, [v, still]);
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: x - 80, top: y - 60, width: 160, alignItems: 'center' }}>
-      <View style={{ backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm }}>
-        <Text testID="stroke-hint" style={{ fontFamily: font.semibold, fontSize: 13, color: colour.white }}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: x - 110, top: y - 88, width: 220, alignItems: 'center' }}>
+      <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm, alignItems: 'center' }}>
+        <Text testID="stroke-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
           {fill(messages.today.strokeHint, name)}
         </Text>
+        <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{messages.today.strokeHintSub}</Text>
       </View>
-      <Animated.View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: colour.white, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-14, 14] }) }] }} />
+      <View style={{ width: 96, height: 46 }}>
+        <View style={{ position: 'absolute', left: 4, right: 4, top: 8, height: 2, borderRadius: 1, borderWidth: 1, borderColor: colour.white, borderStyle: 'dashed' }} />
+        <Animated.View style={{ position: 'absolute', left: 30, top: 0, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-28, 28] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-12deg', '12deg'] }) }] }}>
+          <ArtSvg svg={FINGER} width={36} height={46} />
+        </Animated.View>
+      </View>
     </View>
   );
 }
 
-/** The love meter (GRUMANI 4: it fills in about 10 seconds of stroking). */
-export function LoveMeter({ value, testID }: { value: number; testID?: string }) {
+/** A pointing finger (white glove, black outline), tip at the top. */
+const FINGER =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 36 46"><path d="M14 3c2.2 0 4 1.8 4 4v13l2-.6c1.6-.4 3.2.5 3.6 2.1l.1.4 1.6-.4c1.6-.4 3.2.5 3.6 2.1l.1.5c1.7-.3 3.3.8 3.6 2.5l.4 2.4c.6 3.8-.2 7.6-2.4 10.7L29 42H12.5l-6.9-9.6c-1-1.4-.7-3.4.7-4.4 1.3-.9 3-.7 4 .4l.7.8V7c0-2.2 1.8-4 4-4z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="6" r="2.2" fill="#B8E62E"/></svg>';
+
+export function LoveMeter({ value, done, testID }: { value: number; done?: boolean; testID?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return (
     <View testID={testID} style={{ backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 6 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>{messages.today.loveMeter}</Text>
+        <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>{done ? messages.today.lovedToday : messages.today.loveMeter}</Text>
         <Text testID={testID ? `${testID}-pct` : undefined} style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>
           {pct}%
         </Text>
