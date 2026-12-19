@@ -221,6 +221,8 @@ export const config = {
     confusedSeconds: 3,
     /** Gym: 8 reps (rules). */
     gymReps: 8,
+    /** Gym: the green zone on the bar, as shares of its width (owner, 19 Dec: narrower, harder to hit the middle; was 0.38 to 0.62). */
+    gymZone: [0.43, 0.57],
     /** Wash: dirty spots to scrub (picture: "Spots 4 / 6") and the timer (default). The rinse runs about 2 seconds (rules). */
     washSpots: 6,
     washSeconds: 15,
