@@ -63,7 +63,8 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
           const y = e.nativeEvent.pageY - origin.current.y;
           setFinger({ x, y });
           const now = systemClock.now().getTime();
-          const dt = Math.min(0.1, (now - last.current) / 1000) * testSpeed;
+          // Up to a quarter of a second per move: test tools send few, far-apart moves; a finger sends many.
+          const dt = Math.min(0.25, (now - last.current) / 1000) * testSpeed;
           last.current = now;
           const k = SPOTS.findIndex(([sx, sy], i) => dirtRef.current[i]! > 0 && Math.hypot(left + sx * scale - x, top + sy * scale - y) < 46 * scale + 18);
           setScrubbing(k >= 0 ? k : null);
