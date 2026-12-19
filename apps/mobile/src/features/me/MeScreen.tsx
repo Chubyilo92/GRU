@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { config, messages } from '@grumani/config';
+import { config, fill, messages } from '@grumani/config';
 import type { GroupSummary } from '@grumani/api';
 import { Button, colour, DefaultSkeleton, font, InitialCircle, radius, SectionLabel, space, Tag } from '@grumani/ui';
 import { useNavigation } from '../../shared/navigation';
@@ -13,18 +13,21 @@ export interface MeTestTool {
 
 function GrumaniRow({ group, onPress }: { group: GroupSummary; onPress: () => void }) {
   const t = messages;
+  const building = group.state === 'building';
   return (
     <Pressable testID={`grumani-row-${group.name}`} accessibilityRole="button" onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: colour.grey.line }}>
-      {/* Until Sam is born (M3) nobody may see him, so the row shows the group's letter, not a face. */}
-      <InitialCircle letter={([...group.name.trim()][0] ?? '?').toLocaleUpperCase()} size={44} />
+      {/* Until his face is drawn small here, the circle shows the first letter of the name in the row. */}
+      <InitialCircle letter={([...(building ? group.name : (group.mascotName ?? t.me.defaultName)).trim()][0] ?? '?').toLocaleUpperCase()} size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          {/* The owner's choice (17 Dec): the group's name in big letters until Sam is named (M3). */}
-          <Text testID="grumani-row-title" style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>{group.name}</Text>
+          {/* Owner, 19 Dec (as Grumani-me.png): the Grumani's name in big letters, the group and his day underneath. */}
+          <Text testID="grumani-row-title" style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>
+            {building ? t.me.beingBuilt : (group.mascotName ?? t.me.defaultName)}
+          </Text>
           {group.role === 'creator' ? <Tag label={t.group.creator} /> : null}
         </View>
-        <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
-          {group.state === 'building' ? t.group.building : t.me.defaultName}
+        <Text testID="grumani-row-line" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
+          {building ? fill(t.me.rowLineBuilding, { group: group.name }) : fill(t.me.rowLine, { group: group.name, day: group.samDay ?? 0 })}
         </Text>
       </View>
     </Pressable>

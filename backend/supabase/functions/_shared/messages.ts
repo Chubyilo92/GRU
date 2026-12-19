@@ -272,6 +272,11 @@ export const messages = {
     bonus: '+200',
     enterCode: 'Enter a code',
     defaultName: 'Sam',
+    // Grumani-me.png and Grumani-chats.png (owner, 19 Dec): the Grumani's name, the group and his day underneath.
+    // While he is being built he has no name yet: "Being built" (the switcher picture), the group underneath.
+    beingBuilt: 'Being built',
+    rowLine: '{group} · Day {day}',
+    rowLineBuilding: '{group} · Building',
   },
   home: {
     openGroup: 'Open the group',

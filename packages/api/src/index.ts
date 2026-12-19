@@ -43,6 +43,8 @@ export const groupSummarySchema = z.object({
   mascotName: z.string().nullable().optional(),
   /** M3: born, and this person has not made the promise yet: the reveal and the promise come before Home. */
   pendingReveal: z.boolean().optional(),
+  /** M4a: Sam's day (0 to 30) once born; null while being built. */
+  samDay: z.number().int().nullable().optional(),
 });
 export type GroupSummary = z.infer<typeof groupSummarySchema>;
 
