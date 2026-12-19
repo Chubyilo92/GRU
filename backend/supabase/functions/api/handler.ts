@@ -23,6 +23,7 @@ import {
   resetInvite,
   startWebGuest,
 } from './groups.ts';
+import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobsStatus } from './care.ts';
 import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
 /**
@@ -154,6 +155,10 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       return respond('invite', await invitePreview(deps, decodeURIComponent(found.match[1] ?? ''), now()));
     }
 
+    // The scheduler's knock carries the server's own secret; the status answer says nothing private (M4a).
+    if (found.name === 'closeDays') return respond('closeDays', await closeDueDays(deps, request.headers.get('x-cron-secret'), now()));
+    if (found.name === 'jobsStatus') return respond('jobsStatus', await jobsStatus(deps, now()));
+
     const user = await signedIn(request, deps);
     const at = now();
     const id = found.match[1] ? decodeURIComponent(found.match[1]) : '';
@@ -224,6 +229,20 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('merge', await mergeInto(deps, user.userId, (await readBody(request, endpoints.merge.request)).ticket, at));
       case 'deleteAccount':
         return respond('deleteAccount', await deleteAccount(deps, user.userId, at));
+      case 'care':
+        return respond('care', await getCare(deps, user.userId, id, at));
+      case 'doJob': {
+        const body = await readBody(request, endpoints.doJob.request);
+        return respond('doJob', await doJob(deps, user.userId, id, body.kind, body.doneAt, at));
+      }
+      case 'caress':
+        return respond('caress', await caress(deps, user.userId, id, (await readBody(request, endpoints.caress.request)).doneAt, at));
+      case 'devSeed':
+        return respond('devSeed', await devSeed(deps, user.userId, (await readBody(request, endpoints.devSeed.request)).timezone, at));
+      case 'devSkip':
+        return respond('devSkip', await devSkip(deps, user.userId, id, (await readBody(request, endpoints.devSkip.request)).to, at));
+      case 'devOthers':
+        return respond('devOthers', await devOthers(deps, user.userId, id, at));
       default:
         return error(404, 'not_found', 'Unknown route.');
     }

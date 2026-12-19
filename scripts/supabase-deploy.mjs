@@ -2,7 +2,7 @@
 // (no database password): applies new migrations, sets the Edge Function secrets, switches on the sign-in
 // providers and prints the public (publishable) key. Run by .github/workflows/backend-deploy.yml.
 //
-//   node scripts/supabase-deploy.mjs migrations|auth|secrets|publishable-key
+//   node scripts/supabase-deploy.mjs migrations|auth|secrets|settings|publishable-key
 //
 // Needs SUPABASE_ACCESS_TOKEN; `auth` also needs APPLE_PRIVATE_KEY and GOOGLE_CLIENT_SECRET; `secrets` needs
 // APPLE_PRIVATE_KEY. Public ids come from backend/project.json. Management API checked 15 Dec 2026.
@@ -109,7 +109,19 @@ async function publishableKey() {
   console.log(`PUBLISHABLE_KEY=${key.api_key}`);
 }
 
-const steps = { migrations, auth, secrets, 'publishable-key': publishableKey };
+/**
+ * Where the scheduler knocks for the 4am day close (M4a): the database calls the Edge Function every 15 minutes with
+ * its own secret (made by the migration, never leaves the database). Only the address is set here.
+ */
+async function settings() {
+  const url = `${project.supabase.url}/functions/v1/api`;
+  await sql(`insert into public.server_settings (key, value) values ('function_url', '${url.replace(/'/g, "''")}')
+             on conflict (key) do update set value = excluded.value`);
+  const jobs = await sql(`select jobname, schedule from cron.job where jobname like 'grumani-%' order by jobname`);
+  console.log('server settings set: function_url. Scheduled jobs:', JSON.stringify(jobs));
+}
+
+const steps = { migrations, auth, secrets, settings, 'publishable-key': publishableKey };
 const step = steps[process.argv[2]];
 if (!step) throw new Error(`Unknown step. Use one of: ${Object.keys(steps).join(', ')}`);
 await step();

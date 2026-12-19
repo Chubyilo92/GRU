@@ -55,7 +55,8 @@ export function nextMemberState(from: MemberState, event: MemberEvent): MemberSt
     case 'start':
       return from === 'installed' ? 'active' : null;
     case 'go_away':
-      return from === 'active' ? 'away' : null;
+      // M4a: a web guest is on the rota too, so one who never gets the app goes away like anyone else.
+      return from === 'active' || from === 'guest' ? 'away' : null;
     case 'come_back':
       return from === 'away' ? 'active' : null;
     case 'leave':

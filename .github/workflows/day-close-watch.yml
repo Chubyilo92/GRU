@@ -1,0 +1,47 @@
+name: Day close watch
+# docs/ERROR-MESSAGES.md: "Day close at 4am fails. Nobody sees a message; the owner gets an email alert and the day
+# is closed late, never skipped." Twice a day (about a minute of GitHub time each) this asks the live server whether the 4am close is healthy
+# (/v1/jobs/status: a count and a yes or no, nothing private). If it is not, it opens an issue in this repository,
+# which GitHub emails to the owner; when it is healthy again the issue is closed. No secrets needed.
+on:
+  schedule:
+    - cron: '17 6,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: day-close-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: 'The 4am day close needs attention'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the server
+        id: ask
+        run: |
+          url="$(node -p "require('./backend/project.json').supabase.url")/functions/v1/api/v1/jobs/status"
+          code=$(curl -s -o status.json -w '%{http_code}' --max-time 30 "$url" || echo 000)
+          echo "HTTP $code"; cat status.json 2>/dev/null || true; echo
+          # Before the M4a server is deployed the route does not exist yet: nothing to watch.
+          if [ "$code" = "404" ]; then echo "state=not_deployed" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$code" != "200" ]; then echo "state=unreachable" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$(node -p "JSON.parse(require('fs').readFileSync('status.json','utf8')).ok")" = "true" ]; then echo "state=ok" >> "$GITHUB_OUTPUT"; else echo "state=bad" >> "$GITHUB_OUTPUT"; fi
+      - name: Open an issue when it is not healthy (GitHub emails the owner)
+        if: steps.ask.outputs.state == 'bad' || steps.ask.outputs.state == 'unreachable'
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          body="The check found the day close is not healthy (${{ steps.ask.outputs.state }}). Days are closed late, never skipped: the next person who opens a group closes its day. Answer from the server: $(cat status.json 2>/dev/null | head -c 500). Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -z "$open" ]; then gh issue create --title "$TITLE" --body "$body"; else echo "Issue #$open is already open."; fi
+      - name: Close the issue when it is healthy again
+        if: steps.ask.outputs.state == 'ok'
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$open" ]; then gh issue close "$open" --comment "Healthy again."; fi

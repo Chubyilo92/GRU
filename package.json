@@ -19,7 +19,7 @@
     "lint": "eslint .",
     "boundary": "depcruise --config .dependency-cruiser.cjs apps packages backend",
     "boundary:selftest": "node scripts/boundary-selftest.mjs",
-    "ci": "npm run lint && npm run web:build && npm run typecheck && node scripts/sync-edge-shared.mjs --check && npm run boundary && npm run boundary:selftest && npm test",
+    "ci": "npm run lint && npm run web:build && npm run typecheck && node scripts/sync-content.mjs --check && node scripts/sync-edge-shared.mjs --check && npm run boundary && npm run boundary:selftest && npm test",
     "web:build": "node apps/web/build.mjs"
   },
   "devDependencies": {

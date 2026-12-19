@@ -1,7 +1,7 @@
 // Proves the boundary check (dependency-cruiser) really fails on bad imports: for each case a deliberately bad file is
 // planted, the check must report the named rule, and the file is removed again. Exit code 1 if any case is not caught.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -89,8 +89,12 @@ if (baseline.size > 0) {
 let failed = 0;
 for (const c of cases) {
   const planted = Object.keys(c.files);
+  // Folders this case has to make. Only those are removed afterwards, never a folder that was already there
+  // (until M4a this cleared apps/web/src and any real feature folder with a planted name).
+  const made = [];
   try {
     for (const [file, text] of Object.entries(c.files)) {
+      for (let dir = dirname(resolve(root, file)); !existsSync(dir); dir = dirname(dir)) made.push(dir);
       mkdirSync(dirname(resolve(root, file)), { recursive: true });
       writeFileSync(resolve(root, file), text);
     }
@@ -102,10 +106,7 @@ for (const c of cases) {
     }
   } finally {
     for (const file of planted) rmSync(resolve(root, file), { force: true });
-    for (const dir of ['apps/mobile/src/features/zz-one', 'apps/mobile/src/features/zz-two', 'apps/mobile/src/features/room', 'apps/mobile/src/features/grumani-care']) {
-      rmSync(resolve(root, dir), { recursive: true, force: true });
-    }
-    rmSync(resolve(root, 'apps/web/src'), { recursive: true, force: true });
+    for (const dir of made) rmSync(dir, { recursive: true, force: true });
   }
 }
 

@@ -312,6 +312,16 @@ export const messages = {
     appleButton: 'Back up with Apple',
     googleButton: 'Back up with Google',
   },
+  care: {
+    // docs/ERROR-MESSAGES.md row 13 and 02 section 13.
+    tooLate: 'Too late, that day closed at 4am.',
+    // M4a defaults (no wording in the docs yet; M4b's screens may replace them with drawn states).
+    tooEarly: 'Jobs start at 7am.',
+    notYours: "That one isn't yours. Anyone can rescue it after 9pm.",
+    alreadyDone: 'That job is already done.',
+    caressDone: 'You have already caressed today.',
+    notBorn: 'Your Grumani is not born yet.',
+  },
 } as const;
 
 export type Messages = typeof messages;

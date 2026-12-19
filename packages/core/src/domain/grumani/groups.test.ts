@@ -79,7 +79,8 @@ describe('member state machine: guest -> installed -> active <-> away -> left; r
   });
 
   it('refuses every move that is not on the path', () => {
-    expect(nextMemberState('guest', 'go_away')).toBeNull();
+    // M4a: a web guest on the rota who never gets the app goes away too.
+    expect(nextMemberState('guest', 'go_away')).toBe('away');
     expect(nextMemberState('away', 'go_away')).toBeNull();
     expect(nextMemberState('active', 'come_back')).toBeNull();
     expect(nextMemberState('left', 'leave')).toBeNull();

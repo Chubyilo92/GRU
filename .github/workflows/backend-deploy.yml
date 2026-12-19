@@ -28,6 +28,8 @@ jobs:
         run: node scripts/supabase-deploy.mjs migrations
       - name: Edge Function secrets
         run: node scripts/supabase-deploy.mjs secrets
+      - name: Where the 4am day close knocks (M4a)
+        run: node scripts/supabase-deploy.mjs settings
       - name: Sign-in settings (invisible accounts, Apple, Google)
         run: node scripts/supabase-deploy.mjs auth
       # A fixed version: "latest" asks GitHub's API first, which often refuses shared runners (rate limit, 18 Dec).
@@ -36,11 +38,13 @@ jobs:
           version: 3.7.0
       - name: Edge Function code
         run: |
+          node scripts/sync-content.mjs
           node scripts/sync-edge-shared.mjs
           supabase --workdir backend functions deploy api --project-ref "$(node -p "require('./backend/project.json').supabase.projectRef")" --use-api --yes
       - name: Check the live API answers
         run: |
           url="$(node -p "require('./backend/project.json').supabase.url")/functions/v1/api/v1/health"
           curl -fsS "$url" | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsS "${url%/health}/jobs/status" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Public key for the app
         run: node scripts/supabase-deploy.mjs publishable-key | tee -a "$GITHUB_STEP_SUMMARY"

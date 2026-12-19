@@ -21,6 +21,8 @@ jobs:
         run: npm run lint
       - name: Type check (strict)
         run: npm run typecheck
+      - name: Sam's lines in the code are the ones in content/sam-lines.json
+        run: node scripts/sync-content.mjs --check
       - name: Edge Function shared code is in sync with the packages
         run: node scripts/sync-edge-shared.mjs --check
       - name: Boundary check (layers, sealed features, journey seam)

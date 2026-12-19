@@ -32,6 +32,73 @@ export const config = {
     nothingDoneStep: -2,
     recoveryDays: 10,
     neglectUndoneDaysPerFullCareDay: 2,
+    /** GRUMANI 2 "After day 30": the first under-60% day is a warning, the second in a row slips him one step. */
+    goalBadDaysBeforeSlip: 2,
+    goalSlipStep: -1,
+  },
+
+  /**
+   * GRUMANI 2 "Recovery (day 0 to 10)": what shows on Sam by his day. Lists are indexed by Sam's day; past the end of
+   * a list the last value holds. The drawings themselves come from packages/avatar; these are the rule's own numbers.
+   */
+  path: {
+    smellLinesByDay: [6, 5, 4, 3, 2, 1, 0] as const,
+    fliesByDay: [10, 7, 5, 3, 2, 1, 0] as const,
+    missingTeethAtRockBottom: 2,
+    teethReturnOnDay: 7,
+    yellowFadesOnDay: 9,
+    /** "One visible change per day": the line for the step Sam reaches overnight. */
+    changeByDay: {
+      1: 'Smell fading, 3 flies fewer',
+      2: 'Fitter, standing straighter',
+      3: 'Acne half gone',
+      4: 'Hair growing back on top',
+      5: 'Double chin gone',
+      6: 'Hair growing to the chosen style',
+      7: 'Teeth return',
+      8: 'Hair growing to the chosen style',
+      9: 'Yellow fades',
+      10: 'Back to normal',
+    } as Record<number, string>,
+  },
+
+  /**
+   * GRUMANI 4 "How many jobs" and "Instant vs overnight". Each job belongs to one need; a need with several jobs
+   * (3 meals, 2 showers) is cleared a share at a time. Lists are in the order the rules name them.
+   */
+  care: {
+    jobsBySize: {
+      5: ['meal', 'shower', 'brain', 'gym', 'tidy'],
+      6: ['meal', 'lunch', 'shower', 'brain', 'gym', 'tidy'],
+      7: ['meal', 'lunch', 'shower', 'night_shower', 'brain', 'gym', 'tidy'],
+      8: ['breakfast', 'lunch', 'dinner', 'morning_shower', 'night_shower', 'brain', 'gym', 'tidy'],
+    } as const,
+    needOfJob: {
+      meal: 'hunger',
+      breakfast: 'hunger',
+      lunch: 'hunger',
+      dinner: 'hunger',
+      shower: 'hygiene',
+      morning_shower: 'hygiene',
+      night_shower: 'hygiene',
+      brain: 'brain',
+      gym: 'fitness',
+      tidy: 'tidy',
+    } as const,
+    /** GRUMANI 4 "Timing": one attempt per job per day. */
+    attemptsPerJobPerDay: 1,
+    /** GRUMANI 4 "Caressing": counts once a day. */
+    caressesCountedPerDay: 1,
+  },
+
+  /** GRUMANI 8. */
+  moods: {
+    /** Highest priority first. */
+    priority: ['angry', 'sad', 'starving', 'disgusted', 'sleepy', 'confused', 'smug', 'happy'] as const,
+    smugStreakDays: 5,
+    maxNamesInLine: 3,
+    /** "about 20 per mood": the file must hold at least this many for each mood. */
+    minLinesPerMood: 20,
   },
 
   /** GRUMANI 5. */
@@ -106,6 +173,8 @@ export const config = {
     vote: 5,
     potBonusRate: 0.3,
     dailyCapPerPerson: 100,
+    /** GRUMANI 7: the cap's day runs 4am to 4am in the person's own phone time zone. */
+    capResetHour: 4,
     creatorBonus: 200,
     creatorBonusMinMembers: 3,
     perfectBonusRate: 0.5,
@@ -184,4 +253,6 @@ export type Config = typeof config;
 export { messages, fill } from './messages.ts';
 export type { Messages } from './messages.ts';
 export { communityRules } from './communityRules.ts';
+export { samLines } from './samLines.ts';
+export type { SamLines, SamMood } from './samLines.ts';
 export * from './parts.ts';

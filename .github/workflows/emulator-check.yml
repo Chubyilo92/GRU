@@ -12,6 +12,10 @@ on:
         description: 'Build the apps from scratch (do this before handing a milestone over)'
         type: boolean
         default: false
+      journey:
+        description: 'One journey only, by file name without .yaml (for example m4a-care-test). Empty = all of them.'
+        type: string
+        default: ''
   pull_request:
     paths: ['apps/mobile/**', 'packages/**', 'backend/**', 'apps/web/dev-server.ts', '.github/workflows/emulator-check.yml']
 
@@ -24,6 +28,8 @@ jobs:
     timeout-minutes: 75
     env:
       EXPO_PUBLIC_TEST_TOOLS: 'true'
+      # Empty runs every journey in the folder; a name runs that one file (letters, digits and dashes only).
+      JOURNEY_FILE: ${{ (github.event.inputs.journey && format('{0}.yaml', github.event.inputs.journey)) || '' }}
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:8787
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
@@ -112,7 +118,7 @@ jobs:
             sleep 30
             adb install -r "$RUNNER_TEMP/grumani.apk"
             adb reverse tcp:8787 tcp:8787
-            mkdir -p screens && cd screens && maestro test ../apps/mobile/e2e/ --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; maestro hierarchy --compact | head -c 6000; adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL" | tail -60; exit 1)
+            mkdir -p screens && cd screens && maestro test "../apps/mobile/e2e/$JOURNEY_FILE" --format junit --output ../maestro-report.xml || (adb exec-out screencap -p > 99-where-it-stopped.png; maestro hierarchy --compact | head -c 6000; adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL" | tail -60; exit 1)
       - name: Test backend log
         if: always()
         run: tail -60 "$RUNNER_TEMP/test-backend.log" || true
@@ -145,6 +151,8 @@ jobs:
     timeout-minutes: 90
     env:
       EXPO_PUBLIC_TEST_TOOLS: 'true'
+      # Empty runs every journey in the folder; a name runs that one file (letters, digits and dashes only).
+      JOURNEY_FILE: ${{ (github.event.inputs.journey && format('{0}.yaml', github.event.inputs.journey)) || '' }}
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:8787
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
@@ -223,7 +231,7 @@ jobs:
           set -o pipefail
           ok=0
           for attempt in 1 2 3; do
-            if maestro --device "$UDID" test ../apps/mobile/e2e/ 2>&1 | tee "maestro-$attempt.log"; then ok=1; break; fi
+            if maestro --device "$UDID" test "../apps/mobile/e2e/$JOURNEY_FILE" 2>&1 | tee "maestro-$attempt.log"; then ok=1; break; fi
             grep -q "IOSDriverTimeoutException\|driver not ready" "maestro-$attempt.log" || break
             echo "Driver did not start; trying again ($attempt)"
           done
