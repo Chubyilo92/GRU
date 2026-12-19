@@ -77,6 +77,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
   const [bump, setBump] = useState(0);
   const toldLoved = useRef(false);
   const [cheer, setCheer] = useState(0);
+  const [quarter, setQuarter] = useState(0);
   const [love, setLove] = useState(0);
   const [burst, setBurst] = useState<{ id: number; counted: boolean } | null>(null);
   const loveRef = useRef(0);
@@ -93,6 +94,12 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
       // more points or bursts appear (owner, 19 Dec: "the caressing seems to be unlimited").
       if (view.caress.doneByMe && !sent.current) return;
       const next = nextLove(loveRef.current, dt);
+      // Each quarter of the meter: a stronger tap, a pop, a burst of hearts and a little jump of the meter.
+      if (!next.full && Math.floor(next.love * 4) > Math.floor(loveRef.current * 4)) {
+        device.buzz?.('medium');
+        device.play?.('pop');
+        setQuarter((q) => q + 1);
+      }
       loveRef.current = next.love;
       setLove(next.love);
       if (next.full && !sent.current) {
@@ -187,6 +194,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
         caressing={caressing}
         hint={hint && !caressing}
         cheer={cheer}
+        quarter={quarter}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}
         buzz={() => device.buzz?.('light')}
@@ -212,7 +220,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
       ) : null}
       {(hint || caressing || (love > 0 && love < 1)) && !(view.caress.doneByMe && !sent.current && !caressing) ? (
         <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: panelTop - 64 }}>
-          <LoveMeter testID="love-meter" value={view.caress.doneByMe && !sent.current ? 1 : love} done={view.caress.doneByMe || love >= 1} />
+          <LoveMeter testID="love-meter" value={view.caress.doneByMe && !sent.current ? 1 : love} done={view.caress.doneByMe || love >= 1} pulse={quarter} />
         </View>
       ) : null}
 

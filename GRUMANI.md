@@ -124,7 +124,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - **One attempt** per job per day. Scores and the day are decided on the **server clock**.
 
 ### Caressing (members with no job that day)
-- Stroke Sam's head on the screen (like petting in Finch): hearts float out, a **small vibration** on each stroke, Sam closes his eyes, blushes and leans into your finger. About **10 seconds**; a love meter fills.
+- Stroke Sam's head on the screen (like petting in Finch): hearts float out, a **small vibration** on each stroke, Sam closes his eyes, blushes and leans into your finger. About **7 seconds** (owner, 19 Dec: 30% shorter); a love meter fills, with a light tick while you stroke and a stronger one at each quarter.
 - Earns **5 points** and keeps your streak. **Does not move Sam.**
 - Anyone can caress any time, but it counts once a day.
 - Skipping a caress counts toward being marked away, but Sam **never names anyone just for skipping a caress**.

@@ -192,7 +192,10 @@ export const config = {
 
   /** GRUMANI 4 "Caressing". */
   caress: {
-    seconds: 10,
+    /** Seconds of stroking to fill the love meter (owner, 19 Dec: 30% shorter than the first 10). */
+    seconds: 7,
+    /** While stroking: a light tick this often, and a stronger one at each quarter of the meter (owner, 19 Dec). */
+    tickMs: 200,
   },
 
   /**

@@ -275,7 +275,7 @@ describe('the caress is stroking his head (GRUMANI 4)', () => {
     expect(screen.queryByTestId('love-meter')).toBeNull();
   });
 
-  it('the love meter fills in about 10 seconds of stroking and is full once', () => {
+  it('the love meter fills in about 7 seconds of stroking and is full once (owner, 19 Dec: 30% shorter)', () => {
     let love = 0;
     let fulls = 0;
     for (let i = 0; i < 120; i++) {
@@ -285,7 +285,8 @@ describe('the caress is stroking his head (GRUMANI 4)', () => {
     }
     expect(love).toBe(1);
     expect(fulls).toBe(1);
-    expect(nextLove(0, 5).love).toBeCloseTo(0.5);
+    expect(nextLove(0, 3.5).love).toBeCloseTo(0.5);
+    expect(nextLove(0, 7).full).toBe(true);
   });
 });
 
