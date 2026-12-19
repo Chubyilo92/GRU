@@ -18,27 +18,38 @@ export { samStateOf };
  * design/screens/build_home.py cuts it. Sam stands on the same floor spot at the same size on every screen.
  * He answers everything at once: tap him and he hops with a fresh line; stroke his head and it is the caress.
  */
-/** The room picture's size in room units (make-rooms.py: x 40 to 560, y 0 to 546), and where Sam's feet go. */
-export const ROOM_W = 520;
-export const ROOM_H = 546;
-const FEET: [number, number] = [345 - 40, 528];
-/** Sam's height in room units from head to feet (build_home.py SAMH), and his canvas: the drawing's frame is 640 high, he stands from 96 to 632. */
+/** The room picture's size in room units (make-rooms.py: the whole 600 x 600 room), and where Sam's feet go. */
+export const ROOM_W = 600;
+export const ROOM_H = 600;
+const FEET: [number, number] = [345, 528];
+/** Sam's height in room units (build_home.py SAMH): his picture frame is this tall with its bottom on his spot. */
 const SAM_UNITS = 330;
-// Sam's picture frame is SAM_UNITS room units tall with its bottom on his spot (build_home.py: height SAMH * s, top fy - sh).
-const SAM_FRAME = 1;
-const FEET_IN_FRAME = 1;
 /** build_home.py PAD: the room runs up behind the status bar. */
 export const ROOM_PAD = 30;
+/** How much the panel over the room's bottom edge covers (HomeCare: the panel starts 20 points above the room's end). */
+export const ROOM_UNDER_PANEL = 20;
+/** How far down the room must show above the panel, in room units: his feet (528) and a little floor (owner, 19 Dec:
+ * "show more of the room"; the whole width shows, ceiling to floor). */
+export const ROOM_SHOWN = 565;
 
-/** Where things sit for a room of this size: scale `s` room units to points, the picture's offset, Sam's box. */
+/** The room's height on Home for a screen: tall enough to show the room to ROOM_SHOWN at the full width, at most 58%. */
+export function roomHeightFor(width: number, height: number): number {
+  return Math.round(Math.min(height * 0.58, ROOM_PAD + ROOM_UNDER_PANEL + (ROOM_SHOWN * width) / ROOM_W));
+}
+
+/**
+ * Where things sit for a room of this size: scale `s` room units to points, the picture's offset, Sam's box. The
+ * whole width of the room shows; on a short screen it shrinks so his feet still show, and the sides are the walls'
+ * colour.
+ */
 export function roomLayout(width: number, height: number) {
-  const s = Math.max(width / ROOM_W, (height - ROOM_PAD) / ROOM_H);
+  const s = Math.min(width / ROOM_W, (height - ROOM_PAD - ROOM_UNDER_PANEL) / ROOM_SHOWN);
   const imgW = ROOM_W * s;
   const offX = (width - imgW) / 2;
-  const samH = SAM_UNITS * s * SAM_FRAME;
+  const samH = SAM_UNITS * s;
   const feetX = offX + FEET[0] * s;
   const feetY = ROOM_PAD + FEET[1] * s;
-  return { s, imgW, imgH: ROOM_H * s, offX, samH, samX: feetX - (samH * 420) / 640 / 2, samY: feetY - samH * FEET_IN_FRAME, feetX, feetY };
+  return { s, imgW, imgH: ROOM_H * s, offX, samH, samX: feetX - (samH * 420) / 640 / 2, samY: feetY - samH, feetX, feetY };
 }
 
 /** A fresh line from his mood's pool (GRUMANI 8: about 20 per mood, never the same twice in a row). */
@@ -176,7 +187,11 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
     [view, head.x, head.y, onStroke, onStrokeStart, buzz],
   );
 
-  const bubbleTop = Math.max(L.samY + L.samH * 0.12, ROOM_PAD + 90);
+  const bubbleTop = Math.max(L.samY + L.samH * 0.05, ROOM_PAD + 80);
+  // His bubble sits beside his head and never over it: to the right if there is room, else to the left.
+  const headRight = head.x + head.w + 4;
+  const bubbleRight = width - headRight - 10 >= 120;
+  const bubbleW = Math.min(160, bubbleRight ? width - headRight - 10 : head.x - 14);
   return (
     <View testID={testID} style={{ width, height, overflow: 'hidden', backgroundColor: room.ceiling }}>
       <Image testID="home-room" source={room.source} style={{ position: 'absolute', left: L.offX, top: ROOM_PAD, width: L.imgW, height: L.imgH }} resizeMode="stretch" />
@@ -197,7 +212,7 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
       </View>
       {/* His speech bubble, to the right of his head (Grumani-home.png). */}
       {shown && (!caressing || cheering) ? (
-        <View testID="home-bubble" style={{ position: 'absolute', right: 10, top: bubbleTop, maxWidth: Math.min(150, width * 0.36), backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
+        <View testID="home-bubble" style={{ position: 'absolute', ...(bubbleRight ? { left: headRight } : { right: width - head.x + 4 }), top: bubbleTop, maxWidth: bubbleW, backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
           <Text testID="home-line" style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colour.black }}>
             {view.sam.frozen ? '…' : shown}
           </Text>

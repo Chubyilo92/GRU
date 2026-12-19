@@ -1,10 +1,10 @@
 {
  "about": "Ceiling colour at the top of each room picture (the room runs up behind the status bar).",
  "crop": [
-  40,
   0,
-  560,
-  546
+  0,
+  600,
+  600
  ],
  "ceiling": {
   "day0": "#3E3C31",

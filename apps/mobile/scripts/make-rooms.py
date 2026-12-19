@@ -17,8 +17,8 @@ assert marker in src
 tidy_ns = {"__name__": "room_tidy", "__file__": os.path.join(REN, "room.py")}
 exec(compile(src.replace(marker, "n = 0"), "room_tidy", "exec"), tidy_ns)
 
-X0, X1 = 40, 560            # build_home.py: the crop of the 600 x 600 room that fills the phone's width
-H = 546                     # build_home.py: (X1 - X0) * (RH - PAD) / W with W 402, RH 452, PAD 30
+X0, X1 = 0, 600             # the whole 600 x 600 room (owner, 19 Dec: "show more of the room"; was build_home.py's 40 to 560)
+H = 600                     # the whole room, ceiling to floor
 SCALE = 2                   # pixels per room unit (1040 x 1092)
 
 def render(fn, day, path):
