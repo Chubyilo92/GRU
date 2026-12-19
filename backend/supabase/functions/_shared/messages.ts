@@ -412,7 +412,7 @@ export const messages = {
     perfectTitle: 'Perfect {thing}!',
     goodTitle: 'Good {thing}',
     things: { feed: 'meal', wash: 'shower', brain: 'brain', gym: 'workout', tidy: 'tidy-up' },
-    scoreLine: { feed: '{got} of {of} caught', wash: '{got} of {of} spots', brain: '{got} of {of} right', gym: '{got} of {of} in the green', tidy: '{got} of {of} binned' },
+    scoreLine: { feed: '{got} of {of} caught', wash: '{got} of {of} spots', brain: '{got} of {of} right', gym: '{got} of {of} in the green', tidy: '{got} of {of} in first time' },
     perfectBonus: 'Perfect · +50% bonus',
     hints: { feed: 'Catch them all for +50%', wash: 'Scrub every spot for +50%', brain: 'Get all 3 right for +50%', gym: 'Lift all 8 in the green for +50%', tidy: 'No misses for +50%' },
     jobsToday: '{done} of {total} jobs done today',
