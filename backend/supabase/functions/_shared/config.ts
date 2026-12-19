@@ -195,6 +195,34 @@ export const config = {
     seconds: 10,
   },
 
+  /**
+   * GRUMANI 4 "Mini-games and scores" (M4b). Numbers the rules give are marked; the rest are the pictures'
+   * (design/screens/Grumani-games.png) or simplest defaults, logged in docs/DECISIONS.md (19 Dec).
+   */
+  games: {
+    /** Feed: one minute; in the last 20 seconds a "Faster" tag shows and more food falls at once (rules). */
+    feedSeconds: 60,
+    feedFasterLastSeconds: 20,
+    /** Feed: 36 pieces in the minute (picture: "36 of 36 caught"). */
+    feedPieces: 36,
+    /** Brain: 1 maths question and 2 trivia from two different categories, one 30-second timer for all three (rules). */
+    brainSeconds: 30,
+    brainMaths: 1,
+    brainTrivia: 2,
+    /** Brain: answers reaching the server this long after the 30 seconds still count (the phone's timer is the real one). */
+    brainGraceSeconds: 5,
+    /** Brain: Sam looks Confused for "a few seconds" after a wrong answer (rules). */
+    confusedSeconds: 3,
+    /** Gym: 8 reps (rules). */
+    gymReps: 8,
+    /** Wash: dirty spots to scrub (picture: "Spots 4 / 6") and the timer (default). The rinse runs about 2 seconds (rules). */
+    washSpots: 6,
+    washSeconds: 15,
+    rinseSeconds: 2,
+    /** Tidy: pieces of rubbish to flick into the bin (picture: "4 / 7"). */
+    tidyPieces: 7,
+  },
+
   /** GRUMANI 9 and section 16 (8, 9, 10). */
   notifications: {
     maxGroupPingsPerDay: 2,

@@ -269,6 +269,9 @@ export const careJobSchema = z.object({
   /** Whether this person may do it right now, and whether that would be their own job or a rescue. */
   canDo: z.boolean(),
   as: z.enum(['done', 'rescued']).nullable(),
+  /** M4b: a perfect score (+15 and the sparkle), and the score when it was played as a game. */
+  perfect: z.boolean(),
+  score: z.object({ got: z.number().int(), of: z.number().int() }).nullable(),
 });
 export type CareJob = z.infer<typeof careJobSchema>;
 
@@ -330,6 +333,13 @@ export const careViewSchema = z.object({
   lastClose: z.object({ day: z.string(), outcome: dayOutcomeSchema, step: z.number().int(), samDayBefore: z.number().int(), samDayAfter: z.number().int(), jobsDone: z.number().int(), jobsTotal: z.number().int() }).nullable(),
   /** Dev tools: this is the seeded test group, whose clock can be skipped. */
   devSeed: z.boolean(),
+  /** M4b: someone got a perfect score today, so Sam sparkles for the rest of the day. */
+  sparkle: z.boolean(),
+  /**
+   * M4b: the points this person has earned (jobs, perfect scores, caresses, votes) in all their groups, worked out
+   * from what they did with the points rules and the daily cap. M5's wallet and ledger take over from it.
+   */
+  wallet: z.object({ points: z.number().int(), today: z.number().int(), capReached: z.boolean() }),
 });
 export type CareView = z.infer<typeof careViewSchema>;
 
@@ -337,7 +347,47 @@ export const doJobRequestSchema = z.object({
   kind: jobKindSchema,
   /** When the phone finished it (a job done offline is sent later); left out when sent straight away. */
   doneAt: z.string().datetime().optional(),
+  /** M4b: the game's score (feed, wash, gym, tidy). The brain quiz sends its quizId instead: the server scores it. */
+  score: z.object({ got: z.number().int().min(0).max(100), of: z.number().int().min(1).max(100) }).optional(),
+  quizId: z.string().uuid().optional(),
 });
+
+/** M4b: the brain quiz. The phone gets the questions and the choices, never the answers. */
+export const quizQuestionSchema = z.object({ kind: z.enum(['maths', 'trivia']), text: z.string(), choices: z.array(z.string()).length(4), category: z.string().nullable() });
+export const quizStartRequestSchema = z.object({ kind: jobKindSchema });
+export const quizRoundSchema = z.object({
+  quizId: z.string(),
+  startedAt: z.string(),
+  /** The server's clock now, so the phone's 30-second timer starts from the same moment. */
+  serverTime: z.string(),
+  seconds: z.number().int(),
+  questions: z.array(quizQuestionSchema),
+  /** Answers already given (a quiz picked up again after closing the app). */
+  answers: z.array(z.object({ choice: z.number().int(), correct: z.boolean(), right: z.number().int() }).nullable()),
+});
+export type QuizRound = z.infer<typeof quizRoundSchema>;
+export const quizAnswerRequestSchema = z.object({ quizId: z.string().uuid(), index: z.number().int().min(0).max(2), choice: z.number().int().min(0).max(3).nullable() });
+export const quizAnswerSchema = z.object({ correct: z.boolean(), late: z.boolean(), right: z.number().int(), got: z.number().int(), answered: z.number().int() });
+export type QuizAnswer = z.infer<typeof quizAnswerSchema>;
+
+/** M4b: the group vote card ("Who is most likely to..."). Results are hidden until you vote; counts only. */
+export const voteCardSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  opensAt: z.string(),
+  closesAt: z.string(),
+  open: z.boolean(),
+  candidates: z.array(z.object({ userId: z.string(), nickname: z.string() })),
+  /** This person's own vote, or null. */
+  myChoice: z.string().nullable(),
+  /** The tally, shown only once you have voted or the vote has closed; otherwise null. */
+  tally: z.array(z.object({ userId: z.string(), nickname: z.string(), votes: z.number().int() })).nullable(),
+  voters: z.number().int(),
+});
+export type VoteCard = z.infer<typeof voteCardSchema>;
+export const voteViewSchema = z.object({ vote: voteCardSchema.nullable() });
+export type VoteView = z.infer<typeof voteViewSchema>;
+export const castVoteRequestSchema = z.object({ voteId: z.string().uuid(), choice: z.string().min(1).max(64) });
 export const caressRequestSchema = z.object({ doneAt: z.string().datetime().optional() });
 export const devSeedRequestSchema = z.object({ timezone: z.string().max(64).optional() });
 export const devSkipRequestSchema = z.object({ to: z.enum(['jobs', 'rescue', 'next_day']) });
@@ -385,6 +435,11 @@ export const endpoints = {
   care: { method: 'GET', path: `/${API_VERSION}/groups/:id/care`, response: careViewSchema },
   doJob: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/job`, request: doJobRequestSchema, response: careViewSchema },
   caress: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/caress`, request: caressRequestSchema, response: careViewSchema },
+  // M4b: the brain quiz (checked on the server) and the group vote.
+  quizStart: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/quiz`, request: quizStartRequestSchema, response: quizRoundSchema },
+  quizAnswer: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/quiz/answer`, request: quizAnswerRequestSchema, response: quizAnswerSchema },
+  vote: { method: 'GET', path: `/${API_VERSION}/groups/:id/vote`, response: voteViewSchema },
+  castVote: { method: 'POST', path: `/${API_VERSION}/groups/:id/vote`, request: castVoteRequestSchema, response: voteViewSchema },
   /** Dev tools only (off before the store launch): a seeded test group, and skipping its clock. */
   devSeed: { method: 'POST', path: `/${API_VERSION}/dev/seed`, request: devSeedRequestSchema, response: careViewSchema },
   devSkip: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/skip`, request: devSkipRequestSchema, response: careViewSchema },
@@ -483,7 +538,12 @@ export function createApiClient(options: {
     promise: (id: string) => call('promise', { id }),
     invite: (code: string) => call('invite', { id: code }),
     care: (id: string) => call('care', { id }),
-    doJob: (id: string, kind: (typeof JOB_KINDS)[number], doneAt?: string) => call('doJob', { id, body: doneAt ? { kind, doneAt } : { kind } }),
+    doJob: (id: string, kind: (typeof JOB_KINDS)[number], doneAt?: string, extra: { score?: { got: number; of: number }; quizId?: string } = {}) =>
+      call('doJob', { id, body: { kind, ...(doneAt ? { doneAt } : {}), ...extra } }),
+    quizStart: (id: string, kind: (typeof JOB_KINDS)[number]) => call('quizStart', { id, body: { kind } }),
+    quizAnswer: (id: string, quizId: string, index: number, choice: number | null) => call('quizAnswer', { id, body: { quizId, index, choice } }),
+    vote: (id: string) => call('vote', { id }),
+    castVote: (id: string, voteId: string, choice: string) => call('castVote', { id, body: { voteId, choice } }),
     caress: (id: string, doneAt?: string) => call('caress', { id, body: doneAt ? { doneAt } : {} }),
     devSeed: (timezone?: string) => call('devSeed', { body: timezone ? { timezone } : {} }),
     devSkip: (id: string, to: 'jobs' | 'rescue' | 'next_day') => call('devSkip', { id, body: { to } }),

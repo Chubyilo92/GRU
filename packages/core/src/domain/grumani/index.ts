@@ -5,3 +5,5 @@ export * from './day';
 export * from './care';
 export * from './rota';
 export * from './mood';
+export * from './games';
+export * from './vote';
