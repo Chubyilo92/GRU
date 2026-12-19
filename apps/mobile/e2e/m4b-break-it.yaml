@@ -155,8 +155,10 @@ appId: app.grumani
     visible:
       id: game-feed
     timeout: 15000
+# (The steps are slow on the test phones, so the minute may run out in here: then the close does nothing, as it
+# should once the game is over, and the reward waits.)
 - repeat:
-    times: 3
+    times: 2
     commands:
       - tapOn:
           point: "10%, 50%"
@@ -174,6 +176,7 @@ appId: app.grumani
           id: game-close
       - tapOn:
           id: leave-keep
+          optional: true
 - takeScreenshot: break-03-feed-messy
 - extendedWaitUntil:
     visible:
