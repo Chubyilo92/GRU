@@ -62,31 +62,35 @@ export function TidyGame({ sam, width, height, room, ceiling, onScored, onEnd, r
           onStartShouldSetPanResponder: () => true,
           onMoveShouldSetPanResponder: () => true,
           onPanResponderMove: (_e, gs) => p.pos.setValue({ x: gs.dx, y: gs.dy }),
-          onPanResponderRelease: (_e, gs) => {
-            onScored();
-            const fromX = p.x + gs.dx;
-            const fromY = p.y + gs.dy;
-            const toX = bin.x + bin.w / 2 - fromX;
-            const toY = bin.y + bin.h / 3 - fromY;
-            const speed = Math.hypot(gs.vx, gs.vy);
-            const cos = speed > 0 ? (gs.vx * toX + gs.vy * toY) / (speed * Math.hypot(toX, toY)) : -1;
-            const close = Math.hypot(toX, toY) < 60;
-            if ((speed > 0.25 && cos > 0.6) || close) {
-              // In the bin: it arcs over and drops in.
-              device.buzz?.('light');
-              setPlus((n) => n + 1);
-              Animated.timing(p.pos, { toValue: { x: bin.x + bin.w / 2 - p.x, y: bin.y + bin.h / 3 - p.y }, duration: 380, easing: Easing.out(Easing.quad), useNativeDriver: false }).start(() =>
-                setBinned((b) => new Set(b).add(p.i)),
-              );
-            } else {
-              setMissed((m) => m + 1);
-              Animated.spring(p.pos, { toValue: { x: 0, y: 0 }, useNativeDriver: false, bounciness: 10 }).start();
-            }
-          },
+          // A flick is never handed to anything behind the piece mid-way (it would leave the piece hanging).
+          onPanResponderTerminationRequest: () => false,
+          onPanResponderTerminate: (_e, gs) => throwPiece(p, gs),
+          onPanResponderRelease: (_e, gs) => throwPiece(p, gs),
         }),
       ),
     [pieces],
   );
+  function throwPiece(p: (typeof pieces)[number], gs: { dx: number; dy: number; vx: number; vy: number }) {
+    onScored();
+    const fromX = p.x + gs.dx;
+    const fromY = p.y + gs.dy;
+    const toX = bin.x + bin.w / 2 - fromX;
+    const toY = bin.y + bin.h / 3 - fromY;
+    const speed = Math.hypot(gs.vx, gs.vy);
+    const cos = speed > 0 ? (gs.vx * toX + gs.vy * toY) / (speed * Math.hypot(toX, toY)) : -1;
+    const close = Math.hypot(toX, toY) < 60;
+    if ((speed > 0.25 && cos > 0.6) || close) {
+      // In the bin: it arcs over and drops in.
+      device.buzz?.('light');
+      setPlus((n) => n + 1);
+      Animated.timing(p.pos, { toValue: { x: bin.x + bin.w / 2 - p.x, y: bin.y + bin.h / 3 - p.y }, duration: 380, easing: Easing.out(Easing.quad), useNativeDriver: false }).start(() =>
+        setBinned((b) => new Set(b).add(p.i)),
+      );
+    } else {
+      setMissed((m) => m + 1);
+      Animated.spring(p.pos, { toValue: { x: 0, y: 0 }, useNativeDriver: false, bounciness: 10 }).start();
+    }
+  }
 
   const state: SamState = useMemo(() => ({ ...sam, pose: 'tidy' as const, mood: count > 0 ? 'happy' : sam.mood }), [sam, count]);
   const samH = height * 0.48;
