@@ -1,4 +1,5 @@
-import { useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
+import { BackHandler } from 'react-native';
 import Constants from 'expo-constants';
 import { StarterScreen, type StarterData } from '../features/starter';
 import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
@@ -37,6 +38,15 @@ function MeTab({ data }: { data: StarterData }) {
   // M1a and M1b: the Sam and item test screens open from the test buttons (never in a store build).
   const [test, setTest] = useState<'sam' | 'items' | 'care' | null>(null);
   const { crash, analytics, api } = useServices();
+  // Android's back button does what the page's arrow does (02 section 8b): it closes the test page, never the app.
+  useEffect(() => {
+    if (test === null) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setTest(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [test]);
   if (SHOW_TEST_TOOLS && test === 'sam') return <SamTestScreen onBack={() => setTest(null)} />;
   if (SHOW_TEST_TOOLS && test === 'items') return <ItemTestScreen onBack={() => setTest(null)} />;
   // M4a: the seeded test group, played against the real server rules (needs the account service).

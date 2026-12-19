@@ -785,6 +785,153 @@ describe('dev tools: a seeded test group and its clock (off before the store lau
   });
 });
 
+describe('trying to break it: things people are not expected to do', () => {
+  it('two phones send the same job at the same moment: it is done once', async () => {
+    const g = await bornGroup(5);
+    goTo('2026-12-17', '21:30');
+    const [a, b] = await Promise.all([doJob(g, 0, 'tidy'), doJob(g, 1, 'tidy')]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const rows = await s.db.query(`select 1 from public.events where name = 'JobDone' and payload->>'groupId' = $1`, [g.id]);
+    expect(rows.rows).toHaveLength(1);
+  });
+
+  it('the same press sent five times (a bad connection retrying) changes nothing after the first', async () => {
+    const g = await bornGroup(5);
+    const mine = (await care(g, 0)).jobs.find((j) => j.isMine)!;
+    const all = await Promise.all([1, 2, 3, 4, 5].map(() => doJob(g, 0, mine.kind)));
+    expect(all.filter((r) => r.status === 200)).toHaveLength(1);
+    expect((await care(g, 0)).jobsDone).toBe(1);
+    const five = await Promise.all([1, 2, 3, 4, 5].map(() => caress(g, 0)));
+    expect(five.every((r) => r.status === 200)).toBe(true);
+    expect((await s.db.query(`select 1 from public.jobs where group_id = $1 and kind = 'caress'`, [g.id])).rows).toHaveLength(1);
+  });
+
+  it('rubbish in the request is refused and nothing is saved', async () => {
+    const g = await bornGroup(2);
+    const post = (path: string, body: unknown) => s.call('POST', `/v1/groups/${g.id}/care/${path}`, { token: g.tokens[0], body });
+    expect((await post('job', {})).status).toBe(400);
+    expect((await post('job', { kind: 'caress' })).status).toBe(400);
+    expect((await post('job', { kind: 'meal', doneAt: 'yesterday' })).status).toBe(400);
+    expect((await post('job', { kind: 'meal', doneAt: '2026-12-17 20:00' })).status).toBe(400);
+    expect((await post('caress', { doneAt: 12 })).status).toBe(400);
+    expect((await s.call('POST', `/v1/groups/not-a-group/care/job`, { token: g.tokens[0], body: { kind: 'meal' } })).status).toBe(404);
+    expect((await s.call('GET', `/v1/groups/${g.id.replace(/.$/, '0')}/care`, { token: g.tokens[0] })).status).toBe(404);
+    expect((await care(g)).jobsDone).toBe(0);
+  });
+
+  it('a phone time from years ago, or from next year, never lands a job in the wrong day', async () => {
+    const g = await bornGroup(2);
+    const mine = (await care(g, 0)).jobs.find((j) => j.isMine)!;
+    const old = await doJob(g, 0, mine.kind, '2020-01-01T12:00:00.000Z');
+    expect(old.status).toBe(409);
+    expect(old.body.error.code).toBe('too_late');
+    expect((await doJob(g, 0, mine.kind, '2027-06-01T12:00:00.000Z')).status).toBe(200);
+    const row = await s.db.query<{ done_at: Date }>(`select done_at from public.jobs where group_id = $1 and kind = $2`, [g.id, mine.kind]);
+    expect(new Date(row.rows[0]!.done_at).getTime()).toBe(s.clock.now().getTime());
+  });
+
+  it('someone removed, or who left, can no longer see or do anything; a deleted group answers the same', async () => {
+    const g = await bornGroup(3);
+    const sara = (await s.db.query<{ user_id: string }>(`select user_id from public.members where group_id = $1 and nickname = 'Sara'`, [g.id])).rows[0]!.user_id;
+    expect((await s.call('POST', `/v1/groups/${g.id}/remove`, { token: g.tokens[0], body: { userId: sara } })).status).toBe(200);
+    expect((await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[1] })).status).toBe(404);
+    expect((await doJob(g, 1, 'meal')).status).toBe(404);
+    expect((await caress(g, 1)).status).toBe(404);
+    expect((await s.call('POST', `/v1/groups/${g.id}/delete`, { token: g.tokens[0], body: { confirmName: 'The Lads' } })).status).toBe(200);
+    expect((await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] })).status).toBe(404);
+    expect((await doJob(g, 0, 'meal')).status).toBe(404);
+    // The scheduler leaves a deleted group alone.
+    s.clock.advanceDays(2);
+    expect((await knock()).body).toEqual({ ok: true, closed: 0, failed: 0 });
+  });
+
+  it('the creator leaves in the middle of the day: the group carries on and their job is open to rescue', async () => {
+    const g = await bornGroup(3);
+    const theirs = (await care(g, 0)).jobs.filter((j) => j.isMine).map((j) => j.kind);
+    expect((await s.call('POST', `/v1/groups/${g.id}/leave`, { token: g.tokens[0] })).status).toBe(200);
+    const v = await care(g, 1);
+    for (const kind of theirs) expect(v.jobs.find((j) => j.kind === kind)).toMatchObject({ assignedTo: null, canDo: true });
+    s.clock.advanceDays(1);
+    const next = await care(g, 1);
+    expect(next.jobs).toHaveLength(5);
+    expect(next.jobs.every((j) => j.nickname === 'Sara' || j.nickname === 'Jon')).toBe(true);
+  });
+
+  it('the creator changes the time zone in the middle of the day: no day is skipped and none is lost', async () => {
+    for (const [from, to] of [['America/New_York', 'Asia/Tokyo'], ['Asia/Tokyo', 'America/New_York']] as const) {
+      s.clock.set('2026-12-17T08:00:00.000Z');
+      const g = await bornGroup(1, { timezone: from });
+      await care(g);
+      // Mid-day in the old zone.
+      const first = await care(g);
+      s.clock.set(new Date(new Date(first.day.jobsFrom).getTime() + 3_600_000));
+      await everyoneDoes(g);
+      expect((await s.call('POST', `/v1/groups/${g.id}/timezone`, { token: g.tokens[0], body: { timezone: to } })).status).toBe(200);
+      // The day already open keeps its own end; then the days follow the new zone.
+      s.clock.set(first.day.closesAt);
+      let v = await care(g);
+      expect(v.lastClose, `${from} to ${to}`).toMatchObject({ outcome: 'full', samDayAfter: 1 });
+      expect(v.timezone).toBe(to);
+      expect(new Date(v.day.closesAt).getTime(), `${from} to ${to}: the new day is still open`).toBeGreaterThan(s.clock.now().getTime());
+      // Play the new day properly: it counts like any other.
+      const noon = Math.max(new Date(v.day.jobsFrom).getTime(), s.clock.now().getTime()) + 60_000;
+      s.clock.set(new Date(noon));
+      await everyoneDoes(g);
+      s.clock.set(v.day.closesAt);
+      v = await care(g);
+      expect(v.sam.day, `${from} to ${to}`).toBe(2);
+      const days = await s.db.query<{ outcome: string }>(`select outcome from public.days where group_id = $1 and state = 'closed' order by day`, [g.id]);
+      expect(days.rows.map((r) => r.outcome), `${from} to ${to}`).toEqual(['full', 'full']);
+    }
+  });
+
+  it('the test group is deleted, or left, and opened again: a fresh one is made and the old one is not touched', async () => {
+    const me = await s.person(id(1));
+    await s.call('GET', '/v1/me', { token: me });
+    const seedIt = async () => careViewSchema.parse((await s.call('POST', '/v1/dev/seed', { token: me, body: {} })).body);
+    const first = await seedIt();
+    expect((await s.call('POST', `/v1/groups/${first.groupId}/delete`, { token: me, body: { confirmName: 'Test group' } })).status).toBe(200);
+    expect((await s.call('POST', `/v1/dev/groups/${first.groupId}/skip`, { token: me, body: { to: 'next_day' } })).status).toBe(404);
+    const second = await seedIt();
+    expect(second.groupId).not.toBe(first.groupId);
+    expect(second.sam.day).toBe(0);
+    expect((await s.call('POST', `/v1/groups/${second.groupId}/leave`, { token: me })).status).toBe(200);
+    const third = await seedIt();
+    expect(third.groupId).not.toBe(second.groupId);
+    expect(third.jobs).toHaveLength(5);
+    // Skips with nonsense are refused.
+    expect((await s.call('POST', `/v1/dev/groups/${third.groupId}/skip`, { token: me, body: { to: 'yesterday' } })).status).toBe(400);
+    expect((await s.call('POST', `/v1/dev/groups/${third.groupId}/skip`, { token: me, body: {} })).status).toBe(400);
+  });
+
+  it('hammering "next day" forty times never takes Sam off the path or breaks the group', async () => {
+    const me = await s.person(id(1));
+    await s.call('GET', '/v1/me', { token: me });
+    let v = careViewSchema.parse((await s.call('POST', '/v1/dev/seed', { token: me, body: {} })).body);
+    for (let i = 0; i < 40; i++) {
+      const res = await s.call('POST', `/v1/dev/groups/${v.groupId}/skip`, { token: me, body: { to: 'next_day' } });
+      expect(res.status, `press ${i}`).toBe(200);
+      v = careViewSchema.parse(res.body);
+      expect(v.sam.day).toBe(0);
+    }
+    expect(v.day.number).toBe(40);
+    expect(v.line.length).toBeGreaterThan(0);
+  });
+
+  it('with the account deleted, the group carries on without that person', async () => {
+    const g = await bornGroup(3);
+    await care(g);
+    expect((await s.call('POST', '/v1/account/delete', { token: g.tokens[2] })).status).toBe(200);
+    const v = await care(g, 0);
+    expect(v.jobs.some((j) => j.assignedTo === null)).toBe(true);
+    goTo('2026-12-17', '21:30');
+    const night = await care(g, 0);
+    expect(night.line).not.toContain('Jon');
+    s.clock.advanceDays(1);
+    expect((await care(g, 0)).jobs.every((j) => j.nickname === 'Mark' || j.nickname === 'Sara')).toBe(true);
+  });
+});
+
 describe('the server owns the truth: phones cannot read or write the care tables directly', () => {
   it('days, jobs, job runs and server settings are closed to every phone', async () => {
     const g = await bornGroup(2);

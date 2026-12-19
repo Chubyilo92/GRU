@@ -214,6 +214,124 @@ appId: app.grumani
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: m4a-06-day-1
+# Trying to break it (owner, 19 Dec). 1 · Back in the middle: Android's back button, the arrow on iPhone. It closes
+# the page, never the app, and coming back finds the same group on the same day (nothing is made twice).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 1 of 30"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-last
+      text: "Last night: All jobs done (5 of 5), day 0 to day 1"
+    timeout: 20000
+# 2 · Close the app in the middle of the day and open it again: Sam is where he was.
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: tab-me
+    timeout: 45000
+    optional: true
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: tab-me
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+      - extendedWaitUntil:
+          visible:
+            id: tab-me
+          timeout: 30000
+          optional: true
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 1 of 30"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m4a-06b-reopened-still-day-1
+# 3 · A double tap on a button that moves the clock: it moves once (7am, not further).
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-jobs
+    direction: DOWN
+    timeout: 20000
+- doubleTapOn:
+    id: care-test-skip-jobs
+- scrollUntilVisible:
+    element:
+      id: care-test-phase
+    direction: UP
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-phase
+      text: "7am to 9pm: do your own job"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 1 of 30"
+    timeout: 20000
 # Day 2 of the calendar: the others do their jobs, yours is left. 4 of 5 is "So close": he stays on day 1.
 - scrollUntilVisible:
     element:

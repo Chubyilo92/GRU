@@ -91,12 +91,12 @@ async function show(api: ReturnType<typeof pretendServer>, onBack = jest.fn()) {
     crash: { report: jest.fn() },
     store: {},
   } as unknown as Services;
-  await render(
+  const shown = await render(
     <ServicesProvider services={services}>
       <CareTestScreen onBack={onBack} />
     </ServicesProvider>,
   );
-  return { onBack };
+  return { onBack, close: async () => void (await shown.unmount()) };
 }
 
 describe('Care test screen (M4a, test builds only)', () => {
@@ -158,6 +158,58 @@ describe('Care test screen (M4a, test builds only)', () => {
     expect(screen.getByTestId('care-test-line')).toHaveTextContent('Sara, one job. You had one job.');
     await fireEvent.press(screen.getByTestId('care-test-job-shower'));
     await waitFor(() => expect(api.doJob).toHaveBeenCalledWith('g1', 'shower'));
+  });
+
+  it('a double tap, or tapping other buttons while it waits, sends one request', async () => {
+    const api = pretendServer();
+    let release: () => void = () => {};
+    const first = api.devSkip.getMockImplementation()!;
+    api.devSkip.mockImplementationOnce(async (groupId, to) => {
+      await new Promise<void>((resolve) => (release = resolve));
+      return first(groupId, to);
+    });
+    await show(api);
+    await fireEvent.press(screen.getByTestId('care-test-seed'));
+    const next = await screen.findByTestId('care-test-skip-next');
+    await fireEvent.press(next);
+    await fireEvent.press(next);
+    await fireEvent.press(next);
+    await fireEvent.press(screen.getByTestId('care-test-others'));
+    await fireEvent.press(screen.getByTestId('care-test-job-meal'));
+    expect(api.devSkip).toHaveBeenCalledTimes(1);
+    expect(api.devOthers).not.toHaveBeenCalled();
+    expect(api.doJob).not.toHaveBeenCalled();
+    release();
+    await waitFor(() => expect(screen.getByTestId('care-test-phase')).toHaveTextContent('Before 7am: jobs not open yet'));
+    // And it works again afterwards.
+    await fireEvent.press(screen.getByTestId('care-test-others'));
+    await waitFor(() => expect(api.devOthers).toHaveBeenCalledTimes(1));
+  });
+
+  it('no connection in the middle: the screen keeps what it had and says so', async () => {
+    const api = pretendServer();
+    await show(api);
+    await fireEvent.press(screen.getByTestId('care-test-seed'));
+    await screen.findByTestId('care-test-sam-day');
+    api.doJob.mockRejectedValueOnce(new Error(''));
+    await fireEvent.press(screen.getByTestId('care-test-job-meal'));
+    expect(await screen.findByTestId('care-test-problem')).toHaveTextContent("Something went wrong. That's on us.");
+    expect(screen.getByTestId('care-test-sam-day')).toHaveTextContent('Day 0 of 30');
+    expect(screen.getByTestId('care-test-state-meal')).toHaveTextContent('Not done');
+    await fireEvent.press(screen.getByTestId('care-test-job-meal'));
+    await waitFor(() => expect(screen.getByTestId('care-test-state-meal')).toHaveTextContent('Done'));
+  });
+
+  it('closed and opened again: the group is found again as it was, not made twice', async () => {
+    const api = pretendServer();
+    const one = await show(api);
+    await fireEvent.press(screen.getByTestId('care-test-seed'));
+    await fireEvent.press(await screen.findByTestId('care-test-job-meal'));
+    await waitFor(() => expect(screen.getByTestId('care-test-state-meal')).toHaveTextContent('Done'));
+    await one.close();
+    await show(api);
+    await fireEvent.press(screen.getByTestId('care-test-seed'));
+    await waitFor(() => expect(screen.getByTestId('care-test-state-meal')).toHaveTextContent('Done'));
   });
 
   it('a caress counts once: the button says so afterwards', async () => {
