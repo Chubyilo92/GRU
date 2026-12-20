@@ -25,21 +25,34 @@ interface Drop {
   food: (typeof FOODS)[number];
 }
 
+/**
+ * The food for one game (pure, tested): six steps of 5 seconds, each landing more pieces than the last and falling
+ * faster. Each step's pieces land evenly through its 5 seconds; where a piece falls is random but never further from
+ * the last one than a quick finger can move him in the time between (so a perfect game is always possible).
+ */
 export function makeDrops(seed: number): Drop[] {
   const g = config.games;
   const rand = seededRandom(seed);
-  const calm = g.feedSeconds - g.feedFasterLastSeconds;
   const drops: Drop[] = [];
-  const half = g.feedPieces / 2;
-  const lastCalm = calm - g.feedFallCalm - 0.4;
-  for (let i = 0; i < half; i++) drops.push({ i, x: 0.2 + rand() * 0.6, t0: g.feedFirstAt + (i * (lastCalm - g.feedFirstAt)) / (half - 1), fall: g.feedFallCalm, food: FOODS[i % FOODS.length]! });
-  const pairs = half / 2;
-  for (let j = 0; j < pairs; j++) {
-    const t0 = calm + 0.2 + (j * (g.feedFasterLastSeconds - g.feedFallFast - 1.2)) / pairs;
-    const a = 0.2 + rand() * 0.3;
-    drops.push({ i: half + 2 * j, x: a, t0, fall: g.feedFallFast, food: FOODS[(2 * j + 2) % FOODS.length]! });
-    drops.push({ i: half + 2 * j + 1, x: Math.min(0.8, a + 0.22 + rand() * 0.2), t0: t0 + 0.55, fall: g.feedFallFast, food: FOODS[(2 * j + 3) % FOODS.length]! });
-  }
+  const steps = g.feedPerStep.length;
+  let lastX = 0.5;
+  let lastAt = 0;
+  let i = 0;
+  g.feedPerStep.forEach((count, k) => {
+    const fall = g.feedFallFirst + ((g.feedFallLast - g.feedFallFirst) * k) / Math.max(1, steps - 1);
+    const from = k * g.feedStepSeconds + 0.6;
+    const gap = (g.feedStepSeconds - 0.9) / count;
+    for (let j = 0; j < count; j++) {
+      const at = from + (j + 1) * gap;
+      // A finger moves him about 0.9 of the screen's width a second, comfortably.
+      const reach = Math.max(0.12, (at - lastAt) * 0.9);
+      const x = Math.min(0.8, Math.max(0.2, lastX + (rand() * 2 - 1) * reach));
+      drops.push({ i, x, t0: at - fall, fall, food: FOODS[i % FOODS.length]! });
+      lastX = x;
+      lastAt = at;
+      i++;
+    }
+  });
   return drops;
 }
 
@@ -182,7 +195,17 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
   useEffect(() => {
     report({ score: { got: caught, of: g.feedPieces } });
   }, [caught, report, g.feedPieces]);
-  const faster = clock >= g.feedSeconds - g.feedFasterLastSeconds;
+  // A "Faster" tag flashes for a moment at each new step (every 5 seconds), with a whoosh and a tap.
+  const step = Math.min(g.feedPerStep.length - 1, Math.floor(clock / g.feedStepSeconds));
+  const faster = step > 0 && clock - step * g.feedStepSeconds < 1.4;
+  const lastStep = useRef(0);
+  useEffect(() => {
+    if (step > lastStep.current) {
+      lastStep.current = step;
+      device.play?.('whoosh');
+      device.buzz?.('medium');
+    }
+  }, [step, device]);
   // His mouth opens wide only for food that is lined up with it and close (owner: "if the positioning is right").
   const lined = drops.some((d) => {
     if (result.current.has(d.i) || clock < d.t0) return false;

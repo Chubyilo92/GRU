@@ -202,18 +202,20 @@ export const config = {
    * (design/screens/Grumani-games.png) or simplest defaults, logged in docs/DECISIONS.md (19 Dec).
    */
   games: {
-    /** Feed: one minute; in the last 20 seconds a "Faster" tag shows and more food falls at once (rules). */
-    feedSeconds: 60,
-    feedFasterLastSeconds: 20,
-    /** Feed: 36 pieces in the minute (picture: "36 of 36 caught"). */
-    feedPieces: 36,
+    /** Feed (owner, 20 Dec: 30 seconds, faster every 5 seconds rather than all at once; was one minute with a faster
+     * last 20 seconds): six steps of 5 seconds; each step more food lands (feedPerStep) and it falls faster
+     * (feedFallFirst down to feedFallLast); a "Faster" tag flashes at each new step. */
+    feedSeconds: 30,
+    feedStepSeconds: 5,
+    feedPerStep: [3, 4, 5, 6, 7, 8],
+    /** Feed: every piece in the game (the sum of feedPerStep). */
+    feedPieces: 33,
+    feedFallFirst: 2.0,
+    feedFallLast: 1.05,
     /** Feed (owner, 19 Dec): the food drops in front of him and only counts if it goes in his mouth: the opening is
      * this share of his drawing's width each side of the middle (about his lips). The first piece comes at once and
      * falls in this many seconds (calm, then the faster last part). */
     feedLipsHalf: 0.06,
-    feedFirstAt: 0.3,
-    feedFallCalm: 2.0,
-    feedFallFast: 1.5,
     /** Brain: 1 maths question and 2 trivia from two different categories, one 30-second timer for all three (rules). */
     brainSeconds: 30,
     brainMaths: 1,
@@ -224,11 +226,15 @@ export const config = {
     confusedSeconds: 3,
     /** Gym: 8 reps (rules). */
     gymReps: 8,
-    /** Gym: the green zone on the bar, as shares of its width (owner, 19 Dec: narrower, harder to hit the middle; was 0.38 to 0.62). */
-    gymZone: [0.43, 0.57],
+    /** Gym (owner, 20 Dec: faster and smaller progressively): the marker's sweep and the green zone's width go from the
+     * first rep's to the last rep's, a step each rep. The zone stays in the middle of the bar. */
+    gymSweepMs: [1100, 520],
+    gymZoneWidth: [0.14, 0.06],
     /** Wash: dirty spots to scrub (picture: "Spots 4 / 6") and the timer (default). The rinse runs about 2 seconds (rules). */
     washSpots: 6,
-    washSeconds: 15,
+    /** Wash (owner, 20 Dec: harder; was 15 seconds and 0.7 seconds of scrubbing a spot): less time, more rubbing. */
+    washSeconds: 12,
+    washScrubSeconds: 1.1,
     rinseSeconds: 2,
     /** Tidy: pieces of rubbish to flick into the bin (picture: "4 / 7"). */
     tidyPieces: 7,

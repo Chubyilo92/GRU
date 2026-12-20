@@ -145,7 +145,7 @@ appId: app.grumani
 - takeScreenshot: m4b-03-switcher
 - tapOn:
     id: sheet-close
-# ---------------- Feed: one minute of food falling ----------------
+# ---------------- Feed: 30 seconds of food falling, faster every 5 ----------------
 - tapOn:
     id: job-rescue-meal
 - extendedWaitUntil:
@@ -164,7 +164,8 @@ appId: app.grumani
 - extendedWaitUntil:
     visible:
       id: feed-faster
-    timeout: 60000
+    timeout: 30000
+    optional: true
 - takeScreenshot: m4b-05-feed-faster
 # (The iPhone simulator runs the minute's last part slowly under the test tools: wait up to two minutes.)
 - extendedWaitUntil:

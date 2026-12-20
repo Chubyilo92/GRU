@@ -1,6 +1,7 @@
 import { config } from '@grumani/config';
 import { shotOf } from './Tidy';
 import { contactOf, makeDrops } from './Feed';
+import { gymStep } from './Gym';
 
 const H = 800;
 const start = { x: 200, y: H * 0.82 };
@@ -62,5 +63,38 @@ describe('feed: food meets the first part of him it comes to (owner, 19 Dec)', (
     expect(d).toHaveLength(config.games.feedPieces);
     expect(Math.min(...d.map((x) => x.t0))).toBeLessThan(0.5);
     expect(Math.max(...d.map((x) => x.t0 + x.fall))).toBeLessThan(config.games.feedSeconds);
+  });
+});
+
+describe('gym: faster and smaller each rep (owner, 20 Dec)', () => {
+  it('the first rep is the easiest, the last the hardest, and each is harder than the one before', () => {
+    let prev = gymStep(0);
+    expect(prev.sweepMs).toBe(config.games.gymSweepMs[0]);
+    for (let r = 1; r < config.games.gymReps; r++) {
+      const s = gymStep(r);
+      expect(s.sweepMs).toBeLessThan(prev.sweepMs);
+      expect(s.zone[1] - s.zone[0]).toBeLessThan(prev.zone[1] - prev.zone[0]);
+      expect((s.zone[0] + s.zone[1]) / 2).toBeCloseTo(0.5);
+      prev = s;
+    }
+    expect(prev.sweepMs).toBe(config.games.gymSweepMs[1]);
+  });
+});
+
+describe('feed: 30 seconds, faster every 5 (owner, 20 Dec)', () => {
+  it('each 5 seconds lands more food than the last, falling faster', () => {
+    const d = makeDrops(3);
+    const g = config.games;
+    const at = (x: (typeof d)[number]) => x.t0 + x.fall;
+    let prevCount = 0;
+    let prevFall = Infinity;
+    for (let k = 0; k < g.feedPerStep.length; k++) {
+      const inStep = d.filter((x) => at(x) >= k * g.feedStepSeconds && at(x) < (k + 1) * g.feedStepSeconds);
+      expect(inStep.length).toBe(g.feedPerStep[k]);
+      expect(inStep.length).toBeGreaterThan(prevCount);
+      expect(inStep[0]!.fall).toBeLessThan(prevFall + 1e-9);
+      prevCount = inStep.length;
+      prevFall = inStep[0]!.fall;
+    }
   });
 });

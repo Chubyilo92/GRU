@@ -15,8 +15,17 @@ import type { GameProps } from './types';
  * the middle; tap the big "Lift" button when the marker is in the green and Sam does one rep. 8 reps. Perfect: all 8
  * in the green. Movement follows animations/code/gym.py (the dumbbell curl).
  */
-const ZONE = config.games.gymZone;
-const SWEEP_MS = 1100;
+/**
+ * Rep `rep` (0 for the first): how long one sweep takes and where the green zone is (owner, 20 Dec: faster and
+ * smaller progressively, a step each rep; pure, tested).
+ */
+export function gymStep(rep: number): { sweepMs: number; zone: [number, number] } {
+  const g = config.games;
+  const k = Math.max(0, Math.min(1, rep / Math.max(1, g.gymReps - 1)));
+  const sweepMs = Math.round(g.gymSweepMs[0] + (g.gymSweepMs[1] - g.gymSweepMs[0]) * k);
+  const w = g.gymZoneWidth[0] + (g.gymZoneWidth[1] - g.gymZoneWidth[0]) * k;
+  return { sweepMs, zone: [0.5 - w / 2, 0.5 + w / 2] };
+}
 
 export function GymGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose }: GameProps) {
   const { device } = useAppServices();
@@ -29,6 +38,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   const [lifting, setLifting] = useState(false);
   const [flash, setFlash] = useState<'perfect' | null>(null);
   const over = reps.length >= g.gymReps;
+  const { sweepMs: SWEEP_MS, zone: ZONE } = gymStep(Math.min(reps.length, g.gymReps - 1));
 
   useEffect(() => {
     const id = marker.addListener(({ value }) => {
@@ -52,7 +62,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     );
     loop.start();
     return () => loop.stop();
-  }, [paused, over, marker, still]);
+  }, [paused, over, marker, still, SWEEP_MS]);
 
   const inGreen = reps.filter(Boolean).length;
   useEffect(() => {
@@ -64,9 +74,12 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     return () => clearTimeout(tm);
   }, [over, inGreen, onEnd, g.gymReps]);
 
+  const barW = width - space.lg * 4;
   const lift = () => {
     if (over || lifting) return;
-    const good = at.current >= ZONE[0] && at.current <= ZONE[1];
+    // The middle of the marker, as a share of the bar (the marker is 8 points wide).
+    const c = barW > 8 ? (at.current * (barW - 8) + 4) / barW : at.current;
+    const good = c >= ZONE[0] && c <= ZONE[1];
     onScored();
     device.buzz?.(good ? 'medium' : 'light');
     device.play?.(good ? 'correct' : 'rim');
@@ -81,7 +94,6 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
 
   const state: SamState = useMemo(() => ({ ...sam, pose: lifting ? 'gym' : undefined, mood: lifting ? 'happy' : sam.mood }), [sam, lifting]);
   const samH = height * 0.5;
-  const barW = width - space.lg * 4;
   return (
     <GameFrame
       testID="game-gym"

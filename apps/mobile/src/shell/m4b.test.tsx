@@ -120,7 +120,7 @@ describe('a job is its mini-game, full screen (02 3.2), with one frame (Grumani-
     await fireEvent.press(await screen.findByTestId('today-action'));
     expect(await screen.findByTestId('game-feed')).toBeTruthy();
     expect(screen.getByTestId('game-title')).toHaveTextContent('Meal');
-    expect(screen.getByTestId('game-timer')).toHaveTextContent('1:00'.replace('1:00', '0:60'));
+    expect(screen.getByTestId('game-timer')).toHaveTextContent('0:30');
     expect(screen.getByTestId('game-close')).toBeTruthy();
   });
 

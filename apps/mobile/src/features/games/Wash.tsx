@@ -19,7 +19,8 @@ import { systemClock } from '@grumani/core';
  */
 /** Where the dirty spots sit on him, in the 420 x 640 frame (face, chest, both sides, tummy, legs). */
 const SPOTS: [number, number][] = [[188, 210], [240, 330], [160, 360], [262, 420], [200, 460], [236, 560]];
-const SCRUB_SECONDS = 0.7;
+/** Seconds of rubbing to clean a spot (owner, 20 Dec: harder). */
+const SCRUB_SECONDS = config.games.washScrubSeconds;
 
 export function WashGame({ sam, flies, smell, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, testSpeed = 1 }: GameProps) {
   const g = config.games;
@@ -66,7 +67,7 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
           // Up to a quarter of a second per move: test tools send few, far-apart moves; a finger sends many.
           const dt = Math.min(0.25, (now - last.current) / 1000) * testSpeed;
           last.current = now;
-          const k = SPOTS.findIndex(([sx, sy], i) => dirtRef.current[i]! > 0 && Math.hypot(left + sx * scale - x, top + sy * scale - y) < 46 * scale + 18);
+          const k = SPOTS.findIndex(([sx, sy], i) => dirtRef.current[i]! > 0 && Math.hypot(left + sx * scale - x, top + sy * scale - y) < 38 * scale + 10);
           setScrubbing(k >= 0 ? k : null);
           if (k < 0) return;
           if (!scored.current) {
