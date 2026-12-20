@@ -7,7 +7,7 @@ import { useCare, usePlaying } from '../../shared/care';
 import { useNavigation } from '../../shared/navigation';
 import { useAppServices } from '../../shared/services';
 import { CoinBurst, PointsPop, WalletPill, useSquash } from '../../shared/rewardFx';
-import { LoveMeter, Room, ROOM_PAD } from './Room';
+import { LoveMeter, Room, roomHeightFor } from './Room';
 import { jobRows, nextLove, todayCard, type JobRow } from './today';
 import { DayComplete, MorningMoment, momentFor } from './Moments';
 import { SwitcherSheet, SwitcherPill } from './Switcher';
@@ -59,7 +59,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
   const nav = useNavigation();
   const { device, store } = useAppServices();
   // The room fills the top half (CLAUDE.md "Home layout"); the panel slides over its bottom edge.
-  const roomH = Math.round(Math.min(height * 0.53, width * 1.124 + ROOM_PAD));
+  const roomH = roomHeightFor(width, height);
   const panelTop = roomH - 20;
   const card = todayCard(view);
   const rows = jobRows(view);
@@ -219,7 +219,8 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
         </View>
       ) : null}
       {(hint || caressing || (love > 0 && love < 1)) && !(view.caress.doneByMe && !sent.current && !caressing) ? (
-        <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: panelTop - 64 }}>
+        // Under the group line, at the top of the room, so it never covers him (owner, 19 Dec).
+        <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: space.sm + 76 }}>
           <LoveMeter testID="love-meter" value={view.caress.doneByMe && !sent.current ? 1 : love} done={view.caress.doneByMe || love >= 1} pulse={quarter} />
         </View>
       ) : null}
