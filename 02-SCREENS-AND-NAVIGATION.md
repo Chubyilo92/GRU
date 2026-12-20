@@ -212,7 +212,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
   - **"Buy with my points"** (instant, celebration).
   - **"Ask the group"** (spend group points): creates the spending vote card in the chat and shows "Vote started in the chat". If the pot is short, the button reads "Ask the group · you chip in 120" and asking puts that much of your points towards it (GRUMANI 7 "Chipping in").
   - **The vote card in the chat** shows the item, the votes, what the pot pays and who has chipped in ("Sara 50 · Jon 20"), with **Chip in** next to the vote buttons: it opens a small decision sheet with a few amounts (10, 25, 50, the rest) up to what is still needed, **Chip in** and **Cancel**. A failed vote says "Your 50 came back to you" to each person who chipped in.
-  - **"Bought by"** shows under the item's name on its page and in the wardrobe ("Bought by Sara", "Bought by the group", "Bought by Sara, Jon and the group").
+  - **"Bought by"** shows under the item's name on its page and in the wardrobe: "Bought by Sara" or "Bought by the group" (chip-ins are thanked in the chat, not on the item).
   - Not enough points: the button reads "Need 120 more" (no dead taps).
 - **Premium items:** a gold outline and a small "Premium" tag on the picture and "Grumani+" under the name in the grid, **no price** there; the price shows only on the item page: "Buy · £1.99", and under it one quiet row "Take it with Grumani+ · 2 premium items a week · £3.99 a month".
   - **Not subscribed:** the row opens the **Grumani+ sheet** (see below).
