@@ -203,7 +203,9 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
     // The round ends at 0:00; the run goes on until the first bonus piece that is not caught (GRUMANI 4, 21 Dec).
     if (!over && clock >= g.feedSeconds) {
       const miss = [...result.current.entries()].some(([i, r]) => i >= g.feedPieces && r.fate !== 'in');
-      if (miss) {
+      // Every piece laid out has been caught (over three minutes without a miss): the run ends there, unbeaten.
+      const allGone = result.current.size >= drops.length;
+      if (miss || allGone) {
         ended.current = true;
         setOver(true);
         const ins = [...result.current.entries()].filter(([, r]) => r.fate === 'in');
