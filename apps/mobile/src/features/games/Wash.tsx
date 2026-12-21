@@ -6,8 +6,8 @@ import { ArtSvg, SAM_ASPECT } from '@grumani/avatar/skia';
 import { SamLive } from '../../shared/samLive';
 import { useAppServices } from '../../shared/services';
 import { useStillMotion } from '../../shared/stillMotion';
-import { Chip, CountPill, GameFrame, TimerPill } from './Frame';
-import { useGameClock } from './clock';
+import { BeatChip, BonusBanner, Chip, CountPill, GameFrame, RUN_OVER_MS, RunOver, RunPill, TimerPill } from './Frame';
+import { seededRandom, useGameClock } from './clock';
 import type { GameProps } from './types';
 import { systemClock } from '@grumani/core';
 
@@ -19,13 +19,51 @@ import { systemClock } from '@grumani/core';
  */
 /** Where the dirty spots sit on him, in the 420 x 640 frame (face, chest, both sides, tummy, legs). */
 const SPOTS: [number, number][] = [[188, 210], [240, 330], [160, 360], [262, 420], [200, 460], [236, 560]];
-const SCRUB_SECONDS = 0.7;
+/** More places on him for the bonus run's fresh dirt (face, both cheeks, chest, both arms, tummy, legs). */
+const MORE: [number, number][] = [[150, 250], [262, 245], [210, 300], [170, 300], [150, 450], [282, 480], [180, 540], [250, 380], [205, 400], [262, 525], [215, 225], [140, 405]];
+const PLACES: [number, number][] = [...SPOTS, ...MORE];
 
-export function WashGame({ sam, flies, smell, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, testSpeed = 1 }: GameProps) {
+/**
+ * The bonus run's rounds (pure, tested): round n has fresh dirt in places the last round did not use, and fewer
+ * seconds (washBonusSeconds, staying at the last), with washBonusSpots spots (GRUMANI 4, decided 21 Dec).
+ */
+export function washRound(n: number, seed: number, before: [number, number][] = []): { spots: [number, number][]; seconds: number } {
+  const g = config.games;
+  const seconds = g.washBonusSeconds[Math.min(n, g.washBonusSeconds.length - 1)]!;
+  const count = g.washBonusSpots[Math.min(n, g.washBonusSpots.length - 1)]!;
+  const rand = seededRandom(seed * 131 + n * 7919);
+  const free = PLACES.filter((p) => !before.some((b) => b[0] === p[0] && b[1] === p[1]));
+  const spots: [number, number][] = [];
+  while (spots.length < count && free.length > 0) spots.push(free.splice(Math.floor(rand() * free.length), 1)[0]!);
+  return { spots, seconds };
+}
+/** Seconds of rubbing to clean a spot (owner, 20 Dec: harder). */
+const SCRUB_SECONDS = config.games.washScrubSeconds;
+
+export function WashGame({ sam, flies, smell, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best, testSpeed = 1 }: GameProps) {
   const g = config.games;
   const t = messages.games;
-  const [phase, setPhase] = useState<'scrub' | 'rinse' | 'clean'>('scrub');
-  const clock = useGameClock(paused, phase === 'scrub') * testSpeed;
+  const [phase, setPhase] = useState<'scrub' | 'rinse' | 'clean' | 'bonus' | 'over'>('scrub');
+  const clock = useGameClock(paused, phase === 'scrub' || phase === 'bonus') * testSpeed;
+  // The bonus run: which round, where its dirt is, when it started, and every spot cleaned so far (round and run).
+  const [bonusN, setBonusN] = useState(0);
+  const [spots, setSpots] = useState<[number, number][]>(SPOTS);
+  const spotsRef = useRef(spots);
+  const roundAt = useRef(0);
+  const [roundSeconds, setRoundSeconds] = useState<number>(g.washSeconds);
+  const roundScore = useRef(0);
+  const cleaned = useRef(0);
+  const [bannerUntil, setBannerUntil] = useState(-1);
+  const [between, setBetween] = useState(false);
+  const clockRef = useRef(0);
+  const nextRound = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (nextRound.current) clearTimeout(nextRound.current);
+    },
+    [],
+  );
+  clockRef.current = clock;
   const samH = height * 0.66;
   const samW = samH * SAM_ASPECT;
   const left = (width - samW) / 2;
@@ -44,9 +82,11 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
   const [flash, setFlash] = useState<{ id: number; i: number } | null>(null);
 
   const clean = dirt.filter((d) => d <= 0).length;
+  const runNow = cleaned.current + (phase === 'bonus' ? clean : 0);
   useEffect(() => {
-    report({ score: { got: clean, of: g.washSpots } });
-  }, [clean, report, g.washSpots]);
+    if (phase === 'scrub') report({ score: { got: clean, of: g.washSpots } });
+    else report({ score: { got: roundScore.current, of: g.washSpots }, run: runNow });
+  }, [clean, report, g.washSpots, phase, runNow]);
 
   const responder = useMemo(
     () =>
@@ -66,7 +106,7 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
           // Up to a quarter of a second per move: test tools send few, far-apart moves; a finger sends many.
           const dt = Math.min(0.25, (now - last.current) / 1000) * testSpeed;
           last.current = now;
-          const k = SPOTS.findIndex(([sx, sy], i) => dirtRef.current[i]! > 0 && Math.hypot(left + sx * scale - x, top + sy * scale - y) < 46 * scale + 18);
+          const k = spotsRef.current.findIndex(([sx, sy], i) => dirtRef.current[i]! > 0 && Math.hypot(left + sx * scale - x, top + sy * scale - y) < 38 * scale + 10);
           setScrubbing(k >= 0 ? k : null);
           if (k < 0) return;
           if (!scored.current) {
@@ -99,8 +139,52 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
   // Every spot clean, or the time is up: the shower runs by itself, then he is clean.
   useEffect(() => {
     if (phase !== 'scrub') return;
-    if (clean === g.washSpots || clock >= g.washSeconds) setPhase('rinse');
+    if (clean === g.washSpots || clock >= g.washSeconds) {
+      roundScore.current = clean;
+      cleaned.current = clean;
+      setPhase('rinse');
+    }
   }, [clean, clock, phase, g.washSpots, g.washSeconds]);
+
+  // The bonus run (GRUMANI 4, decided 21 Dec): fresh dirt in new places, one round at a time, each with fewer seconds,
+  // until a round is not cleaned in time. Whatever the round scored, the run follows.
+  const startRound = (n: number, before: [number, number][]) => {
+    const r = washRound(n, sam.day + 3, before);
+    spotsRef.current = r.spots;
+    setSpots(r.spots);
+    const fresh = r.spots.map(() => 1);
+    dirtRef.current = fresh;
+    setDirt(fresh);
+    setRoundSeconds(r.seconds);
+    roundAt.current = clockRef.current;
+    setBonusN(n);
+    setBetween(false);
+  };
+  useEffect(() => {
+    if (phase !== 'bonus' || between) return;
+    if (clean === spots.length && spots.length > 0) {
+      // Round cleaned: a twinkle and a ding, then the next one comes straight in.
+      cleaned.current += clean;
+      setBetween(true);
+      device.play?.('correct');
+      device.buzz?.('medium');
+      const before = spots;
+      const next = bonusN + 1;
+      // Kept outside this effect (it runs every tick): only leaving the screen cancels it.
+      nextRound.current = setTimeout(() => startRound(next, before), 550 / testSpeed);
+      return undefined;
+    }
+    if (clock - roundAt.current >= roundSeconds) {
+      cleaned.current += clean;
+      setPhase('over');
+    }
+    return undefined;
+  }, [phase, clean, clock, spots, between, bonusN, roundSeconds, device, testSpeed]);
+  useEffect(() => {
+    if (phase !== 'over') return undefined;
+    const tm = setTimeout(() => onEnd({ score: { got: roundScore.current, of: g.washSpots }, run: cleaned.current }), RUN_OVER_MS / testSpeed);
+    return () => clearTimeout(tm);
+  }, [phase, onEnd, g.washSpots, testSpeed]);
   useEffect(() => {
     if (phase === 'rinse') {
       device.play?.('whoosh');
@@ -109,13 +193,21 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
     }
     if (phase === 'clean') {
       device.play?.('correct');
-      const tm = setTimeout(() => onEnd({ score: { got: dirtRef.current.filter((d) => d <= 0).length, of: g.washSpots } }), 1600 / testSpeed);
+      // "BONUS RUN" drops in first; the first round's dirt and timer start as it lifts.
+      const tm = setTimeout(() => {
+        setBannerUntil(clockRef.current + 1.8);
+        setSpots([]);
+        spotsRef.current = [];
+        setBetween(true);
+        setPhase('bonus');
+        nextRound.current = setTimeout(() => startRound(0, SPOTS), 1400 / testSpeed);
+      }, 1600 / testSpeed);
       return () => clearTimeout(tm);
     }
     return undefined;
-  }, [phase, onEnd, g.rinseSeconds, g.washSpots, testSpeed, device]);
+  }, [phase, g.rinseSeconds, testSpeed, device]);
 
-  const state: SamState = useMemo(() => ({ ...sam, pose: phase === 'rinse' ? 'shower' : undefined, mood: phase === 'clean' ? 'happy' : sam.mood }), [sam, phase]);
+  const state: SamState = useMemo(() => ({ ...sam, pose: phase === 'rinse' ? 'shower' : undefined, mood: phase === 'clean' || between ? 'happy' : phase === 'over' ? 'confused' : sam.mood }), [sam, phase, between]);
   return (
     <GameFrame
       testID="game-wash"
@@ -123,20 +215,40 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
       ceiling={ceiling}
       title={t.names.wash}
       onClose={onClose}
-      right={phase === 'scrub' ? <TimerPill testID="game-timer" seconds={g.washSeconds - clock} total={g.washSeconds} /> : <CountPill text={phase === 'rinse' ? t.rinsing : t.washDone} />}
-      chips={phase === 'scrub' ? <Chip text={fill(t.spots, { n: clean, total: g.washSpots })} testID="wash-spots" /> : null}
+      right={
+        phase === 'scrub' ? (
+          <TimerPill testID="game-timer" seconds={g.washSeconds - clock} total={g.washSeconds} />
+        ) : phase === 'bonus' || phase === 'over' ? (
+          <RunPill n={runNow} />
+        ) : (
+          <CountPill text={phase === 'rinse' ? t.rinsing : t.washDone} />
+        )
+      }
+      chips={
+        phase === 'scrub' ? (
+          <>
+            <Chip text={fill(t.spots, { n: clean, total: g.washSpots })} testID="wash-spots" />
+            {clock < 3 ? <BeatChip best={best} now={0} /> : null}
+          </>
+        ) : phase === 'bonus' || phase === 'over' ? (
+          <>
+            <TimerPill testID="wash-round-timer" lateAt={3} seconds={between ? roundSeconds : Math.max(0, roundSeconds - (clock - roundAt.current))} total={roundSeconds} />
+            <BeatChip best={best} now={runNow} />
+          </>
+        ) : null
+      }
     >
       <View style={{ position: 'absolute', left, top }} pointerEvents="none">
         <SamLive state={state} height={samH} flies={phase === 'scrub' ? flies : 0} smell={phase === 'scrub' ? smell : 0} />
-        {phase === 'scrub'
-          ? SPOTS.map(([sx, sy], i) => (
+        {phase === 'scrub' || phase === 'bonus' || phase === 'over'
+          ? spots.map(([sx, sy], i) => (
               <View key={i} style={{ position: 'absolute', left: sx * scale - 20 * scale * 1.6, top: sy * scale - 15 * scale * 1.6, opacity: dirt[i]! }}>
                 <ArtSvg svg={dirtSvg()} width={40 * scale * 1.6} height={30 * scale * 1.6} />
               </View>
             ))
           : null}
-        {phase !== 'clean'
-          ? SPOTS.map(([sx, sy], i) =>
+        {phase === 'scrub' || phase === 'rinse' || phase === 'bonus'
+          ? spots.map(([sx, sy], i) =>
               dirt[i]! < 1 && (phase === 'rinse' || dirt[i]! > 0 || scrubbing === i) ? (
                 <View key={`s${i}`} style={{ position: 'absolute', left: sx * scale - 22, top: sy * scale - 16, opacity: phase === 'rinse' ? 0.6 : 1 }}>
                   <ArtSvg svg={sudsSvg()} width={44} height={32} />
@@ -145,10 +257,12 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
             )
           : null}
       </View>
-      {flash && phase === 'scrub' ? <Twinkle key={flash.id} x={left + SPOTS[flash.i]![0] * scale} y={top + SPOTS[flash.i]![1] * scale} /> : null}
+      {flash && (phase === 'scrub' || phase === 'bonus') && spots[flash.i] ? <Twinkle key={flash.id} x={left + spots[flash.i]![0] * scale} y={top + spots[flash.i]![1] * scale} /> : null}
       {phase === 'rinse' ? <Shower width={width} height={height} /> : null}
-      {phase === 'scrub' ? <View testID="wash-area" style={{ position: 'absolute', left: 0, top: 0, width, height }} {...responder.panHandlers} /> : null}
-      {finger && phase === 'scrub' ? (
+      {phase === 'bonus' && clock < bannerUntil ? <BonusBanner width={width} y={height * 0.1} /> : null}
+      {phase === 'over' && !paused ? <RunOver width={width} y={height * 0.12} /> : null}
+      {phase === 'scrub' || (phase === 'bonus' && !between) ? <View testID="wash-area" style={{ position: 'absolute', left: 0, top: 0, width, height }} {...responder.panHandlers} /> : null}
+      {finger && (phase === 'scrub' || phase === 'bonus') ? (
         <View pointerEvents="none" style={{ position: 'absolute', left: finger.x - 30, top: finger.y - 22 }}>
           <ArtSvg svg={spongeSvg()} width={60} height={42} />
         </View>

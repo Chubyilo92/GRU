@@ -20,11 +20,12 @@ describe('GRUMANI 4 "Mini-games and scores": every job plays its own game', () =
     expect(isPerfect({ got: 0, of: 0 })).toBe(false);
   });
   it('the numbers come from the rules and the pictures: a minute of food, 8 reps, 30 seconds for the quiz', () => {
-    expect(config.games).toMatchObject({ feedSeconds: 60, feedFasterLastSeconds: 20, gymReps: 8, brainSeconds: 30, brainMaths: 1, brainTrivia: 2, rinseSeconds: 2 });
+    expect(config.games.feedPerStep.reduce((a, b) => a + b, 0)).toBe(config.games.feedPieces);
+    expect(config.games).toMatchObject({ feedSeconds: 30, feedStepSeconds: 10, gymReps: 8, brainSeconds: 30, brainMaths: 1, brainTrivia: 2, rinseSeconds: 2 });
   });
   it('a score from the phone is believed only if it fits that game', () => {
-    expect(scoreFits('feed', { got: 31, of: 36 })).toBe(true);
-    expect(scoreFits('feed', { got: 37, of: 36 })).toBe(false);
+    expect(scoreFits('feed', { got: 28, of: 33 })).toBe(true);
+    expect(scoreFits('feed', { got: 34, of: 33 })).toBe(false);
     expect(scoreFits('gym', { got: 8, of: 9 })).toBe(false);
     expect(scoreFits('tidy', { got: -1, of: 7 })).toBe(false);
     expect(scoreFits('wash', { got: 2.5, of: 6 })).toBe(false);

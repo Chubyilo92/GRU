@@ -1,8 +1,8 @@
 import { config, messages } from '../_shared/config.ts';
-import type { QuizAnswer, QuizRound, VoteCard, VoteView } from '../_shared/api.ts';
+import type { QuizAnswer, QuizBonus, QuizRound, VoteCard, VoteView } from '../_shared/api.ts';
 import { decideJob, type DayJob, type JobKind } from '../_shared/care.ts';
 import { dayPhase } from '../_shared/day.ts';
-import { checkAnswer, gameOf, makeQuiz, type QuizQuestion } from '../_shared/games.ts';
+import { bonusMaths, bonusSeconds, checkAnswer, gameOf, makeQuiz, type QuizQuestion } from '../_shared/games.ts';
 import { ballotProblem, groupGetsVote, isVoteDay, questionAt, questionOrder, tally, voteWindow } from '../_shared/vote.ts';
 import { brainQuiz } from '../_shared/brainQuiz.ts';
 import { voteQuestions, voteQuestionsByType } from '../_shared/voteQuestions.ts';
@@ -28,6 +28,15 @@ interface StoredAnswer {
   correct: boolean;
   at: string;
 }
+/** A brain bonus question (owner, 21 Dec): asked one at a time after the three, each with its own short timer. */
+interface BonusEntry {
+  question: QuizQuestion;
+  issuedAt: string;
+  seconds: number;
+  answer: StoredAnswer | null;
+}
+/** A bonus answer may reach the server this long after its timer (the network). */
+const BONUS_GRACE_SECONDS = 2;
 
 const random = (deps: ServerDeps) => () => deps.randomInt(1_000_000) / 1_000_000;
 
@@ -89,23 +98,70 @@ export async function quizStart(deps: ServerDeps, userId: string, groupId: strin
   });
 }
 
-/** One answer, checked here: in order, once each, within the one 30-second timer. */
+/**
+ * One answer, checked here: in order, once each. The three within the one 30-second timer; a bonus question (index 3
+ * and on) within its own timer.
+ */
 export async function quizAnswer(deps: ServerDeps, userId: string, groupId: string, quizId: string, index: number, choice: number | null, now: Date): Promise<QuizAnswer> {
   return deps.db.transaction(async (tx) => {
     const { group } = await mine(tx, groupId, userId, false);
     const at = groupNow(group, now);
-    const round = (await tx.query<RoundRow>(`select id, questions, started_at, answers, finished_at from public.quiz_rounds where id = $1 and group_id = $2 and user_id = $3 for update`, [quizId, group.id, userId]))[0];
+    const round = (await tx.query<RoundRow & { bonus: BonusEntry[] | string }>(`select id, questions, started_at, answers, finished_at, bonus from public.quiz_rounds where id = $1 and group_id = $2 and user_id = $3 for update`, [quizId, group.id, userId]))[0];
     if (!round) throw new ApiFailure(404, 'no_quiz', 'That quiz is not yours today.');
     if (round.finished_at) throw new ApiFailure(409, 'already_done', messages.care.alreadyDone);
     const questions = parse<QuizQuestion[]>(round.questions);
     const answers = parse<(StoredAnswer | null)[]>(round.answers);
+    const bonus = parse<BonusEntry[]>(round.bonus ?? '[]');
+    const counts = () => ({ got: answers.filter((a) => a?.correct).length + bonus.filter((b) => b.answer?.correct).length, answered: answers.filter((a) => a !== null).length + bonus.filter((b) => b.answer !== null).length });
+    if (index >= questions.length) {
+      const entry = bonus[index - questions.length];
+      if (!entry || entry.answer || index - questions.length !== bonus.length - 1) throw new ApiFailure(409, 'out_of_order', 'That question has been answered.');
+      const late = at.getTime() - new Date(entry.issuedAt).getTime() > (entry.seconds + BONUS_GRACE_SECONDS) * 1000;
+      const valid = choice !== null && Number.isInteger(choice) && choice >= 0 && choice < entry.question.choices.length;
+      const correct = !late && valid && choice === entry.question.answer;
+      entry.answer = { choice, correct, at: at.toISOString() };
+      await tx.query(`update public.quiz_rounds set bonus = $2 where id = $1`, [round.id, JSON.stringify(bonus)]);
+      return { correct, late, right: entry.question.answer, ...counts() };
+    }
     const next = answers.findIndex((a) => a === null);
     if (next === -1 || index !== next) throw new ApiFailure(409, 'out_of_order', 'That question has been answered.');
     const q = questions[index]!;
     const checked = checkAnswer(q, choice, new Date(iso(round.started_at)).getTime(), at.getTime());
     answers[index] = { choice, correct: checked.correct, at: at.toISOString() };
     await tx.query(`update public.quiz_rounds set answers = $2 where id = $1`, [round.id, JSON.stringify(answers)]);
-    return { correct: checked.correct, late: checked.late, right: q.answer, got: answers.filter((a) => a?.correct).length, answered: answers.filter((a) => a !== null).length };
+    return { correct: checked.correct, late: checked.late, right: q.answer, ...counts() };
+  });
+}
+
+/**
+ * The next brain bonus question (owner, 21 Dec): once the three are over (all answered, or the 30 seconds gone),
+ * whatever the score, one question at a time until the first wrong or late answer. Maths made here, a little harder
+ * and quicker each time; the answer stays on the server.
+ */
+export async function quizBonus(deps: ServerDeps, userId: string, groupId: string, quizId: string, now: Date): Promise<QuizBonus> {
+  return deps.db.transaction(async (tx) => {
+    const { group } = await mine(tx, groupId, userId, false);
+    const at = groupNow(group, now);
+    const round = (await tx.query<RoundRow & { bonus: BonusEntry[] | string }>(`select id, questions, started_at, answers, finished_at, bonus from public.quiz_rounds where id = $1 and group_id = $2 and user_id = $3 for update`, [quizId, group.id, userId]))[0];
+    if (!round) throw new ApiFailure(404, 'no_quiz', 'That quiz is not yours today.');
+    if (round.finished_at) throw new ApiFailure(409, 'already_done', messages.care.alreadyDone);
+    const questions = parse<QuizQuestion[]>(round.questions);
+    const answers = parse<(StoredAnswer | null)[]>(round.answers);
+    const bonus = parse<BonusEntry[]>(round.bonus ?? '[]');
+    const timeUp = at.getTime() - new Date(iso(round.started_at)).getTime() > config.games.brainSeconds * 1000;
+    if (!timeUp && answers.some((a) => a === null)) throw new ApiFailure(409, 'not_yet', 'Finish the three questions first.');
+    const last = bonus[bonus.length - 1];
+    if (last && !last.answer) {
+      // Asked again (the app was reopened): the same question, its timer still running.
+      return { index: questions.length + bonus.length - 1, question: { kind: last.question.kind, text: last.question.text, choices: last.question.choices, category: last.question.category }, seconds: last.seconds, serverTime: at.toISOString() };
+    }
+    if (last && last.answer && !last.answer.correct) throw new ApiFailure(409, 'run_over', 'The bonus run is over.');
+    const n = bonus.length;
+    const question = bonusMaths(n, random(deps));
+    const entry: BonusEntry = { question, issuedAt: at.toISOString(), seconds: bonusSeconds(n), answer: null };
+    bonus.push(entry);
+    await tx.query(`update public.quiz_rounds set bonus = $2 where id = $1`, [round.id, JSON.stringify(bonus)]);
+    return { index: questions.length + n, question: { kind: question.kind, text: question.text, choices: question.choices, category: question.category }, seconds: entry.seconds, serverTime: at.toISOString() };
   });
 }
 

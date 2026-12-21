@@ -260,6 +260,18 @@ appId: app.grumani
       - tapOn:
           id: gym-lift
           optional: true
+# The bonus run has no timer: keep hammering until a rep misses the green and the run is over.
+- repeat:
+    times: 25
+    while:
+      notVisible:
+        id: reward
+    commands:
+      - tapOn:
+          id: gym-lift
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 400
 # Taps landing after the game ends go to the reward (they skip to its card); Nice waits a moment before it answers.
 - extendedWaitUntil:
     visible:
@@ -434,6 +446,29 @@ appId: app.grumani
           start: "50%, 82%"
           end: "45%, 54%"
           duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+# The bonus run: throws that go nowhere (a tap, a swipe down) change nothing; a throw far to the side ends it.
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-7
+    timeout: 10000
+- tapOn:
+    id: tidy-piece-7
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 95%"
+    duration: 300
+- repeat:
+    times: 5
+    while:
+      notVisible:
+        id: reward
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "5%, 60%"
+          duration: 300
       - waitForAnimationToEnd:
           timeout: 1500
 - extendedWaitUntil:

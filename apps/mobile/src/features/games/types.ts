@@ -4,6 +4,8 @@ import type { SamState } from '@grumani/avatar';
 export interface GameResult {
   score?: { got: number; of: number };
   quizId?: string;
+  /** The whole score: the round plus the bonus run that followed it (GRUMANI 4, decided 21 Dec). */
+  run?: number;
 }
 
 /** Every game gets the same things from the game screen (M4b). */
@@ -30,6 +32,8 @@ export interface GameProps {
   report: (result: GameResult) => void;
   /** The close top left. */
   onClose: () => void;
+  /** The group's best for this game ("Beat N"), or null when nobody has played it yet. */
+  best?: number | null;
   /** Tests only: the clock runs this many times faster. */
   testSpeed?: number;
 }

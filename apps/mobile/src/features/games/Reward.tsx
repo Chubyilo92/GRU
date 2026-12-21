@@ -37,10 +37,23 @@ export interface RewardProps {
   capped: boolean;
   /** Something to say instead of the points (saved offline, too late). */
   note?: string | null;
+  /** The whole score with the bonus run, as the server kept it (null: no run kept). */
+  run?: number | null;
+  /** This run broke the group's record (GRUMANI 4, decided 21 Dec): the big "NEW RECORD!" moment. */
+  newRecord?: boolean;
+  /** The group's record after this go. */
+  record?: number | null;
+  /** This run set the group's first record for the game (no big moment: nothing was broken). */
+  firstRecord?: boolean;
+  /** This person's own best in this game after this go, and whether this go beat their old one. */
+  myBest?: number | null;
+  newPersonal?: boolean;
   onNice: () => void;
 }
 
-export function Reward({ sam, width, height, perfect, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, onNice }: RewardProps) {
+export function Reward({ sam, width, height, perfect: perfectRound, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, run = null, newRecord = false, record = null, firstRecord = false, myBest = null, newPersonal = false, onNice }: RewardProps) {
+  // A new record gets the big stamp moment too (lime spotlight, confetti), whatever the round scored.
+  const perfect = perfectRound || newRecord;
   const { device } = useAppServices();
   const [beat, setBeat] = useState<1 | 2 | 3>(perfect ? 1 : 2);
   const [wallet, setWallet] = useState(walletBefore);
@@ -88,7 +101,7 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
   const samH = Math.min(height * 0.5, width * 1.2);
   const t = messages.games;
   return (
-    <Pressable testID="reward" accessibilityLabel="Reward" onPress={() => skipTo(3)} style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: perfect ? 'rgba(17,17,17,0.55)' : 'rgba(17,17,17,0.25)' }}>
+    <Pressable testID="reward" accessible={false} onPress={() => skipTo(3)} style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: perfect ? 'rgba(17,17,17,0.55)' : 'rgba(17,17,17,0.25)' }}>
       {/* Gold rays turning behind him (lime and gold when perfect). */}
       <Rays x={width / 2} y={height * 0.16 + samH * 0.45} size={width * 1.25} colours={perfect ? [colour.lime, GOLD_LIGHT] : [GOLD, GOLD_LIGHT]} />
       {/* The lime spotlight behind him (perfect only). */}
@@ -108,11 +121,11 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
       ) : null}
       {perfect && beat !== 3 ? (
         <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: height * 0.08, alignItems: 'center', opacity: stamp, transform: [{ translateY: stamp.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }] }}>
-          <Text testID="reward-perfect" style={{ fontFamily: font.display, fontSize: 52, color: colour.white }}>
-            {t.perfectStamp}
+          <Text testID={newRecord ? 'reward-record' : 'reward-perfect'} style={{ fontFamily: font.display, fontSize: newRecord ? 44 : 52, color: colour.white }}>
+            {newRecord ? t.newRecord : t.perfectStamp}
           </Text>
           <View style={{ backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 5 }}>
-            <Text style={{ fontFamily: font.bold, fontSize: 14, color: colour.lime }}>{scoreLine}</Text>
+            <Text style={{ fontFamily: font.bold, fontSize: 14, color: colour.lime }}>{newRecord && run !== null ? fill(t.runLine, { n: run }) : scoreLine}</Text>
           </View>
         </Animated.View>
       ) : null}
@@ -147,6 +160,19 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
             {title}
           </Text>
           <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>{scoreLine}</Text>
+          {run !== null ? (
+            <View testID="reward-run" style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+              <View style={{ backgroundColor: newRecord || newPersonal ? colour.lime : colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 4 }}>
+                <Text style={{ fontFamily: font.bold, fontSize: 13, color: newRecord || newPersonal ? colour.black : colour.lime }}>{fill(t.runLine, { n: run })}
+                  {newRecord ? ` · ${t.newRecord}` : firstRecord ? ` · ${t.firstRecordSet}` : newPersonal ? ` · ${t.personalBest}` : ''}</Text>
+              </View>
+              {!newRecord && !firstRecord ? (
+                <Text testID="reward-bests" style={{ fontFamily: font.semibold, fontSize: 13, color: colour.grey.text2 }}>
+                  {[!newPersonal && myBest !== null && myBest > 0 ? fill(t.yourBest, { n: myBest }) : null, record !== null && record > 0 ? fill(t.recordLine, { n: record }) : null].filter(Boolean).join(' · ')}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
           {note ? (
             <Text testID="reward-note" style={{ fontFamily: font.semibold, fontSize: 15, color: colour.black, textAlign: 'center', marginVertical: space.sm }}>
               {note}
@@ -161,7 +187,7 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
           )}
           {capped ? (
             <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.grey.text2 }}>{t.dailyMax}</Text>
-          ) : perfect ? (
+          ) : perfectRound ? (
             <View style={{ backgroundColor: colour.lime, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 4 }}>
               <Text style={{ fontFamily: font.bold, fontSize: 13, color: colour.black }}>{t.perfectBonus}</Text>
             </View>

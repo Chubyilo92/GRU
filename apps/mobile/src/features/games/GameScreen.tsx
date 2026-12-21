@@ -5,6 +5,7 @@ import { gameOf, isPerfect } from '@grumani/core';
 import type { CareView } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
 import { setPlaying, useCare } from '../../shared/care';
+import { useAppServices } from '../../shared/services';
 import { useNavigation } from '../../shared/navigation';
 import { roomOf, samOf } from './scene';
 import { LeaveSheet } from './Frame';
@@ -32,13 +33,19 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
   const [leave, setLeave] = useState(false);
   const scored = useRef(false);
   const sofar = useRef<GameResult>({});
-  const [reward, setReward] = useState<null | { perfect: boolean; earned: number; before: number; capped: boolean; got: number; of: number; note: string | null; jobsLine: string }>(null);
+  const [reward, setReward] = useState<null | { perfect: boolean; earned: number; before: number; capped: boolean; got: number; of: number; run: number | null; record: number | null; newRecord: boolean; firstRecord: boolean; myBest: number | null; newPersonal: boolean; note: string | null; jobsLine: string }>(null);
   const sending = useRef(false);
   const game = gameOf(kind);
   const walletBefore = useRef<number | null>(view?.wallet.points ?? null);
   // Opened before the day had loaded: the wallet before the game is the first one seen (else the reward would count
   // the whole wallet as earned).
   if (walletBefore.current === null && view) walletBefore.current = view.wallet.points;
+  // The group's best before this go: "Beat N" while playing, and "New record" only when this go passed it.
+  const bestBefore = useRef<number | null | undefined>(undefined);
+  if (bestBefore.current === undefined && view) bestBefore.current = view.records.find((x) => x.game === game)?.best ?? null;
+  // This person's own best before this go (kept for good on the server, across their groups).
+  const myBefore = useRef<number | null | undefined>(undefined);
+  if (myBefore.current === undefined && view) myBefore.current = view.myBests.find((x) => x.game === game)?.best ?? null;
   // Leaving the screen happens once, however many times a button is pressed (a double tap on Nice went back twice).
   const gone = useRef(false);
   const goBack = useCallback(() => {
@@ -53,26 +60,35 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
     return () => setPlaying(false);
   }, []);
 
+  // The server times the game from here, so a bonus run is kept only if it fits the time played (GRUMANI 4, 21 Dec).
+  // The brain quiz is timed by its own round. No connection: the run is simply not kept; the round still counts.
+  const { api } = useAppServices();
+  useEffect(() => {
+    if (game !== 'brain') api.playStart(groupId, kind).catch(() => {});
+  }, [api, groupId, kind, game]);
+
   const finish = useCallback(
     async (result: GameResult) => {
       if (sending.current) return;
       sending.current = true;
       setLeave(false);
       const before = walletBefore.current ?? 0;
-      const r = await submit({ kind, score: result.score, quizId: result.quizId });
+      const r = await submit({ kind, score: result.score, quizId: result.quizId, run: result.run });
       if (r.ok) {
         const job = r.view.jobs.find((j) => j.kind === kind);
         const got = job?.score?.got ?? result.score?.got ?? 0;
         const of = job?.score?.of ?? result.score?.of ?? 3;
         const earned = Math.max(0, r.view.wallet.points - before);
-        setReward({ perfect: job?.perfect === true, earned, before, capped: r.view.wallet.capReached && earned === 0, got, of, note: null, jobsLine: fill(messages.games.jobsToday, { done: r.view.jobsDone, total: r.view.jobsTotal }) });
+        const record = r.view.records.find((x) => x.game === game);
+        const run = job?.run ?? null;
+        setReward({ perfect: job?.perfect === true, earned, before, capped: r.view.wallet.capReached && earned === 0, got, of, run, record: record?.best ?? null, newRecord: run !== null && run > 0 && record?.byMe === true && record.best === run && bestBefore.current !== null && bestBefore.current !== undefined && bestBefore.current < run, firstRecord: run !== null && run > 0 && record?.byMe === true && record.best === run && (bestBefore.current === null || bestBefore.current === undefined), myBest: r.view.myBests.find((x) => x.game === game)?.best ?? null, newPersonal: run !== null && run > 0 && myBefore.current !== null && myBefore.current !== undefined && run > myBefore.current, note: null, jobsLine: fill(messages.games.jobsToday, { done: r.view.jobsDone, total: r.view.jobsTotal }) });
       } else {
         const got = result.score?.got ?? 0;
         const of = result.score?.of ?? 3;
-        setReward({ perfect: result.score ? isPerfect(result.score) : false, earned: 0, before, capped: false, got, of, note: r.offline ? messages.today.savedOffline : r.message, jobsLine: '' });
+        setReward({ perfect: result.score ? isPerfect(result.score) : false, earned: 0, before, capped: false, got, of, run: null, record: null, newRecord: false, firstRecord: false, myBest: null, newPersonal: false, note: r.offline ? messages.today.savedOffline : r.message, jobsLine: '' });
       }
     },
-    [kind, submit],
+    [kind, submit, game],
   );
 
   const askLeave = useCallback(() => {
@@ -131,6 +147,7 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
     onEnd,
     report,
     onClose: askLeave,
+    best: bestBefore.current ?? null,
   };
   const words = reward ? rewardWords(game, reward.perfect, reward.got, reward.of) : null;
   return (
@@ -151,6 +168,12 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
               hint={words.hint}
               jobsLine={reward.jobsLine}
               capped={reward.capped}
+              run={reward.run}
+              newRecord={reward.newRecord}
+              record={reward.record}
+              firstRecord={reward.firstRecord}
+              myBest={reward.myBest}
+              newPersonal={reward.newPersonal}
               note={reward.note}
               onNice={goBack}
             />

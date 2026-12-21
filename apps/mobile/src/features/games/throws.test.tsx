@@ -1,6 +1,8 @@
 import { config } from '@grumani/config';
-import { shotOf } from './Tidy';
+import { binSweepMs, shotOf } from './Tidy';
 import { contactOf, makeDrops } from './Feed';
+import { gymStep } from './Gym';
+import { washRound } from './Wash';
 
 const H = 800;
 const start = { x: 200, y: H * 0.82 };
@@ -58,9 +60,90 @@ describe('feed: food meets the first part of him it comes to (owner, 19 Dec)', (
     expect(contactOf(230, samTop + samH * 0.39, samTop + samH * 0.41, 200, samTop, samH, 0)).toBe('chin');
   });
   it('the food starts at once and every piece lands inside the minute', () => {
-    const d = makeDrops(7);
+    const d = makeDrops(7, 0);
     expect(d).toHaveLength(config.games.feedPieces);
     expect(Math.min(...d.map((x) => x.t0))).toBeLessThan(0.5);
     expect(Math.max(...d.map((x) => x.t0 + x.fall))).toBeLessThan(config.games.feedSeconds);
+  });
+});
+
+describe('gym: faster and smaller each rep (owner, 20 Dec)', () => {
+  it('the first rep is the easiest, the last the hardest, and each is harder than the one before', () => {
+    let prev = gymStep(0);
+    expect(prev.sweepMs).toBe(config.games.gymSweepMs[0]);
+    for (let r = 1; r < config.games.gymReps; r++) {
+      const s = gymStep(r);
+      expect(s.sweepMs).toBeLessThan(prev.sweepMs);
+      expect(s.zone[1] - s.zone[0]).toBeLessThan(prev.zone[1] - prev.zone[0]);
+      expect((s.zone[0] + s.zone[1]) / 2).toBeCloseTo(0.5);
+      prev = s;
+    }
+    expect(prev.sweepMs).toBe(config.games.gymSweepMs[1]);
+  });
+});
+
+describe('feed: 30 seconds, faster every 10 (owner, 21 Dec)', () => {
+  it('each 5 seconds lands more food than the last, falling faster', () => {
+    const d = makeDrops(3, 0);
+    const g = config.games;
+    const at = (x: (typeof d)[number]) => x.t0 + x.fall;
+    let prevCount = 0;
+    let prevFall = Infinity;
+    for (let k = 0; k < g.feedPerStep.length; k++) {
+      const inStep = d.filter((x) => at(x) >= k * g.feedStepSeconds && at(x) < (k + 1) * g.feedStepSeconds);
+      expect(inStep.length).toBe(g.feedPerStep[k]);
+      expect(inStep.length).toBeGreaterThan(prevCount);
+      expect(inStep[0]!.fall).toBeLessThan(prevFall + 1e-9);
+      prevCount = inStep.length;
+      prevFall = inStep[0]!.fall;
+    }
+  });
+});
+
+describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)', () => {
+  const g = config.games;
+  it('feed: food carries on past 0:00 at the top speed, with no quiet gap', () => {
+    const d = makeDrops(5, 40);
+    const at = d.map((x) => x.t0 + x.fall);
+    const round = at.slice(0, g.feedPieces);
+    const run = at.slice(g.feedPieces);
+    expect(run).toHaveLength(40);
+    const lastGap = round[round.length - 1]! - round[round.length - 2]!;
+    expect(run[0]! - round[round.length - 1]!).toBeCloseTo(lastGap);
+    expect(d.slice(g.feedPieces).every((x) => x.bonus && x.fall <= g.feedFallLast)).toBe(true);
+    expect(d[g.feedPieces]!.fall).toBe(g.feedFallLast);
+  });
+  it('gym: each bonus rep is a little quicker and narrower than the last, down to the minimums', () => {
+    let prev = gymStep(g.gymReps - 1);
+    for (let r = g.gymReps; r < g.gymReps + 40; r++) {
+      const s = gymStep(r);
+      expect(s.sweepMs).toBeLessThanOrEqual(prev.sweepMs);
+      expect(s.zone[1] - s.zone[0]).toBeLessThanOrEqual(prev.zone[1] - prev.zone[0] + 1e-9);
+      expect(s.sweepMs).toBeGreaterThanOrEqual(g.gymBonusSweepMin);
+      expect(s.zone[1] - s.zone[0]).toBeGreaterThanOrEqual(g.gymBonusZoneMin - 1e-9);
+      prev = s;
+    }
+    expect(prev.sweepMs).toBe(g.gymBonusSweepMin);
+  });
+  it('tidy: the bin slides from the first bonus basket, a little faster each basket, never faster than the limit', () => {
+    expect(binSweepMs(0)).toBe(g.tidyBinSlideMs);
+    for (let n = 1; n < 30; n++) expect(binSweepMs(n)).toBeLessThanOrEqual(binSweepMs(n - 1));
+    expect(binSweepMs(100)).toBe(g.tidyBinSlideMinMs);
+  });
+  it('shower: fresh dirt in new places each round, fewer seconds each time, staying at the last', () => {
+    let before = washRound(0, 4).spots;
+    expect(washRound(0, 4).seconds).toBe(g.washBonusSeconds[0]);
+    for (let n = 1; n < 12; n++) {
+      const r = washRound(n, 4, before);
+      expect(r.seconds).toBe(g.washBonusSeconds[Math.min(n, g.washBonusSeconds.length - 1)]);
+      expect(r.spots).toHaveLength(g.washBonusSpots[Math.min(n, g.washBonusSpots.length - 1)]!);
+      for (const p of r.spots) expect(before.some((b) => b[0] === p[0] && b[1] === p[1])).toBe(false);
+      before = r.spots;
+    }
+    // Every round can be cleaned in time by a quick hand (scrub time plus a moment to move between spots).
+    for (let n = 0; n < 8; n++) {
+      const r = washRound(n, 4);
+      expect(r.spots.length * g.washScrubSeconds + (r.spots.length - 1) * 0.3).toBeLessThan(r.seconds);
+    }
   });
 });

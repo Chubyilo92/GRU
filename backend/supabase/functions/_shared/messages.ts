@@ -421,6 +421,22 @@ export const messages = {
     caressTitle: 'Caress',
     // 02 section 13: two people rescue the same job at once.
     justDid: '{who} just did it',
+    // The bonus run and group records (GRUMANI 4, decided 21 Dec).
+    beat: 'Beat {n}',
+    firstRecord: 'Set the first record',
+    bonusRun: 'BONUS RUN',
+    bonusRunSub: 'Keep going until you miss',
+    run: 'Run {n}',
+    runOver: 'Run over',
+    newRecord: 'NEW RECORD!',
+    firstRecordSet: 'First record',
+    personalBest: 'Personal best',
+    yourBest: 'Your best {n}',
+    runLine: 'Run {n}',
+    recordLine: 'Group record {n}',
+    washRound: '{s} seconds',
+    recordBy: '{who} {n}',
+    bestToday: 'Today {n}',
   },
   /** M4b: the big moments over Home (02 section 3.5; Grumani-journey.png panels 3 and 4; the moment videos). */
   moments: {
@@ -457,6 +473,8 @@ export const messages = {
     none: 'No vote right now. Every 3 days {name} asks the group a question.',
   },
   care: {
+    // A record or job by someone who has since gone (owner, 21 Dec: group records).
+    someone: 'Someone',
     // docs/ERROR-MESSAGES.md row 13 and 02 section 13.
     tooLate: 'Too late, that day closed at 4am.',
     // M4a defaults (no wording in the docs yet; M4b's screens may replace them with drawn states).

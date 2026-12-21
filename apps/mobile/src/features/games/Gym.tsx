@@ -7,7 +7,7 @@ import { colour, font, radius, space } from '@grumani/ui';
 import { useAppServices } from '../../shared/services';
 import { SamLive } from '../../shared/samLive';
 import { useStillMotion } from '../../shared/stillMotion';
-import { Chip, CountPill, GameFrame } from './Frame';
+import { BeatChip, BonusBanner, Chip, CountPill, GameFrame, RUN_OVER_MS, RunOver, RunPill } from './Frame';
 import type { GameProps } from './types';
 
 /**
@@ -15,10 +15,26 @@ import type { GameProps } from './types';
  * the middle; tap the big "Lift" button when the marker is in the green and Sam does one rep. 8 reps. Perfect: all 8
  * in the green. Movement follows animations/code/gym.py (the dumbbell curl).
  */
-const ZONE = config.games.gymZone;
-const SWEEP_MS = 1100;
+/**
+ * Rep `rep` (0 for the first): how long one sweep takes and where the green zone is (owner, 20 Dec: faster and
+ * smaller progressively, a step each rep; pure, tested).
+ */
+export function gymStep(rep: number): { sweepMs: number; zone: [number, number] } {
+  const g = config.games;
+  if (rep >= g.gymReps) {
+    // The bonus run (21 Dec): each rep a little quicker and narrower than the last round rep, down to the minimums.
+    const n = rep - g.gymReps + 1;
+    const sweepMs = Math.max(g.gymBonusSweepMin, g.gymSweepMs[1] - g.gymBonusSweepStep * n);
+    const w = Math.max(g.gymBonusZoneMin, g.gymZoneWidth[1] - g.gymBonusZoneStep * n);
+    return { sweepMs, zone: [0.5 - w / 2, 0.5 + w / 2] };
+  }
+  const k = Math.max(0, Math.min(1, rep / Math.max(1, g.gymReps - 1)));
+  const sweepMs = Math.round(g.gymSweepMs[0] + (g.gymSweepMs[1] - g.gymSweepMs[0]) * k);
+  const w = g.gymZoneWidth[0] + (g.gymZoneWidth[1] - g.gymZoneWidth[0]) * k;
+  return { sweepMs, zone: [0.5 - w / 2, 0.5 + w / 2] };
+}
 
-export function GymGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose }: GameProps) {
+export function GymGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best }: GameProps) {
   const { device } = useAppServices();
   const g = config.games;
   const t = messages.games;
@@ -28,7 +44,17 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   const [reps, setReps] = useState<boolean[]>([]);
   const [lifting, setLifting] = useState(false);
   const [flash, setFlash] = useState<'perfect' | null>(null);
-  const over = reps.length >= g.gymReps;
+  // The round is 8 reps; then the bonus run goes on until a rep misses the green (GRUMANI 4, decided 21 Dec).
+  const bonus = reps.length >= g.gymReps;
+  const over = bonus && reps.slice(g.gymReps).some((r) => !r);
+  const { sweepMs: SWEEP_MS, zone: ZONE } = gymStep(reps.length);
+  const [banner, setBanner] = useState(false);
+  useEffect(() => {
+    if (!bonus) return undefined;
+    setBanner(true);
+    const tm = setTimeout(() => setBanner(false), 1700);
+    return () => clearTimeout(tm);
+  }, [bonus]);
 
   useEffect(() => {
     const id = marker.addListener(({ value }) => {
@@ -37,7 +63,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     return () => marker.removeListener(id);
   }, [marker]);
   useEffect(() => {
-    if (paused || over || still) {
+    if (paused || over || still || banner) {
       marker.stopAnimation();
       return undefined;
     }
@@ -52,21 +78,26 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     );
     loop.start();
     return () => loop.stop();
-  }, [paused, over, marker, still]);
+  }, [paused, over, marker, still, SWEEP_MS, banner]);
 
-  const inGreen = reps.filter(Boolean).length;
+  const inGreen = reps.slice(0, g.gymReps).filter(Boolean).length;
+  const run = reps.filter(Boolean).length;
   useEffect(() => {
-    report({ score: { got: inGreen, of: g.gymReps } });
-  }, [inGreen, report, g.gymReps]);
+    report(bonus ? { score: { got: inGreen, of: g.gymReps }, run } : { score: { got: inGreen, of: g.gymReps } });
+  }, [inGreen, run, bonus, report, g.gymReps]);
   useEffect(() => {
     if (!over) return undefined;
-    const tm = setTimeout(() => onEnd({ score: { got: inGreen, of: g.gymReps } }), 700);
+    const tm = setTimeout(() => onEnd({ score: { got: inGreen, of: g.gymReps }, run }), RUN_OVER_MS);
     return () => clearTimeout(tm);
-  }, [over, inGreen, onEnd, g.gymReps]);
+  }, [over, inGreen, run, onEnd, g.gymReps]);
 
+  const barW = width - space.lg * 4;
   const lift = () => {
-    if (over || lifting) return;
-    const good = at.current >= ZONE[0] && at.current <= ZONE[1];
+    // While "BONUS RUN" is up the bar waits (a tap there would be a rep nobody aimed).
+    if (over || lifting || banner) return;
+    // The middle of the marker, as a share of the bar (the marker is 8 points wide).
+    const c = barW > 8 ? (at.current * (barW - 8) + 4) / barW : at.current;
+    const good = c >= ZONE[0] && c <= ZONE[1];
     onScored();
     device.buzz?.(good ? 'medium' : 'light');
     device.play?.(good ? 'correct' : 'rim');
@@ -81,7 +112,6 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
 
   const state: SamState = useMemo(() => ({ ...sam, pose: lifting ? 'gym' : undefined, mood: lifting ? 'happy' : sam.mood }), [sam, lifting]);
   const samH = height * 0.5;
-  const barW = width - space.lg * 4;
   return (
     <GameFrame
       testID="game-gym"
@@ -89,15 +119,22 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
       ceiling={ceiling}
       title={t.names.gym}
       onClose={onClose}
-      right={<CountPill testID="gym-reps" text={fill(t.repOf, { n: reps.length, total: g.gymReps })} />}
-      chips={flash ? <Chip text={t.perfectLift} tone="lime" testID="gym-perfect" /> : null}
+      right={bonus ? <RunPill n={run} /> : <CountPill testID="gym-reps" text={fill(t.repOf, { n: reps.length, total: g.gymReps })} />}
+      chips={
+        <>
+          {flash ? <Chip text={t.perfectLift} tone="lime" testID="gym-perfect" /> : null}
+          {bonus || reps.length === 0 ? <BeatChip best={best} now={bonus ? run : 0} /> : null}
+        </>
+      }
     >
       <View pointerEvents="none" style={{ position: 'absolute', left: (width - samH * SAM_ASPECT) / 2, top: height * 0.12 }}>
         <SamLive state={state} height={samH} />
       </View>
+      {banner && !over ? <BonusBanner width={width} y={height * 0.3} /> : null}
+      {over && !paused ? <RunOver width={width} y={height * 0.3} /> : null}
       <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, backgroundColor: colour.white, borderRadius: radius.lg + 6, padding: space.lg, gap: space.md }}>
         <View style={{ flexDirection: 'row', gap: 5 }}>
-          {Array.from({ length: g.gymReps }, (_, i) => (
+          {Array.from({ length: g.gymReps }, (_, i) => i + (bonus ? reps.length - g.gymReps + (over ? 0 : 1) : 0)).map((i) => (
             <View key={i} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i < reps.length ? (reps[i] ? colour.lime : colour.black) : colour.grey.chip }} />
           ))}
         </View>

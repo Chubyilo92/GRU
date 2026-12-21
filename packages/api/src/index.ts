@@ -271,6 +271,8 @@ export const careJobSchema = z.object({
   /** M4b: a perfect score (+15 and the sparkle), and the score when it was played as a game. */
   perfect: z.boolean(),
   score: z.object({ got: z.number().int(), of: z.number().int() }).nullable(),
+  /** The game's whole score (round plus bonus run), when the server timed it: what the group records are made of. */
+  run: z.number().int().nullable(),
 });
 export type CareJob = z.infer<typeof careJobSchema>;
 
@@ -341,6 +343,23 @@ export const careViewSchema = z.object({
    * from what they did with the points rules and the daily cap. M5's wallet and ledger take over from it.
    */
   wallet: z.object({ points: z.number().int(), today: z.number().int(), capReached: z.boolean() }),
+  /**
+   * The group's records, one per game that has one (owner, 21 Dec): the best whole score ever and who set it, and
+   * today's best. "Beat 47" before playing; a crown on that game's jobs in Today's jobs.
+   */
+  records: z.array(
+    z.object({
+      game: z.enum(['feed', 'wash', 'brain', 'gym', 'tidy']),
+      best: z.number().int(),
+      by: z.string(),
+      byMe: z.boolean(),
+      today: z.number().int().nullable(),
+      todayBy: z.string().nullable(),
+      todayByMe: z.boolean(),
+    }),
+  ),
+  /** This person's own best whole score in each game they have a run in, across all their groups, kept for good. */
+  myBests: z.array(z.object({ game: z.enum(['feed', 'wash', 'brain', 'gym', 'tidy']), best: z.number().int() })).default([]),
 });
 export type CareView = z.infer<typeof careViewSchema>;
 
@@ -351,6 +370,8 @@ export const doJobRequestSchema = z.object({
   /** M4b: the game's score (feed, wash, gym, tidy). The brain quiz sends its quizId instead: the server scores it. */
   score: z.object({ got: z.number().int().min(0).max(100), of: z.number().int().min(1).max(100) }).optional(),
   quizId: z.string().uuid().optional(),
+  /** The game's whole score (round plus bonus run); the server keeps it only if it fits the time it saw the game open. */
+  run: z.number().int().min(0).max(100_000).optional(),
 });
 
 /** M4b: the brain quiz. The phone gets the questions and the choices, never the answers. */
@@ -367,7 +388,14 @@ export const quizRoundSchema = z.object({
   answers: z.array(z.object({ choice: z.number().int(), correct: z.boolean(), right: z.number().int() }).nullable()),
 });
 export type QuizRound = z.infer<typeof quizRoundSchema>;
-export const quizAnswerRequestSchema = z.object({ quizId: z.string().uuid(), index: z.number().int().min(0).max(2), choice: z.number().int().min(0).max(3).nullable() });
+export const quizAnswerRequestSchema = z.object({ quizId: z.string().uuid(), index: z.number().int().min(0).max(999), choice: z.number().int().min(0).max(3).nullable() });
+/** Bonus run (owner, 21 Dec): the next brain bonus question, one at a time, each with its own short timer. */
+export const quizBonusRequestSchema = z.object({ quizId: z.string().uuid() });
+export const quizBonusSchema = z.object({ index: z.number().int(), question: quizQuestionSchema, seconds: z.number(), serverTime: z.string() });
+export type QuizBonus = z.infer<typeof quizBonusSchema>;
+/** Opening a job's game: the server notes the time, the clock for fair play. */
+export const playStartRequestSchema = z.object({ kind: jobKindSchema });
+export const playStartSchema = z.object({ serverTime: z.string() });
 export const quizAnswerSchema = z.object({ correct: z.boolean(), late: z.boolean(), right: z.number().int(), got: z.number().int(), answered: z.number().int() });
 export type QuizAnswer = z.infer<typeof quizAnswerSchema>;
 
@@ -439,6 +467,8 @@ export const endpoints = {
   // M4b: the brain quiz (checked on the server) and the group vote.
   quizStart: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/quiz`, request: quizStartRequestSchema, response: quizRoundSchema },
   quizAnswer: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/quiz/answer`, request: quizAnswerRequestSchema, response: quizAnswerSchema },
+  quizBonus: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/quiz/bonus`, request: quizBonusRequestSchema, response: quizBonusSchema },
+  playStart: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/play`, request: playStartRequestSchema, response: playStartSchema },
   vote: { method: 'GET', path: `/${API_VERSION}/groups/:id/vote`, response: voteViewSchema },
   castVote: { method: 'POST', path: `/${API_VERSION}/groups/:id/vote`, request: castVoteRequestSchema, response: voteViewSchema },
   /** Dev tools only (off before the store launch): a seeded test group, and skipping its clock. */
@@ -539,10 +569,12 @@ export function createApiClient(options: {
     promise: (id: string) => call('promise', { id }),
     invite: (code: string) => call('invite', { id: code }),
     care: (id: string) => call('care', { id }),
-    doJob: (id: string, kind: (typeof JOB_KINDS)[number], doneAt?: string, extra: { score?: { got: number; of: number }; quizId?: string } = {}) =>
+    doJob: (id: string, kind: (typeof JOB_KINDS)[number], doneAt?: string, extra: { score?: { got: number; of: number }; quizId?: string; run?: number } = {}) =>
       call('doJob', { id, body: { kind, ...(doneAt ? { doneAt } : {}), ...extra } }),
     quizStart: (id: string, kind: (typeof JOB_KINDS)[number]) => call('quizStart', { id, body: { kind } }),
     quizAnswer: (id: string, quizId: string, index: number, choice: number | null) => call('quizAnswer', { id, body: { quizId, index, choice } }),
+    quizBonus: (id: string, quizId: string) => call('quizBonus', { id, body: { quizId } }),
+    playStart: (id: string, kind: (typeof JOB_KINDS)[number]) => call('playStart', { id, body: { kind } }),
     vote: (id: string) => call('vote', { id }),
     castVote: (id: string, voteId: string, choice: string) => call('castVote', { id, body: { voteId, choice } }),
     caress: (id: string, doneAt?: string) => call('caress', { id, body: doneAt ? { doneAt } : {} }),

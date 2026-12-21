@@ -202,18 +202,21 @@ export const config = {
    * (design/screens/Grumani-games.png) or simplest defaults, logged in docs/DECISIONS.md (19 Dec).
    */
   games: {
-    /** Feed: one minute; in the last 20 seconds a "Faster" tag shows and more food falls at once (rules). */
-    feedSeconds: 60,
-    feedFasterLastSeconds: 20,
-    /** Feed: 36 pieces in the minute (picture: "36 of 36 caught"). */
-    feedPieces: 36,
+    /** Feed (owner, 20 and 21 Dec: 30 seconds, getting a little faster every 10 seconds from the start; was one minute
+     * with a faster last 20 seconds): three steps of 10 seconds; each step more food lands (feedPerStep) and it falls
+     * faster (feedFallFirst down to feedFallLast); a "Faster" tag flashes at each new step. From 20 seconds it stays
+     * at that top speed (about the old version's fast end), and the bonus run keeps it. */
+    feedSeconds: 30,
+    feedStepSeconds: 10,
+    feedPerStep: [8, 11, 14],
+    /** Feed: every piece in the game (the sum of feedPerStep). */
+    feedPieces: 33,
+    feedFallFirst: 2.0,
+    feedFallLast: 1.5,
     /** Feed (owner, 19 Dec): the food drops in front of him and only counts if it goes in his mouth: the opening is
      * this share of his drawing's width each side of the middle (about his lips). The first piece comes at once and
      * falls in this many seconds (calm, then the faster last part). */
     feedLipsHalf: 0.06,
-    feedFirstAt: 0.3,
-    feedFallCalm: 2.0,
-    feedFallFast: 1.5,
     /** Brain: 1 maths question and 2 trivia from two different categories, one 30-second timer for all three (rules). */
     brainSeconds: 30,
     brainMaths: 1,
@@ -224,11 +227,15 @@ export const config = {
     confusedSeconds: 3,
     /** Gym: 8 reps (rules). */
     gymReps: 8,
-    /** Gym: the green zone on the bar, as shares of its width (owner, 19 Dec: narrower, harder to hit the middle; was 0.38 to 0.62). */
-    gymZone: [0.43, 0.57],
+    /** Gym (owner, 20 Dec: faster and smaller progressively): the marker's sweep and the green zone's width go from the
+     * first rep's to the last rep's, a step each rep. The zone stays in the middle of the bar. */
+    gymSweepMs: [1100, 650],
+    gymZoneWidth: [0.14, 0.08],
     /** Wash: dirty spots to scrub (picture: "Spots 4 / 6") and the timer (default). The rinse runs about 2 seconds (rules). */
     washSpots: 6,
-    washSeconds: 15,
+    /** Wash (owner, 20 Dec: harder; was 15 seconds and 0.7 seconds of scrubbing a spot): less time, more rubbing. */
+    washSeconds: 12,
+    washScrubSeconds: 1.1,
     rinseSeconds: 2,
     /** Tidy: pieces of rubbish to flick into the bin (picture: "4 / 7"). */
     tidyPieces: 7,
@@ -238,6 +245,40 @@ export const config = {
     tidyBinOffsets: [0, 0.16, -0.16, 0.24, -0.22, 0.08, -0.06],
     tidyPowerIn: 0.16,
     tidyPowerRim: 0.26,
+
+    /**
+     * The bonus run and group records (owner, 21 Dec; GRUMANI 4): after the round, whatever its score, each game goes
+     * on until the first fail. The run never changes the points; its score (round plus run) sets the group's records.
+     */
+    /** Feed's bonus run (owner, 21 Dec: faster and faster, but a great run can go on without limit): every this many seconds the food comes closer together (gap times feedBonusGapEach) and falls faster (fall times feedBonusFallEach), down to the fastest pace a quick thumb can keep up with, where it stays. */
+    feedBonusStepSeconds: 20,
+    feedBonusGapEach: 0.94,
+    feedBonusFallEach: 0.95,
+    feedBonusGapMin: 0.4,
+    feedBonusFallMin: 1.0,
+    /** Shower: each bonus round's seconds, then it stays at the last. */
+    washBonusSeconds: [7, 6, 5, 4, 3],
+    /** Shower: how many spots each bonus round has (3, then 2 once the rounds are short), then it stays at the last. */
+    washBonusSpots: [3, 3, 3, 2, 2],
+    /** Brain: the first bonus question's seconds, taking off brainBonusStep each time down to brainBonusMin. */
+    brainBonusSeconds: 8,
+    brainBonusStep: 0.5,
+    brainBonusMin: 4,
+    /** Gym: after the 8 reps the sweep and the zone keep shrinking by the same step, down to these. */
+    gymBonusSweepMin: 380,
+    /** Gym: each bonus rep's sweep is this much quicker, and its green zone this much narrower, down to the minimums. */
+    gymBonusSweepStep: 15,
+    gymBonusZoneStep: 0.002,
+    gymBonusZoneMin: 0.045,
+    /** Tidy: in the run the bin slides side to side: its first sweep time (ms), down by tidyBinStepMs per basket to the fastest. */
+    tidyBinSlideMs: 2600,
+    tidyBinStepMs: 160,
+    tidyBinSlideMinMs: 900,
+    /**
+     * Fair play: the most a person can possibly score per second of play (well above anyone's real best), plus the
+     * round's own count. A score above this for the time the server saw the game open is not a record.
+     */
+    runMaxPerSecond: { feed: 2.6, wash: 1.6, gym: 2.5, tidy: 1.2, brain: 0.6 },
   },
 
   /** GRUMANI 9 and section 16 (8, 9, 10). */

@@ -1,3 +1,4 @@
+import { Canvas, Path } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
@@ -325,9 +326,19 @@ function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onR
       <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: row.mine ? colour.lime : colour.grey.chip, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: font.bold, fontSize: 11, color: row.mine ? colour.black : colour.grey.text2 }}>{row.initials}</Text>
       </View>
-      <Text style={{ flex: 1, fontFamily: font.regular, fontSize: 14, color: colour.black }} numberOfLines={1}>
-        <Text style={{ fontFamily: font.bold }}>{row.what}</Text> · {row.who}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={{ flexShrink: 1, fontFamily: font.regular, fontSize: 14, color: colour.black }} numberOfLines={1}>
+            <Text style={{ fontFamily: font.bold }}>{row.what}</Text> · {row.who}
+          </Text>
+          {row.crown ? <Crown testID={`job-crown-${row.key}`} /> : null}
+        </View>
+        {row.bestToday ? (
+          <Text testID={`job-best-${row.key}`} style={{ fontFamily: font.medium, fontSize: 11, color: colour.grey.text2 }} numberOfLines={1}>
+            {row.bestToday}
+          </Text>
+        ) : null}
+      </View>
       <Text style={{ fontFamily: font.bold, fontSize: 12, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3, overflow: 'hidden', ...pointsStyle }}>{row.points}</Text>
       {'button' in row.state ? (
         <Pressable testID={`job-rescue-${row.key}`} accessibilityRole="button" onPress={() => onRescue((row.state as { kind: string }).kind)} style={{ borderWidth: 1.5, borderColor: colour.red, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 4, minWidth: 64, alignItems: 'center' }}>
@@ -342,3 +353,15 @@ function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onR
   );
 }
 
+
+/** The record holder's crown: a thin line icon (CLAUDE.md "Look"), drawn on a 24 x 24 grid. */
+function Crown({ testID }: { testID?: string }) {
+  const size = 15;
+  return (
+    <View testID={testID} accessibilityLabel="Group record">
+      <Canvas style={{ width: size, height: size }}>
+        <Path path="M3.5 17.5 L2.5 7.5 L8 11.5 L12 4.5 L16 11.5 L21.5 7.5 L20.5 17.5 Z M4 20.5 L20 20.5" style="stroke" strokeWidth={1.8} strokeJoin="round" strokeCap="round" color={colour.black} transform={[{ scale: size / 24 }]} />
+      </Canvas>
+    </View>
+  );
+}

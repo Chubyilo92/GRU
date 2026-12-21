@@ -2,7 +2,7 @@ import { config, messages, samLines, PLAIN_LOOK, type BuildBase, type BuiltLook 
 import type { CareView, JobsStatus } from '../_shared/api.ts';
 import { addDays, dayKeyAt, dayPhase, daysBetween, dayWindow, isTimeZone, offlineArrival, type DayKey, type DayWindow } from '../_shared/day.ts';
 import { capPoints, decideJob, goesAway, jobCounts, jobIsDone, needLevels, needOf, nextStreak, pathStep, pointsFor, scoreDay, type DayJob, type DayOutcome, type JobKind, type Need, type SamProgress } from '../_shared/care.ts';
-import { gameOf, isPerfect, scoreFits, type Score } from '../_shared/games.ts';
+import { gameOf, isPerfect, runFits, scoreFits, type Score } from '../_shared/games.ts';
 import { buildRota, oneRealJobADay, type RotaMember } from '../_shared/rota.ts';
 import { missedBy, moodFor, pickLine, type Mood } from '../_shared/mood.ts';
 import { generateCode, isInGroup, nextGroupState, type GroupState, type MemberState } from '../_shared/groups.ts';
@@ -80,6 +80,7 @@ interface JobRow {
   on_rota: boolean;
   score_got: number | null;
   score_of: number | null;
+  run_score: number | null;
 }
 
 export const iso = (v: string | Date): string => (v instanceof Date ? v.toISOString() : new Date(v).toISOString());
@@ -112,7 +113,7 @@ export async function latestDay(db: Sql, groupId: string): Promise<DayRow | null
 }
 
 export async function loadJobs(db: Sql, groupId: string, day: DayKey): Promise<JobRow[]> {
-  return db.query<JobRow>('select id, kind, assigned_to, state, done_by, perfect, on_rota, score_got, score_of from public.jobs where group_id = $1 and day = $2 order by id', [groupId, day]);
+  return db.query<JobRow>('select id, kind, assigned_to, state, done_by, perfect, on_rota, score_got, score_of, run_score from public.jobs where group_id = $1 and day = $2 order by id', [groupId, day]);
 }
 
 export const windowOf = (day: DayRow): DayWindow => ({ day: day.day, opensAt: iso(day.opens_at), jobsFrom: iso(day.jobs_from), rescueFrom: iso(day.rescue_from), closesAt: iso(day.closes_at) });
@@ -376,6 +377,7 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
         as: decision?.ok ? decision.as : null,
         perfect: j.perfect === true,
         score: j.score_of !== null && j.score_got !== null ? { got: j.score_got, of: j.score_of } : null,
+        run: j.run_score,
       };
     }),
     jobsDone: counts.done,
@@ -407,6 +409,8 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
     devSeed: group.dev_seed,
     sparkle: jobs.some((j) => j.perfect === true),
     wallet: await walletOf(db, userId, day.day),
+    records: await recordsOf(db, group.id, day.day, userId, nick),
+    myBests: (await db.query<{ game: CareView['myBests'][number]['game']; best: number }>(`select game, best from public.personal_bests where user_id = $1 order by game`, [userId])).map((r) => ({ game: r.game, best: r.best })),
   };
 }
 
@@ -469,7 +473,7 @@ function needsApp(me: CareMember): void {
 }
 
 /** "I did the job": the server decides whether it counts (own job, rescue, too early, too late, already done). */
-export async function doJob(deps: ServerDeps, userId: string, groupId: string, kind: JobKind, doneAt: string | undefined, now: Date, played: { score?: Score; quizId?: string } = {}): Promise<CareView> {
+export async function doJob(deps: ServerDeps, userId: string, groupId: string, kind: JobKind, doneAt: string | undefined, now: Date, played: { score?: Score; quizId?: string; run?: number } = {}): Promise<CareView> {
   await deps.db.transaction(async (tx) => {
     const { group, me, day } = await ready(tx, groupId, userId, now);
     needsApp(me);
@@ -487,8 +491,8 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
       throw new ApiFailure(409, decision.reason === 'day_closed' ? 'too_late' : decision.reason, text);
     }
     // The score: the brain quiz is scored here from its answers; the other games send theirs, which must fit the game.
-    const score = await scoreOf(tx, group.id, day.day, userId, kind, played, at);
-    await tx.query(`update public.jobs set state = $2, done_by = $3, done_at = $4, received_at = $5, perfect = $6, score_got = $7, score_of = $8 where id = $1 and state = 'assigned'`, [
+    const { score, run } = await scoreOf(tx, group.id, day.day, userId, kind, played, at);
+    await tx.query(`update public.jobs set state = $2, done_by = $3, done_at = $4, received_at = $5, perfect = $6, score_got = $7, score_of = $8, run_score = $9 where id = $1 and state = 'assigned'`, [
       job.id,
       decision.as,
       userId,
@@ -497,7 +501,15 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
       score ? isPerfect(score) : false,
       score?.got ?? null,
       score?.of ?? null,
+      run,
     ]);
+    // The person's own best in this game, kept for good (owner, 21 Dec): raised only when beaten.
+    if (run !== null && run > 0) {
+      await tx.query(
+        `insert into public.personal_bests (user_id, game, best, set_at, group_id) values ($1, $2, $3, $4, $5) on conflict (user_id, game) do update set best = excluded.best, set_at = excluded.set_at, group_id = excluded.group_id where public.personal_bests.best < excluded.best`,
+        [userId, gameOf(kind), run, at.toISOString(), group.id],
+      );
+    }
     await tx.query(`update public.members set last_care_at = $3 where group_id = $1 and user_id = $2`, [group.id, userId, at.toISOString()]);
     await tx.query(`insert into public.events (name, payload) values ('JobDone', $1)`, [JSON.stringify({ groupId: group.id, day: day.day, kind, by: userId, as: decision.as, at: countedAt.toISOString() })]);
     await settleLine(tx, deps, group, now);
@@ -505,21 +517,74 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
   return view(deps.db, groupId, userId, now);
 }
 
-/** A job's score: a quiz is scored from its answers on the server, any other game's score must fit that game. */
-async function scoreOf(tx: Sql, groupId: string, day: DayKey, userId: string, kind: JobKind, played: { score?: Score; quizId?: string }, at: Date): Promise<Score | null> {
+/**
+ * A job's score and its whole score in the game (round plus bonus run, for the group records). A quiz is scored here
+ * from its answers (its bonus questions too); any other game's score must fit that game, and its whole score must fit
+ * the time the server saw the game open (else it is simply not a record; the job still counts).
+ */
+async function scoreOf(tx: Sql, groupId: string, day: DayKey, userId: string, kind: JobKind, played: { score?: Score; quizId?: string; run?: number }, at: Date): Promise<{ score: Score | null; run: number | null }> {
   const game = gameOf(kind);
   if (game === 'brain') {
-    if (!played.quizId) return null;
-    const round = (await tx.query<{ id: string; answers: unknown; questions: unknown }>(`select id, answers, questions from public.quiz_rounds where id = $1 and group_id = $2 and day = $3 and user_id = $4 for update`, [played.quizId, groupId, day, userId]))[0];
+    if (!played.quizId) return { score: null, run: null };
+    const round = (await tx.query<{ id: string; answers: unknown; questions: unknown; bonus: unknown }>(`select id, answers, questions, bonus from public.quiz_rounds where id = $1 and group_id = $2 and day = $3 and user_id = $4 for update`, [played.quizId, groupId, day, userId]))[0];
     if (!round) throw new ApiFailure(409, 'no_quiz', 'That quiz is not yours today.');
     const answers = parse<({ correct: boolean } | null)[]>(round.answers as string);
     const total = parse<unknown[]>(round.questions as string).length;
+    const bonus = parse<{ answer: { correct: boolean } | null }[]>((round.bonus ?? '[]') as string);
     await tx.query(`update public.quiz_rounds set finished_at = $2 where id = $1`, [round.id, at.toISOString()]);
-    return { got: answers.filter((a) => a?.correct === true).length, of: total };
+    const got = answers.filter((a) => a?.correct === true).length;
+    let streak = 0;
+    for (const b of bonus) {
+      if (b.answer?.correct !== true) break;
+      streak++;
+    }
+    return { score: { got, of: total }, run: got + streak };
   }
-  if (!played.score) return null;
+  if (!played.score) return { score: null, run: null };
   if (!scoreFits(game, played.score)) throw new ApiFailure(400, 'bad_score', 'That score does not fit the game.');
-  return played.score;
+  let run: number | null = null;
+  if (played.run !== undefined) {
+    const play = (await tx.query<{ started_at: string | Date }>(`select started_at from public.game_plays where group_id = $1 and day = $2 and kind = $3 and user_id = $4`, [groupId, day, kind, userId]))[0];
+    const seconds = play ? (at.getTime() - new Date(iso(play.started_at)).getTime()) / 1000 : -1;
+    if (play && played.run >= played.score.got && runFits(game, played.run, seconds)) run = played.run;
+  }
+  return { score: played.score, run };
+}
+
+/**
+ * The group's records (owner, 21 Dec): for each game, the best whole score ever (the first to reach it holds it) and
+ * today's best.
+ */
+async function recordsOf(db: Sql, groupId: string, today: DayKey, userId: string, nick: (id: string | null) => string | null): Promise<CareView['records']> {
+  const rows = await db.query<{ kind: string; run_score: number; done_by: string | null; day: string; done_at: string | Date | null }>(
+    `select kind, run_score, done_by, day::text as day, done_at from public.jobs where group_id = $1 and run_score is not null order by done_at nulls last`,
+    [groupId],
+  );
+  const out: CareView['records'] = [];
+  for (const game of ['feed', 'wash', 'brain', 'gym', 'tidy'] as const) {
+    const mineRows = rows.filter((r) => r.kind !== 'caress' && gameOf(r.kind) === game);
+    if (mineRows.length === 0) continue;
+    let best = mineRows[0]!;
+    for (const r of mineRows) if (r.run_score > best.run_score) best = r;
+    const todays = mineRows.filter((r) => r.day === today);
+    let top: (typeof mineRows)[number] | null = null;
+    for (const r of todays) if (!top || r.run_score > top.run_score) top = r;
+    out.push({ game, best: best.run_score, by: nick(best.done_by) ?? messages.care.someone, byMe: best.done_by === userId, today: top?.run_score ?? null, todayBy: top ? (nick(top.done_by) ?? messages.care.someone) : null, todayByMe: !!top && top.done_by === userId });
+  }
+  return out;
+}
+
+/** Opening a job's game: the server notes the time (each opening starts the clock again), the clock for fair play. */
+export async function playStart(deps: ServerDeps, userId: string, groupId: string, kind: JobKind, now: Date): Promise<{ serverTime: string }> {
+  return deps.db.transaction(async (tx) => {
+    const { group, day } = await ready(tx, groupId, userId, now);
+    const at = groupNow(group, now);
+    await tx.query(
+      `insert into public.game_plays (group_id, day, kind, user_id, started_at) values ($1, $2, $3, $4, $5) on conflict (group_id, day, kind, user_id) do update set started_at = excluded.started_at`,
+      [group.id, day.day, kind, userId, at.toISOString()],
+    );
+    return { serverTime: at.toISOString() };
+  });
 }
 
 /** A caress: anyone, any time, but it counts once a day. It keeps your streak and never moves Sam. */

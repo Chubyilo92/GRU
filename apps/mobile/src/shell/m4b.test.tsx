@@ -120,7 +120,7 @@ describe('a job is its mini-game, full screen (02 3.2), with one frame (Grumani-
     await fireEvent.press(await screen.findByTestId('today-action'));
     expect(await screen.findByTestId('game-feed')).toBeTruthy();
     expect(screen.getByTestId('game-title')).toHaveTextContent('Meal');
-    expect(screen.getByTestId('game-timer')).toHaveTextContent('1:00'.replace('1:00', '0:60'));
+    expect(screen.getByTestId('game-timer')).toHaveTextContent('0:30');
     expect(screen.getByTestId('game-close')).toBeTruthy();
   });
 
@@ -170,12 +170,12 @@ describe('the brain quiz: questions from the server, each answer checked there',
     expect(JSON.stringify(await care.quizStart.mock.results[0]!.value)).not.toMatch(/"answer"|"right"/);
     for (const right of [1, 2, 0]) {
       // Each answer has its moment (owner, 19 Dec): the next question's buttons open after it.
-      await waitFor(() => expect(screen.getByTestId(`brain-choice-${right}`)).toBeEnabled(), { timeout: 3000 });
+      await waitFor(() => expect(screen.getByTestId(`brain-choice-${right}`)).toBeEnabled(), { timeout: 6000 });
       await fireEvent.press(screen.getByTestId(`brain-choice-${right}`));
       await waitFor(() => expect(care.quizAnswer).toHaveBeenCalledTimes([1, 2, 0].indexOf(right) + 1));
     }
     expect(played).toContain('correct');
-    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001' }), { timeout: 3000 });
+    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001', run: undefined }), { timeout: 6000 });
     expect(await screen.findByTestId('reward-perfect')).toHaveTextContent('PERFECT!');
     expect(played).toContain('perfect');
     // Forward only: no close, no back; a tap skips to the summary.
@@ -198,10 +198,10 @@ describe('the brain quiz: questions from the server, each answer checked there',
     // The wrong answer is shown for a moment ("Not quite"), then the next question opens.
     expect(await screen.findByText('Not quite')).toBeTruthy();
     for (const c of [2, 0]) {
-      await waitFor(() => expect(screen.getByTestId(`brain-choice-${c}`)).toBeEnabled(), { timeout: 3000 });
+      await waitFor(() => expect(screen.getByTestId(`brain-choice-${c}`)).toBeEnabled(), { timeout: 6000 });
       await fireEvent.press(screen.getByTestId(`brain-choice-${c}`));
     }
-    await waitFor(() => expect(care.doJob).toHaveBeenCalled(), { timeout: 3000 });
+    await waitFor(() => expect(care.doJob).toHaveBeenCalled(), { timeout: 6000 });
     await fireEvent.press(await screen.findByTestId('reward'));
     expect(await screen.findByTestId('reward-title')).toHaveTextContent('Good brain');
     expect(screen.getByText('Get all 3 right for +50%')).toBeTruthy();
@@ -217,7 +217,7 @@ describe('the brain quiz: questions from the server, each answer checked there',
     await fireEvent.press(screen.getByTestId('game-close'));
     expect(await screen.findByText('Your score so far counts.')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('leave-go'));
-    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001' }));
+    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', undefined, { score: undefined, quizId: '00000000-0000-4000-8000-000000000001', run: undefined }));
   });
 });
 
@@ -234,7 +234,18 @@ describe('the other games send their score', () => {
       });
       await fireEvent.press(screen.getByTestId('gym-lift'));
     }
-    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'gym', undefined, { score: expect.objectContaining({ of: 8 }), quizId: undefined }), { timeout: 3000 });
+    // Then the bonus run: "BONUS RUN", and lifts until one misses the green (GRUMANI 4, decided 21 Dec).
+    expect(await screen.findByTestId('bonus-banner')).toBeTruthy();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 1800));
+    });
+    for (let i = 0; i < 30 && care.doJob.mock.calls.length === 0 && !screen.queryByTestId('run-over'); i++) {
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 270));
+      });
+      if (screen.queryByTestId('gym-lift')) await fireEvent.press(screen.getByTestId('gym-lift'));
+    }
+    await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'gym', undefined, { score: expect.objectContaining({ of: 8 }), quizId: undefined, run: expect.any(Number) }), { timeout: 4000 });
     expect(await screen.findByTestId('reward')).toBeTruthy();
   }, 30000);
 

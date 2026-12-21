@@ -158,3 +158,67 @@ export function checkAnswer(q: Pick<QuizQuestion, 'answer' | 'choices'>, choice:
 export function quizScore(answers: readonly ({ correct: boolean } | null)[], total: number): Score {
   return { got: answers.filter((a) => a?.correct === true).length, of: total };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// The bonus run and group records (owner, 21 Dec; GRUMANI 4 "Bonus run and group records")
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Whether a game's whole score (round plus bonus run) could have been made in the time the server saw the game open.
+ * Generous: well above anyone's real best, it only stops made-up records.
+ */
+export function runFits(game: Game, run: number, elapsedSeconds: number): boolean {
+  const g = config.games;
+  if (!Number.isInteger(run) || run < 0) return false;
+  const round = { feed: g.feedPieces, wash: g.washSpots, gym: g.gymReps, tidy: g.tidyPieces, brain: g.brainMaths + g.brainTrivia }[game];
+  return run <= round + Math.ceil(Math.max(0, elapsedSeconds) * g.runMaxPerSecond[game]);
+}
+
+/** Brain bonus question n (0 for the first): its seconds, a little shorter each time. */
+export function bonusSeconds(n: number): number {
+  const g = config.games;
+  return Math.max(g.brainBonusMin, g.brainBonusSeconds - g.brainBonusStep * n);
+}
+
+/**
+ * Brain bonus question n: maths made here, so the bank never runs out and nothing can be looked up. Each comes a
+ * little harder: bigger numbers, then times tables past 12, then two steps.
+ */
+export function bonusMaths(n: number, rand: () => number): QuizQuestion {
+  const pick = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
+  const level = Math.min(4, Math.floor(n / 3));
+  const type = pick(0, 2);
+  let sum: number;
+  let text: string;
+  if (level >= 3 && rand() < 0.5) {
+    const a = pick(3, 9);
+    const b = pick(3, 9);
+    const c = pick(5, 25 + level * 5);
+    sum = a * b + c;
+    text = `${a} × ${b} + ${c}`;
+  } else if (type === 0) {
+    const a = pick(3 + level, 9 + level * 2);
+    const b = pick(3 + level, 9 + level * 2);
+    sum = a * b;
+    text = `${a} × ${b}`;
+  } else if (type === 1) {
+    const a = pick(12 + level * 20, 89 + level * 40);
+    const b = pick(11 + level * 10, 59 + level * 30);
+    sum = a + b;
+    text = `${a} + ${b}`;
+  } else {
+    const a = pick(30 + level * 30, 99 + level * 50);
+    const b = pick(11, a - 5);
+    sum = a - b;
+    text = `${a} − ${b}`;
+  }
+  const near = [10, -10, 1, -1, 2, -2, 9, -9, 11, -11, 20, -20];
+  const wrong = new Set<number>();
+  for (const d of shuffled(near, rand)) {
+    const v = sum + d;
+    if (v > 0 && v !== sum) wrong.add(v);
+    if (wrong.size === 3) break;
+  }
+  const choices = shuffled([sum, ...wrong], rand);
+  return { kind: 'maths', id: null, text, choices: choices.map(String), answer: choices.indexOf(sum), category: null };
+}

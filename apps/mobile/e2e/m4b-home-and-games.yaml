@@ -145,7 +145,7 @@ appId: app.grumani
 - takeScreenshot: m4b-03-switcher
 - tapOn:
     id: sheet-close
-# ---------------- Feed: one minute of food falling ----------------
+# ---------------- Feed: 30 seconds of food falling, faster every 10, then the bonus run ----------------
 - tapOn:
     id: job-rescue-meal
 - extendedWaitUntil:
@@ -164,8 +164,16 @@ appId: app.grumani
 - extendedWaitUntil:
     visible:
       id: feed-faster
-    timeout: 60000
+    timeout: 30000
+    optional: true
 - takeScreenshot: m4b-05-feed-faster
+# At 0:00 the bonus run starts (food keeps coming until the first piece he does not catch).
+- extendedWaitUntil:
+    visible:
+      id: bonus-banner
+    timeout: 120000
+    optional: true
+- takeScreenshot: m4b-05b-feed-bonus-run
 # (The iPhone simulator runs the minute's last part slowly under the test tools: wait up to two minutes.)
 - extendedWaitUntil:
     visible:
@@ -226,6 +234,19 @@ appId: app.grumani
     timeout: 20000
     optional: true
 - takeScreenshot: m4b-09-wash-rinse
+# Then the bonus run: fresh dirt in new places, 7 seconds a round, until a round is not cleaned in time.
+- extendedWaitUntil:
+    visible:
+      id: wash-round-timer
+    timeout: 20000
+    optional: true
+- takeScreenshot: m4b-09b-wash-bonus-round
+- extendedWaitUntil:
+    visible:
+      id: run-over
+    timeout: 25000
+    optional: true
+- takeScreenshot: m4b-09c-wash-run-over
 - extendedWaitUntil:
     visible:
       id: reward-card
@@ -270,10 +291,24 @@ appId: app.grumani
     timeout: 10000
 - tapOn:
     id: brain-choice-2
+# The bonus run: one maths question at a time, 8 seconds, until a wrong or late answer.
+- extendedWaitUntil:
+    visible:
+      id: brain-bonus-timer
+    timeout: 20000
+    optional: true
+- takeScreenshot: m4b-13b-brain-bonus
+- runFlow:
+    when:
+      visible:
+        id: brain-bonus-timer
+    commands:
+      - tapOn:
+          id: brain-choice-0
 - extendedWaitUntil:
     visible:
       id: reward-card
-    timeout: 20000
+    timeout: 45000
 - takeScreenshot: m4b-14-brain-reward
 - tapOn:
     id: reward-nice
@@ -297,6 +332,28 @@ appId: app.grumani
     commands:
       - tapOn:
           id: gym-lift
+      - waitForAnimationToEnd:
+          timeout: 700
+# The bonus run: more reps, each quicker and narrower, until one misses the green.
+- extendedWaitUntil:
+    visible:
+      id: bonus-banner
+    timeout: 10000
+    optional: true
+- takeScreenshot: m4b-15b-gym-bonus-run
+- extendedWaitUntil:
+    notVisible:
+      id: bonus-banner
+    timeout: 10000
+- repeat:
+    times: 12
+    while:
+      notVisible:
+        id: reward
+    commands:
+      - tapOn:
+          id: gym-lift
+          optional: true
       - waitForAnimationToEnd:
           timeout: 700
 - extendedWaitUntil:
@@ -441,6 +498,36 @@ appId: app.grumani
           start: "50%, 82%"
           end: "45%, 54%"
           duration: 600
+      - waitForAnimationToEnd:
+          timeout: 1500
+# The bonus run: the bin starts sliding (it waits in the middle in the test's still pictures); baskets until a miss.
+- extendedWaitUntil:
+    visible:
+      id: tidy-piece-7
+    timeout: 10000
+- takeScreenshot: m4b-17c-tidy-bonus-run
+- extendedWaitUntil:
+    notVisible:
+      id: bonus-banner
+    timeout: 10000
+- swipe:
+    start: "50%, 82%"
+    end: "50%, 54%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: m4b-17d-tidy-bonus-basket
+# A throw far to the side misses: the run is over.
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: reward
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "95%, 70%"
+          duration: 400
       - waitForAnimationToEnd:
           timeout: 1500
 - extendedWaitUntil:

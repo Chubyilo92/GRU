@@ -24,6 +24,8 @@ export interface PendingJob {
   doneAt: string;
   score?: { got: number; of: number };
   quizId?: string;
+  /** The bonus run's whole score, when it went on past the round. */
+  run?: number;
 }
 
 const cache = new Map<string, { view: CareView; seq: number }>();
@@ -93,7 +95,7 @@ export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
     const left: PendingJob[] = [];
     for (const p of pending) {
       try {
-        const view = p.kind === 'caress' ? await api.caress(p.groupId, p.doneAt) : await api.doJob(p.groupId, p.kind, p.doneAt, { score: p.score, quizId: p.quizId });
+        const view = p.kind === 'caress' ? await api.caress(p.groupId, p.doneAt) : await api.doJob(p.groupId, p.kind, p.doneAt, { score: p.score, quizId: p.quizId, run: p.run });
         save(view);
       } catch (e) {
         if (!(e instanceof ApiRequestError)) left.push(p);
@@ -137,10 +139,10 @@ export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
 
   /** "I did the job" (or the caress). With no connection it is saved and sent later at the phone's time. */
   const submit = useCallback(
-    async (what: { kind: Kind | 'caress'; score?: { got: number; of: number }; quizId?: string }): Promise<JobResult> => {
+    async (what: { kind: Kind | 'caress'; score?: { got: number; of: number }; quizId?: string; run?: number }): Promise<JobResult> => {
       const doneAt = systemClock.now().toISOString();
       try {
-        const view = what.kind === 'caress' ? await api.caress(groupId) : await api.doJob(groupId, what.kind, undefined, { score: what.score, quizId: what.quizId });
+        const view = what.kind === 'caress' ? await api.caress(groupId) : await api.doJob(groupId, what.kind, undefined, { score: what.score, quizId: what.quizId, run: what.run });
         save(view);
         return { ok: true, view };
       } catch (e) {
@@ -154,7 +156,7 @@ export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
         } catch {
           pending = [];
         }
-        pending.push({ groupId, kind: what.kind, doneAt, score: what.score, quizId: what.quizId });
+        pending.push({ groupId, kind: what.kind, doneAt, score: what.score, quizId: what.quizId, run: what.run });
         await store.setItem(PENDING, JSON.stringify(pending)).catch(() => {});
         return { ok: false, offline: true };
       }
