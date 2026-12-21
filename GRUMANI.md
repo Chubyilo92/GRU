@@ -155,6 +155,17 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
   - **Brain:** 3 questions, **one 30-second timer for all three** (decided 13 Dec; time left over from a quick answer carries to the next): 1 maths question made by the app, then 2 trivia questions from `content/brain-quiz.json` (615 questions), from two different categories picked at random. A person never sees the same trivia question twice until they have seen all of them. Perfect: 3/3.
   - **Gym (decided 13 Dec):** a marker slides back and forth along a bar with a green zone in the middle; tap the big "Lift" button when the marker is in the green and Sam does one rep. 8 reps. Perfect: all 8 in the green.
   - **Tidy:** flick the rubbish into the bin. Perfect: no misses.
+- **Bonus run and group records (decided 21 Dec, to build after the harder-games update):** every game has two parts.
+  1. **The round:** as above. It completes the job and decides the points (10, perfect 15); nothing about points, the daily cap or the pot changes.
+  2. **The bonus run:** when the round ends, the game **carries on, whatever the round's score**, until the player's **first fail**. It gets a little harder in fixed steps (never random), so a run lasts a minute or two for a good player, not an hour:
+     - **Feed:** food keeps falling (a speed step every 10 seconds) until one piece is not caught in his mouth. Food comes right up to the end of the round's timer, so the round never goes quiet before 0.
+     - **Shower:** fresh dirt in new places, one round at a time: 7 seconds, then 6, 5, 4, 3 (staying at 3). The run ends at the first round not cleaned in time.
+     - **Brain:** one question at a time, 8 seconds each and a little shorter each time; mostly maths that gets harder (made by the app, so the bank never runs out and answers cannot be looked up), checked on the server. Ends at the first wrong or late answer.
+     - **Gym:** more reps, each faster with a smaller green zone, until a rep misses the green.
+     - **Tidy:** more pieces, until a miss; each basket makes the next harder: the bin moves further away, then starts sliding side to side, then slides faster.
+  - **The score** is everything got in the round plus the run (pieces caught, spots cleaned, answers right, reps in the green, baskets). It never changes the points.
+  - **Group records:** each group keeps one all-time record per game ("Feed record: Jon 47"). Before playing, the game shows "Beat 47". Breaking it plays a big "NEW RECORD!" moment, Sam posts one line in the chat ("Jon just set a new Feed record: 47"), and the holder has a small crown next to that job in Today's jobs. The jobs list also shows today's best for each game. Jobs rotate, so everyone gets turns at every game.
+  - **Fair play:** the server checks that every score could have been made in the time played (as it does for points), so a made-up record is refused.
 - **Every game uses one frame:** Sam in his room, close button top left, the game's name in the middle, a timer or count top right, and the score card at the end. Pictures: `design/screens/Grumani-games.png`.
 - **Quiz:** maths plus general questions suitable for any age. Different questions per member; a question can come back on a later day but **never twice on the same day in one group**.
 
