@@ -22,6 +22,7 @@ async function sql<T>(query: string): Promise<T[]> {
 
 const local = (iso: string | null, tz: string) => (iso ? new Date(iso).toLocaleString('en-GB', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }) : '-');
 
+async function main() {
 const groups = await sql<{ id: string; timezone: string; state: string; born_at: string | null; dev_seed: boolean; sam_day: number; clock_offset_ms: number }>(
   `select id, timezone, state, born_at, dev_seed, sam_day, clock_offset_ms from public.groups where born_at is not null order by born_at desc limit 20`,
 );
@@ -40,3 +41,9 @@ for (const g of groups) {
     console.log(`  ${d.day} (day ${d.day_number}) ${d.state}: opens ${local(d.opens_at, g.timezone)}, closes ${local(d.closes_at, g.timezone)}, closed ${d.closed_at ? `${local(d.closed_at, g.timezone)} (${late} min after)` : 'not yet'} · jobs ${d.done}/${d.total}${d.result ? ` · ${d.result.slice(0, 160)}` : ''}`);
   }
 }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
