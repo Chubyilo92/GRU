@@ -157,8 +157,8 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
   - **Tidy:** flick the rubbish into the bin. Perfect: no misses.
 - **Bonus run and group records (decided 21 Dec, to build after the harder-games update):** every game has two parts.
   1. **The round:** as above. It completes the job and decides the points (10, perfect 15); nothing about points, the daily cap or the pot changes.
-  2. **The bonus run:** when the round ends, the game **carries on, whatever the round's score**, until the player's **first fail**. It gets a little harder in fixed steps (never random), so a run lasts a minute or two for a good player, not an hour:
-     - **Feed:** food keeps falling (a speed step every 10 seconds) until one piece is not caught in his mouth. Food comes right up to the end of the round's timer, so the round never goes quiet before 0.
+  2. **The bonus run:** when the round ends, the game **carries on, whatever the round's score**, until the player's **first fail**. It gets a little harder in fixed steps (never random) where noted, so a run usually lasts a minute or two:
+     - **Feed:** food keeps falling at the round's top speed (it speeds up every 10 seconds during the round, then holds; owner, 21 Dec) until one piece is not caught in his mouth. Food comes right up to the end of the round's timer, so the round never goes quiet before 0.
      - **Shower:** fresh dirt in new places, one round at a time: 7 seconds, then 6, 5, 4, 3 (staying at 3). The run ends at the first round not cleaned in time.
      - **Brain:** one question at a time, 8 seconds each and a little shorter each time; mostly maths that gets harder (made by the app, so the bank never runs out and answers cannot be looked up), checked on the server. Ends at the first wrong or late answer.
      - **Gym:** more reps, each faster with a smaller green zone, until a rep misses the green.
