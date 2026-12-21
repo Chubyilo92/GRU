@@ -220,6 +220,8 @@ appId: app.grumani
       visible:
         id: care-test-job-tidy
     commands:
+      # The last row can sit under the tab bar on the iPhone: scroll it clear first.
+      - scroll
       - tapOn:
           id: care-test-job-tidy
           optional: true

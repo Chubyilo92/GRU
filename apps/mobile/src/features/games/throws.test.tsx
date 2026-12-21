@@ -1,7 +1,7 @@
 import { config } from '@grumani/config';
 import { binSweepMs, shotOf } from './Tidy';
 import { contactOf, makeDrops } from './Feed';
-import { gymStep } from './Gym';
+import { gymMarker, gymStep } from './Gym';
 import { washRound } from './Wash';
 
 const H = 800;
@@ -145,5 +145,17 @@ describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)',
       const r = washRound(n, 4);
       expect(r.spots.length * g.washScrubSeconds + (r.spots.length - 1) * 0.3).toBeLessThan(r.seconds);
     }
+  });
+});
+
+describe('gym: the marker never jumps (owner, 21 Dec)', () => {
+  it('it goes out and back smoothly, and a quicker sweep carries on from the same place in the same direction', () => {
+    expect([0, 0.25, 1, 1.25, 2].map(gymMarker)).toEqual([0, 0.25, 1, 0.75, 0]);
+    // Moving left at 0.7 when a lift makes it quicker: the next frame is a little further left, never a jump right.
+    const phase = 1.3;
+    const before = gymMarker(phase);
+    const after = gymMarker(phase + 16 / gymStep(1).sweepMs);
+    expect(after).toBeLessThan(before);
+    expect(before - after).toBeLessThan(0.03);
   });
 });

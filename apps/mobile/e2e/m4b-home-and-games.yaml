@@ -538,10 +538,16 @@ appId: app.grumani
 - tapOn:
     id: reward-nice
 # The last job sets off Day complete on Home.
+# (The slow iPhone simulator can be on to the summary by the time the title is looked for: either is fine.)
+- extendedWaitUntil:
+    visible:
+      id: day-complete
+    timeout: 20000
 - extendedWaitUntil:
     visible:
       id: day-complete-title
-    timeout: 20000
+    timeout: 3000
+    optional: true
 - takeScreenshot: m4b-19-day-complete
 - tapOn:
     id: day-complete

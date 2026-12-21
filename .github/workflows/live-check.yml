@@ -3,6 +3,11 @@ name: Live check (Supabase)
 # Plays two phones against the live server (scripts/live-check.ts) and checks deletion leaves nothing behind.
 on:
   workflow_dispatch:
+    inputs:
+      report:
+        description: 'Only print the read-only report of how the live days ran (no test accounts made)'
+        type: boolean
+        default: false
 
 jobs:
   live:
@@ -18,7 +23,13 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: node scripts/supabase-deploy.mjs publishable-key | grep PUBLISHABLE_KEY= >> "$GITHUB_ENV"
+      - name: How the live days ran (read only)
+        if: ${{ inputs.report }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: set -o pipefail; npx tsx scripts/day-report.ts | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Two phones, one group
+        if: ${{ !inputs.report }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: set -o pipefail; npx tsx scripts/live-check.ts | tee -a "$GITHUB_STEP_SUMMARY"

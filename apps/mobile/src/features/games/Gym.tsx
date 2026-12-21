@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
 import type { SamState } from '@grumani/avatar';
 import { SAM_ASPECT } from '@grumani/avatar/skia';
@@ -34,6 +34,12 @@ export function gymStep(rep: number): { sweepMs: number; zone: [number, number] 
   return { sweepMs, zone: [0.5 - w / 2, 0.5 + w / 2] };
 }
 
+/** Where the marker is (0 left, 1 right) at `phase` in its back-and-forth (0 to 2). Pure, tested. */
+export function gymMarker(phase: number): number {
+  const u = ((phase % 2) + 2) % 2;
+  return u <= 1 ? u : 2 - u;
+}
+
 export function GymGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best }: GameProps) {
   const { device } = useAppServices();
   const g = config.games;
@@ -56,28 +62,25 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     return () => clearTimeout(tm);
   }, [bonus]);
 
+  // The marker's place in its back-and-forth (0 to 2: out and back). Each lift makes the sweep quicker, and the marker
+  // carries on from where it is, in the direction it was going, just a little faster (owner, 21 Dec: restarting it
+  // after every lift sent it back towards the right, a glitch that threw the next lift off).
+  const phase = useRef(0);
   useEffect(() => {
-    const id = marker.addListener(({ value }) => {
-      at.current = value;
-    });
-    return () => marker.removeListener(id);
-  }, [marker]);
-  useEffect(() => {
-    if (paused || over || still || banner) {
-      marker.stopAnimation();
-      return undefined;
-    }
-    // Back and forth from wherever it is.
-    const from = at.current;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(marker, { toValue: 1, duration: SWEEP_MS * (1 - from), easing: Easing.linear, useNativeDriver: false }),
-        Animated.timing(marker, { toValue: 0, duration: SWEEP_MS, easing: Easing.linear, useNativeDriver: false }),
-        Animated.timing(marker, { toValue: from, duration: SWEEP_MS * from, easing: Easing.linear, useNativeDriver: false }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    if (paused || over || still || banner) return undefined;
+    let raf = 0;
+    let last: number | null = null;
+    const tick = (now: number) => {
+      // A frame that comes very late (the phone was busy) moves it at most a twentieth of a second.
+      if (last !== null) phase.current = (phase.current + (Math.min(50, now - last) / SWEEP_MS)) % 2;
+      last = now;
+      const v = gymMarker(phase.current);
+      at.current = v;
+      marker.setValue(v);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [paused, over, marker, still, SWEEP_MS, banner]);
 
   const inGreen = reps.slice(0, g.gymReps).filter(Boolean).length;
