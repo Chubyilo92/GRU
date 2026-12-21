@@ -81,7 +81,7 @@ describe('gym: faster and smaller each rep (owner, 20 Dec)', () => {
   });
 });
 
-describe('feed: 30 seconds, faster every 5 (owner, 20 Dec)', () => {
+describe('feed: 30 seconds, faster every 10 (owner, 21 Dec)', () => {
   it('each 5 seconds lands more food than the last, falling faster', () => {
     const d = makeDrops(3);
     const g = config.games;

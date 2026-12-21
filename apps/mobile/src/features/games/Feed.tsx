@@ -26,7 +26,7 @@ interface Drop {
 }
 
 /**
- * The food for one game (pure, tested): six steps of 5 seconds, each landing more pieces than the last and falling
+ * The food for one game (pure, tested): steps of 10 seconds, each landing more pieces than the last and falling
  * faster. Each step's pieces land evenly through its 5 seconds; where a piece falls is random but never further from
  * the last one than a quick finger can move him in the time between (so a perfect game is always possible).
  */
@@ -195,7 +195,7 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
   useEffect(() => {
     report({ score: { got: caught, of: g.feedPieces } });
   }, [caught, report, g.feedPieces]);
-  // A "Faster" tag flashes for a moment at each new step (every 5 seconds), with a whoosh and a tap.
+  // A "Faster" tag flashes for a moment at each new step (every 10 seconds), with a whoosh and a tap.
   const step = Math.min(g.feedPerStep.length - 1, Math.floor(clock / g.feedStepSeconds));
   const faster = step > 0 && clock - step * g.feedStepSeconds < 1.4;
   const lastStep = useRef(0);

@@ -21,7 +21,7 @@ describe('GRUMANI 4 "Mini-games and scores": every job plays its own game', () =
   });
   it('the numbers come from the rules and the pictures: a minute of food, 8 reps, 30 seconds for the quiz', () => {
     expect(config.games.feedPerStep.reduce((a, b) => a + b, 0)).toBe(config.games.feedPieces);
-    expect(config.games).toMatchObject({ feedSeconds: 30, feedStepSeconds: 5, gymReps: 8, brainSeconds: 30, brainMaths: 1, brainTrivia: 2, rinseSeconds: 2 });
+    expect(config.games).toMatchObject({ feedSeconds: 30, feedStepSeconds: 10, gymReps: 8, brainSeconds: 30, brainMaths: 1, brainTrivia: 2, rinseSeconds: 2 });
   });
   it('a score from the phone is believed only if it fits that game', () => {
     expect(scoreFits('feed', { got: 28, of: 33 })).toBe(true);

@@ -203,16 +203,17 @@ export const config = {
    * (design/screens/Grumani-games.png) or simplest defaults, logged in docs/DECISIONS.md (19 Dec).
    */
   games: {
-    /** Feed (owner, 20 Dec: 30 seconds, faster every 5 seconds rather than all at once; was one minute with a faster
-     * last 20 seconds): six steps of 5 seconds; each step more food lands (feedPerStep) and it falls faster
-     * (feedFallFirst down to feedFallLast); a "Faster" tag flashes at each new step. */
+    /** Feed (owner, 20 and 21 Dec: 30 seconds, getting a little faster every 10 seconds from the start; was one minute
+     * with a faster last 20 seconds): three steps of 10 seconds; each step more food lands (feedPerStep) and it falls
+     * faster (feedFallFirst down to feedFallLast); a "Faster" tag flashes at each new step. From 20 seconds it stays
+     * at that top speed (about the old version's fast end), and the bonus run keeps it. */
     feedSeconds: 30,
-    feedStepSeconds: 5,
-    feedPerStep: [3, 4, 5, 6, 7, 8],
+    feedStepSeconds: 10,
+    feedPerStep: [8, 11, 14],
     /** Feed: every piece in the game (the sum of feedPerStep). */
     feedPieces: 33,
     feedFallFirst: 2.0,
-    feedFallLast: 1.05,
+    feedFallLast: 1.5,
     /** Feed (owner, 19 Dec): the food drops in front of him and only counts if it goes in his mouth: the opening is
      * this share of his drawing's width each side of the middle (about his lips). The first piece comes at once and
      * falls in this many seconds (calm, then the faster last part). */
