@@ -34,6 +34,7 @@ export function careView(over: Partial<CareView> = {}, jobs?: Partial<CareJob>[]
       as: i === 0 ? 'done' : null,
       perfect: false,
       score: null,
+      run: null,
       ...(jobs?.[i] ?? {}),
     })),
     jobsDone: 0,
@@ -44,6 +45,7 @@ export function careView(over: Partial<CareView> = {}, jobs?: Partial<CareJob>[]
     devSeed: false,
     sparkle: false,
     wallet: { points: 620, today: 0, capReached: false },
+    records: [],
   };
   const v = { ...base, ...over };
   v.jobsDone = v.jobs.filter((j) => j.state === 'done' || j.state === 'rescued').length;

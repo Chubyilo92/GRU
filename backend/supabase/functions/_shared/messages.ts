@@ -457,6 +457,8 @@ export const messages = {
     none: 'No vote right now. Every 3 days {name} asks the group a question.',
   },
   care: {
+    // A record or job by someone who has since gone (owner, 21 Dec: group records).
+    someone: 'Someone',
     // docs/ERROR-MESSAGES.md row 13 and 02 section 13.
     tooLate: 'Too late, that day closed at 4am.',
     // M4a defaults (no wording in the docs yet; M4b's screens may replace them with drawn states).

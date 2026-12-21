@@ -246,6 +246,29 @@ export const config = {
     tidyBinOffsets: [0, 0.16, -0.16, 0.24, -0.22, 0.08, -0.06],
     tidyPowerIn: 0.16,
     tidyPowerRim: 0.26,
+
+    /**
+     * The bonus run and group records (owner, 21 Dec; GRUMANI 4): after the round, whatever its score, each game goes
+     * on until the first fail. The run never changes the points; its score (round plus run) sets the group's records.
+     */
+    /** Shower: each bonus round's seconds, then it stays at the last. */
+    washBonusSeconds: [7, 6, 5, 4, 3],
+    /** Brain: the first bonus question's seconds, taking off brainBonusStep each time down to brainBonusMin. */
+    brainBonusSeconds: 8,
+    brainBonusStep: 0.5,
+    brainBonusMin: 4,
+    /** Gym: after the 8 reps the sweep and the zone keep shrinking by the same step, down to these. */
+    gymBonusSweepMin: 330,
+    gymBonusZoneMin: 0.035,
+    /** Tidy: in the run the bin slides side to side: its first sweep time (ms), down by tidyBinStepMs per basket to the fastest. */
+    tidyBinSlideMs: 2600,
+    tidyBinStepMs: 160,
+    tidyBinSlideMinMs: 900,
+    /**
+     * Fair play: the most a person can possibly score per second of play (well above anyone's real best), plus the
+     * round's own count. A score above this for the time the server saw the game open is not a record.
+     */
+    runMaxPerSecond: { feed: 1.6, wash: 1.6, gym: 2.5, tidy: 1.2, brain: 0.6 },
   },
 
   /** GRUMANI 9 and section 16 (8, 9, 10). */

@@ -48,6 +48,7 @@ function pretendServer() {
       as: done.has(kind) || phase === 'early' ? null : i === 0 ? 'done' : phase === 'rescue' ? 'rescued' : null,
       perfect: false,
       score: null,
+      run: null,
     })),
     jobsDone: done.size,
     jobsTotal: 5,
@@ -57,6 +58,7 @@ function pretendServer() {
     devSeed: true,
     sparkle: false,
     wallet: { points: done.size * 10, today: done.size * 10, capReached: false },
+    records: [],
   });
   return {
     devSeed: jest.fn(async (_timezone?: string) => view()),

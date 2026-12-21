@@ -23,8 +23,8 @@ import {
   resetInvite,
   startWebGuest,
 } from './groups.ts';
-import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobsStatus } from './care.ts';
-import { castVote, getVote, quizAnswer, quizStart } from './games.ts';
+import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobsStatus, playStart } from './care.ts';
+import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
 import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
 /**
@@ -234,10 +234,16 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('care', await getCare(deps, user.userId, id, at));
       case 'doJob': {
         const body = await readBody(request, endpoints.doJob.request);
-        return respond('doJob', await doJob(deps, user.userId, id, body.kind, body.doneAt, at, { score: body.score, quizId: body.quizId }));
+        return respond('doJob', await doJob(deps, user.userId, id, body.kind, body.doneAt, at, { score: body.score, quizId: body.quizId, run: body.run }));
       }
       case 'quizStart':
         return respond('quizStart', await quizStart(deps, user.userId, id, (await readBody(request, endpoints.quizStart.request)).kind, at));
+      case 'quizBonus': {
+        const body = await readBody(request, endpoints.quizBonus.request);
+        return respond('quizBonus', await quizBonus(deps, user.userId, id, body.quizId, at));
+      }
+      case 'playStart':
+        return respond('playStart', await playStart(deps, user.userId, id, (await readBody(request, endpoints.playStart.request)).kind, at));
       case 'quizAnswer': {
         const body = await readBody(request, endpoints.quizAnswer.request);
         return respond('quizAnswer', await quizAnswer(deps, user.userId, id, body.quizId, body.index, body.choice, at));
