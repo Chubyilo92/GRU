@@ -98,7 +98,7 @@ export function Reward({ sam, width, height, perfect: perfectRound, earned, wall
   const samH = Math.min(height * 0.5, width * 1.2);
   const t = messages.games;
   return (
-    <Pressable testID="reward" accessibilityLabel="Reward" onPress={() => skipTo(3)} style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: perfect ? 'rgba(17,17,17,0.55)' : 'rgba(17,17,17,0.25)' }}>
+    <Pressable testID="reward" accessible={false} onPress={() => skipTo(3)} style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: perfect ? 'rgba(17,17,17,0.55)' : 'rgba(17,17,17,0.25)' }}>
       {/* Gold rays turning behind him (lime and gold when perfect). */}
       <Rays x={width / 2} y={height * 0.16 + samH * 0.45} size={width * 1.25} colours={perfect ? [colour.lime, GOLD_LIGHT] : [GOLD, GOLD_LIGHT]} />
       {/* The lime spotlight behind him (perfect only). */}
