@@ -284,7 +284,7 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
       {!thrown && left > 0 && !paused ? <SwipeHint x={start.x} y={start.y} /> : null}
       {word ? <Word key={word.id} text={word.text} good={word.good} x={binX} y={binTop - 30} /> : null}
       {bannerOn && !runOver ? <BonusBanner width={width} y={height * 0.2} /> : null}
-      {runOver ? <RunOver width={width} y={height * 0.24} /> : null}
+      {runOver && !paused ? <RunOver width={width} y={height * 0.24} /> : null}
     </GameFrame>
   );
 }

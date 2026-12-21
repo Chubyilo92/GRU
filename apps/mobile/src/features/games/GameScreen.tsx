@@ -33,7 +33,7 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
   const [leave, setLeave] = useState(false);
   const scored = useRef(false);
   const sofar = useRef<GameResult>({});
-  const [reward, setReward] = useState<null | { perfect: boolean; earned: number; before: number; capped: boolean; got: number; of: number; run: number | null; record: number | null; newRecord: boolean; note: string | null; jobsLine: string }>(null);
+  const [reward, setReward] = useState<null | { perfect: boolean; earned: number; before: number; capped: boolean; got: number; of: number; run: number | null; record: number | null; newRecord: boolean; firstRecord: boolean; note: string | null; jobsLine: string }>(null);
   const sending = useRef(false);
   const game = gameOf(kind);
   const walletBefore = useRef<number | null>(view?.wallet.points ?? null);
@@ -78,11 +78,11 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
         const earned = Math.max(0, r.view.wallet.points - before);
         const record = r.view.records.find((x) => x.game === game);
         const run = job?.run ?? null;
-        setReward({ perfect: job?.perfect === true, earned, before, capped: r.view.wallet.capReached && earned === 0, got, of, run, record: record?.best ?? null, newRecord: run !== null && record?.byMe === true && record.best === run && (bestBefore.current ?? -1) < run, note: null, jobsLine: fill(messages.games.jobsToday, { done: r.view.jobsDone, total: r.view.jobsTotal }) });
+        setReward({ perfect: job?.perfect === true, earned, before, capped: r.view.wallet.capReached && earned === 0, got, of, run, record: record?.best ?? null, newRecord: run !== null && run > 0 && record?.byMe === true && record.best === run && bestBefore.current !== null && bestBefore.current !== undefined && bestBefore.current < run, firstRecord: run !== null && run > 0 && record?.byMe === true && record.best === run && (bestBefore.current === null || bestBefore.current === undefined), note: null, jobsLine: fill(messages.games.jobsToday, { done: r.view.jobsDone, total: r.view.jobsTotal }) });
       } else {
         const got = result.score?.got ?? 0;
         const of = result.score?.of ?? 3;
-        setReward({ perfect: result.score ? isPerfect(result.score) : false, earned: 0, before, capped: false, got, of, run: null, record: null, newRecord: false, note: r.offline ? messages.today.savedOffline : r.message, jobsLine: '' });
+        setReward({ perfect: result.score ? isPerfect(result.score) : false, earned: 0, before, capped: false, got, of, run: null, record: null, newRecord: false, firstRecord: false, note: r.offline ? messages.today.savedOffline : r.message, jobsLine: '' });
       }
     },
     [kind, submit, game],
@@ -168,6 +168,7 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
               run={reward.run}
               newRecord={reward.newRecord}
               record={reward.record}
+              firstRecord={reward.firstRecord}
               note={reward.note}
               onNice={goBack}
             />

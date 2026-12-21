@@ -428,6 +428,7 @@ export const messages = {
     run: 'Run {n}',
     runOver: 'Run over',
     newRecord: 'NEW RECORD!',
+    firstRecordSet: 'First record',
     runLine: 'Run {n}',
     recordLine: 'Group record {n}',
     washRound: '{s} seconds',

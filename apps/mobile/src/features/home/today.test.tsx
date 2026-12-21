@@ -61,7 +61,7 @@ describe("Today's jobs: one row per job, then one per person caressing (02 secti
     expect(late[1]!.state).toEqual({ text: 'rescued by Mark', tone: 'green' });
   });
   it("group records: a crown on the record holder's job, today's best on that game's first row (GRUMANI 4, 21 Dec)", () => {
-    const v = careView({ records: [{ game: 'wash', best: 47, by: 'Sara', byMe: false, today: 23, todayBy: 'Jon' }, { game: 'feed', best: 60, by: 'You', byMe: true, today: null, todayBy: null }] });
+    const v = careView({ records: [{ game: 'wash', best: 47, by: 'Sara', byMe: false, today: 23, todayBy: 'Jon', todayByMe: false }, { game: 'feed', best: 60, by: 'You', byMe: true, today: null, todayBy: null, todayByMe: false }] });
     const rows = jobRows(v);
     expect(rows.find((r) => r.what === 'Shower')).toMatchObject({ crown: true, bestToday: 'Today 23 · Jon' });
     expect(rows.find((r) => r.what === 'Feed')).toMatchObject({ crown: true, bestToday: null });

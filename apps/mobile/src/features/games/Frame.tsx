@@ -61,10 +61,10 @@ export function Chip({ text, tone = 'white', testID }: { text: string; tone?: 'w
   );
 }
 
-/** The top-right pill: a ring that empties with the time left, and the seconds. Red in the last 10 seconds. */
-export function TimerPill({ seconds, total, testID }: { seconds: number; total: number; testID?: string }) {
+/** The top-right pill: a ring that empties with the time left, and the seconds. Red in the last 10 seconds (bonus rounds: the last 3). */
+export function TimerPill({ seconds, total, testID, lateAt = 10 }: { seconds: number; total: number; testID?: string; lateAt?: number }) {
   const s = Math.max(0, Math.ceil(seconds));
-  const late = s <= 10;
+  const late = s <= lateAt;
   const k = total > 0 ? Math.max(0, Math.min(1, seconds / total)) : 0;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colour.white, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6 }}>

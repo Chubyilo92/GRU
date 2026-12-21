@@ -240,7 +240,7 @@ export function BrainGame({ groupId, kind, sam, name, width, height, room, ceili
                 {q.text}
               </Text>
               {inBonus && bq ? (
-                <TimerPill testID="brain-bonus-timer" seconds={bLeft} total={bq.seconds} />
+                <TimerPill testID="brain-bonus-timer" lateAt={3} seconds={bLeft} total={bq.seconds} />
               ) : (
                 <Text style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>{fill(t.questionOf, { n: shownIndex + 1, total: round!.questions.length })}</Text>
               )}
@@ -274,7 +274,7 @@ export function BrainGame({ groupId, kind, sam, name, width, height, room, ceili
         <SamLive state={state} height={samH} hop={hop} />
       </View>
       {phase === 'banner' ? <BonusBanner width={width} y={height * 0.2} /> : null}
-      {phase === 'over' && bq ? <RunOver width={width} y={height * 0.06 + 40} /> : null}
+      {phase === 'over' && bq && !paused ? <RunOver width={width} y={height * 0.06 + 40} /> : null}
       {reveal !== null && ans ? <Word key={`w${reveal}`} text={ans.correct ? t.correct : t.notQuite} good={ans.correct} x={width / 2} y={height - samH * 0.95} /> : null}
       {line ? (
         <View style={{ position: 'absolute', right: space.lg, bottom: samH * 0.62, maxWidth: width * 0.45, backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>

@@ -232,7 +232,7 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
           </>
         ) : phase === 'bonus' || phase === 'over' ? (
           <>
-            <TimerPill testID="wash-round-timer" seconds={between ? roundSeconds : Math.max(0, roundSeconds - (clock - roundAt.current))} total={roundSeconds} />
+            <TimerPill testID="wash-round-timer" lateAt={3} seconds={between ? roundSeconds : Math.max(0, roundSeconds - (clock - roundAt.current))} total={roundSeconds} />
             <BeatChip best={best} now={runNow} />
           </>
         ) : null
@@ -260,7 +260,7 @@ export function WashGame({ sam, flies, smell, width, height, room, ceiling, paus
       {flash && (phase === 'scrub' || phase === 'bonus') && spots[flash.i] ? <Twinkle key={flash.id} x={left + spots[flash.i]![0] * scale} y={top + spots[flash.i]![1] * scale} /> : null}
       {phase === 'rinse' ? <Shower width={width} height={height} /> : null}
       {phase === 'bonus' && clock < bannerUntil ? <BonusBanner width={width} y={height * 0.1} /> : null}
-      {phase === 'over' ? <RunOver width={width} y={height * 0.12} /> : null}
+      {phase === 'over' && !paused ? <RunOver width={width} y={height * 0.12} /> : null}
       {phase === 'scrub' || (phase === 'bonus' && !between) ? <View testID="wash-area" style={{ position: 'absolute', left: 0, top: 0, width, height }} {...responder.panHandlers} /> : null}
       {finger && (phase === 'scrub' || phase === 'bonus') ? (
         <View pointerEvents="none" style={{ position: 'absolute', left: finger.x - 30, top: finger.y - 22 }}>

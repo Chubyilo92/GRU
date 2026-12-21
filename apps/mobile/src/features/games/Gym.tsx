@@ -131,7 +131,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
         <SamLive state={state} height={samH} />
       </View>
       {banner && !over ? <BonusBanner width={width} y={height * 0.3} /> : null}
-      {over ? <RunOver width={width} y={height * 0.3} /> : null}
+      {over && !paused ? <RunOver width={width} y={height * 0.3} /> : null}
       <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, backgroundColor: colour.white, borderRadius: radius.lg + 6, padding: space.lg, gap: space.md }}>
         <View style={{ flexDirection: 'row', gap: 5 }}>
           {Array.from({ length: g.gymReps }, (_, i) => i + (bonus ? reps.length - g.gymReps + (over ? 0 : 1) : 0)).map((i) => (

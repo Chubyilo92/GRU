@@ -43,10 +43,12 @@ export interface RewardProps {
   newRecord?: boolean;
   /** The group's record after this go. */
   record?: number | null;
+  /** This run set the group's first record for the game (no big moment: nothing was broken). */
+  firstRecord?: boolean;
   onNice: () => void;
 }
 
-export function Reward({ sam, width, height, perfect: perfectRound, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, run = null, newRecord = false, record = null, onNice }: RewardProps) {
+export function Reward({ sam, width, height, perfect: perfectRound, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, run = null, newRecord = false, record = null, firstRecord = false, onNice }: RewardProps) {
   // A new record gets the big stamp moment too (lime spotlight, confetti), whatever the round scored.
   const perfect = perfectRound || newRecord;
   const { device } = useAppServices();
@@ -158,9 +160,9 @@ export function Reward({ sam, width, height, perfect: perfectRound, earned, wall
           {run !== null ? (
             <View testID="reward-run" style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
               <View style={{ backgroundColor: newRecord ? colour.lime : colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 4 }}>
-                <Text style={{ fontFamily: font.bold, fontSize: 13, color: newRecord ? colour.black : colour.lime }}>{newRecord ? `${fill(t.runLine, { n: run })} · ${t.newRecord}` : fill(t.runLine, { n: run })}</Text>
+                <Text style={{ fontFamily: font.bold, fontSize: 13, color: newRecord ? colour.black : colour.lime }}>{newRecord ? `${fill(t.runLine, { n: run })} · ${t.newRecord}` : firstRecord ? `${fill(t.runLine, { n: run })} · ${t.firstRecordSet}` : fill(t.runLine, { n: run })}</Text>
               </View>
-              {!newRecord && record !== null ? <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.grey.text2 }}>{fill(t.recordLine, { n: record })}</Text> : null}
+              {!newRecord && !firstRecord && record !== null ? <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.grey.text2 }}>{fill(t.recordLine, { n: record })}</Text> : null}
             </View>
           ) : null}
           {note ? (

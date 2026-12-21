@@ -561,7 +561,7 @@ async function recordsOf(db: Sql, groupId: string, today: DayKey, userId: string
     const todays = mineRows.filter((r) => r.day === today);
     let top: (typeof mineRows)[number] | null = null;
     for (const r of todays) if (!top || r.run_score > top.run_score) top = r;
-    out.push({ game, best: best.run_score, by: nick(best.done_by) ?? messages.care.someone, byMe: best.done_by === userId, today: top?.run_score ?? null, todayBy: top ? (nick(top.done_by) ?? messages.care.someone) : null });
+    out.push({ game, best: best.run_score, by: nick(best.done_by) ?? messages.care.someone, byMe: best.done_by === userId, today: top?.run_score ?? null, todayBy: top ? (nick(top.done_by) ?? messages.care.someone) : null, todayByMe: !!top && top.done_by === userId });
   }
   return out;
 }

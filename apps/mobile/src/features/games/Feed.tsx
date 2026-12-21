@@ -321,7 +321,7 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
           : null}
         {word ? <Word key={word.id} text={word.text} good={word.good} x={samX} y={samTop - 10} /> : null}
         {bonus && clock < g.feedSeconds + 1.8 ? <BonusBanner width={width} y={height * 0.22} /> : null}
-        {over ? <RunOver width={width} y={height * 0.3} /> : null}
+        {over && !paused ? <RunOver width={width} y={height * 0.3} /> : null}
         {!moved && !paused && !over ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: samTop - 60, alignItems: 'center' }}>
             <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6 }}>

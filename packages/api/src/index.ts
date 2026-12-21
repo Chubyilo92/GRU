@@ -355,6 +355,7 @@ export const careViewSchema = z.object({
       byMe: z.boolean(),
       today: z.number().int().nullable(),
       todayBy: z.string().nullable(),
+      todayByMe: z.boolean(),
     }),
   ),
 });

@@ -64,7 +64,7 @@ describe('bonus runs: the server times the game and keeps a whole score only if 
     expect((await doJob(g, feeder, { kind: 'meal', score: { got: 30, of: 33 }, run: 52 })).status).toBe(200);
     const v = await care(g, feeder);
     expect(v.jobs.find((j) => j.kind === 'meal')!.run).toBe(52);
-    expect(v.records).toEqual([{ game: 'feed', best: 52, by: NAMES[feeder], byMe: true, today: 52, todayBy: NAMES[feeder] }]);
+    expect(v.records).toEqual([{ game: 'feed', best: 52, by: NAMES[feeder], byMe: true, today: 52, todayBy: NAMES[feeder], todayByMe: true }]);
     const other = (feeder + 1) % 5;
     expect((await care(g, other)).records[0]).toMatchObject({ best: 52, byMe: false });
   });
