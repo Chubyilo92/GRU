@@ -24,8 +24,12 @@ describe('GRUMANI 4 "Mini-games and scores": every job plays its own game', () =
     expect(config.games).toMatchObject({ feedSeconds: 30, feedStepSeconds: 10, gymReps: 8, brainSeconds: 30, brainMaths: 1, brainTrivia: 2, rinseSeconds: 2 });
   });
   it('a score from the phone is believed only if it fits that game', () => {
+    expect(scoreFits('feed', { got: 20, of: 25 })).toBe(true);
+    expect(scoreFits('feed', { got: 26, of: 25 })).toBe(false);
+    // A phone not yet updated still sends the old round of 33 (21 Dec): it counts.
     expect(scoreFits('feed', { got: 28, of: 33 })).toBe(true);
     expect(scoreFits('feed', { got: 34, of: 33 })).toBe(false);
+    expect(scoreFits('feed', { got: 20, of: 30 })).toBe(false);
     expect(scoreFits('gym', { got: 8, of: 9 })).toBe(false);
     expect(scoreFits('tidy', { got: -1, of: 7 })).toBe(false);
     expect(scoreFits('wash', { got: 2.5, of: 6 })).toBe(false);

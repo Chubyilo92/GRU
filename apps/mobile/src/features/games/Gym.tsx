@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, Text, View } from 'react-native';
+import { systemClock } from '@grumani/core';
 import { config, fill, messages } from '@grumani/config';
 import type { SamState } from '@grumani/avatar';
 import { SAM_ASPECT } from '@grumani/avatar/skia';
@@ -46,7 +47,6 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   const t = messages.games;
   const marker = useRef(new Animated.Value(0)).current;
   const still = useStillMotion();
-  const at = useRef(0);
   const [reps, setReps] = useState<boolean[]>([]);
   const [lifting, setLifting] = useState(false);
   const [flash, setFlash] = useState<'perfect' | null>(null);
@@ -62,25 +62,37 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     return () => clearTimeout(tm);
   }, [bonus]);
 
-  // The marker's place in its back-and-forth (0 to 2: out and back). Each lift makes the sweep quicker, and the marker
-  // carries on from where it is, in the direction it was going, just a little faster (owner, 21 Dec: restarting it
-  // after every lift sent it back towards the right, a glitch that threw the next lift off).
-  const phase = useRef(0);
+  // The marker's place in its back-and-forth (0 to 2: out and back), worked out from the clock, never from the last
+  // frame drawn. The phone's own animation thread moves it (owner, 21 Dec: moved by the app's code it stuttered when
+  // the phone was busy, stopping short and lurching, worst once it got fast). Each lift makes the sweep quicker and
+  // the marker carries on from where it is, the way it was going.
+  const base = useRef({ phase: 0, at: 0, running: false, sweep: SWEEP_MS });
+  const phaseNow = () => {
+    const b = base.current;
+    return b.running ? b.phase + (systemClock.now().getTime() - b.at) / b.sweep : b.phase;
+  };
   useEffect(() => {
-    if (paused || over || still || banner) return undefined;
-    let raf = 0;
-    let last: number | null = null;
-    const tick = (now: number) => {
-      // A frame that comes very late (the phone was busy) moves it at most a twentieth of a second.
-      if (last !== null) phase.current = (phase.current + (Math.min(50, now - last) / SWEEP_MS)) % 2;
-      last = now;
-      const v = gymMarker(phase.current);
-      at.current = v;
-      marker.setValue(v);
-      raf = requestAnimationFrame(tick);
+    const p = ((phaseNow() % 2) + 2) % 2;
+    const run = !(paused || over || still || banner);
+    base.current = { phase: p, at: systemClock.now().getTime(), running: run, sweep: SWEEP_MS };
+    marker.stopAnimation();
+    marker.setValue(p);
+    if (!run) return undefined;
+    const anim = Animated.sequence([
+      Animated.timing(marker, { toValue: 2, duration: (2 - p) * SWEEP_MS, easing: Easing.linear, useNativeDriver: true }),
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(marker, { toValue: 0, duration: 0, useNativeDriver: true }),
+          Animated.timing(marker, { toValue: 2, duration: 2 * SWEEP_MS, easing: Easing.linear, useNativeDriver: true }),
+        ]),
+      ),
+    ]);
+    anim.start();
+    return () => {
+      // Where it got to stays where it is (the clock says), ready for the next start.
+      base.current = { phase: ((phaseNow() % 2) + 2) % 2, at: systemClock.now().getTime(), running: false, sweep: SWEEP_MS };
+      anim.stop();
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
   }, [paused, over, marker, still, SWEEP_MS, banner]);
 
   const inGreen = reps.slice(0, g.gymReps).filter(Boolean).length;
@@ -99,7 +111,8 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     // While "BONUS RUN" is up the bar waits (a tap there would be a rep nobody aimed).
     if (over || lifting || banner) return;
     // The middle of the marker, as a share of the bar (the marker is 8 points wide).
-    const c = barW > 8 ? (at.current * (barW - 8) + 4) / barW : at.current;
+    const pos = gymMarker(phaseNow());
+    const c = barW > 8 ? (pos * (barW - 8) + 4) / barW : pos;
     const good = c >= ZONE[0] && c <= ZONE[1];
     onScored();
     device.buzz?.(good ? 'medium' : 'light');
@@ -143,7 +156,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
         </View>
         <View testID="gym-bar" style={{ height: 34, borderRadius: radius.md, backgroundColor: colour.grey.chip, overflow: 'hidden' }}>
           <View style={{ position: 'absolute', left: barW * ZONE[0], width: barW * (ZONE[1] - ZONE[0]), top: 0, bottom: 0, backgroundColor: colour.lime }} />
-          <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, width: 8, borderRadius: 4, backgroundColor: colour.black, left: marker.interpolate({ inputRange: [0, 1], outputRange: [0, barW - 8] }) }} />
+          <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, width: 8, borderRadius: 4, backgroundColor: colour.black, left: 0, transform: [{ translateX: marker.interpolate({ inputRange: [0, 1, 2], outputRange: [0, barW - 8, 0] }) }] }} />
         </View>
         <Text style={{ textAlign: 'center', fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>{t.liftHint}</Text>
         <Pressable testID="gym-lift" accessibilityRole="button" onPress={lift} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>

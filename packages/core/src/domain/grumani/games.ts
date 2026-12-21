@@ -37,7 +37,8 @@ export function isPerfect(score: Score): boolean {
 export function scoreFits(game: Exclude<Game, 'brain'>, score: Score): boolean {
   const g = config.games;
   const of = { feed: g.feedPieces, wash: g.washSpots, gym: g.gymReps, tidy: g.tidyPieces }[game];
-  return Number.isInteger(score.got) && Number.isInteger(score.of) && score.of === of && score.got >= 0 && score.got <= score.of;
+  const accepted = score.of === of || (game === 'feed' && (g.feedPiecesBefore as readonly number[]).includes(score.of));
+  return Number.isInteger(score.got) && Number.isInteger(score.of) && accepted && score.got >= 0 && score.got <= score.of;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
