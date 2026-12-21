@@ -230,8 +230,8 @@ export const config = {
     gymReps: 8,
     /** Gym (owner, 20 Dec: faster and smaller progressively): the marker's sweep and the green zone's width go from the
      * first rep's to the last rep's, a step each rep. The zone stays in the middle of the bar. */
-    gymSweepMs: [1100, 520],
-    gymZoneWidth: [0.14, 0.06],
+    gymSweepMs: [1100, 650],
+    gymZoneWidth: [0.14, 0.08],
     /** Wash: dirty spots to scrub (picture: "Spots 4 / 6") and the timer (default). The rinse runs about 2 seconds (rules). */
     washSpots: 6,
     /** Wash (owner, 20 Dec: harder; was 15 seconds and 0.7 seconds of scrubbing a spot): less time, more rubbing. */
@@ -253,13 +253,18 @@ export const config = {
      */
     /** Shower: each bonus round's seconds, then it stays at the last. */
     washBonusSeconds: [7, 6, 5, 4, 3],
+    /** Shower: how many spots each bonus round has (3, then 2 once the rounds are short), then it stays at the last. */
+    washBonusSpots: [3, 3, 3, 2, 2],
     /** Brain: the first bonus question's seconds, taking off brainBonusStep each time down to brainBonusMin. */
     brainBonusSeconds: 8,
     brainBonusStep: 0.5,
     brainBonusMin: 4,
     /** Gym: after the 8 reps the sweep and the zone keep shrinking by the same step, down to these. */
-    gymBonusSweepMin: 330,
-    gymBonusZoneMin: 0.035,
+    gymBonusSweepMin: 380,
+    /** Gym: each bonus rep's sweep is this much quicker, and its green zone this much narrower, down to the minimums. */
+    gymBonusSweepStep: 15,
+    gymBonusZoneStep: 0.002,
+    gymBonusZoneMin: 0.045,
     /** Tidy: in the run the bin slides side to side: its first sweep time (ms), down by tidyBinStepMs per basket to the fastest. */
     tidyBinSlideMs: 2600,
     tidyBinStepMs: 160,

@@ -37,10 +37,18 @@ export interface RewardProps {
   capped: boolean;
   /** Something to say instead of the points (saved offline, too late). */
   note?: string | null;
+  /** The whole score with the bonus run, as the server kept it (null: no run kept). */
+  run?: number | null;
+  /** This run broke the group's record (GRUMANI 4, decided 21 Dec): the big "NEW RECORD!" moment. */
+  newRecord?: boolean;
+  /** The group's record after this go. */
+  record?: number | null;
   onNice: () => void;
 }
 
-export function Reward({ sam, width, height, perfect, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, onNice }: RewardProps) {
+export function Reward({ sam, width, height, perfect: perfectRound, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, run = null, newRecord = false, record = null, onNice }: RewardProps) {
+  // A new record gets the big stamp moment too (lime spotlight, confetti), whatever the round scored.
+  const perfect = perfectRound || newRecord;
   const { device } = useAppServices();
   const [beat, setBeat] = useState<1 | 2 | 3>(perfect ? 1 : 2);
   const [wallet, setWallet] = useState(walletBefore);
@@ -108,11 +116,11 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
       ) : null}
       {perfect && beat !== 3 ? (
         <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: height * 0.08, alignItems: 'center', opacity: stamp, transform: [{ translateY: stamp.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }] }}>
-          <Text testID="reward-perfect" style={{ fontFamily: font.display, fontSize: 52, color: colour.white }}>
-            {t.perfectStamp}
+          <Text testID={newRecord ? 'reward-record' : 'reward-perfect'} style={{ fontFamily: font.display, fontSize: newRecord ? 44 : 52, color: colour.white }}>
+            {newRecord ? t.newRecord : t.perfectStamp}
           </Text>
           <View style={{ backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 5 }}>
-            <Text style={{ fontFamily: font.bold, fontSize: 14, color: colour.lime }}>{scoreLine}</Text>
+            <Text style={{ fontFamily: font.bold, fontSize: 14, color: colour.lime }}>{newRecord && run !== null ? fill(t.runLine, { n: run }) : scoreLine}</Text>
           </View>
         </Animated.View>
       ) : null}
@@ -147,6 +155,14 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
             {title}
           </Text>
           <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>{scoreLine}</Text>
+          {run !== null ? (
+            <View testID="reward-run" style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+              <View style={{ backgroundColor: newRecord ? colour.lime : colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 4 }}>
+                <Text style={{ fontFamily: font.bold, fontSize: 13, color: newRecord ? colour.black : colour.lime }}>{newRecord ? `${fill(t.runLine, { n: run })} · ${t.newRecord}` : fill(t.runLine, { n: run })}</Text>
+              </View>
+              {!newRecord && record !== null ? <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.grey.text2 }}>{fill(t.recordLine, { n: record })}</Text> : null}
+            </View>
+          ) : null}
           {note ? (
             <Text testID="reward-note" style={{ fontFamily: font.semibold, fontSize: 15, color: colour.black, textAlign: 'center', marginVertical: space.sm }}>
               {note}
@@ -161,7 +177,7 @@ export function Reward({ sam, width, height, perfect, earned, walletBefore, titl
           )}
           {capped ? (
             <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.grey.text2 }}>{t.dailyMax}</Text>
-          ) : perfect ? (
+          ) : perfectRound ? (
             <View style={{ backgroundColor: colour.lime, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 4 }}>
               <Text style={{ fontFamily: font.bold, fontSize: 13, color: colour.black }}>{t.perfectBonus}</Text>
             </View>

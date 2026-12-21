@@ -421,6 +421,19 @@ export const messages = {
     caressTitle: 'Caress',
     // 02 section 13: two people rescue the same job at once.
     justDid: '{who} just did it',
+    // The bonus run and group records (GRUMANI 4, decided 21 Dec).
+    beat: 'Beat {n}',
+    firstRecord: 'Set the first record',
+    bonusRun: 'BONUS RUN',
+    bonusRunSub: 'Keep going until you miss',
+    run: 'Run {n}',
+    runOver: 'Run over',
+    newRecord: 'NEW RECORD!',
+    runLine: 'Run {n}',
+    recordLine: 'Group record {n}',
+    washRound: '{s} seconds',
+    recordBy: '{who} {n}',
+    bestToday: 'Today {n}',
   },
   /** M4b: the big moments over Home (02 section 3.5; Grumani-journey.png panels 3 and 4; the moment videos). */
   moments: {

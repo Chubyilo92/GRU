@@ -1,5 +1,5 @@
 import { config, fill, messages } from '@grumani/config';
-import { pronouns } from '@grumani/core';
+import { gameOf, pronouns } from '@grumani/core';
 import type { CareJob, CareView } from '@grumani/api';
 
 /**
@@ -88,6 +88,10 @@ export interface JobRow {
   points: string;
   pointsTone: 'grey' | 'green' | 'lime';
   state: { text: string; tone: 'grey' | 'red' | 'green' } | { button: 'rescue'; kind: CareJob['kind'] };
+  /** The person on this job holds the group's record for its game (a small crown; GRUMANI 4, decided 21 Dec). */
+  crown?: boolean;
+  /** Today's best for this game, on the first job of that game: "Today 23 · Jon". */
+  bestToday?: string | null;
 }
 
 /** People in lists are a grey circle with the first letter of the nickname (CLAUDE.md "Mockups and screenshots"). */
@@ -97,6 +101,7 @@ export function initialsOf(nickname: string): string {
 
 export function jobRows(view: CareView): JobRow[] {
   const t = messages.today;
+  const shown = new Set<string>();
   const rows: JobRow[] = view.jobs.map((j) => {
     const done = isDone(j);
     const who = j.isMine ? t.you : (j.nickname ?? '');
@@ -107,7 +112,13 @@ export function jobRows(view: CareView): JobRow[] {
     else if (view.day.phase === 'rescue' && j.canDo) state = { button: 'rescue', kind: j.kind };
     else if (j.isMine) state = { text: t.byNineRow, tone: 'red' };
     else state = { text: t.toDo, tone: 'grey' };
-    return { key: j.kind, initials: j.isMine ? t.you : initialsOf(j.nickname ?? '?'), what: JOB_WORDS[j.kind], who, mine: j.isMine, points, pointsTone: done ? (j.perfect ? 'lime' : 'green') : 'grey', state };
+    const game = gameOf(j.kind);
+    const rec = (view.records ?? []).find((r) => r.game === game);
+    const crown = !!rec && (j.isMine ? rec.byMe : !rec.byMe && !!j.nickname && rec.by === j.nickname);
+    const firstOfGame = !shown.has(game);
+    shown.add(game);
+    const bestToday = firstOfGame && rec && rec.today !== null ? `${fill(messages.games.bestToday, { n: rec.today })}${rec.todayBy ? ` · ${rec.todayBy}` : ''}` : null;
+    return { key: j.kind, initials: j.isMine ? t.you : initialsOf(j.nickname ?? '?'), what: JOB_WORDS[j.kind], who, mine: j.isMine, points, pointsTone: done ? (j.perfect ? 'lime' : 'green') : 'grey', state, crown, bestToday };
   });
   for (const c of view.caress.people) {
     rows.push({

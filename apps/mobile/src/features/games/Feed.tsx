@@ -6,7 +6,7 @@ import { ArtSvg, SAM_ASPECT } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
 import { useAppServices } from '../../shared/services';
 import { SamLive } from '../../shared/samLive';
-import { Chip, GameFrame, TimerPill } from './Frame';
+import { BeatChip, BonusBanner, Chip, GameFrame, RUN_OVER_MS, RunOver, RunPill, TimerPill } from './Frame';
 import { seededRandom, useGameClock } from './clock';
 import { Word } from './Tidy';
 import type { GameProps } from './types';
@@ -14,8 +14,8 @@ import type { GameProps } from './types';
 /**
  * Feed (GRUMANI 4, decided 13 Dec; owner, 19 Dec): food drops in front of Sam; slide him left and right so it drops
  * into his mouth. Only his mouth counts (about as wide as his lips): food that hits his face bounces off, food that
- * misses him falls to the floor. One minute; the food comes at once, and in the last 20 seconds a "Faster" tag shows
- * and two pieces come close together. Perfect: nothing dropped.
+ * misses him falls to the floor. 30 seconds in three steps of 10, each faster ("Faster" flashes). Perfect: nothing
+ * dropped. Then the bonus run: food keeps coming at the top speed until the first piece he does not catch (21 Dec).
  */
 interface Drop {
   i: number;
@@ -23,14 +23,19 @@ interface Drop {
   t0: number;
   fall: number;
   food: (typeof FOODS)[number];
+  /** After the round: part of the bonus run. */
+  bonus: boolean;
 }
+
+/** How many bonus pieces are laid out ahead (about three minutes at the top speed; a run ends at the first miss). */
+export const FEED_BONUS_PIECES = 280;
 
 /**
  * The food for one game (pure, tested): steps of 10 seconds, each landing more pieces than the last and falling
  * faster. Each step's pieces land evenly through its 5 seconds; where a piece falls is random but never further from
  * the last one than a quick finger can move him in the time between (so a perfect game is always possible).
  */
-export function makeDrops(seed: number): Drop[] {
+export function makeDrops(seed: number, bonus = FEED_BONUS_PIECES): Drop[] {
   const g = config.games;
   const rand = seededRandom(seed);
   const drops: Drop[] = [];
@@ -47,12 +52,25 @@ export function makeDrops(seed: number): Drop[] {
       // A finger moves him about 0.9 of the screen's width a second, comfortably.
       const reach = Math.max(0.12, (at - lastAt) * 0.9);
       const x = Math.min(0.8, Math.max(0.2, lastX + (rand() * 2 - 1) * reach));
-      drops.push({ i, x, t0: at - fall, fall, food: FOODS[i % FOODS.length]! });
+      drops.push({ i, x, t0: at - fall, fall, food: FOODS[i % FOODS.length]!, bonus: false });
       lastX = x;
       lastAt = at;
       i++;
     }
   });
+  // The bonus run (GRUMANI 4, decided 21 Dec): food keeps coming at the round's top speed, with no gap at 0:00, until
+  // a piece is not caught.
+  const lastCount = g.feedPerStep[steps - 1]!;
+  const gap = (g.feedStepSeconds - 0.9) / lastCount;
+  for (let j = 0; j < bonus; j++) {
+    const at = lastAt + gap;
+    const reach = Math.max(0.12, gap * 0.9);
+    const x = Math.min(0.8, Math.max(0.2, lastX + (rand() * 2 - 1) * reach));
+    drops.push({ i, x, t0: at - g.feedFallLast, fall: g.feedFallLast, food: FOODS[i % FOODS.length]!, bonus: true });
+    lastX = x;
+    lastAt = at;
+    i++;
+  }
   return drops;
 }
 
@@ -97,7 +115,7 @@ export function contactOf(foodX: number, yPrev: number, y: number, samX: number,
 
 
 
-export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, testSpeed = 1 }: GameProps) {
+export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best, testSpeed = 1 }: GameProps) {
   const g = config.games;
   const t = messages.games;
   const { device } = useAppServices();
@@ -182,22 +200,29 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
       }
     }
     if (changed) force((n) => n + 1);
+    // The round ends at 0:00; the run goes on until the first bonus piece that is not caught (GRUMANI 4, 21 Dec).
     if (!over && clock >= g.feedSeconds) {
-      ended.current = true;
-      setOver(true);
-      const got = [...result.current.values()].filter((r) => r.fate === 'in').length;
-      onEnd({ score: { got, of: g.feedPieces } });
+      const miss = [...result.current.entries()].some(([i, r]) => i >= g.feedPieces && r.fate !== 'in');
+      if (miss) {
+        ended.current = true;
+        setOver(true);
+        const ins = [...result.current.entries()].filter(([, r]) => r.fate === 'in');
+        const got = ins.filter(([i]) => i < g.feedPieces).length;
+        setTimeout(() => onEnd({ score: { got, of: g.feedPieces }, run: ins.length }), RUN_OVER_MS);
+      }
     }
   }, [clock, drops, width, samH, samTop, onEnd, over, g.feedSeconds, g.feedPieces, device, bite, t, sam.day, mouthY, body]);
 
   const caught = [...result.current.values()].filter((r) => r.fate === 'in').length;
-  const missed = result.current.size - caught;
+  const roundCaught = [...result.current.entries()].filter(([i, r]) => i < g.feedPieces && r.fate === 'in').length;
+  const missed = [...result.current.entries()].filter(([i, r]) => i < g.feedPieces && r.fate !== 'in').length;
+  const bonus = clock >= g.feedSeconds;
   useEffect(() => {
-    report({ score: { got: caught, of: g.feedPieces } });
-  }, [caught, report, g.feedPieces]);
+    report({ score: { got: roundCaught, of: g.feedPieces }, run: caught });
+  }, [caught, roundCaught, report, g.feedPieces]);
   // A "Faster" tag flashes for a moment at each new step (every 10 seconds), with a whoosh and a tap.
   const step = Math.min(g.feedPerStep.length - 1, Math.floor(clock / g.feedStepSeconds));
-  const faster = step > 0 && clock - step * g.feedStepSeconds < 1.4;
+  const faster = !bonus && step > 0 && clock - step * g.feedStepSeconds < 1.4;
   const lastStep = useRef(0);
   useEffect(() => {
     if (step > lastStep.current) {
@@ -225,13 +250,18 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
       ceiling={ceiling}
       title={t.names.feed}
       onClose={onClose}
-      right={<TimerPill testID="game-timer" seconds={g.feedSeconds - clock} total={g.feedSeconds} />}
+      right={bonus ? <RunPill n={caught} /> : <TimerPill testID="game-timer" seconds={g.feedSeconds - clock} total={g.feedSeconds} />}
       chips={
-        <>
-          {faster ? <Chip text={t.faster} tone="lime" testID="feed-faster" /> : null}
-          <Chip text={fill(t.caught, { n: caught })} testID="feed-caught" />
-          <Chip text={fill(t.missed, { n: missed })} testID="feed-missed" />
-        </>
+        bonus ? (
+          <BeatChip best={best} now={caught} />
+        ) : (
+          <>
+            {faster ? <Chip text={t.faster} tone="lime" testID="feed-faster" /> : null}
+            <Chip text={fill(t.caught, { n: caught })} testID="feed-caught" />
+            <Chip text={fill(t.missed, { n: missed })} testID="feed-missed" />
+            {clock < 3 ? <BeatChip best={best} now={0} /> : null}
+          </>
+        )
       }
     >
       <View style={{ position: 'absolute', left: 0, top: 0, width, height }} {...responder.panHandlers} testID="feed-area">
@@ -288,6 +318,8 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
             })
           : null}
         {word ? <Word key={word.id} text={word.text} good={word.good} x={samX} y={samTop - 10} /> : null}
+        {bonus && clock < g.feedSeconds + 1.8 ? <BonusBanner width={width} y={height * 0.22} /> : null}
+        {over ? <RunOver width={width} y={height * 0.3} /> : null}
         {!moved && !paused && !over ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: samTop - 60, alignItems: 'center' }}>
             <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6 }}>

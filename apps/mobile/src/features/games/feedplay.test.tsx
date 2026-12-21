@@ -10,15 +10,20 @@ const H = 760;
 const samH = H * 0.5;
 const samTop = H - samH - 60;
 
-function play(day: number, steer: (now: number, samX: number, pending: { x: number; y: number; due: number }[]) => number, fingerSpeed = 1400) {
-  const drops = makeDrops(day + 7);
+function play(day: number, steer: (now: number, samX: number, pending: { x: number; y: number; due: number }[]) => number, fingerSpeed = 1400, bonus = 0, seconds: number = config.games.feedSeconds) {
+  const drops = makeDrops(day + 7, bonus);
   const mouthY = samTop + samH * 0.405;
   const yOf = (d: (typeof drops)[number], c: number) => -40 + ((mouthY + 40) / d.fall) * (c - d.t0);
   let samX = W / 2;
+  let ranFor = seconds;
   const fate = new Map<number, Fate>();
   const last = new Map<number, number>();
   const dt = 1 / 30;
-  for (let c = 0; c <= config.games.feedSeconds; c += dt) {
+  for (let c = 0; c <= seconds; c += dt) {
+    if (bonus > 0 && [...fate.entries()].some(([i, f]) => i >= config.games.feedPieces && f !== 'in')) {
+      ranFor = c;
+      break;
+    }
     const pending = drops.filter((d) => !fate.has(d.i) && c >= d.t0 - 1).map((d) => ({ x: d.x * W, y: yOf(d, c), due: d.t0 + d.fall }));
     const want = steer(c, samX, pending);
     const step = fingerSpeed * dt;
@@ -32,7 +37,7 @@ function play(day: number, steer: (now: number, samX: number, pending: { x: numb
       if (f) fate.set(d.i, f);
     }
   }
-  const counts: Record<string, number> = {};
+  const counts: Record<string, number> = { ranFor };
   for (const f of fate.values()) counts[f] = (counts[f] ?? 0) + 1;
   return counts;
 }
@@ -58,8 +63,16 @@ describe('playing Feed (by numbers)', () => {
   });
   it('wiggling wildly left and right never counts more than it should and never breaks', () => {
     const r = play(0, (c) => (Math.floor(c * 7) % 2 ? W * 0.9 : W * 0.1), 3000);
-    const total = Object.values(r).reduce((a, b) => a + b, 0);
+    const total = Object.entries(r).filter(([k]) => k !== 'ranFor').reduce((a, [, b]) => a + b, 0);
     expect(total).toBeLessThanOrEqual(config.games.feedPieces);
     expect(r.in ?? 0).toBeLessThan(config.games.feedPieces);
+  });
+
+  it('the bonus run: a perfect finger can keep going (it is always possible), and it ends at the first miss', () => {
+    const r = play(0, careful, 1400, 80, 80);
+    expect((r.miss ?? 0) + (r.head ?? 0) + (r.chin ?? 0) + (r.shoulder ?? 0)).toBe(0);
+    expect(r.in ?? 0).toBeGreaterThan(config.games.feedPieces + 60);
+    const still = play(0, (_c, x) => x, 1400, 80, 120);
+    expect(still.ranFor).toBeLessThan(config.games.feedSeconds + 3);
   });
 });

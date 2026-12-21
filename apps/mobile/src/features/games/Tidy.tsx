@@ -8,7 +8,8 @@ import { useAppServices } from '../../shared/services';
 import { SamLive } from '../../shared/samLive';
 import { GOLD } from '../../shared/rewardFx';
 import { useStillMotion } from '../../shared/stillMotion';
-import { Chip, CountPill, GameFrame } from './Frame';
+import { BeatChip, BonusBanner, Chip, CountPill, GameFrame, RUN_OVER_MS, RunOver, RunPill } from './Frame';
+import { useGameClock } from './clock';
 import type { GameProps } from './types';
 
 /**
@@ -16,7 +17,18 @@ import type { GameProps } from './types';
  * swipe up to throw it. The direction of the swipe aims, its length or speed is the power. It flies in an arc into the
  * room and drops in the bin (swish), bounces off the rim and in, or lands short or long and comes back to try again
  * (a miss). The bin stands somewhere new for each piece (a fixed pattern). Perfect: no misses.
+ * The bonus run (owner, 21 Dec: from the very first game, no waiting for later days): after the 7, the bin starts
+ * sliding side to side, slowly, and every basket makes it a little faster; the first miss ends the run.
  */
+
+/** The bin's sweep time (ms, one side to the other) after `n` bonus baskets (pure, tested). */
+export function binSweepMs(n: number): number {
+  const g = config.games;
+  return Math.max(g.tidyBinSlideMinMs, g.tidyBinSlideMs - g.tidyBinStepMs * n);
+}
+
+/** How far the sliding bin goes either side of the middle, as a share of the screen's width. */
+export const BIN_SWING = 0.28;
 
 const PIECE_W = 62;
 const PIECE_H = 43;
@@ -54,7 +66,7 @@ interface Shot {
   v: Animated.Value;
 }
 
-export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose }: GameProps) {
+export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best }: GameProps) {
   const { device } = useAppServices();
   const g = config.games;
   const t = messages.games;
@@ -76,20 +88,45 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
   const binW = 78;
   const binH = 95;
   const offs = g.tidyBinOffsets;
-  const binX = width / 2 + (offs[cur % offs.length] ?? 0) * width;
+  // The bonus run: after the round's 7 pieces are in.
+  const bonus = cur >= g.tidyPieces;
+  const bonusIn = Math.max(0, cur - g.tidyPieces);
+  const [runOver, setRunOver] = useState(false);
+  const [bannerOn, setBannerOn] = useState(false);
+  const slideClock = useGameClock(paused || bannerOn || still, bonus && !runOver);
+  // The bin's place in its swing, advanced each tick at the speed for the baskets so far (so it never jumps).
+  const swing = useRef({ p: 0, last: 0 });
+  if (bonus && !still) {
+    const dt = slideClock - swing.current.last;
+    if (dt > 0) swing.current.p += (dt * 1000) / binSweepMs(bonusIn);
+    swing.current.last = slideClock;
+  }
+  const binX = bonus ? width / 2 + Math.sin(Math.PI * swing.current.p) * BIN_SWING * width : width / 2 + (offs[cur % offs.length] ?? 0) * width;
   const binTop = height * 0.44;
   const mouth = { x: binX, y: binTop + 10, half: binW * 0.46 };
   const count = cur;
 
+  // The round's score: pieces in first time. The run: those plus every bonus basket.
+  const roundGot = Math.max(0, Math.min(count, g.tidyPieces) - missed);
+  const run = roundGot + bonusIn;
   useEffect(() => {
-    report({ score: { got: Math.max(0, count - missed), of: g.tidyPieces } });
-  }, [count, missed, report, g.tidyPieces]);
+    report(bonus ? { score: { got: roundGot, of: g.tidyPieces }, run } : { score: { got: roundGot, of: g.tidyPieces } });
+  }, [roundGot, run, bonus, report, g.tidyPieces]);
   useEffect(() => {
-    if (count < g.tidyPieces || ended.current) return undefined;
-    ended.current = true;
-    const tm = setTimeout(() => onEnd({ score: { got: Math.max(0, g.tidyPieces - missed), of: g.tidyPieces } }), 900);
+    if (!bonus) return undefined;
+    setBannerOn(true);
+    const tm = setTimeout(() => setBannerOn(false), 1600);
     return () => clearTimeout(tm);
-  }, [count, missed, onEnd, g.tidyPieces]);
+  }, [bonus]);
+  useEffect(() => {
+    if (!runOver) return undefined;
+    const tm = setTimeout(() => {
+      if (ended.current) return;
+      ended.current = true;
+      onEnd({ score: { got: roundGot, of: g.tidyPieces }, run });
+    }, RUN_OVER_MS + 300);
+    return () => clearTimeout(tm);
+  }, [runOver, roundGot, run, onEnd, g.tidyPieces]);
 
   const wordId = useRef(0);
   const say = (text: string, good: boolean) => setWord({ id: ++wordId.current, text, good });
@@ -113,7 +150,9 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
       device.play?.(s.result === 'long' ? 'rim' : 'pop');
       device.buzz?.('light');
       setStreak(0);
-      setMissed((m) => m + 1);
+      // In the round a miss comes back to try again; in the bonus run the first miss ends it.
+      if (bonus) setRunOver(true);
+      else setMissed((m) => m + 1);
       say(s.result === 'short' ? t.tidyShort : s.result === 'long' ? t.tidyLong : t.tidyWide, false);
       // It rolls back to you to try again.
       Animated.timing(s.v, { toValue: 2, duration: 480, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(() => setShot(null));
@@ -123,12 +162,16 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
   const throwIt = (gs: { dx: number; dy: number; vx: number; vy: number }) => {
     drag.setValue({ x: 0, y: 0 });
     if (-gs.dy < 24 && -gs.vy < 0.3) return; // a tap or a slide sideways: nothing thrown
+    if (runOver || bannerOn) return;
     onScored();
     setThrown(true);
     device.play?.('whoosh');
-    const s = shotOf(gs, start, mouth, height);
+    // A sliding bin is judged where it will be when the piece gets there (lead it, like a moving hoop).
+    const flightS = (still ? 250 : 620) / 1000;
+    const aimAt = bonus && !still ? { ...mouth, x: width / 2 + Math.sin(Math.PI * (swing.current.p + (flightS * 1000) / binSweepMs(bonusIn))) * BIN_SWING * width } : mouth;
+    const s = shotOf(gs, start, aimAt, height);
     let to = { x: s.landX, y: s.landY };
-    if (s.result === 'in' || s.result === 'rim') to = { x: mouth.x, y: mouth.y };
+    if (s.result === 'in' || s.result === 'rim') to = { x: aimAt.x, y: aimAt.y };
     else if (s.result === 'long') to = { x: s.landX, y: Math.max(height * 0.2, s.landY) };
     const sh: Shot = { id: ++wordId.current, from: { x: start.x + gs.dx * 0.3, y: start.y + gs.dy * 0.3 }, to, result: s.result, v: new Animated.Value(0) };
     setShot(sh);
@@ -149,14 +192,15 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
         onPanResponderRelease: (_e, gs) => throwIt(gs),
       }),
     // A new responder for every piece and bin position (throwIt reads them).
-    [cur, width, height, streak, still],
+    [cur, width, height, streak, still, bonus, runOver, bannerOn, bonusIn],
   );
 
   const state: SamState = useMemo(() => ({ ...sam, pose: 'tidy' as const, mood: count > 0 ? 'happy' : sam.mood }), [sam, count]);
   const samH = height * 0.34;
   const samW = samH * SAM_ASPECT;
   const kind = (i: number) => RUBBISH[i % RUBBISH.length]!;
-  const left = g.tidyPieces - count;
+  // In the bonus run there is always another piece.
+  const left = bonus ? (runOver ? 0 : 4) : g.tidyPieces - count;
 
   // The flight: an arc up and into the room, getting smaller with distance and spinning.
   const flight = (s: Shot) => {
@@ -187,8 +231,17 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
       ceiling={ceiling}
       title={t.names.tidy}
       onClose={onClose}
-      right={<CountPill testID="tidy-count" text={`${count} / ${g.tidyPieces}`} />}
-      chips={<Chip text={fill(t.missed, { n: missed })} testID="tidy-missed" />}
+      right={bonus ? <RunPill n={run} /> : <CountPill testID="tidy-count" text={`${count} / ${g.tidyPieces}`} />}
+      chips={
+        bonus ? (
+          <BeatChip best={best} now={run} />
+        ) : (
+          <>
+            <Chip text={fill(t.missed, { n: missed })} testID="tidy-missed" />
+            {!thrown ? <BeatChip best={best} now={0} /> : null}
+          </>
+        )
+      }
     >
       {/* Sam at the side with his bin bag, cheering each one in. */}
       <View pointerEvents="none" style={{ position: 'absolute', left: space.sm - samW * 0.12, top: height * 0.5 }}>
@@ -230,6 +283,8 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
       ) : null}
       {!thrown && left > 0 && !paused ? <SwipeHint x={start.x} y={start.y} /> : null}
       {word ? <Word key={word.id} text={word.text} good={word.good} x={binX} y={binTop - 30} /> : null}
+      {bannerOn && !runOver ? <BonusBanner width={width} y={height * 0.2} /> : null}
+      {runOver ? <RunOver width={width} y={height * 0.24} /> : null}
     </GameFrame>
   );
 }

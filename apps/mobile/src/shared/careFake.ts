@@ -90,7 +90,7 @@ export function fakeCare(start: CareView = careView()) {
       view = v;
     },
     care: jest.fn(async (_id: string) => view),
-    doJob: jest.fn(async (_id: string, kind: string, _doneAt?: string, extra: { score?: { got: number; of: number }; quizId?: string } = {}) => {
+    doJob: jest.fn(async (_id: string, kind: string, _doneAt?: string, extra: { score?: { got: number; of: number }; quizId?: string; run?: number } = {}) => {
       if (extra.quizId) {
         const got = given.filter((g) => g === true).length;
         return finish(kind, got === 3, { got, of: 3 });
@@ -107,6 +107,11 @@ export function fakeCare(start: CareView = careView()) {
       given[index] = choice === answers[index];
       return { correct: given[index]!, late: false, right: answers[index]!, got: given.filter(Boolean).length, answered: given.filter((g) => g !== null).length };
     }),
+    // The bonus run's next question: none in these tests (the run ends there, as with no connection).
+    quizBonus: jest.fn(async (_id: string, _quizId: string): Promise<never> => {
+      throw new Error('no bonus in tests');
+    }),
+    playStart: jest.fn(async (_id: string, _kind: string) => ({ serverTime: '2026-12-21T10:00:00.000Z' })),
     vote: jest.fn(async (_id: string) => ({ vote: null })),
   };
 }
