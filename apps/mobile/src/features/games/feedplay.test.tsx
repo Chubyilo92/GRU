@@ -59,7 +59,7 @@ describe('playing Feed (by numbers)', () => {
   it('standing still in the middle: only what drops on his mouth goes in, the rest bonks or falls', () => {
     const r = play(0, (_c, x) => x);
     expect(r.in ?? 0).toBeLessThan(10);
-    expect((r.head ?? 0) + (r.shoulder ?? 0) + (r.miss ?? 0) + (r.chin ?? 0)).toBeGreaterThan(28);
+    expect((r.head ?? 0) + (r.shoulder ?? 0) + (r.miss ?? 0) + (r.chin ?? 0)).toBeGreaterThan(config.games.feedPieces * 0.7);
   });
   it('wiggling wildly left and right never counts more than it should and never breaks', () => {
     const r = play(0, (c) => (Math.floor(c * 7) % 2 ? W * 0.9 : W * 0.1), 3000);

@@ -61,7 +61,7 @@ describe('bonus runs: the server times the game and keeps a whole score only if 
     const feeder = await whoHas(g, 'meal');
     expect((await play(g, feeder, 'meal')).status).toBe(200);
     s.clock.advance(55_000);
-    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 30, of: 33 }, run: 52 })).status).toBe(200);
+    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 22, of: 25 }, run: 52 })).status).toBe(200);
     const v = await care(g, feeder);
     expect(v.jobs.find((j) => j.kind === 'meal')!.run).toBe(52);
     expect(v.records).toEqual([{ game: 'feed', best: 52, by: NAMES[feeder], byMe: true, today: 52, todayBy: NAMES[feeder], todayByMe: true }]);
@@ -79,7 +79,7 @@ describe('bonus runs: the server times the game and keeps a whole score only if 
     await s.db.query(`insert into public.personal_bests (user_id, game, best, set_at) values ($1, 'feed', 60, now())`, [uid]);
     await play(g, feeder, 'meal');
     s.clock.advance(55_000);
-    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 30, of: 33 }, run: 52 })).status).toBe(200);
+    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 22, of: 25 }, run: 52 })).status).toBe(200);
     expect((await care(g, feeder)).myBests).toEqual([{ game: 'feed', best: 60 }]);
   });
 
@@ -88,7 +88,7 @@ describe('bonus runs: the server times the game and keeps a whole score only if 
     const feeder = await whoHas(g, 'meal');
     await play(g, feeder, 'meal');
     s.clock.advance(10_000);
-    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 30, of: 33 }, run: 5000 })).status).toBe(200);
+    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 22, of: 25 }, run: 5000 })).status).toBe(200);
     const v = await care(g);
     expect(v.jobs.find((j) => j.kind === 'meal')).toMatchObject({ state: 'done', run: null });
     expect(v.records).toEqual([]);

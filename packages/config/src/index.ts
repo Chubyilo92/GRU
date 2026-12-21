@@ -208,11 +208,13 @@ export const config = {
      * at that top speed (about the old version's fast end), and the bonus run keeps it. */
     feedSeconds: 30,
     feedStepSeconds: 10,
-    feedPerStep: [8, 11, 14],
+    feedPerStep: [6, 8, 11],
     /** Feed: every piece in the game (the sum of feedPerStep). */
-    feedPieces: 33,
-    feedFallFirst: 2.0,
-    feedFallLast: 1.5,
+    feedPieces: 25,
+    /** Feed: earlier round sizes still accepted from phones that have not updated yet (21 Dec: 33 before it was made gentler). */
+    feedPiecesBefore: [33],
+    feedFallFirst: 2.1,
+    feedFallLast: 1.75,
     /** Feed (owner, 19 Dec): the food drops in front of him and only counts if it goes in his mouth: the opening is
      * this share of his drawing's width each side of the middle (about his lips). The first piece comes at once and
      * falls in this many seconds (calm, then the faster last part). */
@@ -254,8 +256,8 @@ export const config = {
     feedBonusStepSeconds: 20,
     feedBonusGapEach: 0.94,
     feedBonusFallEach: 0.95,
-    feedBonusGapMin: 0.4,
-    feedBonusFallMin: 1.0,
+    feedBonusGapMin: 0.5,
+    feedBonusFallMin: 1.2,
     /** Shower: each bonus round's seconds, then it stays at the last. */
     washBonusSeconds: [7, 6, 5, 4, 3],
     /** Shower: how many spots each bonus round has (3, then 2 once the rounds are short), then it stays at the last. */

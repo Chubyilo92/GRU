@@ -183,13 +183,13 @@ describe('the brain quiz is checked on the server', () => {
 });
 
 describe('the other games send their score; the server believes it only if it fits', () => {
-  it('feed 33 of 33 is perfect (+15); 28 of 33 earns the usual 10', async () => {
+  it('feed 25 of 25 is perfect (+15); 20 of 25 earns the usual 10', async () => {
     const g = await bornGroup(5);
     const feeder = await whoHas(g, 'meal');
     const gymmer = await whoHas(g, 'gym');
-    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 33, of: 33 } })).status).toBe(200);
+    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 25, of: 25 } })).status).toBe(200);
     const v = careViewSchema.parse((await doJob(g, gymmer, { kind: 'gym', score: { got: 5, of: 8 } })).body);
-    expect(v.jobs.find((j) => j.kind === 'meal')).toMatchObject({ perfect: true, score: { got: 33, of: 33 } });
+    expect(v.jobs.find((j) => j.kind === 'meal')).toMatchObject({ perfect: true, score: { got: 25, of: 25 } });
     expect(v.jobs.find((j) => j.kind === 'gym')).toMatchObject({ perfect: false, score: { got: 5, of: 8 } });
     expect(v.wallet.points).toBe(10);
     expect((await care(g, feeder)).wallet.points).toBe(15);
@@ -198,7 +198,7 @@ describe('the other games send their score; the server believes it only if it fi
   it('a score that does not fit the game is refused and nothing is saved', async () => {
     const g = await bornGroup(5);
     const feeder = await whoHas(g, 'meal');
-    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 40, of: 33 } })).status).toBe(400);
+    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 40, of: 25 } })).status).toBe(400);
     expect((await doJob(g, feeder, { kind: 'meal', score: { got: 3, of: 3 } })).status).toBe(400);
     expect((await care(g)).jobs.find((j) => j.kind === 'meal')!.state).toBe('assigned');
   });
@@ -223,7 +223,7 @@ describe('the points each person earned (shown in the wallet until M5)', () => {
     s.clock.advanceHours(8);
     s.clock.advance(60_000);
     await s.call('GET', '/v1/me', { token: me });
-    const full = { meal: 33, shower: 6, gym: 8, tidy: 7 } as Record<string, number>;
+    const full = { meal: 25, shower: 6, gym: 8, tidy: 7 } as Record<string, number>;
     const playDay = async () => {
       for (const gid of ids) {
         for (const kind of Object.keys(full)) expect((await s.call('POST', `/v1/groups/${gid}/care/job`, { token: me, body: { kind, score: { got: full[kind], of: full[kind] } } })).status).toBe(200);
