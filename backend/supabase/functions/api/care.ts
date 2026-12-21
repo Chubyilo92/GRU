@@ -410,6 +410,7 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
     sparkle: jobs.some((j) => j.perfect === true),
     wallet: await walletOf(db, userId, day.day),
     records: await recordsOf(db, group.id, day.day, userId, nick),
+    myBests: (await db.query<{ game: CareView['myBests'][number]['game']; best: number }>(`select game, best from public.personal_bests where user_id = $1 order by game`, [userId])).map((r) => ({ game: r.game, best: r.best })),
   };
 }
 
@@ -502,6 +503,13 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
       score?.of ?? null,
       run,
     ]);
+    // The person's own best in this game, kept for good (owner, 21 Dec): raised only when beaten.
+    if (run !== null && run > 0) {
+      await tx.query(
+        `insert into public.personal_bests (user_id, game, best, set_at, group_id) values ($1, $2, $3, $4, $5) on conflict (user_id, game) do update set best = excluded.best, set_at = excluded.set_at, group_id = excluded.group_id where public.personal_bests.best < excluded.best`,
+        [userId, gameOf(kind), run, at.toISOString(), group.id],
+      );
+    }
     await tx.query(`update public.members set last_care_at = $3 where group_id = $1 and user_id = $2`, [group.id, userId, at.toISOString()]);
     await tx.query(`insert into public.events (name, payload) values ('JobDone', $1)`, [JSON.stringify({ groupId: group.id, day: day.day, kind, by: userId, as: decision.as, at: countedAt.toISOString() })]);
     await settleLine(tx, deps, group, now);

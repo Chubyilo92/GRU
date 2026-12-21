@@ -67,6 +67,20 @@ describe('bonus runs: the server times the game and keeps a whole score only if 
     expect(v.records).toEqual([{ game: 'feed', best: 52, by: NAMES[feeder], byMe: true, today: 52, todayBy: NAMES[feeder], todayByMe: true }]);
     const other = (feeder + 1) % 5;
     expect((await care(g, other)).records[0]).toMatchObject({ best: 52, byMe: false });
+    // Each person's own best is kept for good (owner, 21 Dec); nobody else's shows as theirs.
+    expect(v.myBests).toEqual([{ game: 'feed', best: 52 }]);
+    expect((await care(g, other)).myBests).toEqual([]);
+  });
+
+  it("a person's best is only ever raised, never lowered", async () => {
+    const g = await bornGroup(5);
+    const feeder = await whoHas(g, 'meal');
+    const uid = g.tokens[feeder]!.replace('user:', '');
+    await s.db.query(`insert into public.personal_bests (user_id, game, best, set_at) values ($1, 'feed', 60, now())`, [uid]);
+    await play(g, feeder, 'meal');
+    s.clock.advance(55_000);
+    expect((await doJob(g, feeder, { kind: 'meal', score: { got: 30, of: 33 }, run: 52 })).status).toBe(200);
+    expect((await care(g, feeder)).myBests).toEqual([{ game: 'feed', best: 60 }]);
   });
 
   it('a made-up record is not kept (too many for the time, or never opened); the job still counts', async () => {

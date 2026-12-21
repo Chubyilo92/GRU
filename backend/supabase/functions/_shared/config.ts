@@ -251,6 +251,12 @@ export const config = {
      * The bonus run and group records (owner, 21 Dec; GRUMANI 4): after the round, whatever its score, each game goes
      * on until the first fail. The run never changes the points; its score (round plus run) sets the group's records.
      */
+    /** Feed's bonus run (owner, 21 Dec: faster and faster, but a great run can go on without limit): every this many seconds the food comes closer together (gap times feedBonusGapEach) and falls faster (fall times feedBonusFallEach), down to the fastest pace a quick thumb can keep up with, where it stays. */
+    feedBonusStepSeconds: 20,
+    feedBonusGapEach: 0.94,
+    feedBonusFallEach: 0.95,
+    feedBonusGapMin: 0.4,
+    feedBonusFallMin: 1.0,
     /** Shower: each bonus round's seconds, then it stays at the last. */
     washBonusSeconds: [7, 6, 5, 4, 3],
     /** Shower: how many spots each bonus round has (3, then 2 once the rounds are short), then it stays at the last. */
@@ -273,7 +279,7 @@ export const config = {
      * Fair play: the most a person can possibly score per second of play (well above anyone's real best), plus the
      * round's own count. A score above this for the time the server saw the game open is not a record.
      */
-    runMaxPerSecond: { feed: 1.6, wash: 1.6, gym: 2.5, tidy: 1.2, brain: 0.6 },
+    runMaxPerSecond: { feed: 2.6, wash: 1.6, gym: 2.5, tidy: 1.2, brain: 0.6 },
   },
 
   /** GRUMANI 9 and section 16 (8, 9, 10). */

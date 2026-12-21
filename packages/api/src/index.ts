@@ -358,6 +358,8 @@ export const careViewSchema = z.object({
       todayByMe: z.boolean(),
     }),
   ),
+  /** This person's own best whole score in each game they have a run in, across all their groups, kept for good. */
+  myBests: z.array(z.object({ game: z.enum(['feed', 'wash', 'brain', 'gym', 'tidy']), best: z.number().int() })).default([]),
 });
 export type CareView = z.infer<typeof careViewSchema>;
 

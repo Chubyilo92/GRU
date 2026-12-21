@@ -59,6 +59,7 @@ function pretendServer() {
     sparkle: false,
     wallet: { points: done.size * 10, today: done.size * 10, capReached: false },
     records: [],
+    myBests: [],
   });
   return {
     devSeed: jest.fn(async (_timezone?: string) => view()),

@@ -1,34 +1,60 @@
-import { config } from '@grumani/config';
-import { binSweepMs, shotOf } from './Tidy';
-import { contactOf, makeDrops } from './Feed';
-import { gymStep } from './Gym';
-import { washRound } from './Wash';
+import { config } from "@grumani/config";
+import { binSweepMs, shotOf } from "./Tidy";
+import { contactOf, makeDrops } from "./Feed";
+import { gymStep } from "./Gym";
+import { washRound } from "./Wash";
 
 const H = 800;
 const start = { x: 200, y: H * 0.82 };
 const mouth = { x: 200, y: H * 0.44 + 10, half: 36 };
 
-describe('tidy: a basketball-style throw (owner, 19 Dec)', () => {
-  it('a swipe straight up of the right length goes in', () => {
-    expect(shotOf({ dx: 0, dy: -H * 0.28, vy: 0 }, start, mouth, H).result).toBe('in');
+describe("tidy: a basketball-style throw (owner, 19 Dec)", () => {
+  it("a swipe straight up of the right length goes in", () => {
+    expect(
+      shotOf({ dx: 0, dy: -H * 0.28, vy: 0 }, start, mouth, H).result,
+    ).toBe("in");
   });
-  it('too gentle falls short, too hard flies long, a little off bounces off the rim and in', () => {
-    expect(shotOf({ dx: 0, dy: -H * 0.12, vy: 0 }, start, mouth, H).result).toBe('short');
-    expect(shotOf({ dx: 0, dy: -H * 0.5, vy: 0 }, start, mouth, H).result).toBe('long');
-    expect(shotOf({ dx: 0, dy: -H * 0.28 * (1 + (config.games.tidyPowerIn + config.games.tidyPowerRim) / 2), vy: 0 }, start, mouth, H).result).toBe('rim');
+  it("too gentle falls short, too hard flies long, a little off bounces off the rim and in", () => {
+    expect(
+      shotOf({ dx: 0, dy: -H * 0.12, vy: 0 }, start, mouth, H).result,
+    ).toBe("short");
+    expect(shotOf({ dx: 0, dy: -H * 0.5, vy: 0 }, start, mouth, H).result).toBe(
+      "long",
+    );
+    expect(
+      shotOf(
+        {
+          dx: 0,
+          dy:
+            -H *
+            0.28 *
+            (1 + (config.games.tidyPowerIn + config.games.tidyPowerRim) / 2),
+          vy: 0,
+        },
+        start,
+        mouth,
+        H,
+      ).result,
+    ).toBe("rim");
   });
-  it('a quick flick counts its speed as power', () => {
-    expect(shotOf({ dx: 0, dy: -60, vy: -1.6 }, start, mouth, H).result).toBe('in');
+  it("a quick flick counts its speed as power", () => {
+    expect(shotOf({ dx: 0, dy: -60, vy: -1.6 }, start, mouth, H).result).toBe(
+      "in",
+    );
   });
-  it('aiming to the side lands to the side', () => {
-    expect(shotOf({ dx: 120, dy: -H * 0.28, vy: 0 }, start, mouth, H).result).toBe('wide');
+  it("aiming to the side lands to the side", () => {
+    expect(
+      shotOf({ dx: 120, dy: -H * 0.28, vy: 0 }, start, mouth, H).result,
+    ).toBe("wide");
     const offBin = { ...mouth, x: 200 + 0.16 * 400 };
     const dx = (0.16 * 400) / 1.143;
-    expect(shotOf({ dx, dy: -H * 0.28, vy: 0 }, start, offBin, H).result).toBe('in');
+    expect(shotOf({ dx, dy: -H * 0.28, vy: 0 }, start, offBin, H).result).toBe(
+      "in",
+    );
   });
 });
 
-describe('feed: food meets the first part of him it comes to (owner, 19 Dec)', () => {
+describe("feed: food meets the first part of him it comes to (owner, 19 Dec)", () => {
   // A 400-point-tall Sam whose frame starts at 300; his frame is 262.5 wide, so his middle is at samX.
   const samTop = 300;
   const samH = 400;
@@ -40,35 +66,57 @@ describe('feed: food meets the first part of him it comes to (owner, 19 Dec)', (
     }
     return null;
   };
-  it('lined up with his mouth, it falls past his face into his mouth', () => {
-    expect(fall(200)).toBe('in');
-    expect(fall(200 + 262.5 * config.games.feedLipsHalf + 5)).toBe('in');
+  it("lined up with his mouth, it falls past his face into his mouth", () => {
+    expect(fall(200)).toBe("in");
+    expect(fall(200 + 262.5 * config.games.feedLipsHalf + 5)).toBe("in");
   });
-  it('anywhere else on his head, it bonks off the top of his head', () => {
-    expect(fall(240)).toBe('head');
-    expect(fall(160)).toBe('head');
+  it("anywhere else on his head, it bonks off the top of his head", () => {
+    expect(fall(240)).toBe("head");
+    expect(fall(160)).toBe("head");
   });
-  it('on his body beside his head, it bounces off his shoulder; past him, it drops to the floor', () => {
-    expect(fall(100)).toBe('shoulder');
-    expect(fall(310)).toBe('shoulder');
-    expect(fall(20)).toBe('miss');
-    expect(fall(390)).toBe('miss');
+  it("on his body beside his head, it bounces off his shoulder; past him, it drops to the floor", () => {
+    expect(fall(100)).toBe("shoulder");
+    expect(fall(310)).toBe("shoulder");
+    expect(fall(20)).toBe("miss");
+    expect(fall(390)).toBe("miss");
   });
-  it('moving under it late: past the top of his head and lined up, he still gets it; moving away, it hits his chin', () => {
+  it("moving under it late: past the top of his head and lined up, he still gets it; moving away, it hits his chin", () => {
     // It has passed the top of his head while he stood to one side, then he slides under it.
-    expect(contactOf(260, samTop + samH * 0.39, samTop + samH * 0.41, 260, samTop, samH, 0)).toBe('in');
-    expect(contactOf(230, samTop + samH * 0.39, samTop + samH * 0.41, 200, samTop, samH, 0)).toBe('chin');
+    expect(
+      contactOf(
+        260,
+        samTop + samH * 0.39,
+        samTop + samH * 0.41,
+        260,
+        samTop,
+        samH,
+        0,
+      ),
+    ).toBe("in");
+    expect(
+      contactOf(
+        230,
+        samTop + samH * 0.39,
+        samTop + samH * 0.41,
+        200,
+        samTop,
+        samH,
+        0,
+      ),
+    ).toBe("chin");
   });
-  it('the food starts at once and every piece lands inside the minute', () => {
+  it("the food starts at once and every piece lands inside the minute", () => {
     const d = makeDrops(7, 0);
     expect(d).toHaveLength(config.games.feedPieces);
     expect(Math.min(...d.map((x) => x.t0))).toBeLessThan(0.5);
-    expect(Math.max(...d.map((x) => x.t0 + x.fall))).toBeLessThan(config.games.feedSeconds);
+    expect(Math.max(...d.map((x) => x.t0 + x.fall))).toBeLessThan(
+      config.games.feedSeconds,
+    );
   });
 });
 
-describe('gym: faster and smaller each rep (owner, 20 Dec)', () => {
-  it('the first rep is the easiest, the last the hardest, and each is harder than the one before', () => {
+describe("gym: faster and smaller each rep (owner, 20 Dec)", () => {
+  it("the first rep is the easiest, the last the hardest, and each is harder than the one before", () => {
     let prev = gymStep(0);
     expect(prev.sweepMs).toBe(config.games.gymSweepMs[0]);
     for (let r = 1; r < config.games.gymReps; r++) {
@@ -82,15 +130,18 @@ describe('gym: faster and smaller each rep (owner, 20 Dec)', () => {
   });
 });
 
-describe('feed: 30 seconds, faster every 10 (owner, 21 Dec)', () => {
-  it('each 5 seconds lands more food than the last, falling faster', () => {
+describe("feed: 30 seconds, faster every 10 (owner, 21 Dec)", () => {
+  it("each 5 seconds lands more food than the last, falling faster", () => {
     const d = makeDrops(3, 0);
     const g = config.games;
     const at = (x: (typeof d)[number]) => x.t0 + x.fall;
     let prevCount = 0;
     let prevFall = Infinity;
     for (let k = 0; k < g.feedPerStep.length; k++) {
-      const inStep = d.filter((x) => at(x) >= k * g.feedStepSeconds && at(x) < (k + 1) * g.feedStepSeconds);
+      const inStep = d.filter(
+        (x) =>
+          at(x) >= k * g.feedStepSeconds && at(x) < (k + 1) * g.feedStepSeconds,
+      );
       expect(inStep.length).toBe(g.feedPerStep[k]);
       expect(inStep.length).toBeGreaterThan(prevCount);
       expect(inStep[0]!.fall).toBeLessThan(prevFall + 1e-9);
@@ -100,9 +151,9 @@ describe('feed: 30 seconds, faster every 10 (owner, 21 Dec)', () => {
   });
 });
 
-describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)', () => {
+describe("the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)", () => {
   const g = config.games;
-  it('feed: food carries on past 0:00 at the top speed, with no quiet gap', () => {
+  it("feed: food carries on past 0:00 at the top speed, with no quiet gap", () => {
     const d = makeDrops(5, 40);
     const at = d.map((x) => x.t0 + x.fall);
     const round = at.slice(0, g.feedPieces);
@@ -110,39 +161,54 @@ describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)',
     expect(run).toHaveLength(40);
     const lastGap = round[round.length - 1]! - round[round.length - 2]!;
     expect(run[0]! - round[round.length - 1]!).toBeCloseTo(lastGap);
-    expect(d.slice(g.feedPieces).every((x) => x.bonus && x.fall === g.feedFallLast)).toBe(true);
+    expect(
+      d.slice(g.feedPieces).every((x) => x.bonus && x.fall <= g.feedFallLast),
+    ).toBe(true);
+    expect(d[g.feedPieces]!.fall).toBe(g.feedFallLast);
   });
-  it('gym: each bonus rep is a little quicker and narrower than the last, down to the minimums', () => {
+  it("gym: each bonus rep is a little quicker and narrower than the last, down to the minimums", () => {
     let prev = gymStep(g.gymReps - 1);
     for (let r = g.gymReps; r < g.gymReps + 40; r++) {
       const s = gymStep(r);
       expect(s.sweepMs).toBeLessThanOrEqual(prev.sweepMs);
-      expect(s.zone[1] - s.zone[0]).toBeLessThanOrEqual(prev.zone[1] - prev.zone[0] + 1e-9);
+      expect(s.zone[1] - s.zone[0]).toBeLessThanOrEqual(
+        prev.zone[1] - prev.zone[0] + 1e-9,
+      );
       expect(s.sweepMs).toBeGreaterThanOrEqual(g.gymBonusSweepMin);
-      expect(s.zone[1] - s.zone[0]).toBeGreaterThanOrEqual(g.gymBonusZoneMin - 1e-9);
+      expect(s.zone[1] - s.zone[0]).toBeGreaterThanOrEqual(
+        g.gymBonusZoneMin - 1e-9,
+      );
       prev = s;
     }
     expect(prev.sweepMs).toBe(g.gymBonusSweepMin);
   });
-  it('tidy: the bin slides from the first bonus basket, a little faster each basket, never faster than the limit', () => {
+  it("tidy: the bin slides from the first bonus basket, a little faster each basket, never faster than the limit", () => {
     expect(binSweepMs(0)).toBe(g.tidyBinSlideMs);
-    for (let n = 1; n < 30; n++) expect(binSweepMs(n)).toBeLessThanOrEqual(binSweepMs(n - 1));
+    for (let n = 1; n < 30; n++)
+      expect(binSweepMs(n)).toBeLessThanOrEqual(binSweepMs(n - 1));
     expect(binSweepMs(100)).toBe(g.tidyBinSlideMinMs);
   });
-  it('shower: fresh dirt in new places each round, fewer seconds each time, staying at the last', () => {
+  it("shower: fresh dirt in new places each round, fewer seconds each time, staying at the last", () => {
     let before = washRound(0, 4).spots;
     expect(washRound(0, 4).seconds).toBe(g.washBonusSeconds[0]);
     for (let n = 1; n < 12; n++) {
       const r = washRound(n, 4, before);
-      expect(r.seconds).toBe(g.washBonusSeconds[Math.min(n, g.washBonusSeconds.length - 1)]);
-      expect(r.spots).toHaveLength(g.washBonusSpots[Math.min(n, g.washBonusSpots.length - 1)]!);
-      for (const p of r.spots) expect(before.some((b) => b[0] === p[0] && b[1] === p[1])).toBe(false);
+      expect(r.seconds).toBe(
+        g.washBonusSeconds[Math.min(n, g.washBonusSeconds.length - 1)],
+      );
+      expect(r.spots).toHaveLength(
+        g.washBonusSpots[Math.min(n, g.washBonusSpots.length - 1)]!,
+      );
+      for (const p of r.spots)
+        expect(before.some((b) => b[0] === p[0] && b[1] === p[1])).toBe(false);
       before = r.spots;
     }
     // Every round can be cleaned in time by a quick hand (scrub time plus a moment to move between spots).
     for (let n = 0; n < 8; n++) {
       const r = washRound(n, 4);
-      expect(r.spots.length * g.washScrubSeconds + (r.spots.length - 1) * 0.3).toBeLessThan(r.seconds);
+      expect(
+        r.spots.length * g.washScrubSeconds + (r.spots.length - 1) * 0.3,
+      ).toBeLessThan(r.seconds);
     }
   });
 });

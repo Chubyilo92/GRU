@@ -24,3 +24,17 @@ revoke all on public.game_plays from anon, authenticated;
 -- "seconds": n, "answer": {"choice": n, "correct": bool, "at": iso} | null}. The answers never leave the server.
 alter table public.quiz_rounds
   add column bonus jsonb not null default '[]'::jsonb;
+
+-- Each person's best whole score in each game, kept for good (owner, 21 Dec: "their highest score should always,
+-- per individual, per game, be saved"): across all their groups, raised only when beaten, never lowered. Kept even
+-- if the group it was set in is deleted (the group is noted, not required). The base for leaderboards later.
+create table public.personal_bests (
+  user_id uuid not null references public.users (id) on delete cascade,
+  game text not null check (game in ('feed', 'wash', 'brain', 'gym', 'tidy')),
+  best integer not null check (best >= 0),
+  set_at timestamptz not null,
+  group_id uuid,
+  primary key (user_id, game)
+);
+alter table public.personal_bests enable row level security;
+revoke all on public.personal_bests from anon, authenticated;
