@@ -349,7 +349,7 @@ appId: app.grumani
     times: 12
     while:
       notVisible:
-        id: run-over
+        id: reward
     commands:
       - tapOn:
           id: gym-lift
@@ -522,7 +522,7 @@ appId: app.grumani
     times: 4
     while:
       notVisible:
-        id: run-over
+        id: reward
     commands:
       - swipe:
           start: "50%, 82%"

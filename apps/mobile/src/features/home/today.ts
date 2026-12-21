@@ -114,10 +114,10 @@ export function jobRows(view: CareView): JobRow[] {
     else state = { text: t.toDo, tone: 'grey' };
     const game = gameOf(j.kind);
     const rec = (view.records ?? []).find((r) => r.game === game);
-    const crown = !!rec && (j.isMine ? rec.byMe : !rec.byMe && !!j.nickname && rec.by === j.nickname);
+    const crown = !!rec && rec.best > 0 && (j.isMine ? rec.byMe : !rec.byMe && !!j.nickname && rec.by === j.nickname);
     const firstOfGame = !shown.has(game);
     shown.add(game);
-    const bestToday = firstOfGame && rec && rec.today !== null ? `${fill(messages.games.bestToday, { n: rec.today })}${rec.todayByMe ? ` · ${t.you}` : rec.todayBy ? ` · ${rec.todayBy}` : ''}` : null;
+    const bestToday = firstOfGame && rec && rec.today !== null && rec.today > 0 ? `${fill(messages.games.bestToday, { n: rec.today })}${rec.todayByMe ? ` · ${t.you}` : rec.todayBy ? ` · ${rec.todayBy}` : ''}` : null;
     return { key: j.kind, initials: j.isMine ? t.you : initialsOf(j.nickname ?? '?'), what: JOB_WORDS[j.kind], who, mine: j.isMine, points, pointsTone: done ? (j.perfect ? 'lime' : 'green') : 'grey', state, crown, bestToday };
   });
   for (const c of view.caress.people) {
