@@ -25,12 +25,13 @@ const PLACES: [number, number][] = [...SPOTS, ...MORE];
 
 /**
  * The bonus run's rounds (pure, tested): round n has fresh dirt in places the last round did not use, and fewer
- * seconds (washBonusSeconds, staying at the last), with washBonusSpots spots (GRUMANI 4, decided 21 Dec).
+ * seconds (washBonusFirst, less washBonusStep each round, down to washBonusMin), with washBonusSpots spots (owner, 21 and
+ * 22 Dec).
  */
 export function washRound(n: number, seed: number, before: [number, number][] = []): { spots: [number, number][]; seconds: number } {
   const g = config.games;
-  const seconds = g.washBonusSeconds[Math.min(n, g.washBonusSeconds.length - 1)]!;
-  const count = g.washBonusSpots[Math.min(n, g.washBonusSpots.length - 1)]!;
+  const seconds = Math.max(g.washBonusMin, Math.round((g.washBonusFirst - g.washBonusStep * n) * 10) / 10);
+  const count = g.washBonusSpots;
   const rand = seededRandom(seed * 131 + n * 7919);
   const free = PLACES.filter((p) => !before.some((b) => b[0] === p[0] && b[1] === p[1]));
   const spots: [number, number][] = [];

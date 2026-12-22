@@ -67,14 +67,14 @@ describe('feed: food meets the first part of him it comes to (owner, 19 Dec)', (
   });
 });
 
-describe('gym: faster and smaller each rep (owner, 20 Dec)', () => {
+describe('gym: faster each rep, the green always the same (owner, 20 and 22 Dec)', () => {
   it('the first rep is the easiest, the last the hardest, and each is harder than the one before', () => {
     let prev = gymStep(0);
     expect(prev.sweepMs).toBe(config.games.gymSweepMs[0]);
     for (let r = 1; r < config.games.gymReps; r++) {
       const s = gymStep(r);
       expect(s.sweepMs).toBeLessThan(prev.sweepMs);
-      expect(s.zone[1] - s.zone[0]).toBeLessThan(prev.zone[1] - prev.zone[0]);
+      expect(s.zone[1] - s.zone[0]).toBeCloseTo(config.games.gymZoneWidth);
       expect((s.zone[0] + s.zone[1]) / 2).toBeCloseTo(0.5);
       prev = s;
     }
@@ -102,16 +102,16 @@ describe('feed: 30 seconds, faster every 10 (owner, 21 Dec)', () => {
 
 describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)', () => {
   const g = config.games;
-  it('feed: food carries on past 0:00 at the top speed, with no quiet gap', () => {
+  it('feed: food carries on past 0:00 with no long gap, starting a little calmer', () => {
     const d = makeDrops(5, 40);
     const at = d.map((x) => x.t0 + x.fall);
     const round = at.slice(0, g.feedPieces);
     const run = at.slice(g.feedPieces);
     expect(run).toHaveLength(40);
-    const lastGap = round[round.length - 1]! - round[round.length - 2]!;
-    expect(run[0]! - round[round.length - 1]!).toBeCloseTo(lastGap);
-    expect(d.slice(g.feedPieces).every((x) => x.bonus && x.fall <= g.feedFallLast)).toBe(true);
-    expect(d[g.feedPieces]!.fall).toBe(g.feedFallLast);
+    // The run starts a little calmer than the round's end (owner, 22 Dec), then speeds up.
+    expect(run[0]! - round[round.length - 1]!).toBeCloseTo(g.feedBonusGapFirst);
+    expect(d.slice(g.feedPieces).every((x) => x.bonus && x.fall <= g.feedBonusFallFirst)).toBe(true);
+    expect(d[g.feedPieces]!.fall).toBe(g.feedBonusFallFirst);
   });
   it('gym: each bonus rep is a little quicker and narrower than the last, down to the minimums', () => {
     let prev = gymStep(g.gymReps - 1);
@@ -120,7 +120,7 @@ describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)',
       expect(s.sweepMs).toBeLessThanOrEqual(prev.sweepMs);
       expect(s.zone[1] - s.zone[0]).toBeLessThanOrEqual(prev.zone[1] - prev.zone[0] + 1e-9);
       expect(s.sweepMs).toBeGreaterThanOrEqual(g.gymBonusSweepMin);
-      expect(s.zone[1] - s.zone[0]).toBeGreaterThanOrEqual(g.gymBonusZoneMin - 1e-9);
+      expect(s.zone[1] - s.zone[0]).toBeCloseTo(g.gymZoneWidth);
       prev = s;
     }
     expect(prev.sweepMs).toBe(g.gymBonusSweepMin);
@@ -130,21 +130,20 @@ describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)',
     for (let n = 1; n < 30; n++) expect(binSweepMs(n)).toBeLessThanOrEqual(binSweepMs(n - 1));
     expect(binSweepMs(100)).toBe(g.tidyBinSlideMinMs);
   });
-  it('shower: fresh dirt in new places each round, fewer seconds each time, staying at the last', () => {
+  it('shower: fresh dirt in new places each round, 0.4 s less each time down to 4.5 s, and every round can be done in time', () => {
     let before = washRound(0, 4).spots;
-    expect(washRound(0, 4).seconds).toBe(g.washBonusSeconds[0]);
-    for (let n = 1; n < 12; n++) {
+    expect(washRound(0, 4).seconds).toBe(g.washBonusFirst);
+    for (let n = 1; n < 20; n++) {
       const r = washRound(n, 4, before);
-      expect(r.seconds).toBe(g.washBonusSeconds[Math.min(n, g.washBonusSeconds.length - 1)]);
-      expect(r.spots).toHaveLength(g.washBonusSpots[Math.min(n, g.washBonusSpots.length - 1)]!);
+      expect(r.seconds).toBeCloseTo(Math.max(g.washBonusMin, g.washBonusFirst - g.washBonusStep * n));
+      expect(r.spots).toHaveLength(g.washBonusSpots);
       for (const p of r.spots) expect(before.some((b) => b[0] === p[0] && b[1] === p[1])).toBe(false);
       before = r.spots;
     }
-    // Every round can be cleaned in time by a quick hand (scrub time plus a moment to move between spots).
-    for (let n = 0; n < 8; n++) {
-      const r = washRound(n, 4);
-      expect(r.spots.length * g.washScrubSeconds + (r.spots.length - 1) * 0.3).toBeLessThan(r.seconds);
-    }
+    // Round 6 still gives well over the scrubbing time (owner, 22 Dec: good players should reach 5 or 6).
+    expect(washRound(5, 4).seconds).toBeGreaterThanOrEqual(g.washBonusSpots * g.washScrubSeconds + 2);
+    // At the fastest a quick hand (scrubbing plus a moment between spots) still makes it.
+    expect(g.washBonusSpots * g.washScrubSeconds + (g.washBonusSpots - 1) * 0.3).toBeLessThan(g.washBonusMin);
   });
 });
 
@@ -172,5 +171,33 @@ describe('gym: a tap counts the moment the marker is seen in the green (owner, 2
     expect(gymHit(0.56 + 300 / sweep, sweep, zone, 1000)).toBe(false);
     // Before reaching the green: a miss.
     expect(gymHit(0.3, sweep, zone, 1000)).toBe(false);
+  });
+});
+
+describe('gym at every speed: a tap aimed at the green counts, even with the screen and thumb lagging (owner, 22 Dec)', () => {
+  const g = config.games;
+  it('the zone never shrinks, only the marker speeds up', () => {
+    for (let rep = 0; rep < 40; rep++) expect(gymStep(rep).zone[1] - gymStep(rep).zone[0]).toBeCloseTo(g.gymZoneWidth);
+    for (let rep = 1; rep < 40; rep++) expect(gymStep(rep).sweepMs).toBeLessThanOrEqual(gymStep(rep - 1).sweepMs);
+  });
+  it('every rep from the first to the fastest: aimed taps count with up to 100 ms of lag; clear misses do not', () => {
+    const barW = 330;
+    const wrong: string[] = [];
+    for (let rep = 0; rep < 40; rep++) {
+      const { sweepMs, zone } = gymStep(rep);
+      // The player taps when they SEE the marker's middle in the green. What the phone shows is up to 50 ms behind
+      // the clock, and the tap reaches the app up to 50 ms after the finger lands.
+      for (const seen of [zone[0] + 0.01, 0.5, zone[1] - 0.01]) {
+        for (const lagMs of [0, 30, 60, 100]) {
+          for (const goingRight of [true, false]) {
+            const seenPhase = goingRight ? seen : 2 - seen;
+            if (!gymHit(seenPhase + lagMs / sweepMs, sweepMs, zone, barW)) wrong.push(`rep ${rep} seen ${seen} lag ${lagMs} ${goingRight ? 'right' : 'left'}`);
+          }
+        }
+      }
+      // Seen well before the green (a quarter of the bar away), it is a miss.
+      if (gymHit(0.2, sweepMs, zone, barW)) wrong.push(`rep ${rep}: an early tap counted`);
+    }
+    expect(wrong).toEqual([]);
   });
 });

@@ -239,13 +239,13 @@ export const config = {
     /** Gym: 8 reps (rules). */
     gymReps: 8,
     /** Gym: a tap counts if the marker was in the green at any point in this many ms before it (the screen and the thumb both lag a little; owner, 21 Dec). */
-    gymTapGraceMs: 80,
+    gymTapGraceMs: 120,
     /** Gym: after a lift, the next tap counts from this many ms later. */
     gymTapLockMs: 250,
-    /** Gym (owner, 20 Dec: faster and smaller progressively): the marker's sweep and the green zone's width go from the
-     * first rep's to the last rep's, a step each rep. The zone stays in the middle of the bar. */
+    /** Gym (owner, 22 Dec: the zone shrinking made it too hard; only the marker gets faster): the sweep goes from the
+     * first rep's to the last rep's, a step each rep. The green zone is always the same width, in the middle. */
     gymSweepMs: [1100, 650],
-    gymZoneWidth: [0.14, 0.08],
+    gymZoneWidth: 0.14,
     /** Wash: dirty spots to scrub (picture: "Spots 4 / 6") and the timer (default). The rinse runs about 2 seconds (rules). */
     washSpots: 6,
     /** Wash (owner, 20 Dec: harder; was 15 seconds and 0.7 seconds of scrubbing a spot): less time, more rubbing. */
@@ -266,25 +266,32 @@ export const config = {
      * on until the first fail. The run never changes the points; its score (round plus run) sets the group's records.
      */
     /** Feed's bonus run (owner, 21 Dec: faster and faster, but a great run can go on without limit): every this many seconds the food comes closer together (gap times feedBonusGapEach) and falls faster (fall times feedBonusFallEach), down to the fastest pace a quick thumb can keep up with, where it stays. */
-    feedBonusStepSeconds: 20,
-    feedBonusGapEach: 0.94,
-    feedBonusFallEach: 0.95,
-    feedBonusGapMin: 0.5,
-    feedBonusFallMin: 1.2,
-    /** Shower: each bonus round's seconds, then it stays at the last. */
-    washBonusSeconds: [7, 6, 5, 4, 3],
-    /** Shower: how many spots each bonus round has (3, then 2 once the rounds are short), then it stays at the last. */
-    washBonusSpots: [3, 3, 3, 2, 2],
+    // Owner, 22 Dec: it ended within 10 to 15 seconds. The run now starts calmer than the round's end (a piece every
+    // 1.1 s, falling in 1.9 s, never more than half the screen from the last), and gets faster every 15 seconds.
+    feedBonusGapFirst: 1.1,
+    feedBonusFallFirst: 1.9,
+    feedBonusReach: 0.5,
+    /** Feed's bonus run: his mouth catches this share of his width each side of the middle (the round's is feedLipsHalf). */
+    feedBonusLipsHalf: 0.1,
+    feedBonusStepSeconds: 15,
+    feedBonusGapEach: 0.95,
+    feedBonusFallEach: 0.96,
+    feedBonusGapMin: 0.6,
+    feedBonusFallMin: 1.35,
+    /** Shower (owner, 22 Dec: it always ended around round 3): 3 fresh spots a round; the first round has 8 seconds and
+     * each next one 0.4 s less, down to 4.5 s (3 spots take 3.3 s of scrubbing), where it stays. A good player reaches
+     * round 6 to 8; a great one can keep going. */
+    washBonusFirst: 8,
+    washBonusStep: 0.4,
+    washBonusMin: 4.5,
+    washBonusSpots: 3,
     /** Brain: the first bonus question's seconds, taking off brainBonusStep each time down to brainBonusMin. */
     brainBonusSeconds: 8,
     brainBonusStep: 0.5,
     brainBonusMin: 4,
-    /** Gym: after the 8 reps the sweep and the zone keep shrinking by the same step, down to these. */
-    gymBonusSweepMin: 380,
-    /** Gym: each bonus rep's sweep is this much quicker, and its green zone this much narrower, down to the minimums. */
+    /** Gym: after the 8 reps each rep's sweep is gymBonusSweepStep ms quicker, down to gymBonusSweepMin (the zone stays). */
+    gymBonusSweepMin: 420,
     gymBonusSweepStep: 15,
-    gymBonusZoneStep: 0.002,
-    gymBonusZoneMin: 0.045,
     /** Tidy: in the run the bin slides side to side: its first sweep time (ms), down by tidyBinStepMs per basket to the fastest. */
     tidyBinSlideMs: 2600,
     tidyBinStepMs: 160,
