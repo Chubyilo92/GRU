@@ -147,7 +147,8 @@ create table public.spend_ballots (
 alter table public.spend_ballots enable row level security;
 
 create table public.chip_ins (
-  id uuid primary key default gen_random_uuid(),
+  -- Counted up, so two at the same instant keep the order they came in.
+  id bigint generated always as identity primary key,
   vote_id uuid not null references public.spend_votes (id) on delete cascade,
   -- The points are already out of this wallet (held); a failed vote sends them back to it.
   wallet_id uuid not null references public.wallets (id),
@@ -162,7 +163,8 @@ create index chip_ins_by_vote on public.chip_ins (vote_id);
 -- Real money ----------------------------------------------------------------------------------------------------
 -- What a person is about to pay £1.99 for (the store only knows "one Premium item").
 create table public.premium_intents (
-  id uuid primary key default gen_random_uuid(),
+  -- Counted up, so two at the same instant keep the order they came in.
+  id bigint generated always as identity primary key,
   user_id uuid not null references public.users (id) on delete cascade,
   group_id uuid not null references public.groups (id) on delete cascade,
   item text not null,

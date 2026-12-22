@@ -15,10 +15,15 @@ const POLL_MS = 5000;
 const key = (groupId: string) => `${SAVED_SCREEN_PREFIX}shop:${groupId}`;
 const cache = new Map<string, ShopView>();
 const listeners = new Set<() => void>();
+const refreshers = new Set<() => Promise<void>>();
 
 export function publishShop(view: ShopView): void {
   cache.set(view.groupId, view);
   for (const l of listeners) l();
+}
+/** Something outside the shop changed it (Grumani+ just started): whatever shows a shop asks again now. */
+export function refreshShops(): void {
+  for (const r of refreshers) void r();
 }
 /** Only for tests. */
 export function forgetShop(): void {
@@ -53,6 +58,7 @@ export function useShop(groupId: string) {
     alive.current = true;
     const l = () => setTick((t) => t + 1);
     listeners.add(l);
+    refreshers.add(refresh);
     if (!cache.has(groupId)) {
       void store
         .getItem(key(groupId))
@@ -73,6 +79,7 @@ export function useShop(groupId: string) {
     return () => {
       alive.current = false;
       listeners.delete(l);
+      refreshers.delete(refresh);
       clearInterval(t);
       sub?.remove();
     };

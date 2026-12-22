@@ -5,6 +5,7 @@ import { Button, colour, font, Sheet, space } from '@grumani/ui';
 import { useMe } from '../../shared/me';
 import { useNavigation } from '../../shared/navigation';
 import { useAppServices } from '../../shared/services';
+import { refreshShops } from '../../shared/shop';
 import { storeLinks, StoreMessage, useStore, useStorePrices, type StoreProblem } from '../../shared/store';
 
 /**
@@ -29,6 +30,7 @@ export function PlusSheet() {
     const end = await store[what]().catch(() => 'failed' as const);
     setBusy(null);
     refresh();
+    refreshShops();
     if (end === 'done') {
       device.play?.('fanfare');
       device.buzz?.('heavy');

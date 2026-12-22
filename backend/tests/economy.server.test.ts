@@ -134,6 +134,10 @@ describe('caps and splits (GRUMANI 7)', () => {
     expect((await wallet(g, 1)).today).toBe(15);
     expect((await care(g)).pot).toBe(before);
     await booksBalance();
+    // The wallet sheet says which job each line was for; a caress has none.
+    const lines = (await Promise.all(g.people.map((_, who) => wallet(g, who)))).flatMap((w) => w.movements);
+    for (const m of lines) expect(m.job === null, JSON.stringify(m)).toBe(!['job', 'perfect_job'].includes(m.kind));
+    expect(lines.some((m) => m.kind === 'perfect_job') && lines.some((m) => m.kind === 'caress')).toBe(true);
   });
 
   it('the first job of a group of 3 pays its creator 200, once, outside the daily cap; a group of 2 never does', async () => {

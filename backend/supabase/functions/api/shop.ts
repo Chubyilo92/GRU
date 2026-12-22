@@ -269,7 +269,7 @@ export async function handOut(tx: Sql, userId: string, now: Date): Promise<numbe
       const want = (
         await tx.query<{ id: string; group_id: string; item: string; colour: number }>(
           `select i.id, i.group_id, i.item, i.colour from public.premium_intents i join public.groups g on g.id = i.group_id
-           where i.user_id = $1 and i.fulfilled_at is null and g.state <> 'archived' order by i.created_at desc, i.id limit 1 for update of i`,
+           where i.user_id = $1 and i.fulfilled_at is null and g.state <> 'archived' order by i.created_at desc, i.id desc limit 1 for update of i`,
           [userId],
         )
       )[0];
