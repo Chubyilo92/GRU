@@ -214,7 +214,8 @@ describe('the other games send their score; the server believes it only if it fi
     expect(v.jobs.find((j) => j.kind === 'meal')).toMatchObject({ perfect: true, score: { got: 25, of: 25 } });
     expect(v.jobs.find((j) => j.kind === 'gym')).toMatchObject({ perfect: false, score: { got: 5, of: 8 } });
     expect(v.wallet.points).toBe(10);
-    expect((await care(g, feeder)).wallet.points).toBe(15);
+    // Today's earnings, not the total: whoever started the group also has the +200 (M5).
+    expect((await care(g, feeder)).wallet.today).toBe(15);
   });
 
   it('a score that does not fit the game is refused and nothing is saved', async () => {
@@ -226,7 +227,7 @@ describe('the other games send their score; the server believes it only if it fi
   });
 });
 
-describe('the points each person earned (shown in the wallet until M5)', () => {
+describe('the points each person earned (from the ledger since M5)', () => {
   it('a job 10, a caress 5, a perfect job 15', async () => {
     const g = await bornGroup(1);
     // A solo player does all 5 jobs: 5 x 10, plus a caress 5.

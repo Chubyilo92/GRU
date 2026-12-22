@@ -24,6 +24,9 @@ import {
   type MemberState,
 } from '../_shared/groups.ts';
 import { buildEndsAt } from '../_shared/build.ts';
+import { plusIsActive } from '../_shared/economy.ts';
+import { mergeWallets } from './ledger.ts';
+import { cancelSpend } from './spend.ts';
 import type { Db, ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -81,11 +84,11 @@ export function validTimezone(tz: string): boolean {
 }
 
 /** The person's account row; made on first contact (the invisible account). */
-export async function ensureUser(db: Sql, userId: string, kind: 'app' | 'web', now: Date): Promise<void> {
+export async function ensureUser(db: Sql, userId: string, kind: 'app' | 'web', now: Date, timezone: string | null = null): Promise<void> {
   await db.query(
-    `insert into public.users (id, kind, last_seen_at) values ($1, $2, $3)
-     on conflict (id) do update set last_seen_at = excluded.last_seen_at`,
-    [userId, kind, now.toISOString()],
+    `insert into public.users (id, kind, last_seen_at, timezone) values ($1, $2, $3, $4)
+     on conflict (id) do update set last_seen_at = excluded.last_seen_at, timezone = coalesce(excluded.timezone, public.users.timezone)`,
+    [userId, kind, now.toISOString(), timezone && validTimezone(timezone) ? timezone : null],
   );
 }
 
@@ -208,6 +211,25 @@ async function moveBuildRecords(tx: Sql, groupId: string, from: string, to: stri
   }
 }
 
+/** M5: everything the economy ties to a person, when two accounts become one. */
+async function moveEconomy(tx: Sql, from: string, to: string, now: Date): Promise<void> {
+  await mergeWallets(tx, from, to, now);
+  for (const [table, column] of [['owned_items', 'bought_by'], ['outfit_changes', 'user_id'], ['spend_votes', 'asked_by'], ['purchases', 'user_id'], ['premium_intents', 'user_id'], ['plus_takes', 'user_id'], ['groups', 'outfit_by']] as const) {
+    await tx.query(`update public.${table} set ${column} = $2 where ${column} = $1`, [from, to]);
+  }
+  // A chip-in still held goes back to the wallet that lives on.
+  await tx.query('update public.chip_ins set user_id = $2, wallet_id = (select id from public.wallets where user_id = $2) where user_id = $1', [from, to]);
+  await tx.query(`update public.spend_votes set voters = replace(voters::text, $1::text, $2::text)::jsonb where state = 'open' and voters::text like '%' || $1::text || '%'`, [from, to]);
+  await tx.query('update public.spend_ballots b set voter = $2 where voter = $1 and not exists (select 1 from public.spend_ballots x where x.vote_id = b.vote_id and x.voter = $2)', [from, to]);
+  // Whichever Grumani+ runs longer stays; the store's next word settles it.
+  await tx.query(
+    `insert into public.entitlements (user_id, active_until, will_renew, store, sandbox, updated_at) select $2, active_until, will_renew, store, sandbox, updated_at from public.entitlements where user_id = $1
+     on conflict (user_id) do update set active_until = excluded.active_until, will_renew = excluded.will_renew, store = excluded.store, sandbox = excluded.sandbox, updated_at = excluded.updated_at
+       where coalesce(excluded.active_until, '-infinity') > coalesce(public.entitlements.active_until, '-infinity')`,
+    [from, to],
+  );
+}
+
 /** A web guest (built on the web page, no app yet) sits in a group as 'guest'; an app account as 'installed'. */
 async function seatState(db: Sql, userId: string): Promise<'guest' | 'installed'> {
   const rows = await db.query<{ kind: string }>('select kind from public.users where id = $1', [userId]);
@@ -226,7 +248,7 @@ function capRefusal(error: unknown): 'full' | 'too_many_groups' | null {
 // Routes
 // ---------------------------------------------------------------------------------------------------------------
 
-export async function getMe(db: Sql, userId: string): Promise<Me> {
+export async function getMe(db: Sql, userId: string, now: Date): Promise<Me> {
   const user = (await db.query<{ nickname: string | null; backup_provider: 'apple' | 'google' | null }>(
     'select nickname, backup_provider from public.users where id = $1',
     [userId],
@@ -243,8 +265,14 @@ export async function getMe(db: Sql, userId: string): Promise<Me> {
     'select id, kind, group_id, payload from public.notices where user_id = $1 and seen_at is null order by id',
     [userId],
   );
+  const wallet = (await db.query<{ points: number; lifetime: number }>('select points, lifetime from public.wallets where user_id = $1', [userId]))[0];
+  const best = (await db.query<{ best: number | null }>('select max(best_streak)::int as best from public.members where user_id = $1', [userId]))[0]?.best ?? 0;
+  const plus = (await db.query<{ active_until: string | Date | null; will_renew: boolean }>('select active_until, will_renew from public.entitlements where user_id = $1', [userId]))[0];
+  const until = plus?.active_until ? iso(plus.active_until) : null;
   return {
     userId,
+    wallet: { points: wallet?.points ?? 0, lifetime: wallet?.lifetime ?? 0, bestStreak: best },
+    plus: { active: plusIsActive(until, now), until, willRenew: plus?.will_renew ?? false },
     nickname: user?.nickname ?? null,
     backupProvider: user?.backup_provider ?? null,
     maxGroups: config.groups.maxGroupsPerPerson,
@@ -444,6 +472,8 @@ async function mergeWebSeat(deps: ServerDeps, userId: string, code: string, now:
       await moveBuildRecords(tx, seat.group_id, guest.user_id, userId);
       moved.push(seat.group_id);
     }
+    // M5: a web guest who started the group may have earned its +200.
+    await mergeWallets(tx, guest.user_id, userId, now);
     // Linked only when everything came across; otherwise the code still works after they leave a group.
     if (leftOut.length === 0) await tx.query('update public.guests set linked_user = $2 where user_id = $1', [guest.user_id, userId]);
     const nick = seats.find((s) => s.nickname)?.nickname;
@@ -539,6 +569,7 @@ export async function deleteGroup(db: Db, userId: string, groupId: string, confi
     const { group, me, members } = await requireMembership(tx, groupId, userId);
     if (!mayDo('delete_group', me)) throw new ApiFailure(403, 'not_allowed', 'Only the creator can delete the group.');
     if (!deleteConfirmationMatches(confirmName, group.name ?? '')) throw new ApiFailure(400, 'confirm_name', 'Type the group name to confirm.');
+    await cancelSpend(tx, groupId, now);
     await tx.query(`update public.groups set state = 'archived', archived_at = $2 where id = $1`, [groupId, now.toISOString()]);
     for (const m of members) {
       if (m.user_id === userId || !isInGroup(m.state)) continue;
@@ -583,7 +614,7 @@ export async function recordBackup(
       );
     }
   });
-  return getMe(deps.db, user.userId);
+  return getMe(deps.db, user.userId, now);
 }
 
 export async function createMergeTicket(deps: ServerDeps, userId: string, now: Date): Promise<{ ticket: string }> {
@@ -636,6 +667,8 @@ export async function mergeInto(deps: ServerDeps, userId: string, ticket: string
       if (h.role === 'creator') await tx.query('update public.groups set creator = $2 where id = $1', [h.group_id, userId]);
     }
     if (leftOut.length > 0) await addNotice(tx, userId, 'groups_left_out', null, { leftOut: leftOut.map((g) => g.name) });
+    // M5: points, what they bought and what they are owed come along.
+    await moveEconomy(tx, freshId, userId, now);
     // Groups the fresh account still created (it left them) must not point at it any more.
     await releaseCreatedGroups(tx, freshId, now);
     return { kept: kept.map((k) => k.name), leftOut: leftOut.map((g) => g.name) };

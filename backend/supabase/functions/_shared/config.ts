@@ -152,6 +152,8 @@ export const config = {
     cleanupAfterDays: 30,
     /** A ticket that lets a fresh account be merged into a backup after signing in. */
     mergeTicketMinutes: 15,
+    /** M5: how often one person may make the server ask RevenueCat about them. */
+    storeSyncsPerTenMinutes: 30,
     /** Age signals (TECH-COMPLIANCE 4b): below this lower bound the store says the person is too young. */
     minAgeFromStoreSignal: 13,
   },
@@ -171,6 +173,8 @@ export const config = {
     whoIsMostLikelyEveryDays: 3,
     whoIsMostLikelyMinActiveMembers: 4,
     spendingMajorityActiveWithinDays: 7,
+    /** Doc 2 section 7: the Chip in sheet's amounts, before "the rest". */
+    chipInAmounts: [10, 25, 50] as const,
   },
 
   /** GRUMANI 7. */
@@ -193,9 +197,22 @@ export const config = {
     opensOnDay: 7,
     outfitChangesPerMemberPerDay: 1,
     outfitLockHours: 2,
+    /** GRUMANI 11: "Wear limit: ... up to 2 accessories". */
+    maxAccessories: 2,
+    /** GRUMANI 7 and 16.15: an extra colour of an owned item costs about 30% of full price (15 / 45 / 120). */
+    extraColourRate: 0.3,
+    /** Bought pieces show in his room from the day the shop opens; earlier days keep their own room (22 Dec). */
+    piecesShowFromDay: 7,
     premiumPriceGbp: 1.99,
     grumaniPlusPriceGbp: 3.99,
     grumaniPlusItemsPerWeek: 2,
+    /** Doc 2 section 7: the wallet sheet lists the last 20 movements. */
+    walletMovements: 20,
+    /**
+     * The two products in App Store Connect and Google Play (docs/DECISIONS.md, 22 Dec): one Premium item (bought again
+     * for each item, so a consumable the server turns into an item kept forever) and the monthly subscription.
+     */
+    products: { premiumItem: 'grumani_premium_item', plusMonthly: 'grumani_plus_monthly' },
   },
 
   /** GRUMANI 4 "Caressing". */
@@ -342,6 +359,16 @@ export const config = {
   /** BLUEPRINT D9 guard rails (billing alerts, in dollars a month). */
   billingAlertsUsd: [50, 150, 400] as const,
 
+  /** Pages the app opens (02 section 7: the Grumani+ sheet needs working Terms and Privacy links). */
+  links: {
+    privacy: 'https://grumani.app/privacy',
+    /** Until Grumani's own Terms are written (M7), each store's standard terms, which apply by default. */
+    termsIos: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+    termsAndroid: 'https://play.google.com/about/play-terms/',
+    manageIos: 'https://apps.apple.com/account/subscriptions',
+    manageAndroid: 'https://play.google.com/store/account/subscriptions?package=app.grumani',
+  },
+
   /** docs/TECH-COMPLIANCE.md section 1 and 3. */
   platform: {
     minExpoSdk: 55,
@@ -364,3 +391,4 @@ export { communityRules } from './communityRules.ts';
 export { samLines } from './samLines.ts';
 export type { SamLines, SamMood } from './samLines.ts';
 export * from './parts.ts';
+export * from './shop.ts';

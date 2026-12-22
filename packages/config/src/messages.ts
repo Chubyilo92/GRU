@@ -471,6 +471,137 @@ export const messages = {
     hidden: 'Vote to see the results',
     none: 'No vote right now. Every 3 days {name} asks the group a question.',
   },
+  /**
+   * M5: the shop, the wardrobe, spending votes and Decorate (02 section 7 and 3.4; Grumani-shop.png, -shop-more.png,
+   * -shop-need.png, -wardrobe.png, -decorate.png, -chat-more.png). "M5 default" lines are logged in docs/DECISIONS.md.
+   */
+  shop: {
+    opensOn: 'Shop opens on day 7',
+    opensWhenBorn: 'Opens when {name} is born',
+    pointsWait: 'Your points keep building up until then.', // M5 default
+    segShop: 'Shop',
+    segWardrobe: 'Wardrobe',
+    yourPoints: 'Your points',
+    groupPot: 'Group pot',
+    onHold: '{pot} · {hold} on hold',
+    sections: { tops: 'Tops', bottoms: 'Bottoms', shoes: 'Shoes', hats: 'Hats', accessories: 'Accessories', hair: 'Hair', room: 'Room' },
+    spots: { backwall: 'Back wall', leftwall: 'Left wall', rightwall: 'Right wall', window: 'Window', ceiling: 'Ceiling', bed: 'Bed', desk: 'Desk', seat: 'Seat', floor: 'Rugs', flooring: 'Flooring', corner: 'Corner', walls: 'Wall colour', mark: 'Grumani mark' },
+    allSpots: 'All', // M5 default
+    inWardrobe: '✓ In wardrobe',
+    inRoom: '✓ In his things', // M5 default (room pieces)
+    premium: 'Premium',
+    plusWord: 'Grumani+',
+    back: 'Shop',
+    onHim: 'On {name}',
+    inHisRoom: 'Trying it in {his} room',
+    buyPoints: 'Buy with my points',
+    needMore: 'Need {n} more',
+    ask: 'Ask the group · pot has {n}',
+    askChip: 'Ask the group · you chip in {n}',
+    voteStarted: 'Vote started in the chat',
+    voteRunning: 'A group vote is running ({item}, {time} left)',
+    voteRunningShort: 'A group vote is already running.',
+    bought: '{item} is in the wardrobe', // M5 default
+    wearNow: 'Wear now',
+    placeNow: 'Put it in {his} room', // M5 default
+    boughtBy: 'Bought by {nickname}',
+    boughtByGroup: 'Bought by the group',
+    alreadyHis: 'That one is already in the wardrobe.', // M5 default
+    buyMoney: 'Buy · {price}',
+    takePlus: 'Take it with Grumani+',
+    takePlusLine: '2 premium items a week · {price} a month',
+    takePlusLeft: '{left} of {all} left this week',
+    backMonday: 'Back Monday',
+    takeTitle: 'Take the {item}?',
+    takeBody: 'It uses 1 of your 2 Grumani+ items this week. You will have {left} left until Monday.',
+    takeIt: 'Take it',
+    notNow: 'Not now',
+    cancel: 'Cancel',
+    backWithPlus: 'Back with Grumani+',
+    noPlus: 'You need Grumani+ for that.', // M5 default (server refusal, never a screen's own words)
+    // The wardrobe.
+    wearing: '{He} {isAre} wearing',
+    trying: 'Trying it on', // M5 default
+    owned: 'Owned',
+    wearingNow: 'Wearing',
+    onceADay: 'You can change {his} outfit once a day',
+    changedToday: "You've changed the outfit today.", // M5 default (server refusal)
+    changedTodayHim: "You've changed {his} outfit today", // M5 default
+    lockedBy: "Locked by {nickname}'s outfit for {time}",
+    lockedNow: 'The outfit is locked for now.', // M5 default (server refusal)
+    outfitBy: 'Outfit by {nickname}',
+    clash: 'No {acc} with a {hat}',
+    clashShort: 'Those two do not go together.', // M5 default (server refusal)
+    notHis: 'That one is not in the wardrobe.', // M5 default (server refusal)
+    nothingYet: 'Nothing here yet. The Shop has some.', // M5 default
+    // The spending vote card (Grumani-chat-more.png 3 and 4) and chipping in.
+    asks: '{nickname} asks · {n} group points',
+    votedLine: '{k} of {n} voted · closes in {time}',
+    potPays: 'The pot pays {n}', // M5 default
+    chipInsLine: 'Chipped in: {list}', // M5 default
+    yes: 'Yes · {n}',
+    no: 'No · {n}',
+    chipIn: 'Chip in',
+    chipTitle: 'Chip in for the {item}', // M5 default
+    chipBody: '{n} still needed. If the vote fails, your points come back.', // M5 default
+    chipTooMuch: 'That is more than is still needed.', // M5 default (server refusal)
+    voteClosed: 'That vote has closed.', // M5 default
+    notAVoter: 'This vote started before you were in it.', // M5 default
+    closedPassed: '{item} vote closed: Bought',
+    closedTie: '{item} vote closed: No buy (tie)',
+    closedFailed: '{item} vote closed: No buy',
+    cameBack: 'Your {n} came back to you',
+    // Decorate.
+    done: 'Done',
+    decorate: 'Decorate',
+    decorateLine: 'Tap a spot to change it. The Grumani mark above the bed stays.',
+    spotsCount: '12 spots',
+    tapToPlace: 'Tap one to place it',
+    inTheRoom: 'In the room',
+    starter: 'Starter', // M5 default: the free piece every spot begins with
+    getMore: 'Get more',
+  },
+  /** M5: the Grumani+ sheet and the store's own situations (02 section 7; docs/ERROR-MESSAGES.md rows 23 to 27). */
+  plus: {
+    title: 'Grumani+',
+    perMonth: '{price} a month',
+    line1: '2 premium items every week, one colour each',
+    line2: 'Take them on any Grumani you are in',
+    subscribe: 'Subscribe · {price} a month',
+    renewIos: 'Renews every month until you cancel. Cancel any time in your App Store subscriptions; deleting the app does not cancel it. Payment is taken from your Apple Account when you confirm.',
+    renewAndroid: 'Renews every month until you cancel. Cancel any time in your Google Play subscriptions; deleting the app does not cancel it. Payment is taken from your Google Account when you confirm.',
+    terms: 'Terms of Use',
+    privacy: 'Privacy Policy',
+    restore: 'Restore purchases',
+    manage: 'Manage Grumani+',
+    notSubscribed: 'Not subscribed',
+    subscribed: 'Subscribed',
+    endsOn: 'Ends {date}', // M5 default
+    pending: 'Your purchase is waiting for approval. It will appear when it goes through.',
+    failed: "The store couldn't complete that. You haven't been charged. Try again later.",
+    tryAgain: 'Try again',
+    nothingFound: "We couldn't find any purchases on this account.",
+    restored: 'Your purchases are back.', // M5 default
+    late: "Your purchase went through. It can take a minute to show. If it doesn't, Contact us.",
+    ok: 'OK',
+  },
+  /** M5: the wallet sheet (02 section 7) and the leaderboard (02 section 4b; Grumani-leaderboard.png). */
+  wallet: {
+    title: 'Your points', // M5 default
+    today: '{n} of {max} today',
+    movements: 'Last movements', // M5 default
+    none: 'Nothing yet. Do a job and your first points land here.', // M5 default
+    kinds: { job: 'Job', perfect_job: 'Perfect job', caress: 'Caress', vote: 'Group vote', creator_bonus: 'Started a Grumani', purchase: 'Bought', chip_in: 'Chipped in', chip_in_back: 'Chip-in came back', merge: 'Moved from your other account', dev_gift: 'Test points' },
+    lifetime: 'Lifetime points',
+    toSpend: 'Points to spend',
+    bestStreak: 'Best streak',
+  },
+  leaderboard: {
+    title: 'Leaderboard',
+    subtitle: 'Lifetime points',
+    offer: 'Start a Grumani with another group chat and get ',
+    offerPoints: '200 points',
+  },
   care: {
     // A record or job by someone who has since gone (owner, 21 Dec: group records).
     someone: 'Someone',

@@ -7,3 +7,4 @@ export * from './rota';
 export * from './mood';
 export * from './games';
 export * from './vote';
+export * from './economy';

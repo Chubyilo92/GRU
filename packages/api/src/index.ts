@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BASES, CARD_IDS, JOURNEY_TYPES } from '@grumani/config';
+import { BASES, CARD_IDS, JOURNEY_TYPES, ROOM_SPOTS, type Outfit, type RoomSpot, type Worn } from '@grumani/config';
 
 /**
  * The one schema file for the API (ARCHITECTURE-RULES 6). Edge Functions live under /v1.
@@ -84,6 +84,9 @@ export const meSchema = z.object({
   groups: z.array(groupSummarySchema),
   notices: z.array(noticeSchema),
   maxGroups: z.number().int(),
+  /** M5: the person's points to spend, lifetime points and best streak (Me), and whether Grumani+ is on (Settings). */
+  wallet: z.object({ points: z.number().int(), lifetime: z.number().int(), bestStreak: z.number().int() }).optional(),
+  plus: z.object({ active: z.boolean(), until: z.string().nullable(), willRenew: z.boolean() }).optional(),
 });
 export type Me = z.infer<typeof meSchema>;
 
@@ -276,6 +279,19 @@ export const careJobSchema = z.object({
 });
 export type CareJob = z.infer<typeof careJobSchema>;
 
+/** One worn or placed item and which of its colours (packages/config shop.ts). */
+export const wornSchema = z.object({ item: z.string().max(64), colour: z.number().int().min(0).max(20) });
+export const outfitSchema = z.object({
+  top: wornSchema,
+  bottom: wornSchema,
+  shoes: wornSchema,
+  hat: wornSchema.nullable(),
+  accs: z.array(wornSchema).max(4),
+  hair: wornSchema,
+  hairColour: wornSchema,
+});
+export const roomSchema = z.partialRecord(z.enum(ROOM_SPOTS), wornSchema);
+
 export const careViewSchema = z.object({
   groupId: z.string(),
   groupName: z.string(),
@@ -343,6 +359,11 @@ export const careViewSchema = z.object({
    * from what they did with the points rules and the daily cap. M5's wallet and ledger take over from it.
    */
   wallet: z.object({ points: z.number().int(), today: z.number().int(), capReached: z.boolean() }),
+  /** M5: the group's pot, what he wears (null: the outfit the group chose), his room, and the trophy's dot. */
+  pot: z.number().int().default(0),
+  outfit: outfitSchema.nullable().default(null),
+  room: roomSchema.default({}),
+  newLeader: z.boolean().default(false),
   /**
    * The group's records, one per game that has one (owner, 21 Dec): the best whole score ever and who set it, and
    * today's best. "Beat 47" before playing; a crown on that game's jobs in Today's jobs.
@@ -430,6 +451,92 @@ export const jobsStatusSchema = z.object({
 });
 export type JobsStatus = z.infer<typeof jobsStatusSchema>;
 
+// ---------------------------------------------------------------------------------------------------------------
+// M5: the economy (GRUMANI 7; Doc 2 sections 4b and 7)
+// ---------------------------------------------------------------------------------------------------------------
+
+export const spendVoteSchema = z.object({
+  id: z.string(),
+  item: z.string(),
+  colour: z.number().int(),
+  price: z.number().int(),
+  askedBy: z.string(),
+  state: z.enum(['open', 'passed', 'tie', 'failed', 'cancelled']),
+  closesAt: z.string(),
+  yes: z.number().int(),
+  no: z.number().int(),
+  voters: z.number().int(),
+  /** This person's own vote, and whether they have one (active in the last 7 days when it opened). */
+  myVote: z.boolean().nullable(),
+  canVote: z.boolean(),
+  /** What the pot pays and who has chipped in; a failed vote sends every chip-in back. */
+  potPays: z.number().int(),
+  chipIns: z.array(z.object({ nickname: z.string(), points: z.number().int() })),
+  myChipIn: z.number().int(),
+  stillNeeded: z.number().int(),
+});
+export type SpendVote = z.infer<typeof spendVoteSchema>;
+
+export const ownedItemSchema = z.object({
+  item: z.string(),
+  colour: z.number().int(),
+  /** starter: chosen when the group built him; member: "Bought by Sara"; group: "Bought by the group". */
+  by: z.enum(['starter', 'member', 'group']),
+  /** Null when that person has deleted their account. */
+  nickname: z.string().nullable(),
+  /** Taken with Grumani+ and that person's subscription has ended: greyed out, "Back with Grumani+". */
+  locked: z.boolean(),
+});
+export type OwnedItem = z.infer<typeof ownedItemSchema>;
+
+export const shopViewSchema = z.object({
+  groupId: z.string(),
+  name: z.string(),
+  base: baseSchema,
+  look: builtLookSchema,
+  samDay: z.number().int(),
+  /** Opens on day 7 and stays open after that. */
+  open: z.boolean(),
+  now: z.string(),
+  points: z.number().int(),
+  pot: z.object({ points: z.number().int(), onHold: z.number().int() }),
+  owned: z.array(ownedItemSchema),
+  outfit: outfitSchema,
+  /** "Outfit by Sara". */
+  outfitBy: z.string().nullable(),
+  /** Nobody can change him for 2 hours after a change. */
+  lock: z.object({ until: z.string(), by: z.string().nullable() }).nullable(),
+  /** This person has used today's one change. */
+  changedToday: z.boolean(),
+  room: roomSchema,
+  vote: spendVoteSchema.nullable(),
+  plus: z.object({ active: z.boolean(), left: z.number().int(), perWeek: z.number().int() }),
+});
+export type ShopView = z.infer<typeof shopViewSchema>;
+
+export const shopItemRequestSchema = wornSchema;
+export const shopAskRequestSchema = wornSchema.extend({ chipIn: z.number().int().min(0).max(100_000).default(0) });
+export const spendBallotRequestSchema = z.object({ voteId: z.string().uuid(), yes: z.boolean() });
+export const chipInRequestSchema = z.object({ voteId: z.string().uuid(), points: z.number().int().min(1).max(100_000) });
+export const wearRequestSchema = z.object({ outfit: outfitSchema });
+export const placeRequestSchema = z.object({ spot: z.enum(ROOM_SPOTS), piece: wornSchema.nullable() });
+/** pay: open the store's own payment sheet now. granted: already paid for (a payment that was waiting), it is his. */
+export const premiumStartSchema = z.object({ result: z.enum(['pay', 'granted']), shop: shopViewSchema });
+export const walletViewSchema = z.object({
+  points: z.number().int(),
+  lifetime: z.number().int(),
+  today: z.number().int(),
+  dailyMax: z.number().int(),
+  pot: z.object({ points: z.number().int(), onHold: z.number().int() }),
+  movements: z.array(z.object({ kind: z.enum(['job', 'perfect_job', 'caress', 'vote', 'creator_bonus', 'purchase', 'chip_in', 'chip_in_back', 'merge', 'dev_gift']), points: z.number().int(), item: z.string().nullable(), at: z.string() })),
+});
+export type WalletView = z.infer<typeof walletViewSchema>;
+export const leaderboardSchema = z.object({ groupName: z.string(), rows: z.array(z.object({ userId: z.string(), nickname: z.string(), lifetime: z.number().int(), isMe: z.boolean() })) });
+export type Leaderboard = z.infer<typeof leaderboardSchema>;
+/** After a purchase or Restore purchases: the server asks RevenueCat what this person really has. */
+export const storeSyncSchema = z.object({ plusActive: z.boolean(), found: z.boolean(), waiting: z.number().int() });
+export type StoreSync = z.infer<typeof storeSyncSchema>;
+
 export const endpoints = {
   health: { method: 'GET', path: `/${API_VERSION}/health`, response: healthResponseSchema },
   me: { method: 'GET', path: `/${API_VERSION}/me`, response: meSchema },
@@ -471,6 +578,21 @@ export const endpoints = {
   playStart: { method: 'POST', path: `/${API_VERSION}/groups/:id/care/play`, request: playStartRequestSchema, response: playStartSchema },
   vote: { method: 'GET', path: `/${API_VERSION}/groups/:id/vote`, response: voteViewSchema },
   castVote: { method: 'POST', path: `/${API_VERSION}/groups/:id/vote`, request: castVoteRequestSchema, response: voteViewSchema },
+  // M5: the shop, the wardrobe, spending votes, his room, the wallet and the leaderboard.
+  shop: { method: 'GET', path: `/${API_VERSION}/groups/:id/shop`, response: shopViewSchema },
+  shopBuy: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/buy`, request: shopItemRequestSchema, response: shopViewSchema },
+  shopAsk: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/ask`, request: shopAskRequestSchema, response: shopViewSchema },
+  shopVote: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/vote`, request: spendBallotRequestSchema, response: shopViewSchema },
+  shopChipIn: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/chip-in`, request: chipInRequestSchema, response: shopViewSchema },
+  shopWear: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/wear`, request: wearRequestSchema, response: shopViewSchema },
+  shopPlace: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/place`, request: placeRequestSchema, response: shopViewSchema },
+  shopPremium: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/premium`, request: shopItemRequestSchema, response: premiumStartSchema },
+  shopTake: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/take`, request: shopItemRequestSchema, response: shopViewSchema },
+  wallet: { method: 'GET', path: `/${API_VERSION}/groups/:id/wallet`, response: walletViewSchema },
+  leaderboard: { method: 'POST', path: `/${API_VERSION}/groups/:id/leaderboard`, response: leaderboardSchema },
+  storeSync: { method: 'POST', path: `/${API_VERSION}/account/store-sync`, response: storeSyncSchema },
+  /** Dev tools only: opens the test group's shop (day 10) and hands out points to try it with. */
+  devShop: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/shop`, response: careViewSchema },
   /** Dev tools only (off before the store launch): a seeded test group, and skipping its clock. */
   devSeed: { method: 'POST', path: `/${API_VERSION}/dev/seed`, request: devSeedRequestSchema, response: careViewSchema },
   devSkip: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/skip`, request: devSkipRequestSchema, response: careViewSchema },
@@ -581,6 +703,19 @@ export function createApiClient(options: {
     devSeed: (timezone?: string, size?: number) => call('devSeed', { body: { ...(timezone ? { timezone } : {}), ...(size ? { size } : {}) } }),
     devSkip: (id: string, to: 'jobs' | 'rescue' | 'next_day') => call('devSkip', { id, body: { to } }),
     devOthers: (id: string) => call('devOthers', { id }),
+    devShop: (id: string) => call('devShop', { id }),
+    shop: (id: string) => call('shop', { id }),
+    shopBuy: (id: string, w: Worn) => call('shopBuy', { id, body: w }),
+    shopAsk: (id: string, w: Worn, chipIn: number) => call('shopAsk', { id, body: { ...w, chipIn } }),
+    shopVote: (id: string, voteId: string, yes: boolean) => call('shopVote', { id, body: { voteId, yes } }),
+    shopChipIn: (id: string, voteId: string, points: number) => call('shopChipIn', { id, body: { voteId, points } }),
+    shopWear: (id: string, outfit: Outfit) => call('shopWear', { id, body: { outfit } }),
+    shopPlace: (id: string, spot: RoomSpot, piece: Worn | null) => call('shopPlace', { id, body: { spot, piece } }),
+    shopPremium: (id: string, w: Worn) => call('shopPremium', { id, body: w }),
+    shopTake: (id: string, w: Worn) => call('shopTake', { id, body: w }),
+    wallet: (id: string) => call('wallet', { id }),
+    leaderboard: (id: string) => call('leaderboard', { id }),
+    storeSync: () => call('storeSync'),
     jobsStatus: () => call('jobsStatus'),
   };
 }

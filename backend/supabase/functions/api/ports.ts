@@ -54,6 +54,18 @@ export interface BotCheck {
   verify(token: string, address: string | null): Promise<boolean>;
 }
 
+/** What the stores say about one person, through RevenueCat (M5). */
+export interface Subscriber {
+  subscriptions: { product: string; activeUntil: string | null; willRenew: boolean; store: string; sandbox: boolean }[];
+  purchases: { product: string; transactionId: string; purchasedAt: string; store: string; sandbox: boolean }[];
+}
+export interface StorePort {
+  /** The secret RevenueCat's webhook must send; null until it is set (then every webhook is refused). */
+  webhookSecret: string | null;
+  /** Null when RevenueCat cannot be asked (no key yet, or it is down): nothing is changed then. */
+  subscriber(userId: string): Promise<Subscriber | null>;
+}
+
 export interface ServerDeps {
   db: Db;
   auth: AuthVerifier;
@@ -61,6 +73,7 @@ export interface ServerDeps {
   apple: AppleTokens;
   botCheck: BotCheck;
   alerts: Alerts;
+  store: StorePort;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
 }

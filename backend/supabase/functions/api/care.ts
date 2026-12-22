@@ -1,12 +1,14 @@
 import { config, messages, samLines, PLAIN_LOOK, type BuildBase, type BuiltLook } from '../_shared/config.ts';
 import type { CareView, JobsStatus } from '../_shared/api.ts';
 import { addDays, dayKeyAt, dayPhase, daysBetween, dayWindow, isTimeZone, offlineArrival, type DayKey, type DayWindow } from '../_shared/day.ts';
-import { capPoints, decideJob, goesAway, jobCounts, jobIsDone, needLevels, needOf, nextStreak, pathStep, pointsFor, scoreDay, type DayJob, type DayOutcome, type JobKind, type Need, type SamProgress } from '../_shared/care.ts';
+import { decideJob, goesAway, jobCounts, jobIsDone, needLevels, needOf, nextStreak, pathStep, scoreDay, type DayJob, type DayOutcome, type JobKind, type Need, type SamProgress } from '../_shared/care.ts';
 import { gameOf, isPerfect, runFits, scoreFits, type Score } from '../_shared/games.ts';
 import { buildRota, oneRealJobADay, type RotaMember } from '../_shared/rota.ts';
 import { missedBy, moodFor, pickLine, type Mood } from '../_shared/mood.ts';
 import { generateCode, isInGroup, nextGroupState, type GroupState, type MemberState } from '../_shared/groups.ts';
 import { ApiFailure } from './groups.ts';
+import { award, earnedInGroup, leaderOf, potOf, walletOf } from './ledger.ts';
+import { undressLocked, wardrobeOf } from './wardrobe.ts';
 import type { ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -47,6 +49,9 @@ export interface CareMember {
   streak: number;
   best_streak: number;
   idle_days: number;
+  /** The last time they used the app or cared here (the 7-day say in a spending vote). */
+  last_seen: string | Date;
+  leader_seen: string | null;
   kind: 'app' | 'web';
   dev_seed: boolean;
 }
@@ -102,7 +107,7 @@ async function loadGroup(db: Sql, groupId: string, lock: boolean): Promise<CareG
 
 export async function loadMembers(db: Sql, groupId: string): Promise<CareMember[]> {
   return db.query<CareMember>(
-    `select m.user_id, m.state, m.nickname, m.joined_at, m.streak, m.best_streak, m.idle_days, u.kind, u.dev_seed
+    `select m.user_id, m.state, m.nickname, m.joined_at, m.streak, m.best_streak, m.idle_days, greatest(m.last_active, m.last_care_at) as last_seen, m.leader_seen, u.kind, u.dev_seed
      from public.members m join public.users u on u.id = m.user_id where m.group_id = $1 order by m.joined_at, m.user_id`,
     [groupId],
   );
@@ -194,7 +199,7 @@ async function openDay(tx: Sql, group: CareGroup, key: DayKey, dayNumber: number
 }
 
 /** Scores a day whose 4:00am has passed, once: Sam moves, streaks and away are settled, a DayClosed event is written. */
-async function closeDay(tx: Sql, group: CareGroup, day: DayRow): Promise<void> {
+async function closeDay(tx: Sql, group: CareGroup, day: DayRow, now: Date): Promise<void> {
   const closesAt = iso(day.closes_at);
   const jobs = await loadJobs(tx, group.id, day.day);
   const counts = jobCounts(asDayJobs(jobs));
@@ -235,6 +240,8 @@ async function closeDay(tx: Sql, group: CareGroup, day: DayRow): Promise<void> {
   await tx.query(`insert into public.events (name, payload) values ('DayClosed', $1)`, [
     JSON.stringify({ groupId: group.id, day: day.day, outcome: result.outcome, step: result.step, samDay: after.day, jobsDone: counts.done, jobsTotal: counts.total }),
   ]);
+  // M5: a Grumani+ item whose subscription has ended comes off him at the close.
+  await undressLocked(tx, { id: group.id, look: group.look ? parse<BuiltLook>(group.look) : null }, now);
   Object.assign(group, { sam_day: after.day, best_day: after.bestDay, goal_warning: after.goalWarning, group_streak: after.groupStreak, slipped_back: result.step < 0 });
 }
 
@@ -258,7 +265,7 @@ async function settle(tx: Sql, group: CareGroup, now: Date): Promise<number> {
   }
   // Each pass closes one day and opens the next; a group nobody looked at for a while catches up day by day.
   for (let guard = 0; guard < 1000 && day.state === 'open' && at.getTime() >= new Date(iso(day.closes_at)).getTime(); guard++) {
-    await closeDay(tx, group, day);
+    await closeDay(tx, group, day, now);
     closed++;
     let next = addDays(day.day, 1);
     // Everyone away: Sam is frozen and nothing changes, so the empty days in between need not be played one by one.
@@ -337,6 +344,9 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
   const base: BuildBase = group.base ?? 'm';
   // What a full day today would bring overnight (+1, or +2 with the catch-up bonus).
   const nextDay = scoreDay(progressOf(group), { jobsTotal: 1, jobsDone: 1, anyoneActive: true }).after.day;
+  const wardrobe = await wardrobeOf(db, group.id);
+  const leader = await leaderOf(db, group.id);
+  const { points, today, capReached } = await walletOf(db, userId, at, group.timezone);
 
   return {
     groupId: group.id,
@@ -391,9 +401,7 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
       onRota: jobs.some((j) => j.assigned_to === userId && j.on_rota),
       streak: me.streak,
       bestStreak: me.best_streak,
-      earnedToday: jobs
-        .filter((j) => j.done_by === userId && (j.state === 'done' || j.state === 'rescued' || j.state === 'caressed'))
-        .reduce((sum, j) => sum + pointsFor(j.kind === 'caress' ? 'caress' : j.perfect ? 'perfect_job' : 'job'), 0),
+      earnedToday: await earnedInGroup(db, userId, group.id, day.day),
     },
     lastClose: lastClosed
       ? {
@@ -408,35 +416,15 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
       : null,
     devSeed: group.dev_seed,
     sparkle: jobs.some((j) => j.perfect === true),
-    wallet: await walletOf(db, userId, day.day),
+    wallet: { points, today, capReached },
+    pot: await potOf(db, group.id),
+    outfit: wardrobe.outfit,
+    room: wardrobe.room,
+    // The trophy's dot: #1 changed since this person last opened the leaderboard.
+    newLeader: me.leader_seen !== null && leader !== null && leader !== me.leader_seen,
     records: await recordsOf(db, group.id, day.day, userId, nick),
     myBests: (await db.query<{ game: CareView['myBests'][number]['game']; best: number }>(`select game, best from public.personal_bests where user_id = $1 order by game`, [userId])).map((r) => ({ game: r.game, best: r.best })),
   };
-}
-
-/**
- * The points this person has earned, worked out from what they did (M4b, until M5's ledger): a job 10, a perfect
- * score 15, a caress that counted 5, a vote 5, at most 100 a day. The day is the group's day (4am to 4am), which is
- * the person's own day unless their groups sit in different time zones; M5's ledger uses the phone's own.
- */
-async function walletOf(db: Sql, userId: string, today: DayKey): Promise<{ points: number; today: number; capReached: boolean }> {
-  const rows = await db.query<{ day: string; points: number | string }>(
-    `select day::text as day, sum(points)::int as points from (
-       select j.day, case when j.kind = 'caress' then ${pointsFor('caress')} when j.perfect then ${pointsFor('perfect_job')} else ${pointsFor('job')} end as points
-         from public.jobs j where j.done_by = $1 and j.state in ('done', 'rescued', 'caressed')
-       union all
-       select v.day, ${pointsFor('vote')} as points from public.vote_ballots b join public.votes v on v.id = b.vote_id where b.voter = $1
-     ) earned group by day`,
-    [userId],
-  );
-  let points = 0;
-  let todayPoints = 0;
-  for (const r of rows) {
-    const capped = capPoints(0, Number(r.points)).toWallet;
-    points += capped;
-    if (r.day === today) todayPoints = capped;
-  }
-  return { points, today: todayPoints, capReached: capPoints(todayPoints, 1).capped };
 }
 
 /** Everything a write needs: the group locked and brought up to date, and the caller in it. */
@@ -503,6 +491,7 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
       score?.of ?? null,
       run,
     ]);
+    await award(tx, { userId, group, what: score && isPerfect(score) ? 'perfect_job' : 'job', ref: `job:${job.id}`, day: day.day, at: countedAt });
     // The person's own best in this game, kept for good (owner, 21 Dec): raised only when beaten.
     if (run !== null && run > 0) {
       await tx.query(
@@ -599,14 +588,18 @@ export async function caress(deps: ServerDeps, userId: string, groupId: string, 
     if (!arrival.ok) throw new ApiFailure(409, 'too_late', messages.care.tooLate);
     const mineToday = (await loadJobs(tx, group.id, day.day)).find((j) => j.kind === 'caress' && j.assigned_to === userId);
     if (mineToday?.state === 'caressed') return;
+    let jobId = mineToday?.id;
     if (mineToday) {
       await tx.query(`update public.jobs set state = 'caressed', done_by = $2, done_at = $3, received_at = $4 where id = $1`, [mineToday.id, userId, arrival.countedAt, at.toISOString()]);
     } else {
-      await tx.query(
-        `insert into public.jobs (group_id, day, kind, assigned_to, state, done_by, done_at, received_at, on_rota) values ($1, $2, 'caress', $3, 'caressed', $3, $4, $5, false)`,
-        [group.id, day.day, userId, arrival.countedAt, at.toISOString()],
-      );
+      jobId = (
+        await tx.query<{ id: number | string }>(
+          `insert into public.jobs (group_id, day, kind, assigned_to, state, done_by, done_at, received_at, on_rota) values ($1, $2, 'caress', $3, 'caressed', $3, $4, $5, false) returning id`,
+          [group.id, day.day, userId, arrival.countedAt, at.toISOString()],
+        )
+      )[0]!.id;
     }
+    await award(tx, { userId, group, what: 'caress', ref: `job:${jobId}`, day: day.day, at: new Date(arrival.countedAt) });
     await tx.query(`update public.members set last_care_at = $3 where group_id = $1 and user_id = $2`, [group.id, userId, at.toISOString()]);
     await tx.query(`insert into public.events (name, payload) values ('Caressed', $1)`, [JSON.stringify({ groupId: group.id, day: day.day, by: userId, at: arrival.countedAt })]);
   });
@@ -802,6 +795,7 @@ export async function devOthers(deps: ServerDeps, userId: string, groupId: strin
       for (const job of mine) {
         if (job.state !== 'assigned') continue;
         await tx.query(`update public.jobs set state = $2, done_by = assigned_to, done_at = $3, received_at = $3 where id = $1`, [job.id, job.kind === 'caress' ? 'caressed' : 'done', at.toISOString()]);
+        await award(tx, { userId: m.user_id, group, what: job.kind === 'caress' ? 'caress' : 'job', ref: `job:${job.id}`, day: day.day, at });
       }
       if (mine.length === 0) {
         await tx.query(
