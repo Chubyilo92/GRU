@@ -24,6 +24,9 @@ const JOB_WORDS: Record<CareView['jobs'][number]['kind'], string> = {
   brain: 'Brain',
   gym: 'Gym',
   tidy: 'Tidy',
+  brain_2: 'Brain 2',
+  gym_2: 'Gym 2',
+  tidy_2: 'Tidy 2',
 };
 const PHASE_WORDS: Record<CareView['day']['phase'], string> = {
   early: 'Before 7am: jobs not open yet',

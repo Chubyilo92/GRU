@@ -107,15 +107,20 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 | 1–5 | 5: meal, shower, brain, gym, tidy (small groups double up so all 5 get done) |
 | 6 | + lunch (6 jobs) |
 | 7 | + night shower (7 jobs) |
-| 8–12 | 8: breakfast, lunch, dinner, morning shower, night shower, brain, gym, tidy |
+| 8 | 8: breakfast, lunch, dinner, morning shower, night shower, brain, gym, tidy |
+| 9 | + a second gym (9 jobs) |
+| 10 | + a second tidy (10 jobs) |
+| 11 | + a second brain (11 jobs) |
+| 12 | + a third shower (12 jobs: 3 feeds, 3 showers, 2 brains, 2 gyms, 2 tidies) |
 
 ### Who does what
-- 8 people get a real job each day; anyone left over (up to 4 in a group of 12) **caresses Sam** instead.
-- **Caress today means a real job tomorrow:** nobody ever goes more than **2 days** without a real job.
+- **One game for every member, every day (owner, 22 Dec):** the number of jobs matches the number of people on the rota (never fewer than 5), so everyone plays and gets a go at the records each day. The jobs rotate, so everyone cycles through every game.
+- The trade-off, accepted: a full day needs every one of them done, so big groups will miss full days more often; rescue after 9pm is how the group covers for someone.
+- The caress is an extra for everyone (below), never instead of a job.
 - **The rota is fixed at 4am** for the whole day. Someone joining starts tomorrow; someone leaving mid-day leaves their undone job open for anyone to rescue at once. An away member who comes back caresses today and gets a job from tomorrow.
 - **Away is counted per group:** being away in one group says nothing about another.
 - The rota is automatic and spreads job types around. Away members are skipped and their jobs go to the active ones.
-- **People in several groups** get at least **one real job a day** in total, never only caresses. The rota first fills each group on its own. Then, for anyone whose jobs today are all caresses, it makes one of those a real job, taking that job from a member of the same group who already has a real job somewhere else today. Inside each group the "no more than 2 days without a real job" rule still applies; if both rules cannot be met, one real job a day wins.
+- **People in several groups** have a real job in every group they are on the rota of (one game each, 22 Dec), so nobody is ever left only caressing.
 
 ### Timing
 - **No time windows.** Every job (even "morning shower" or "lunch") can be done any time from **7am to 9pm**. The names are flavour only.
@@ -123,7 +128,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - The group's day follows the **creator's time zone** and resets at **4am**. Deadlines show in each member's local time.
 - **One attempt** per job per day. Scores and the day are decided on the **server clock**.
 
-### Caressing (members with no job that day)
+### Caressing (an extra anyone can do, once a day)
 - Stroke Sam's head on the screen (like petting in Finch): hearts float out, a **small vibration** on each stroke, Sam closes his eyes, blushes and leans into your finger. About **7 seconds** (owner, 19 Dec: 30% shorter); a love meter fills, with a light tick while you stroke and a stronger one at each quarter.
 - Earns **5 points** and keeps your streak. **Does not move Sam.**
 - Anyone can caress any time, but it counts once a day.

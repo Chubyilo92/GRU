@@ -17,7 +17,11 @@ describe('GRUMANI 4 "How many jobs": they grow with the group', () => {
     expect(jobsFor(7)).toEqual(['meal', 'lunch', 'shower', 'night_shower', 'brain', 'gym', 'tidy']);
   });
   it('8 to 12 members: 8 jobs (breakfast, lunch, dinner, morning shower, night shower, brain, gym, tidy)', () => {
-    for (const n of [8, 9, 10, 11, 12]) expect(jobsFor(n)).toEqual(['breakfast', 'lunch', 'dinner', 'morning_shower', 'night_shower', 'brain', 'gym', 'tidy']);
+    expect(jobsFor(8)).toEqual(['breakfast', 'lunch', 'dinner', 'morning_shower', 'night_shower', 'brain', 'gym', 'tidy']);
+    // One game for every member (owner, 22 Dec): 9 to 12 jobs for 9 to 12 people.
+    for (const n of [9, 10, 11, 12]) expect(jobsFor(n)).toHaveLength(n);
+    expect(jobsFor(12)).toEqual(['breakfast', 'lunch', 'dinner', 'morning_shower', 'shower', 'night_shower', 'brain', 'brain_2', 'gym', 'gym_2', 'tidy', 'tidy_2']);
+    expect(jobsFor(13)).toHaveLength(12);
     expect(jobsFor(12)).toHaveLength(config.groups.maxJobsPerDayInBigGroup);
   });
   it('every job feeds one need: hunger, hygiene, brain, fitness or the room', () => {

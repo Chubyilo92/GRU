@@ -29,7 +29,7 @@ export type Route =
   /** A grumani.app/i/CODE link opened on this phone (01 Flow 4 screen 1). */
   | { name: 'invite'; code: string }
   // M4b: a job's mini-game, full screen (02 section 3.2).
-  | { name: 'game'; groupId: string; kind: 'meal' | 'breakfast' | 'lunch' | 'dinner' | 'shower' | 'morning_shower' | 'night_shower' | 'brain' | 'gym' | 'tidy' };
+  | { name: 'game'; groupId: string; kind: 'meal' | 'breakfast' | 'lunch' | 'dinner' | 'shower' | 'morning_shower' | 'night_shower' | 'brain' | 'gym' | 'tidy' | 'brain_2' | 'gym_2' | 'tidy_2' };
 
 export interface Navigation {
   open(route: Route): void;

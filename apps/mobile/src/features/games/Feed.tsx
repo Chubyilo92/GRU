@@ -216,7 +216,9 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
         bite.setValue(1);
         Animated.timing(bite, { toValue: 0, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
         const n = ++streak.current;
-        if (n === 1 || n % 3 === 0) setWord({ id: d.i, text: n >= 3 ? fill(t.inARow, { n }) : t.feedYum, good: true });
+        // In the bonus run the food comes fast: only every 10th in a row gets a word (the Run pill counts the rest).
+        const inBonus = d.i >= g.feedPieces;
+        if (inBonus ? n % 10 === 0 : n === 1 || n % 3 === 0) setWord({ id: d.i, text: n >= 3 ? fill(t.inARow, { n }) : t.feedYum, good: true });
       } else {
         if (fate !== 'miss') {
           device.play?.('pop');
@@ -352,8 +354,9 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
               return <View key={c} pointerEvents="none" style={{ position: 'absolute', left: samX - 10 + c * 7, top: mouthY + 10 + 120 * u * u + c * 3, width: 5, height: 5, borderRadius: 3, backgroundColor: '#D9A04A', opacity: Math.max(0, 1 - u / 0.8) }} />;
             })
           : null}
-        {word ? <Word key={word.id} text={word.text} good={word.good} x={samX} y={samTop - 10} /> : null}
-        {bonus && clock < g.feedSeconds + 1.8 ? <BonusBanner width={width} y={height * 0.22} /> : null}
+        {/* Words float up beside his head, never in the food's way (owner, 22 Dec: the end got crowded). */}
+        {word ? <Word key={word.id} text={word.text} good={word.good} x={samX > width / 2 ? samX - width * 0.3 : samX + width * 0.3} y={samTop + samH * 0.25} /> : null}
+        {bonus && clock < g.feedSeconds + 1.8 ? <BonusBanner compact width={width} y={86} /> : null}
         {over && !paused ? <RunOver width={width} y={height * 0.3} /> : null}
         {!moved && !paused && !over ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: samTop - 60, alignItems: 'center' }}>

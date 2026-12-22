@@ -1,7 +1,7 @@
 import { config } from '@grumani/config';
 import { binSweepMs, shotOf } from './Tidy';
 import { contactOf, makeDrops } from './Feed';
-import { gymMarker, gymStep } from './Gym';
+import { gymHit, gymMarker, gymStep } from './Gym';
 import { washRound } from './Wash';
 
 const H = 800;
@@ -157,5 +157,20 @@ describe('gym: the marker never jumps (owner, 21 Dec)', () => {
     const after = gymMarker(phase + 16 / gymStep(1).sweepMs);
     expect(after).toBeLessThan(before);
     expect(before - after).toBeLessThan(0.03);
+  });
+});
+
+describe('gym: a tap counts the moment the marker is seen in the green (owner, 21 Dec)', () => {
+  const zone = [0.45, 0.55] as const;
+  it('in the green now: yes; just left it (within the grace): yes; long gone: no', () => {
+    const sweep = 600;
+    // Moving right, the middle at 0.5 (phase 0.5): in.
+    expect(gymHit(0.5, sweep, zone, 1000)).toBe(true);
+    // Moving right, it left the green 40 ms ago: still counts.
+    expect(gymHit(0.56 + 40 / sweep, sweep, zone, 1000)).toBe(true);
+    // Moving right, it left 300 ms ago: a miss.
+    expect(gymHit(0.56 + 300 / sweep, sweep, zone, 1000)).toBe(false);
+    // Before reaching the green: a miss.
+    expect(gymHit(0.3, sweep, zone, 1000)).toBe(false);
   });
 });
