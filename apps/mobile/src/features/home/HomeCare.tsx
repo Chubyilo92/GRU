@@ -252,7 +252,7 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
           </Text>
         </View>
         <ProgressBar done={view.jobsDone} total={view.jobsTotal} />
-        <ScrollView testID="today-list" contentContainerStyle={{ paddingBottom: space.xl }}>
+        <ScrollView testID="today-list" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: space.xl }}>
           {rows.map((r, i) => (
             <JobRowView key={r.key} row={r} first={i === 0} onRescue={(kind) => openGame(kind as CareView['jobs'][number]['kind'])} />
           ))}

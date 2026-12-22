@@ -6,6 +6,12 @@ appId: app.grumani
 ---
 - launchApp:
     clearState: true
+# The iPhone simulator can leave an "Open in Grumani?" prompt from the last journey over the start screen: clear it.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Cancel"
 - runFlow:
     when:
       visible: "Wait"
