@@ -1,17 +1,17 @@
-import { Canvas, Path } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
 import type { CareView, Me } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
 import { useCare, usePlaying } from '../../shared/care';
+import { LineIcon } from '../../shared/icons';
 import { useNavigation } from '../../shared/navigation';
 import { useAppServices } from '../../shared/services';
 import { CoinBurst, PointsPop, WalletPill, useSquash } from '../../shared/rewardFx';
 import { LoveMeter, Room, roomHeightFor } from './Room';
 import { jobRows, nextLove, todayCard, type JobRow } from './today';
 import { DayComplete, MorningMoment, momentFor } from './Moments';
-import { SwitcherSheet, SwitcherPill } from './Switcher';
+import { SwitcherSheet, SwitcherPill } from '../../shared/switcher';
 import { systemClock } from '@grumani/core';
 
 /**
@@ -20,7 +20,7 @@ import { systemClock } from '@grumani/core';
  * Home refreshes by itself, so a job done on one phone shows on the others in seconds. Big moments (the morning
  * reveal, so close, slipped back, Day complete) play over this same Home, once each.
  */
-export function HomeCare({ group }: { group: Me['groups'][number] }) {
+export function HomeCare({ group, onDecorate }: { group: Me['groups'][number]; onDecorate?: () => void }) {
   const { view, offline, failed, refresh, submit } = useCare(group.id, { poll: true });
   const { width: screenW, height: screenH } = useWindowDimensions();
   // The window's size until the first layout says exactly how much room Home has (it sits above the tab bar).
@@ -29,7 +29,7 @@ export function HomeCare({ group }: { group: Me['groups'][number] }) {
   return (
     <View testID="home-care" style={{ flex: 1, backgroundColor: colour.grey.bg }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height || screenH })}>
       {/* A fresh Home for each Grumani: a half-filled love meter never carries over to another group. */}
-      <HomeBody key={view.groupId} view={view} width={size.w} height={size.h} offline={offline} submit={submit} />
+      <HomeBody key={view.groupId} view={view} width={size.w} height={size.h} offline={offline} submit={submit} onDecorate={onDecorate} />
     </View>
   );
 }
@@ -56,7 +56,7 @@ function HomeSkeleton({ failed, onRetry }: { failed: boolean; onRetry: () => voi
   );
 }
 
-function HomeBody({ view, width, height, offline, submit }: { view: CareView; width: number; height: number; offline: boolean; submit: ReturnType<typeof useCare>['submit'] }) {
+function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: CareView; width: number; height: number; offline: boolean; submit: ReturnType<typeof useCare>['submit']; onDecorate?: () => void }) {
   const nav = useNavigation();
   const { device, store } = useAppServices();
   // The room fills the top half (CLAUDE.md "Home layout"); the panel slides over its bottom edge.
@@ -204,7 +204,14 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
       <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <SwitcherPill view={view} onPress={() => setSwitcher(true)} />
         <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-          <WalletPill testID="home-wallet" points={shownPoints} glow={walletGlow} bump={bump} />
+          {/* The trophy opens the leaderboard; its dot shows when someone new took #1 (02 section 4b). */}
+          <Pressable testID="home-trophy" accessibilityRole="button" accessibilityLabel={messages.leaderboard.title} onPress={() => nav.open({ name: 'leaderboard', groupId: view.groupId })} style={{ backgroundColor: colour.white, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 8 }}>
+            <LineIcon name="trophy" size={18} />
+            {view.newLeader ? <View testID="home-trophy-dot" style={{ position: 'absolute', right: 6, top: 5, width: 7, height: 7, borderRadius: 4, backgroundColor: colour.red }} /> : null}
+          </Pressable>
+          <Pressable testID="home-wallet-button" accessibilityRole="button" accessibilityLabel={messages.wallet.title} onPress={() => nav.open({ name: 'wallet', groupId: view.groupId })}>
+            <WalletPill testID="home-wallet" points={shownPoints} glow={walletGlow} bump={bump} />
+          </Pressable>
         </View>
       </View>
       <Pressable testID="home-group-line" accessibilityRole="button" onPress={() => nav.open({ name: 'group', groupId: view.groupId })} style={{ position: 'absolute', left: space.lg + 4, top: space.sm + 44, paddingVertical: 4 }}>
@@ -224,6 +231,12 @@ function HomeBody({ view, width, height, offline, submit }: { view: CareView; wi
         <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: space.sm + 76 }}>
           <LoveMeter testID="love-meter" value={view.caress.doneByMe && !sent.current ? 1 : love} done={view.caress.doneByMe || love >= 1} pulse={quarter} />
         </View>
+      ) : null}
+
+      {onDecorate ? (
+        <Pressable testID="home-decorate" accessibilityRole="button" accessibilityLabel={messages.shop.decorate} onPress={onDecorate} style={{ position: 'absolute', left: space.md + 2, top: panelTop - 52, width: 40, height: 40, borderRadius: 20, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center' }}>
+          <LineIcon name="pencil" size={18} />
+        </Pressable>
       ) : null}
 
       {/* The bottom half: the Today card and Today's jobs (always open, scrolling). */}
@@ -331,7 +344,7 @@ function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onR
           <Text style={{ flexShrink: 1, fontFamily: font.regular, fontSize: 14, color: colour.black }} numberOfLines={1}>
             <Text style={{ fontFamily: font.bold }}>{row.what}</Text> · {row.who}
           </Text>
-          {row.crown ? <Crown testID={`job-crown-${row.key}`} /> : null}
+          {row.crown ? <LineIcon testID={`job-crown-${row.key}`} name="crown" size={15} label="Group record" /> : null}
         </View>
         {row.bestToday ? (
           <Text testID={`job-best-${row.key}`} style={{ fontFamily: font.medium, fontSize: 11, color: colour.grey.text2 }} numberOfLines={1}>
@@ -349,19 +362,6 @@ function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onR
           {row.state.text}
         </Text>
       )}
-    </View>
-  );
-}
-
-
-/** The record holder's crown: a thin line icon (CLAUDE.md "Look"), drawn on a 24 x 24 grid. */
-function Crown({ testID }: { testID?: string }) {
-  const size = 15;
-  return (
-    <View testID={testID} accessibilityLabel="Group record">
-      <Canvas style={{ width: size, height: size }}>
-        <Path path="M3.5 17.5 L2.5 7.5 L8 11.5 L12 4.5 L16 11.5 L21.5 7.5 L20.5 17.5 Z M4 20.5 L20 20.5" style="stroke" strokeWidth={1.8} strokeJoin="round" strokeCap="round" color={colour.black} transform={[{ scale: size / 24 }]} />
-      </Canvas>
     </View>
   );
 }

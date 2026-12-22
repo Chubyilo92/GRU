@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, PanResponder, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Text, View } from 'react-native';
 import { config, fill, messages, samLines } from '@grumani/config';
 import { pronouns, systemClock } from '@grumani/core';
 import type { CareView } from '@grumani/api';
@@ -7,7 +7,8 @@ import { heartSvg } from '@grumani/avatar';
 import { ArtSvg } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
 import { SamLive } from '../../shared/samLive';
-import { roomPicture, samStateOf } from '../../shared/scene';
+import { RoomView } from '../../shared/roomView';
+import { FEET, roomPicture, SAM_UNITS, samStateOf } from '../../shared/scene';
 import { useStillMotion } from '../../shared/stillMotion';
 
 export { samStateOf };
@@ -18,12 +19,9 @@ export { samStateOf };
  * design/screens/build_home.py cuts it. Sam stands on the same floor spot at the same size on every screen.
  * He answers everything at once: tap him and he hops with a fresh line; stroke his head and it is the caress.
  */
-/** The room picture's size in room units (make-rooms.py: the whole 600 x 600 room), and where Sam's feet go. */
+/** The room picture's size in room units (make-rooms.py: the whole 600 x 600 room). */
 export const ROOM_W = 600;
 export const ROOM_H = 600;
-const FEET: [number, number] = [345, 528];
-/** Sam's height in room units (build_home.py SAMH): his picture frame is this tall with its bottom on his spot. */
-const SAM_UNITS = 330;
 /** build_home.py PAD: the room runs up behind the status bar. */
 export const ROOM_PAD = 30;
 /** How much the panel over the room's bottom edge covers (HomeCare: the panel starts 20 points above the room's end). */
@@ -86,11 +84,16 @@ export interface RoomProps {
   testID?: string;
 }
 
+/** Tidy once every tidy job of the day is done. */
+export function isTidy(view: CareView): boolean {
+  const tidyJobs = view.jobs.filter((j) => j.kind === 'tidy' || j.kind === 'tidy_2');
+  return tidyJobs.length > 0 && tidyJobs.every((j) => j.state === 'done' || j.state === 'rescued');
+}
+
 export function Room({ view, width, height, onStrokeStart, onStroke, caressing, hint, cheer = 0, quarter = 0, buzz, testID }: RoomProps) {
   const L = roomLayout(width, height);
   // Tidy once every tidy job is done (a big group's Tidy 2 too).
-  const tidyJobs = view.jobs.filter((j) => j.kind === 'tidy' || j.kind === 'tidy_2');
-  const tidyDone = tidyJobs.length > 0 && tidyJobs.every((j) => j.state === 'done' || j.state === 'rescued');
+  const tidyDone = isTidy(view);
   const room = roomPicture(view.sam.day, tidyDone);
   const washed = view.needs.hygiene >= 1;
   const [hop, setHop] = useState(0);
@@ -196,7 +199,7 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
   const bubbleW = Math.min(160, bubbleRight ? width - headRight - 10 : head.x - 14);
   return (
     <View testID={testID} style={{ width, height, overflow: 'hidden', backgroundColor: room.ceiling }}>
-      <Image testID="home-room" source={room.source} style={{ position: 'absolute', left: L.offX, top: ROOM_PAD, width: L.imgW, height: L.imgH }} resizeMode="stretch" />
+      <RoomView testID="home-room" day={view.sam.day} tidy={tidyDone} placed={view.room} left={L.offX} top={ROOM_PAD} size={L.imgW} />
       <View style={{ position: 'absolute', left: L.samX, top: L.samY }} pointerEvents="none">
         <SamLive
           testID="home-sam"

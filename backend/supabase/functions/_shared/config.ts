@@ -385,7 +385,7 @@ export const config = {
 } as const;
 
 export type Config = typeof config;
-export { messages, fill } from './messages.ts';
+export { messages, fill, jobWords } from './messages.ts';
 export type { Messages } from './messages.ts';
 export { communityRules } from './communityRules.ts';
 export { samLines } from './samLines.ts';

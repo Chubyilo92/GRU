@@ -1,0 +1,524 @@
+# M5 on a phone against the test backend, with the pretend App Store (vendors/revenuecat.ts): the closed shop, the
+# shop, buying with points, dressing him, asking the group and chipping in, Decorate, a Premium item for money, the
+# Grumani+ sheet and taking one, the wallet, the leaderboard, Me's numbers and Restore purchases. The test group gets
+# day 10 and 1,000 points for the person and the pot (Me > Care test > "Open the shop").
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+# The iPhone simulator can leave an "Open in Grumani?" prompt from the last journey over the start screen: clear it.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Cancel"
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-01-me-numbers
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-02-home-trophy-and-pencil
+- tapOn:
+    id: tab-shop
+- extendedWaitUntil:
+    visible:
+      id: shop-closed
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-03-shop-closed
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: care-test-shop
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: care-test-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-04-home-day-10
+- tapOn:
+    id: tab-shop
+- extendedWaitUntil:
+    visible:
+      id: shop-grid
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-05-shop-tops
+# Buy a hoodie with points: he tries it on first.
+- scrollUntilVisible:
+    element:
+      id: item-hoodie
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-hoodie
+- extendedWaitUntil:
+    visible:
+      id: item-page
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-06-item-hoodie
+- tapOn:
+    id: dot-2
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-07-item-hoodie-red
+- scrollUntilVisible:
+    element:
+      id: item-buy
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-buy
+- extendedWaitUntil:
+    visible:
+      id: item-said
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-08-bought
+- scrollUntilVisible:
+    element:
+      id: item-wear
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-wear
+- extendedWaitUntil:
+    visible:
+      id: wardrobe
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-09-wardrobe-trying
+- tapOn:
+    id: wear-now
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible:
+      id: wardrobe-line
+      text: "Locked by.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-10-wardrobe-locked
+# Ask the group for a hat, vote card on the Chat tab, chip in.
+- tapOn:
+    id: segment-shop
+- tapOn:
+    id: section-hats
+- extendedWaitUntil:
+    visible:
+      id: item-cap
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-11-hats
+- tapOn:
+    id: item-cap
+- extendedWaitUntil:
+    visible:
+      id: item-page
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-12-item-cap
+- scrollUntilVisible:
+    element:
+      id: item-ask
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-ask
+- extendedWaitUntil:
+    visible:
+      id: item-said
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-13-vote-started
+- tapOn:
+    id: item-back
+- tapOn:
+    id: tab-chat
+- extendedWaitUntil:
+    visible:
+      id: spend-card
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-14-vote-card
+- tapOn:
+    id: spend-chip
+- extendedWaitUntil:
+    visible:
+      id: chip-sheet
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-15-chip-in
+- tapOn:
+    id: chip-10
+- tapOn:
+    id: chip-confirm
+- extendedWaitUntil:
+    visible:
+      id: spend-chips
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-16-chipped-in
+# His room: the pencil, a spot, Get more, a lava lamp placed.
+- tapOn:
+    id: tab-home
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- tapOn:
+    id: home-decorate
+- extendedWaitUntil:
+    visible:
+      id: decorate
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-17-decorate
+- tapOn:
+    id: spot-corner
+- extendedWaitUntil:
+    visible:
+      id: tray
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-18-corner-tray
+- tapOn:
+    id: tray-more
+- extendedWaitUntil:
+    visible:
+      id: item-lava-lamp
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-19-shop-corner
+- tapOn:
+    id: item-lava-lamp
+- extendedWaitUntil:
+    visible:
+      id: item-page
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-20-item-lava-lamp
+- scrollUntilVisible:
+    element:
+      id: item-buy
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-buy
+- extendedWaitUntil:
+    visible:
+      id: item-said
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: item-place
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-place
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-21-home-with-lamp
+# Premium for money: the pretend store pays, the server gives it.
+- tapOn:
+    id: tab-shop
+- extendedWaitUntil:
+    visible:
+      id: shop-grid
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: item-varsity-jacket
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-varsity-jacket
+- extendedWaitUntil:
+    visible:
+      id: item-page
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-22-item-premium
+- scrollUntilVisible:
+    element:
+      id: item-buy-money
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-buy-money
+- extendedWaitUntil:
+    visible:
+      id: item-said
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-23-premium-bought
+- tapOn:
+    id: item-back
+# Grumani+: the sheet, subscribe, take one.
+- scrollUntilVisible:
+    element:
+      id: item-puffer-jacket
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-puffer-jacket
+- extendedWaitUntil:
+    visible:
+      id: item-page
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: item-plus
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: item-plus
+- extendedWaitUntil:
+    visible:
+      id: plus-sheet
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-24-grumani-plus
+- tapOn:
+    id: plus-subscribe
+- extendedWaitUntil:
+    visible:
+      id: item-plus-line
+      text: "2 of 2 left this week"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-25-subscribed
+- tapOn:
+    id: item-plus
+- extendedWaitUntil:
+    visible:
+      id: take-sheet
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-26-take-it
+- tapOn:
+    id: take-it
+- extendedWaitUntil:
+    visible:
+      id: item-said
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-27-taken
+- tapOn:
+    id: item-back
+# The information sheets.
+- tapOn:
+    id: shop-wallet-button
+- extendedWaitUntil:
+    visible:
+      id: wallet-movements
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-28-wallet
+- tapOn:
+    id: sheet-close
+- tapOn:
+    id: tab-home
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- tapOn:
+    id: home-trophy
+- extendedWaitUntil:
+    visible:
+      id: leader-1
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-29-leaderboard
+- tapOn:
+    id: sheet-close
+- tapOn:
+    id: tab-me
+- extendedWaitUntil:
+    visible:
+      id: me-numbers
+    timeout: 20000
+- tapOn:
+    id: me-settings
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-30-settings
+- tapOn:
+    id: settings-restore
+- extendedWaitUntil:
+    visible:
+      id: store-sheet
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-31-restored
+- tapOn:
+    id: store-ok
+- tapOn:
+    id: page-back

@@ -11,10 +11,14 @@ export function TabShell({ screens = defaultScreens }: { screens?: readonly Scre
   const [active, setActive] = useState(screens[0]?.key ?? 'home');
   const current = screens.find((s) => s.key === active) ?? screens[0];
   // nav.home() (after the promise) shows the Home tab.
-  const { homeSignal } = useNavigation();
+  const { homeSignal, shopSignal } = useNavigation();
   useEffect(() => {
     if (homeSignal) setActive(screens[0]?.key ?? 'home');
   }, [homeSignal, screens]);
+  // Decorate's "Get more" opens the Shop tab.
+  useEffect(() => {
+    if (shopSignal) setActive('shop');
+  }, [shopSignal]);
   // The journey router has exactly one entry today and draws nothing extra (ARCHITECTURE-RULES 8.3).
   journeyRouter.current();
   return (

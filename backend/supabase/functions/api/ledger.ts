@@ -121,9 +121,10 @@ export async function leaderOf(db: Sql, groupId: string): Promise<string | null>
 }
 
 /** The last movements of a wallet, newest first (the wallet sheet). */
-export async function movementsOf(db: Sql, userId: string): Promise<{ kind: string; points: number; item: string | null; at: string | Date }[]> {
+export async function movementsOf(db: Sql, userId: string): Promise<{ kind: string; points: number; item: string | null; job: string | null; at: string | Date }[]> {
   return db.query(
-    `select l.kind, l.points, l.item, l.at from public.ledger l join public.wallets w on w.id = l.wallet_id where w.user_id = $1 order by l.id desc limit $2`,
+    `select l.kind, l.points, l.item, j.kind as job, l.at from public.ledger l join public.wallets w on w.id = l.wallet_id
+     left join public.jobs j on j.id = (case when l.kind in ('job', 'perfect_job') and l.ref ~ '^job:[0-9]+$' then substr(l.ref, 5)::bigint end) where w.user_id = $1 order by l.id desc limit $2`,
     [userId, config.shop.walletMovements],
   );
 }

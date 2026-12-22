@@ -529,7 +529,7 @@ export const walletViewSchema = z.object({
   today: z.number().int(),
   dailyMax: z.number().int(),
   pot: z.object({ points: z.number().int(), onHold: z.number().int() }),
-  movements: z.array(z.object({ kind: z.enum(['job', 'perfect_job', 'caress', 'vote', 'creator_bonus', 'purchase', 'chip_in', 'chip_in_back', 'merge', 'dev_gift']), points: z.number().int(), item: z.string().nullable(), at: z.string() })),
+  movements: z.array(z.object({ kind: z.enum(['job', 'perfect_job', 'caress', 'vote', 'creator_bonus', 'purchase', 'chip_in', 'chip_in_back', 'merge', 'dev_gift']), points: z.number().int(), item: z.string().nullable(), /** Which job it was for ("Shower, perfect"). */ job: jobKindSchema.nullable(), at: z.string() })),
 });
 export type WalletView = z.infer<typeof walletViewSchema>;
 export const leaderboardSchema = z.object({ groupName: z.string(), rows: z.array(z.object({ userId: z.string(), nickname: z.string(), lifetime: z.number().int(), isMe: z.boolean() })) });
@@ -636,7 +636,8 @@ type ResponseOf<N extends EndpointName> = Infer<Endpoints[N]['response']>;
 export function createApiClient(options: {
   baseUrl: string;
   fetch: FetchLike;
-  headers?: Record<string, string>;
+  /** Sent with every call; a function is asked fresh each time (the phone's time zone can change). */
+  headers?: Record<string, string> | (() => Record<string, string>);
   /** The signed-in person's access token, read fresh for every call. */
   getToken?: () => Promise<string | null>;
 }) {
@@ -645,7 +646,7 @@ export function createApiClient(options: {
   async function call<N extends EndpointName>(name: N, args: { id?: string | number; body?: RequestOf<N> } = {}): Promise<ResponseOf<N>> {
     const e = endpoints[name];
     const path = e.path.replace(':id', encodeURIComponent(String(args.id ?? '')));
-    const headers: Record<string, string> = { ...(options.headers ?? {}) };
+    const headers: Record<string, string> = { ...(typeof options.headers === 'function' ? options.headers() : options.headers) };
     const token = options.getToken ? await options.getToken() : null;
     if (token) headers.authorization = `Bearer ${token}`;
     const init: { method: string; headers: Record<string, string>; body?: string } = { method: e.method, headers };

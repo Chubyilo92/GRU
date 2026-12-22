@@ -384,7 +384,7 @@ export const config = {
 } as const;
 
 export type Config = typeof config;
-export { messages, fill } from './messages';
+export { messages, fill, jobWords } from './messages';
 export type { Messages } from './messages';
 export { communityRules } from './communityRules';
 export { samLines } from './samLines';

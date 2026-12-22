@@ -60,6 +60,10 @@ function pretendServer() {
     wallet: { points: done.size * 10, today: done.size * 10, capReached: false },
     records: [],
     myBests: [],
+    pot: 0,
+    outfit: null,
+    room: {},
+    newLeader: false,
   });
   return {
     devSeed: jest.fn(async (_timezone?: string) => view()),

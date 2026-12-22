@@ -360,7 +360,7 @@ describe('asking the group (spending votes) and chipping in', () => {
     await post(g, 0, 'ask', { ...w('cap'), chipIn: 30 });
     const v = (await post(g, 1, 'buy', w('cap'))).body;
     expect(v.vote.state).toBe('cancelled');
-    expect(has(v, 'cap').nickname).toBe('Sara');
+    expect(has(v, 'cap')!.nickname).toBe('Sara');
     expect([await points(g, 0), await points(g, 1)]).toEqual([100, 50]);
   });
 

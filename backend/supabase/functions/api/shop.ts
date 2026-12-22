@@ -349,7 +349,7 @@ export async function getWallet(db: Db, userId: string, groupId: string, now: Da
     today: w.today,
     dailyMax: config.points.dailyCapPerPerson,
     pot: { points: await potOf(db, group.id), onHold: await potOnHold(db, group.id) },
-    movements: (await movementsOf(db, userId)).map((m) => ({ kind: m.kind as WalletView['movements'][number]['kind'], points: m.points, item: m.item ? (shopItem(m.item)?.name ?? null) : null, at: iso(m.at) })),
+    movements: (await movementsOf(db, userId)).map((m) => ({ kind: m.kind as WalletView['movements'][number]['kind'], points: m.points, item: m.item ? (shopItem(m.item)?.name ?? null) : null, job: m.job as WalletView['movements'][number]['job'], at: iso(m.at) })),
   };
 }
 

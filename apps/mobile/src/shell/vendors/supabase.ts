@@ -98,7 +98,8 @@ export const identity: IdentityAdapter = createSupabaseIdentity({
 export const api: ApiClient = createApiClient({
   baseUrl: `${url}/functions/v1/api`,
   fetch: (input, init) => fetch(input, init),
-  headers: { apikey: publishableKey },
+  // The person's own time zone decides their day (the daily 100 points) and their Grumani+ week (M5).
+  headers: () => ({ apikey: publishableKey, 'x-timezone': device.timezone() }),
   getToken: () => identity.accessToken(),
 });
 
@@ -118,6 +119,16 @@ export const device: DeviceServices = {
     } catch {
       // Copying is a convenience; the link is also on screen.
     }
+  },
+  async openPage(link) {
+    try {
+      await WebBrowser.openBrowserAsync(link, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
+    } catch {
+      await Linking.openURL(link).catch(() => {});
+    }
+  },
+  async openLink(link) {
+    await Linking.openURL(link).catch(() => {});
   },
   buzz(strength) {
     const style = strength === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy : strength === 'medium' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light;

@@ -1,6 +1,6 @@
 name: Deploy backend (Supabase)
 # Sets up and updates the live Supabase project "grumani" (backend/project.json). Needs only these GitHub secrets:
-# SUPABASE_ACCESS_TOKEN, APPLE_PRIVATE_KEY, GOOGLE_CLIENT_SECRET (no database password); TURNSTILE_SECRET optional.
+# SUPABASE_ACCESS_TOKEN, APPLE_PRIVATE_KEY, GOOGLE_CLIENT_SECRET (no database password); TURNSTILE_SECRET, REVENUECAT_SECRET_KEY and REVENUECAT_WEBHOOK_SECRET optional.
 # Runs by hand, and once a month so the Apple web sign-in secret (valid up to 6 months) is always renewed.
 on:
   workflow_dispatch:
@@ -19,6 +19,8 @@ jobs:
       APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
       GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
       TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+      REVENUECAT_SECRET_KEY: ${{ secrets.REVENUECAT_SECRET_KEY }}
+      REVENUECAT_WEBHOOK_SECRET: ${{ secrets.REVENUECAT_WEBHOOK_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

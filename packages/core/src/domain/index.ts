@@ -9,3 +9,4 @@ export * from './grumani/rota';
 export * from './grumani/mood';
 export * from './grumani/games';
 export * from './grumani/vote';
+export * from './grumani/economy';

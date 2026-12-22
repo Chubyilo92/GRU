@@ -6,8 +6,10 @@ import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from 
 import { CreateGroupScreen, EnterCodeScreen, GroupSheet, JoinNicknameScreen, NoticeSheet, RefusedScreen } from '../features/groups';
 import { BoardScreen, BuildEntry, InvitedScreen, InviteScreen, NameScreen, OptionScreen, PartsScreen, PromiseScreen, RevealScreen, WhoScreen } from '../features/build';
 import { GameScreen } from '../features/games';
+import { PlusSheet } from '../features/shop';
+import { LeaderboardSheet, WalletSheet } from '../features/economy';
 import { MeProvider } from '../shared/me';
-import { NavigationProvider, type Navigation, type Route } from '../shared/navigation';
+import { NavigationProvider, type Navigation, type Route, type ShopPlace } from '../shared/navigation';
 import { useAppServices } from '../shared/services';
 import { useScreenData } from '../shared/useScreenData';
 import { colour } from '@grumani/ui';
@@ -63,10 +65,16 @@ function RouteView({ route }: { route: Route }) {
       return <InvitedScreen code={route.code} />;
     case 'game':
       return <GameScreen groupId={route.groupId} kind={route.kind} />;
+    case 'wallet':
+      return <WalletSheet groupId={route.groupId} />;
+    case 'leaderboard':
+      return <LeaderboardSheet groupId={route.groupId} />;
+    case 'plus':
+      return <PlusSheet />;
   }
 }
 
-const SHEETS = new Set<Route['name']>(['group', 'communityRules']);
+const SHEETS = new Set<Route['name']>(['group', 'communityRules', 'wallet', 'leaderboard', 'plus']);
 
 /**
  * What the phone's own back (Android's back button or gesture) does on the page on top, the same as its ‹ arrow
@@ -87,11 +95,19 @@ const isSheet = (route: Route) => SHEETS.has(route.name) || (route.name === 'ent
 
 /** The signed-in app: the tabs, the pages and sheets opened over them, and the one-time notices. */
 function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; stack: Route[]; setStack: (fn: (s: Route[]) => Route[]) => void; onSignedOut: () => void }) {
-  const { api, store } = useAppServices();
+  const { api, store, purchases } = useAppServices();
   const me = useScreenData<Me>({ key: 'account', store, fetcher: () => api.me(), validate: isMe, isEmpty: () => false });
   const refresh = me.refresh;
 
+  // Whatever is bought on this phone belongs to the account that is signed in now (M5).
+  const userId = me.data?.userId;
+  useEffect(() => {
+    if (userId) void purchases?.identify(userId);
+  }, [purchases, userId]);
+
   const [homeSignal, setHomeSignal] = useState(0);
+  const [shopSignal, setShopSignal] = useState(0);
+  const shopPlace = useRef<ShopPlace | null>(null);
   const [homeGroupId, setHomeGroupId] = useState<string | null>(null);
   const nav: Navigation = useMemo(
     () => ({
@@ -102,6 +118,18 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       },
       homeSignal,
       homeGroupId,
+      choose: setHomeGroupId,
+      shop: (place?: ShopPlace) => {
+        shopPlace.current = place ?? null;
+        setStack(() => []);
+        setShopSignal((n) => n + 1);
+      },
+      shopSignal,
+      takeShopPlace: () => {
+        const place = shopPlace.current;
+        shopPlace.current = null;
+        return place;
+      },
       // The same screen twice in a row is never opened (a double tap that slips past a button's own guard, or two
       // copies of Home under each other, opened two games; found by the break-it journey).
       open: (route) =>
@@ -115,7 +143,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       refreshMe: refresh,
       signedOut: onSignedOut,
     }),
-    [setStack, refresh, onSignedOut, homeSignal, homeGroupId],
+    [setStack, refresh, onSignedOut, homeSignal, homeGroupId, shopSignal],
   );
 
   const top = stack[stack.length - 1];

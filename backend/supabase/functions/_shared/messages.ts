@@ -288,6 +288,7 @@ export const messages = {
     backedUpApple: 'Backed up with Apple',
     backedUpGoogle: 'Backed up with Google',
     communityRules: 'Community rules',
+    terms: 'Terms',
     deleteAccount: 'Delete account',
     deleteTitle: 'Delete your account?',
     deleteBody: "You'll fade out of every group. Your Grumanis stay with their groups.",
@@ -521,7 +522,7 @@ export const messages = {
     backWithPlus: 'Back with Grumani+',
     noPlus: 'You need Grumani+ for that.', // M5 default (server refusal, never a screen's own words)
     // The wardrobe.
-    wearing: '{He} {isAre} wearing',
+    wearing: '{HeIs} wearing',
     trying: 'Trying it on', // M5 default
     owned: 'Owned',
     wearingNow: 'Wearing',
@@ -583,19 +584,27 @@ export const messages = {
     tryAgain: 'Try again',
     nothingFound: "We couldn't find any purchases on this account.",
     restored: 'Your purchases are back.', // M5 default
+    notNow: 'Not now',
     late: "Your purchase went through. It can take a minute to show. If it doesn't, Contact us.",
     ok: 'OK',
   },
   /** M5: the wallet sheet (02 section 7) and the leaderboard (02 section 4b; Grumani-leaderboard.png). */
   wallet: {
-    title: 'Your points', // M5 default
-    today: '{n} of {max} today',
-    movements: 'Last movements', // M5 default
+    title: 'Wallet',
+    yourPoints: 'Your points',
+    groupPot: 'Group pot',
+    today: 'Today',
+    todayOf: '{n} of {max}',
+    movements: 'Last movements',
     none: 'Nothing yet. Do a job and your first points land here.', // M5 default
-    kinds: { job: 'Job', perfect_job: 'Perfect job', caress: 'Caress', vote: 'Group vote', creator_bonus: 'Started a Grumani', purchase: 'Bought', chip_in: 'Chipped in', chip_in_back: 'Chip-in came back', merge: 'Moved from your other account', dev_gift: 'Test points' },
+    perfect: '{job}, perfect',
+    kinds: { job: 'Job', perfect_job: 'Perfect job', caress: 'Caress', vote: 'Who is most likely to...', creator_bonus: 'New Grumani bonus', purchase: 'Bought', chip_in: 'Chipped in', chip_in_back: 'Chip-in came back', merge: 'Moved from your other account', dev_gift: 'Test points' },
+    chipFor: '{item}, chipped in', // M5 default
+    toSpend: 'To spend',
     lifetime: 'Lifetime points',
-    toSpend: 'Points to spend',
     bestStreak: 'Best streak',
+    days: '{n} days',
+    oneDay: '1 day',
   },
   leaderboard: {
     title: 'Leaderboard',
@@ -620,6 +629,23 @@ export const messages = {
 export type Messages = typeof messages;
 
 /** Fill `{key}` placeholders. */
+/** What each job is called on Home and in the wallet. */
+export const jobWords = {
+  meal: 'Feed',
+  breakfast: 'Breakfast',
+  lunch: 'Lunch',
+  dinner: 'Dinner',
+  shower: 'Shower',
+  morning_shower: 'Morning shower',
+  night_shower: 'Night shower',
+  brain_2: 'Brain 2',
+  gym_2: 'Gym 2',
+  tidy_2: 'Tidy 2',
+  brain: 'Brain',
+  gym: 'Gym',
+  tidy: 'Tidy',
+} as const;
+
 export function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 }
