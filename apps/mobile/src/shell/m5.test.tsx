@@ -76,6 +76,11 @@ async function openItem(id: string) {
   await screen.findByTestId('item-page');
 }
 
+it('the tab bar shows its five line icons on every tab', async () => {
+  await app();
+  for (const t of ['home', 'chat', 'journey', 'shop', 'me']) expect(screen.getByTestId(`tab-icon-${t}`)).toBeTruthy();
+});
+
 describe('the Shop tab (02 section 7)', () => {
   it('before day 7: his day-7 look, "Shop opens on day 7" and the points; nothing to buy', async () => {
     await app({ shop: fakeShop(shopView({ open: false, samDay: 3 })), tab: 'shop' });

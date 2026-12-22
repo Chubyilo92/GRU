@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigation } from '../shared/navigation';
 import { View } from 'react-native';
 import { TabBar } from '@grumani/ui';
+import { isIcon, LineIcon } from '../shared/icons';
 import { ScreenHost } from './ScreenHost';
 import { screens as defaultScreens, type ScreenDefinition } from './screens';
 import { journeyRouter } from './journeyRouter';
+
+const tabIcon = (key: string, tint: string) => (isIcon(key) ? <LineIcon testID={`tab-icon-${key}`} name={key} size={26} weight={1.9} tint={tint} /> : null);
 
 /** Tab bar always visible (it sits outside every screen's error boundary), one screen per tab. */
 export function TabShell({ screens = defaultScreens }: { screens?: readonly ScreenDefinition[] }) {
@@ -24,7 +27,7 @@ export function TabShell({ screens = defaultScreens }: { screens?: readonly Scre
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>{current ? <ScreenHost key={current.key} definition={current} /> : null}</View>
-      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} />
+      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} icon={tabIcon} />
     </View>
   );
 }
