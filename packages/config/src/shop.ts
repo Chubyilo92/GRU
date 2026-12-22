@@ -21,8 +21,10 @@ export type RoomSpot = (typeof ROOM_SPOTS)[number];
 
 export interface ItemColour {
   name: string;
-  /** The dot on the item page, and (from the second colour on) what the drawing is recoloured to. */
+  /** The dot on the item page: the colour the item really has. */
   hex: string;
+  /** From the second colour on, what the drawing is recoloured to, when that is not the dot itself. */
+  dye?: string;
 }
 export interface ShopItem {
   id: string;
@@ -42,8 +44,13 @@ const PAL = {
   Gold: '#E2B64A', Silver: '#C9CDD4', 'Rose gold': '#E6A58E',
 } as const;
 type Pal = keyof typeof PAL;
+/**
+ * On some drawings the main part comes out in another shade than the palette colour (it sits next to a lighter shirt or
+ * sole), so the name and the dot say what he really gets: palette colour, name, dot.
+ */
+type Shade = readonly [Pal, string, string];
 /** name, price, the drawn colour (name and dot), then the two others */
-type Row = readonly [string, ItemPrice, string, string, Pal, Pal];
+type Row = readonly [string, ItemPrice, string, string, Pal | Shade, Pal | Shade];
 
 const TOPS: readonly Row[] = [
   ['White tee', 50, 'White', '#EEF0F3', 'Black', 'Pink'],
@@ -54,16 +61,16 @@ const TOPS: readonly Row[] = [
   ['Hoodie', 150, 'Grey', '#8E939C', 'Navy', 'Red'],
   ['Knit sweater', 150, 'Red', '#B23A48', 'Sage', 'Camel'],
   ['Denim jacket', 400, 'Denim', '#5E7FA8', 'Black', 'White'],
-  ['Zip hoodie', null, 'Navy', '#2E3D6B', 'Black', 'Red'],
+  ['Zip hoodie', null, 'Navy', '#2E3D6B', 'Black', ['Pink', 'Berry', '#7A1440']],
   ['Puffer vest', null, 'White', '#EEF0F3', 'Black', 'Red'],
   ['Puffer jacket', null, 'Black', '#24252A', 'Butter', 'Red'],
-  ['Varsity jacket', null, 'Green', '#2F6B45', 'Navy', 'Red'],
-  ['Satin bomber jacket', null, 'Green', '#1F6B55', 'Black', 'Pink'],
+  ['Varsity jacket', null, 'Green', '#2F6B45', 'Black', ['Pink', 'Berry', '#7A1440']],
+  ['Satin bomber jacket', null, 'Green', '#1F6B55', 'Black', ['Pink', 'Hot pink', '#CC1F66']],
   ['Leather biker jacket', null, 'Black', '#24252A', 'Camel', 'Red'],
   ['Retro tracksuit jacket', null, 'Blue', '#2F5FB0', 'Red', 'Black'],
   ['Football shirt', null, 'Red', '#C8323C', 'Navy', 'Sage'],
   ['Shearling coat', null, 'Camel', '#B07B4A', 'Black', 'Grey'],
-  ['Basketball jersey', null, 'Blue', '#2F5FC8', 'Red', 'Black'],
+  ['Basketball jersey', null, 'Blue', '#2F5FC8', 'Black', ['Pink', 'Hot pink', '#CC1F66']],
 ];
 const BOTTOMS: readonly Row[] = [
   ['Baggy light jeans', 50, 'Light denim', '#A9C0DA', 'White', 'Pink'],
@@ -80,14 +87,14 @@ const BOTTOMS: readonly Row[] = [
 ];
 const SHOES: readonly Row[] = [
   ['White trainers', 50, 'White', '#EEF0F3', 'Pink', 'Butter'],
-  ['Black trainers', 50, 'Black', '#24252A', 'Red', 'Navy'],
-  ['Slides and socks', 50, 'Black', '#24252A', 'Pink', 'Sage'],
+  ['Black trainers', 50, 'Black', '#24252A', ['White', 'Slate', '#66788F'], ['Red', 'Red sole', '#C8323C']],
+  ['Slides and socks', 50, 'Black', '#24252A', ['White', 'Slate', '#7A8AA8'], ['Pink', 'Berry', '#4A0D24']],
   ['Running shoes', 50, 'Blue', '#4E86D8', 'Red', 'Black'],
   ['Bunny slippers', 150, 'White', '#EEF0F3', 'Pink', 'Grey'],
   ['Boots', 400, 'Camel', '#A8743F', 'Black', 'Red'],
   ['High-tops', null, 'White', '#EEF0F3', 'Red', 'Black'],
   ['Monster slippers', null, 'Blue', '#3F55C8', 'Lilac', 'Pink'],
-  ['Platform boots', null, 'Black', '#24252A', 'White', 'Red'],
+  ['Platform boots', null, 'Black', '#24252A', ['White', 'Slate', '#7A8AA8'], ['Pink', 'Berry', '#4A0D24']],
   ['Chunky designer trainers', null, 'White', '#EEF0F3', 'Black', 'Pink'],
   ['Cowboy boots', null, 'Camel', '#9A6233', 'Black', 'White'],
 ];
@@ -109,7 +116,7 @@ const HATS: readonly Row[] = [
 ];
 const ACCESSORIES: readonly Row[] = [
   ['Glasses', 50, 'Black', '#24252A', 'Camel', 'Red'],
-  ['Watch', 50, 'Black', '#24252A', 'White', 'Red'],
+  ['Watch', 50, 'Black', '#24252A', ['White', 'Silver', '#93A1B5'], ['Pink', 'Berry', '#7A1440']],
   ['Hoops', 50, 'Gold', '#E2B64A', 'Silver', 'Rose gold'],
   ['Headphones', 150, 'White', '#EEF0F3', 'Black', 'Pink'],
   ['Sunglasses', 150, 'Black', '#24252A', 'Red', 'Camel'],
@@ -121,6 +128,7 @@ const ACCESSORIES: readonly Row[] = [
   ['Backpack', null, 'Orange', '#EA6430', 'Navy', 'Butter'],
 ];
 
+const colourOf = (c: Pal | Shade): ItemColour => (typeof c === 'string' ? { name: c, hex: PAL[c] } : { name: c[1], hex: c[2], dye: PAL[c[0]] });
 const wear = (rows: readonly Row[], section: ShopSection, slot: OutfitSlot): ShopItem[] =>
   rows.map(([name, price, native, hex, a, b]) => ({
     id: slug(name),
@@ -128,7 +136,7 @@ const wear = (rows: readonly Row[], section: ShopSection, slot: OutfitSlot): Sho
     section,
     slot,
     price,
-    colours: [{ name: native, hex }, { name: a, hex: PAL[a] }, { name: b, hex: PAL[b] }],
+    colours: [{ name: native, hex }, colourOf(a), colourOf(b)],
   }));
 
 /** GRUMANI 16.15: a hairstyle is 150, a hair colour 50. Every style is for sale to every base ("other-gender styles buyable"). */
@@ -209,7 +217,7 @@ export function drawnOutfit(outfit: Outfit): { top: string; bottom: string; shoe
   const colours: Partial<Record<'top' | 'bottom' | 'shoes' | 'hat' | 'acc' | 'acc2', string>> = {};
   const name = (w: Worn, as?: keyof typeof colours): string => {
     const i = byId.get(w.item);
-    if (as && w.colour > 0 && i?.colours[w.colour]) colours[as] = i.colours[w.colour]!.hex;
+    if (as && w.colour > 0 && i?.colours[w.colour]) colours[as] = i.colours[w.colour]!.dye ?? i.colours[w.colour]!.hex;
     return i?.name ?? '';
   };
   const hcol = HAIR_COLOUR_NAMES.findIndex((n) => `hair-colour-${slug(n)}` === outfit.hairColour.item);

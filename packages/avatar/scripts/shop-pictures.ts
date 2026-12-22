@@ -22,7 +22,7 @@ const GIRL_ONLY = new Set(['Mini skirt', 'Crop top', 'Pleated tennis skirt', 'Ho
 function stateFor(item: ShopItem, colour: number): SamState {
   const base = GIRL_ONLY.has(item.name) || (FEMALE_HAIR_NAMES as readonly string[]).includes(item.name) ? 'f' : 'm';
   const look = { ...GOLDEN_LOOKS[base], hcol: 1, style: item.slot === 'hair' ? item.name : GOLDEN_LOOKS[base].style };
-  const hex = colour > 0 ? item.colours[colour]!.hex : undefined;
+  const hex = colour > 0 ? (item.colours[colour]!.dye ?? item.colours[colour]!.hex) : undefined;
   const wearing: SamState['wearing'] = { top: 'White tee', bottom: 'Joggers', shoes: 'White trainers' };
   if (item.slot === 'top') wearing.top = item.name;
   if (item.slot === 'bottom') wearing.bottom = item.name;
