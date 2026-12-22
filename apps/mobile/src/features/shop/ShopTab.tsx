@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { config, fill, messages, ROOM_SPOTS, shopItem, shopItems, type Outfit, type RoomSpot, type ShopItem, type ShopSection, type Worn } from '@grumani/config';
-import { potAvailable, priceOf } from '@grumani/core';
+import { potAvailable, priceOf, pronouns } from '@grumani/core';
 import type { GroupSummary, ShopView } from '@grumani/api';
 import { Button, colour, font, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
@@ -204,7 +204,7 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
               <View style={{ marginTop: 2, marginHorizontal: 2, marginBottom: 2 }}>
                 {s === 'owned' ? (
                   <Text testID={`owned-${item.id}`} style={{ fontFamily: font.semibold, fontSize: 11, color: colour.doneGreen, backgroundColor: colour.doneGreenTint }}>
-                    {item.slot === 'room' ? t.inRoom : t.inWardrobe}
+                    {item.slot === 'room' ? fill(t.inRoom, pronouns(view.base)) : t.inWardrobe}
                   </Text>
                 ) : s === 'price' ? (
                   <Price points={priceOf(item, false) ?? 0} size={12} />

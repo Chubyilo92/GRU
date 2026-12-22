@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { coinSvg } from '@grumani/avatar';
 import { ArtSvg } from '@grumani/avatar/skia';
@@ -17,12 +17,19 @@ export function Price({ points, size = 13, testID }: { points: number; size?: nu
 }
 
 export function Chips<K extends string>({ items, chosen, onPick, id }: { items: readonly { key: K; label: string }[]; chosen: K; onPick: (k: K) => void; id: string }) {
+  // The chosen chip is always in sight (Decorate's "Get more" opens Room, the last one).
+  const list = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [places, setPlaces] = useState<Partial<Record<K, number>>>({});
+  const at = places[chosen];
+  useEffect(() => {
+    if (at !== undefined) list.current?.scrollTo({ x: Math.max(0, at - 60), animated: true });
+  }, [at, chosen]);
   return (
-    <ScrollView horizontal testID={`${id}-chips`} showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space.sm, paddingHorizontal: space.lg }}>
+    <ScrollView ref={list} horizontal testID={`${id}-chips`} showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space.sm, paddingHorizontal: space.lg }}>
       {items.map((c) => {
         const on = c.key === chosen;
         return (
-          <Pressable key={c.key} testID={`${id}-${c.key}`} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onPick(c.key)} style={{ backgroundColor: on ? colour.black : colour.grey.chip, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: 9 }}>
+          <Pressable key={c.key} testID={`${id}-${c.key}`} accessibilityRole="button" accessibilityState={{ selected: on }} onLayout={(e) => { const x = e.nativeEvent.layout.x; setPlaces((p) => (p[c.key] === x ? p : { ...p, [c.key]: x })); }} onPress={() => onPick(c.key)} style={{ backgroundColor: on ? colour.black : colour.grey.chip, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: 9 }}>
             <Text style={{ fontFamily: font.semibold, fontSize: 14, color: on ? colour.white : colour.grey.text2 }}>{c.label}</Text>
           </Pressable>
         );

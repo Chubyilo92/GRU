@@ -49,7 +49,7 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
   const room = item.slot === 'room';
 
   const celebrate = () => {
-    setSaid(fill(t.bought, { item: item.name }));
+    setSaid(fill(room ? t.boughtForRoom : t.bought, { item: item.name, ...p }));
     setParty(true);
     device.play?.('fanfare');
     device.buzz?.('heavy');

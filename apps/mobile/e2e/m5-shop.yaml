@@ -522,3 +522,28 @@ appId: app.grumani
     id: store-ok
 - tapOn:
     id: page-back
+# The wardrobe's accessories, and the mark above his bed.
+- tapOn:
+    id: tab-home
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- tapOn:
+    id: home-decorate
+- tapOn:
+    id: spot-mark
+- extendedWaitUntil:
+    visible:
+      id: tray
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-32-the-mark
+- tapOn:
+    id: spot-window
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-33-window-starter
+- tapOn:
+    id: decorate-done

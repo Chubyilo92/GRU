@@ -162,6 +162,10 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
   const leanDeg = leanV.interpolate({ inputRange: [-10, 10], outputRange: ['-10deg', '10deg'] });
 
   const eyesShut = eyesClosed || blinking;
+  // A new day or new clothes get a fresh canvas: a drawing swapped while the first one was still being put up (Home
+  // painting its saved copy, then the server's) could be lost, leaving yesterday's Sam until the next blink. Moods and
+  // blinks stay in the same canvas, so nothing flickers.
+  const body = useMemo(() => JSON.stringify([state.base, state.day, state.look, state.wearing]), [state]);
   return (
     <View testID={testID} style={{ width, height }} pointerEvents="box-none">
       <Animated.View
@@ -171,7 +175,7 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
           transform: [{ translateY: Animated.add(syShift, hopY) }, { translateX: sway }, { scaleY: Animated.multiply(sy, hopS) }, { rotate: rot }, { rotate: leanDeg }],
         }}
       >
-        <SamBlinkCanvas testID={testID ? `${testID}-sam` : undefined} state={drawn} shut={closed} eyesShut={!!eyesShut} height={height} />
+        <SamBlinkCanvas key={body} testID={testID ? `${testID}-sam` : undefined} state={drawn} shut={closed} eyesShut={!!eyesShut} height={height} />
         {blush && !oldEngine
           ? [180, 240].map((cx) => (
               <View key={cx} pointerEvents="none" style={{ position: 'absolute', left: (cx - 16) * scale, top: (206 - 8) * scale, width: 32 * scale, height: 16 * scale, borderRadius: 16 * scale, backgroundColor: '#FF7A9A', opacity: 0.4 }} />

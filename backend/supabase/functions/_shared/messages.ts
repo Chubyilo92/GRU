@@ -490,7 +490,7 @@ export const messages = {
     spots: { backwall: 'Back wall', leftwall: 'Left wall', rightwall: 'Right wall', window: 'Window', ceiling: 'Ceiling', bed: 'Bed', desk: 'Desk', seat: 'Seat', floor: 'Rugs', flooring: 'Flooring', corner: 'Corner', walls: 'Wall colour', mark: 'Grumani mark' },
     allSpots: 'All', // M5 default
     inWardrobe: '✓ In wardrobe',
-    inRoom: '✓ In his things', // M5 default (room pieces)
+    inRoom: '✓ In {his} things', // M5 default (room pieces)
     premium: 'Premium',
     plusWord: 'Grumani+',
     back: 'Shop',
@@ -504,6 +504,7 @@ export const messages = {
     voteRunning: 'A group vote is running ({item}, {time} left)',
     voteRunningShort: 'A group vote is already running.',
     bought: '{item} is in the wardrobe', // M5 default
+    boughtForRoom: '{item} is in {his} things', // M5 default
     wearNow: 'Wear now',
     placeNow: 'Put it in {his} room', // M5 default
     boughtBy: 'Bought by {nickname}',
