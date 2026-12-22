@@ -70,7 +70,7 @@ export async function quizStart(deps: ServerDeps, userId: string, groupId: strin
       const text = { already_done: messages.care.alreadyDone, too_early: messages.care.tooEarly, not_yours: messages.care.notYours, day_closed: messages.care.tooLate }[decision.reason];
       throw new ApiFailure(409, decision.reason === 'day_closed' ? 'too_late' : decision.reason, text);
     }
-    const existing = (await tx.query<RoundRow>(`select id, questions, started_at, answers, finished_at from public.quiz_rounds where group_id = $1 and day = $2 and user_id = $3 for update`, [group.id, day.day, userId]))[0];
+    const existing = (await tx.query<RoundRow>(`select id, questions, started_at, answers, finished_at from public.quiz_rounds where group_id = $1 and day = $2 and user_id = $3 and kind = $4 for update`, [group.id, day.day, userId, kind]))[0];
     if (existing) {
       if (existing.finished_at) throw new ApiFailure(409, 'already_done', messages.care.alreadyDone);
       if (parse<(StoredAnswer | null)[]>(existing.answers).every((a) => a === null)) {
@@ -90,8 +90,8 @@ export async function quizStart(deps: ServerDeps, userId: string, groupId: strin
     const answers = questions.map(() => null);
     const row = (
       await tx.query<RoundRow>(
-        `insert into public.quiz_rounds (group_id, day, user_id, questions, started_at, answers) values ($1, $2, $3, $4, $5, $6) returning id, questions, started_at, answers, finished_at`,
-        [group.id, day.day, userId, JSON.stringify(questions), at.toISOString(), JSON.stringify(answers)],
+        `insert into public.quiz_rounds (group_id, day, user_id, questions, started_at, answers, kind) values ($1, $2, $3, $4, $5, $6, $7) returning id, questions, started_at, answers, finished_at`,
+        [group.id, day.day, userId, JSON.stringify(questions), at.toISOString(), JSON.stringify(answers), kind],
       )
     )[0]!;
     return roundView(row, at);

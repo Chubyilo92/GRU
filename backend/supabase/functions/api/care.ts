@@ -526,8 +526,10 @@ async function scoreOf(tx: Sql, groupId: string, day: DayKey, userId: string, ki
   const game = gameOf(kind);
   if (game === 'brain') {
     if (!played.quizId) return { score: null, run: null };
-    const round = (await tx.query<{ id: string; answers: unknown; questions: unknown; bonus: unknown }>(`select id, answers, questions, bonus from public.quiz_rounds where id = $1 and group_id = $2 and day = $3 and user_id = $4 for update`, [played.quizId, groupId, day, userId]))[0];
+    // The quiz must be this job's own (Brain and Brain 2 each have one) and not already handed in for another job.
+    const round = (await tx.query<{ id: string; answers: unknown; questions: unknown; bonus: unknown; finished_at: string | null }>(`select id, answers, questions, bonus, finished_at from public.quiz_rounds where id = $1 and group_id = $2 and day = $3 and user_id = $4 and kind = $5 for update`, [played.quizId, groupId, day, userId, kind]))[0];
     if (!round) throw new ApiFailure(409, 'no_quiz', 'That quiz is not yours today.');
+    if (round.finished_at) throw new ApiFailure(409, 'already_done', messages.care.alreadyDone);
     const answers = parse<({ correct: boolean } | null)[]>(round.answers as string);
     const total = parse<unknown[]>(round.questions as string).length;
     const bonus = parse<{ answer: { correct: boolean } | null }[]>((round.bonus ?? '[]') as string);
