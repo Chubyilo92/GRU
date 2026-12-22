@@ -178,6 +178,14 @@ appId: app.grumani
 - takeScreenshot: big-05-leave-sheet
 - tapOn:
     id: leave-go
+# Leaving after playing counts the score so far: the reward shows it, then Nice goes back to Home.
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 15000
+- takeScreenshot: big-05b-reward-after-leaving
+- tapOn:
+    id: reward-nice
 - extendedWaitUntil:
     visible:
       id: home-care
