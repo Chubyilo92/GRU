@@ -29,7 +29,7 @@ packages/avatar, ui, config, api   shared, no feature knowledge
 - The server runs the same `domain` code. Phones only display results and send intentions ("I did the job"), never outcomes.
 
 ## 5. The database is changed safely
-- Migrations are **additive**: add a column or table, deploy code that uses it, only later remove the old one (never in the same release). No migration is edited after it ships. The one exception is widening a check (more allowed values): its constraint is dropped and added back under the same name in the same migration (decided 22 Dec, for the new job kinds).
+- Migrations are **additive**: add a column or table, deploy code that uses it, only later remove the old one (never in the same release). No migration is edited after it ships. The one exception is widening a check (more allowed values): its constraint is dropped and added back under the same name in the same migration (decided 22 Dec, for the new job kinds). Likewise widening a uniqueness key: a unique constraint is replaced, in the same migration, by one over more columns (decided 22 Dec, one brain quiz per brain job).
 - Row-level security on every table; tests prove a person cannot read another group's rows.
 - Every table has an owner module. A module writes only its own tables; reads from others go through a view or function the owner publishes.
 

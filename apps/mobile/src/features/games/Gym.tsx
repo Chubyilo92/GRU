@@ -26,12 +26,12 @@ export function gymStep(rep: number): { sweepMs: number; zone: [number, number] 
     // The bonus run (21 Dec): each rep a little quicker and narrower than the last round rep, down to the minimums.
     const n = rep - g.gymReps + 1;
     const sweepMs = Math.max(g.gymBonusSweepMin, g.gymSweepMs[1] - g.gymBonusSweepStep * n);
-    const w = Math.max(g.gymBonusZoneMin, g.gymZoneWidth[1] - g.gymBonusZoneStep * n);
+    const w = g.gymZoneWidth;
     return { sweepMs, zone: [0.5 - w / 2, 0.5 + w / 2] };
   }
   const k = Math.max(0, Math.min(1, rep / Math.max(1, g.gymReps - 1)));
   const sweepMs = Math.round(g.gymSweepMs[0] + (g.gymSweepMs[1] - g.gymSweepMs[0]) * k);
-  const w = g.gymZoneWidth[0] + (g.gymZoneWidth[1] - g.gymZoneWidth[0]) * k;
+  const w = g.gymZoneWidth;
   return { sweepMs, zone: [0.5 - w / 2, 0.5 + w / 2] };
 }
 

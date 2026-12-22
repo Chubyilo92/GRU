@@ -257,7 +257,10 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       case 'caress':
         return respond('caress', await caress(deps, user.userId, id, (await readBody(request, endpoints.caress.request)).doneAt, at));
       case 'devSeed':
-        return respond('devSeed', await devSeed(deps, user.userId, (await readBody(request, endpoints.devSeed.request)).timezone, at));
+        return respond('devSeed', await (async () => {
+          const body = await readBody(request, endpoints.devSeed.request);
+          return devSeed(deps, user.userId, body.timezone, at, body.size);
+        })());
       case 'devSkip':
         return respond('devSkip', await devSkip(deps, user.userId, id, (await readBody(request, endpoints.devSkip.request)).to, at));
       case 'devOthers':

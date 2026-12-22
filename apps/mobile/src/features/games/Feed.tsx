@@ -36,8 +36,7 @@ interface Drop {
 export function feedBonusPace(seconds: number): { gap: number; fall: number; step: number } {
   const g = config.games;
   const step = Math.floor(Math.max(0, seconds) / g.feedBonusStepSeconds);
-  const gap0 = (g.feedStepSeconds - 0.9) / g.feedPerStep[g.feedPerStep.length - 1]!;
-  return { gap: Math.max(g.feedBonusGapMin, gap0 * g.feedBonusGapEach ** step), fall: Math.max(g.feedBonusFallMin, g.feedFallLast * g.feedBonusFallEach ** step), step };
+  return { gap: Math.max(g.feedBonusGapMin, g.feedBonusGapFirst * g.feedBonusGapEach ** step), fall: Math.max(g.feedBonusFallMin, g.feedBonusFallFirst * g.feedBonusFallEach ** step), step };
 }
 
 /**
@@ -75,7 +74,8 @@ export function makeFood(seed: number): { drops: Drop[]; extendTo: (seconds: num
     while (lastAt < seconds) {
       const pace = feedBonusPace(lastAt - roundEnd);
       const at = lastAt + pace.gap;
-      const reach = Math.max(0.12, pace.gap * 0.9);
+      // Never further from the last piece than a calm thumb moves him in the time between (half the screen a second).
+      const reach = Math.max(0.12, pace.gap * g.feedBonusReach);
       const x = Math.min(0.8, Math.max(0.2, lastX + (rand() * 2 - 1) * reach));
       drops.push({ i, x, t0: at - pace.fall, fall: pace.fall, food: FOODS[i % FOODS.length]!, bonus: true });
       lastX = x;
@@ -118,11 +118,11 @@ export type Fate = 'in' | 'head' | 'chin' | 'shoulder' | 'miss';
  * open mouth; anywhere else on his head it bonks off the top of his head (or his chin, if he moved under it late); on
  * his body it bounces off his shoulder; past him it drops to the floor. Returns null while it is still falling.
  */
-export function contactOf(foodX: number, yPrev: number, y: number, samX: number, samTop: number, samH: number, day: number): Fate | null {
+export function contactOf(foodX: number, yPrev: number, y: number, samX: number, samTop: number, samH: number, day: number, lipsHalf: number = config.games.feedLipsHalf): Fate | null {
   const w = samH * (420 / 640);
   const b = bodyOf(day);
   const u = (foodX - (samX - w / 2)) / w;
-  const lined = Math.abs(foodX - samX) <= w * config.games.feedLipsHalf + 6;
+  const lined = Math.abs(foodX - samX) <= w * lipsHalf + 6;
   const at = (k: number) => samTop + samH * k;
   const onHead = u >= b.head[0] && u <= b.head[1];
   const onBody = u >= b.body[0] && u <= b.body[1];
@@ -204,7 +204,8 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
       const y = yOf(d, clock);
       const prev = lastY.current.get(d.i) ?? -40;
       lastY.current.set(d.i, y);
-      const fate = contactOf(d.x * width, prev, y, samXRef.current, samTop, samH, sam.day);
+      // In the bonus run his mouth catches a little wider (owner, 22 Dec: one slightly-off catch ended it at once).
+      const fate = contactOf(d.x * width, prev, y, samXRef.current, samTop, samH, sam.day, d.bonus ? g.feedBonusLipsHalf : g.feedLipsHalf);
       if (!fate) continue;
       const contactY = fate === 'head' ? samTop + samH * body.headTop : fate === 'shoulder' ? samTop + samH * body.shoulder : fate === 'miss' ? y : mouthY;
       result.current.set(d.i, { fate, at: clock, x: d.x * width, y: contactY, samX: samXRef.current });

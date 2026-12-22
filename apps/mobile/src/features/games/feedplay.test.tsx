@@ -85,7 +85,7 @@ describe('playing Feed (by numbers)', () => {
     expect(feedBonusPace(40).gap).toBeLessThan(feedBonusPace(0).gap);
   });
   it('the bonus run: a perfect finger can keep going (it is always possible), and it ends at the first miss', () => {
-    const r = play(0, careful, 1400, 80, 80);
+    const r = play(0, careful, 1400, 80, 160);
     expect((r.miss ?? 0) + (r.head ?? 0) + (r.chin ?? 0) + (r.shoulder ?? 0)).toBe(0);
     expect(r.in ?? 0).toBeGreaterThan(config.games.feedPieces + 60);
     const still = play(0, (_c, x) => x, 1400, 80, 120);

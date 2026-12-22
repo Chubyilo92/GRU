@@ -10,7 +10,7 @@ import { createTestServer, type TestServer } from './server';
  * the real migrations (in-memory Postgres), on the mocked clock.
  */
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
-const NAMES = ['Mark', 'Sara', 'Jon', 'Luke', 'Ana', 'Ben', 'Cat', 'Dan'];
+const NAMES = ['Mark', 'Sara', 'Jon', 'Luke', 'Ana', 'Ben', 'Cat', 'Dan', 'Eve', 'Fay', 'Gus', 'Hal'];
 
 let s: TestServer;
 let nextPerson = 1;
@@ -68,6 +68,28 @@ function rightChoice(q: QuizRound['questions'][number]): number {
 }
 
 describe('the brain quiz is checked on the server', () => {
+  it('Brain and Brain 2 (groups of 11 and 12): one person rescuing both at night plays two quizzes, and one quiz can never score the other job (22 Dec)', async () => {
+    const g = await bornGroup(12);
+    // 9pm: anyone may rescue any job.
+    s.clock.set('2026-12-17T21:30:00.000Z');
+    const one = s.call('POST', `/v1/groups/${g.id}/care/quiz`, { token: g.tokens[0], body: { kind: 'brain' } });
+    const r1 = quizRoundSchema.parse((await one).body);
+    const r2res = await s.call('POST', `/v1/groups/${g.id}/care/quiz`, { token: g.tokens[0], body: { kind: 'brain_2' } });
+    expect(r2res.status, JSON.stringify(r2res.body)).toBe(200);
+    const r2 = quizRoundSchema.parse(r2res.body);
+    expect(r2.quizId).not.toBe(r1.quizId);
+    // Brain's quiz cannot be handed in for Brain 2.
+    for (let i = 0; i < 3; i++) await answer(g, 0, r1.quizId, i, rightChoice(r1.questions[i]!));
+    expect((await doJob(g, 0, { kind: 'brain_2', quizId: r1.quizId })).status).toBe(409);
+    expect((await doJob(g, 0, { kind: 'brain', quizId: r1.quizId })).status).toBe(200);
+    // A quiz handed in once cannot be handed in again.
+    expect((await doJob(g, 0, { kind: 'brain', quizId: r1.quizId })).status).toBe(409);
+    for (let i = 0; i < 3; i++) await answer(g, 0, r2.quizId, i, rightChoice(r2.questions[i]!));
+    expect((await doJob(g, 0, { kind: 'brain_2', quizId: r2.quizId })).status).toBe(200);
+    const v = await care(g);
+    expect(v.jobs.filter((j) => j.kind.startsWith('brain')).every((j) => j.state === 'rescued' && j.perfect)).toBe(true);
+  });
+
   it('the phone gets 3 questions (maths, then two trivia from different categories) and never an answer', async () => {
     const g = await bornGroup(5);
     const who = await whoHas(g, 'brain');

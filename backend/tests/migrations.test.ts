@@ -22,6 +22,12 @@ describe('migrations are additive (ARCHITECTURE-RULES 5)', () => {
         const readded = new RegExp(`alter\\s+table\\s+${m[1]!.replace('.', '\\.')}\\s+add\\s+constraint\\s+${m[2]}\\s+check\\b`, 'i');
         if (readded.test(sql)) sql = sql.replace(m[0], '');
       }
+      // And widening a uniqueness key: a unique constraint dropped while a wider unique one (more columns) is added to
+      // the same table in the same migration (decided 22 Dec, one brain quiz per brain job).
+      for (const m of [...sql.matchAll(/alter\s+table\s+(public\.\w+)\s+drop\s+constraint\s+(?:if\s+exists\s+)?(\w+_key)\s*;/gi)]) {
+        const wider = new RegExp(`alter\\s+table\\s+${m[1]!.replace('.', '\\.')}\\s+add\\s+constraint\\s+${m[2]!.replace(/_key$/, '')}_\\w+_key\\s+unique\\b`, 'i');
+        if (wider.test(sql)) sql = sql.replace(m[0], '');
+      }
       expect(sql, `${f} must not drop or rename anything`).not.toMatch(forbidden);
     }
   });

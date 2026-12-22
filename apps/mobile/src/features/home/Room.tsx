@@ -88,7 +88,9 @@ export interface RoomProps {
 
 export function Room({ view, width, height, onStrokeStart, onStroke, caressing, hint, cheer = 0, quarter = 0, buzz, testID }: RoomProps) {
   const L = roomLayout(width, height);
-  const tidyDone = view.jobs.some((j) => j.kind === 'tidy' && (j.state === 'done' || j.state === 'rescued'));
+  // Tidy once every tidy job is done (a big group's Tidy 2 too).
+  const tidyJobs = view.jobs.filter((j) => j.kind === 'tidy' || j.kind === 'tidy_2');
+  const tidyDone = tidyJobs.length > 0 && tidyJobs.every((j) => j.state === 'done' || j.state === 'rescued');
   const room = roomPicture(view.sam.day, tidyDone);
   const washed = view.needs.hygiene >= 1;
   const [hop, setHop] = useState(0);

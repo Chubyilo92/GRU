@@ -526,8 +526,10 @@ async function scoreOf(tx: Sql, groupId: string, day: DayKey, userId: string, ki
   const game = gameOf(kind);
   if (game === 'brain') {
     if (!played.quizId) return { score: null, run: null };
-    const round = (await tx.query<{ id: string; answers: unknown; questions: unknown; bonus: unknown }>(`select id, answers, questions, bonus from public.quiz_rounds where id = $1 and group_id = $2 and day = $3 and user_id = $4 for update`, [played.quizId, groupId, day, userId]))[0];
+    // The quiz must be this job's own (Brain and Brain 2 each have one) and not already handed in for another job.
+    const round = (await tx.query<{ id: string; answers: unknown; questions: unknown; bonus: unknown; finished_at: string | null }>(`select id, answers, questions, bonus, finished_at from public.quiz_rounds where id = $1 and group_id = $2 and day = $3 and user_id = $4 and kind = $5 for update`, [played.quizId, groupId, day, userId, kind]))[0];
     if (!round) throw new ApiFailure(409, 'no_quiz', 'That quiz is not yours today.');
+    if (round.finished_at) throw new ApiFailure(409, 'already_done', messages.care.alreadyDone);
     const answers = parse<({ correct: boolean } | null)[]>(round.answers as string);
     const total = parse<unknown[]>(round.questions as string).length;
     const bonus = parse<{ answer: { correct: boolean } | null }[]>((round.bonus ?? '[]') as string);
@@ -680,9 +682,11 @@ export async function jobsStatus(deps: ServerDeps, now: Date): Promise<JobsStatu
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Four of these join the test group; a spare is used if the person's own nickname is one of them. */
-const DEV_NAMES = ['Sara', 'Mark', 'Jon', 'Luke', 'Ana'] as const;
+const DEV_NAMES = ['Sara', 'Mark', 'Jon', 'Luke', 'Ana', 'Ben', 'Cat', 'Dan', 'Eve', 'Fay', 'Gus', 'Hal'] as const;
 const DEV_MEMBER_COUNT = 4;
 const DEV_GROUP_NAME = 'Test group';
+/** The big test group (22 Dec): 12 people, to see one game each with repeats (Gym 2, Tidy 2, Brain 2). */
+const DEV_BIG_GROUP_NAME = 'Test group of 12';
 
 async function devToolsOn(db: Sql): Promise<boolean> {
   const value = (await db.query<{ value: unknown }>(`select value from public.app_config where key = 'dev_tools'`))[0]?.value;
@@ -698,12 +702,13 @@ async function devGroup(tx: Sql, groupId: string, userId: string): Promise<{ gro
 }
 
 /** Makes (or finds) this person's seeded test group: them plus four pretend members, born at rock bottom, day 0. */
-export async function devSeed(deps: ServerDeps, userId: string, timezone: string | undefined, now: Date): Promise<CareView> {
+export async function devSeed(deps: ServerDeps, userId: string, timezone: string | undefined, now: Date, size = DEV_MEMBER_COUNT + 1): Promise<CareView> {
   if (!(await devToolsOn(deps.db))) throw notFound();
+  const memberCount = Math.min(config.groups.maxMembers, Math.max(DEV_MEMBER_COUNT + 1, size)) - 1;
   const existing = (await deps.db.query<{ id: string }>(
     `select g.id from public.groups g join public.members m on m.group_id = g.id
-     where g.dev_seed and g.state <> 'archived' and m.user_id = $1 and m.state in ('guest', 'installed', 'active', 'away') order by g.created_at desc limit 1`,
-    [userId],
+     where g.dev_seed and g.state <> 'archived' and g.group_size = $2 and m.user_id = $1 and m.state in ('guest', 'installed', 'active', 'away') order by g.created_at desc limit 1`,
+    [userId, memberCount + 1],
   ))[0];
   if (existing) return getCare(deps, userId, existing.id, now);
 
@@ -715,15 +720,15 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
   if (inGroups >= config.groups.maxGroupsPerPerson) throw new ApiFailure(409, 'too_many_groups', messages.refused.tooManyStartTitle);
 
   const others: string[] = [];
-  for (let i = 0; i < DEV_MEMBER_COUNT; i++) others.push(await deps.authAdmin.createTestUser());
+  for (let i = 0; i < memberCount; i++) others.push(await deps.authAdmin.createTestUser());
   const zone = timezone && isTimeZone(timezone) ? timezone : 'Europe/London';
   const at = now.toISOString();
   // Joined a second apart, you first and all before the birth, so the rota's order is always the same.
-  const joined = (place: number): string => new Date(now.getTime() - (DEV_MEMBER_COUNT + 1 - place) * 1000).toISOString();
+  const joined = (place: number): string => new Date(now.getTime() - (memberCount + 1 - place) * 1000).toISOString();
 
   const groupId = await deps.db.transaction(async (tx) => {
     const nickname = (await tx.query<{ nickname: string | null }>('select nickname from public.users where id = $1', [userId]))[0]?.nickname ?? 'You';
-    const names = DEV_NAMES.filter((n) => n.toLocaleLowerCase() !== nickname.trim().toLocaleLowerCase()).slice(0, DEV_MEMBER_COUNT);
+    const names = DEV_NAMES.filter((n) => n.toLocaleLowerCase() !== nickname.trim().toLocaleLowerCase()).slice(0, memberCount);
     let code = '';
     for (let i = 0; i < 10 && !code; i++) {
       const tryCode = generateCode('invite', deps.randomInt);
@@ -734,7 +739,7 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
     const id = (await tx.query<{ id: string }>(
       `insert into public.groups (creator, timezone, name, invite_code, group_size, state, born_at, build_ends_at, base, mascot_name, look, group_type_asked, dev_seed, created_at)
        values ($1, $2, $3, $4, $5, 'born', $6, $6, 'm', $7, $8, true, true, $6) returning id`,
-      [userId, zone, DEV_GROUP_NAME, code, DEV_MEMBER_COUNT + 1, at, messages.me.defaultName, JSON.stringify(PLAIN_LOOK.m)],
+      [userId, zone, memberCount + 1 > DEV_MEMBER_COUNT + 1 ? DEV_BIG_GROUP_NAME : DEV_GROUP_NAME, code, memberCount + 1, at, messages.me.defaultName, JSON.stringify(PLAIN_LOOK.m)],
     ))[0]!.id;
     await tx.query(
       `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active, build_done_at, reveal_seen_at, promised_at)

@@ -656,6 +656,26 @@ describe('dev tools: a seeded test group and its clock (off before the store lau
   const skip = async (token: string, groupId: string, to: string) => careViewSchema.parse((await s.call('POST', `/v1/dev/groups/${groupId}/skip`, { token, body: { to } })).body);
   const others = async (token: string, groupId: string) => careViewSchema.parse((await s.call('POST', `/v1/dev/groups/${groupId}/others`, { token })).body);
 
+  it('a test group of 12 (22 Dec): twelve jobs, one each, with the repeated games; the group of five stays separate', async () => {
+    const me = await s.person(id(1));
+    await s.call('GET', '/v1/me', { token: me });
+    const five = await seed(me);
+    const res = await s.call('POST', '/v1/dev/seed', { token: me, body: { timezone: 'Europe/London', size: 12 } });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const big = careViewSchema.parse(res.body);
+    expect(big.groupId).not.toBe(five.groupId);
+    expect(big.groupName).toBe('Test group of 12');
+    expect(big.jobs).toHaveLength(12);
+    expect(new Set(big.jobs.map((j) => j.nickname)).size).toBe(12);
+    expect(big.jobs.map((j) => j.kind)).toEqual(expect.arrayContaining(['gym_2', 'tidy_2', 'brain_2']));
+    // Asking again gives the same big group; the pretend eleven do their jobs on the test clock.
+    expect(careViewSchema.parse((await s.call('POST', '/v1/dev/seed', { token: me, body: { size: 12 } })).body).groupId).toBe(big.groupId);
+    await skip(me, big.groupId, 'jobs');
+    const after = await others(me, big.groupId);
+    expect(after.jobs.filter((j) => j.state === 'done')).toHaveLength(11);
+    expect((await s.call('POST', '/v1/dev/seed', { token: me, body: { size: 13 } })).status).toBe(400);
+  });
+
   it('seeds a born group of five at rock bottom: you plus Sara, Mark, Jon and Luke', async () => {
     const me = await s.person(id(1));
     await s.call('GET', '/v1/me', { token: me });
