@@ -115,6 +115,14 @@ export function CareTestScreen({ onBack }: { onBack: () => void }) {
                   return made;
                 })
               } />
+            <Button testID="care-test-seed-12" label="Open a test group of 12" kind="secondary" busy={busy === 'seed12'} onPress={() =>
+                void run('seed12', async () => {
+                  // Twelve people, one game each: shows the repeated games (Gym 2, Tidy 2, Brain 2, a third shower).
+                  const made = await api.devSeed(device.timezone(), 12);
+                  void refresh();
+                  return made;
+                })
+              } />
           </View>
         ) : (
           <>

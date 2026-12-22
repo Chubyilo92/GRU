@@ -418,7 +418,7 @@ export const voteViewSchema = z.object({ vote: voteCardSchema.nullable() });
 export type VoteView = z.infer<typeof voteViewSchema>;
 export const castVoteRequestSchema = z.object({ voteId: z.string().uuid(), choice: z.string().min(1).max(64) });
 export const caressRequestSchema = z.object({ doneAt: z.string().datetime().optional() });
-export const devSeedRequestSchema = z.object({ timezone: z.string().max(64).optional() });
+export const devSeedRequestSchema = z.object({ timezone: z.string().max(64).optional(), size: z.number().int().min(5).max(12).optional() });
 export const devSkipRequestSchema = z.object({ to: z.enum(['jobs', 'rescue', 'next_day']) });
 export const closeDaysResponseSchema = z.object({ ok: z.boolean(), closed: z.number().int(), failed: z.number().int() });
 export const jobsStatusSchema = z.object({
@@ -578,7 +578,7 @@ export function createApiClient(options: {
     vote: (id: string) => call('vote', { id }),
     castVote: (id: string, voteId: string, choice: string) => call('castVote', { id, body: { voteId, choice } }),
     caress: (id: string, doneAt?: string) => call('caress', { id, body: doneAt ? { doneAt } : {} }),
-    devSeed: (timezone?: string) => call('devSeed', { body: timezone ? { timezone } : {} }),
+    devSeed: (timezone?: string, size?: number) => call('devSeed', { body: { ...(timezone ? { timezone } : {}), ...(size ? { size } : {}) } }),
     devSkip: (id: string, to: 'jobs' | 'rescue' | 'next_day') => call('devSkip', { id, body: { to } }),
     devOthers: (id: string) => call('devOthers', { id }),
     jobsStatus: () => call('jobsStatus'),

@@ -1,0 +1,275 @@
+# One game for every member (owner, 22 Dec), on a phone against the test backend: a test group of 12 (Me > Care test >
+# "Open a test group of 12"), skipped to 9pm so one person may rescue every job. Home shows 12 jobs, one per person,
+# with the repeated games (Gym 2, Tidy 2, Brain 2, a third shower); each is its own job with its own game. Leaving
+# halfway counts what was done; leaving before playing uses nothing; a double tap opens one game.
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+# The test group of 12, at 9pm (anyone may rescue every job).
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed-12
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+      text: "Day 0 of 30"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: care-test-skip-rescue
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-skip-rescue
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group of 12
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: grumani-row-Test group of 12
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: big-01-home
+# Twelve jobs, one each: the list scrolls; the repeated games read "Gym 2", "Tidy 2", "Brain 2".
+- scrollUntilVisible:
+    element:
+      id: job-row-gym_2
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: big-02-jobs-middle
+- scrollUntilVisible:
+    element:
+      id: job-row-tidy_2
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: big-03-jobs-end
+# Gym 2: three lifts, then leave halfway. It counts what was done (the go is used) and the row says so.
+- tapOn:
+    id: job-rescue-gym_2
+- extendedWaitUntil:
+    visible:
+      id: game-gym
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: game-title
+      text: "Gym"
+    timeout: 5000
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: gym-lift
+      - waitForAnimationToEnd:
+          timeout: 600
+- takeScreenshot: big-04-gym2-halfway
+- tapOn:
+    id: game-close
+- extendedWaitUntil:
+    visible:
+      id: leave-sheet
+    timeout: 5000
+- takeScreenshot: big-05-leave-sheet
+- tapOn:
+    id: leave-go
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: job-row-gym_2
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible:
+    id: job-rescue-gym_2
+- takeScreenshot: big-06-gym2-done-after-leaving
+# The first Gym is still there to rescue, separately.
+- scrollUntilVisible:
+    element:
+      id: job-rescue-gym
+    direction: UP
+    timeout: 20000
+- assertVisible:
+    id: job-rescue-gym
+# Tidy 2: open and leave before throwing anything. Nothing is used up; it can still be rescued.
+- scrollUntilVisible:
+    element:
+      id: job-rescue-tidy_2
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: job-rescue-tidy_2
+- extendedWaitUntil:
+    visible:
+      id: game-tidy
+    timeout: 20000
+- tapOn:
+    id: game-close
+- runFlow:
+    when:
+      visible:
+        id: leave-sheet
+    commands:
+      - tapOn:
+          id: leave-go
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: job-rescue-tidy_2
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: big-07-tidy2-still-open
+# Brain 2: its own quiz (a different round from Brain), answered through to the reward.
+- scrollUntilVisible:
+    element:
+      id: job-rescue-brain_2
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: job-rescue-brain_2
+- extendedWaitUntil:
+    visible:
+      id: brain-choice-0
+    timeout: 20000
+- takeScreenshot: big-08-brain2
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: brain-choice-0
+          timeout: 10000
+          optional: true
+      - tapOn:
+          id: brain-choice-0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 45000
+- takeScreenshot: big-09-brain2-reward
+- tapOn:
+    id: reward-nice
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+# Hammering a job's button twice opens one game, once.
+- scrollUntilVisible:
+    element:
+      id: job-rescue-tidy
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: job-rescue-tidy
+- tapOn:
+    id: job-rescue-tidy
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: game-tidy
+    timeout: 20000
+- tapOn:
+    id: game-close
+- runFlow:
+    when:
+      visible:
+        id: leave-sheet
+    commands:
+      - tapOn:
+          id: leave-go
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- takeScreenshot: big-10-home-after
