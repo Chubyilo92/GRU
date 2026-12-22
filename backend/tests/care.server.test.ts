@@ -312,31 +312,30 @@ describe('a job finished offline: phone time counts if it arrives before 4am', (
 });
 
 describe('GRUMANI 4: caressing, and joining after birth', () => {
-  it('a group of 9: 8 real jobs and one person caresses; a caress never moves Sam but keeps the streak', async () => {
+  it('a group of 9: 9 jobs, one game each (owner, 22 Dec); a caress is an extra that never moves Sam', async () => {
     const g = await bornGroup(9);
     const v = await care(g);
-    expect(v.jobs).toHaveLength(8);
-    expect(v.caress.people).toHaveLength(1);
-    const who = g.tokens.indexOf(`user:${v.caress.people[0]!.userId}`);
-    const mine = await care(g, who);
-    expect(mine.caress).toMatchObject({ isMyTask: true, doneByMe: false });
-    expect(mine.jobs.some((j) => j.isMine)).toBe(false);
-
-    const after = careViewSchema.parse((await caress(g, who)).body);
+    expect(v.jobs).toHaveLength(9);
+    expect(new Set(v.jobs.map((j) => j.assignedTo)).size).toBe(9);
+    expect(v.jobs.map((j) => j.kind)).toContain('gym_2');
+    expect(v.caress.people).toHaveLength(0);
+    const after = careViewSchema.parse((await caress(g, 3)).body);
     expect(after.caress).toMatchObject({ doneByMe: true });
-    expect(after.caress.people[0]!.done).toBe(true);
     expect(after.jobsDone).toBe(0);
     // It counts once a day: a second caress changes nothing.
-    expect((await caress(g, who)).status).toBe(200);
+    expect((await caress(g, 3)).status).toBe(200);
     const rows = await s.db.query(`select 1 from public.jobs where group_id = $1 and kind = 'caress' and state = 'caressed'`, [g.id]);
     expect(rows.rows).toHaveLength(1);
-
     s.clock.advanceDays(1);
-    const next = await care(g, who);
-    // Nobody did a real job: -2 from day 0 is still day 0. The caresser kept their streak; caress today meant a real job today.
-    expect(next.lastClose).toMatchObject({ outcome: 'nothing', jobsTotal: 8, jobsDone: 0 });
-    expect(next.me.streak).toBe(1);
-    expect(next.jobs.some((j) => j.isMine)).toBe(true);
+    expect((await care(g, 3)).lastClose).toMatchObject({ outcome: 'nothing', jobsTotal: 9, jobsDone: 0 });
+  });
+
+  it('a group of 12: 12 jobs, everyone plays, and the second gym, tidy and brain are real games', async () => {
+    const g = await bornGroup(12);
+    const v = await care(g);
+    expect(v.jobs).toHaveLength(12);
+    expect(new Set(v.jobs.map((j) => j.assignedTo)).size).toBe(12);
+    expect(v.jobs.map((j) => j.kind).sort()).toEqual(['brain', 'brain_2', 'breakfast', 'dinner', 'gym', 'gym_2', 'lunch', 'morning_shower', 'night_shower', 'shower', 'tidy', 'tidy_2']);
   });
 
   it('anyone can caress any time, even with a real job, and it does not make them a caresser', async () => {
@@ -575,25 +574,18 @@ describe('the group\'s day follows the creator\'s time zone', () => {
 });
 
 describe('GRUMANI 4: people in several groups get at least one real job a day', () => {
-  it('someone who would only caress in both groups is given a real job in the second', async () => {
+  it('in two groups of 12 with the same people, everyone has a real job in both (one game each)', async () => {
     const shared: string[] = [];
     for (let i = 0; i < 12; i++) shared.push(await s.person(id(200 + i)));
     s.clock.set('2026-12-17T08:00:00.000Z');
     const a = await bornGroup(12, { tokens: shared });
     s.clock.set('2026-12-17T08:00:00.000Z');
     const b = await bornGroup(12, { tokens: shared });
-    const va = await care(a);
-    const vb = await care(b);
-    expect(va.caress.people).toHaveLength(4);
-    const realA = new Set(va.jobs.map((j) => j.assignedTo));
-    const realB = new Set(vb.jobs.map((j) => j.assignedTo));
-    // The same 12 people, joined in the same order: without the rule the same four would caress in both.
-    for (const token of shared) {
-      const user = token.replace('user:', '');
-      expect(realA.has(user) || realB.has(user), user).toBe(true);
+    for (const v of [await care(a), await care(b)]) {
+      expect(v.jobs).toHaveLength(12);
+      expect(v.caress.people).toHaveLength(0);
+      for (const token of shared) expect(v.jobs.some((j) => j.assignedTo === token.replace('user:', ''))).toBe(true);
     }
-    expect(vb.jobs).toHaveLength(8);
-    expect(vb.caress.people).toHaveLength(4);
   });
 });
 

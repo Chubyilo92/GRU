@@ -25,11 +25,14 @@ export function needOf(kind: JobKind): Need {
 /**
  * The day's real jobs for a group with this many members on the rota:
  * 1 to 5 members: 5 (meal, shower, brain, gym, tidy); 6: + lunch; 7: + night shower;
- * 8 to 12: 8 (breakfast, lunch, dinner, morning shower, night shower, brain, gym, tidy).
+ * 8: 8 (breakfast, lunch, dinner, morning shower, night shower, brain, gym, tidy); from 9 one game for every member
+ * (owner, 22 Dec): 9: + a second gym; 10: + a second tidy; 11: + a second brain; 12: + a third shower.
  */
 export function jobsFor(membersOnRota: number): readonly JobKind[] {
   const sizes = config.care.jobsBySize;
-  if (membersOnRota >= 8) return sizes[8];
+  if (membersOnRota >= 12) return sizes[12];
+  if (membersOnRota >= 9) return sizes[membersOnRota as 9 | 10 | 11];
+  if (membersOnRota === 8) return sizes[8];
   if (membersOnRota === 7) return sizes[7];
   if (membersOnRota === 6) return sizes[6];
   return sizes[5];

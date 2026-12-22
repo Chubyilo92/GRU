@@ -249,7 +249,7 @@ export type InvitePreview = z.infer<typeof invitePreviewSchema>;
 // M4a: the care loop (the day, the jobs, Sam's progress) and the dev tools
 // ---------------------------------------------------------------------------------------------------------------
 
-export const JOB_KINDS = ['meal', 'breakfast', 'lunch', 'dinner', 'shower', 'morning_shower', 'night_shower', 'brain', 'gym', 'tidy'] as const;
+export const JOB_KINDS = ['meal', 'breakfast', 'lunch', 'dinner', 'shower', 'morning_shower', 'night_shower', 'brain', 'gym', 'tidy', 'brain_2', 'gym_2', 'tidy_2'] as const;
 const jobKindSchema = z.enum(JOB_KINDS);
 const needSchema = z.enum(['hunger', 'hygiene', 'brain', 'fitness', 'tidy']);
 const moodSchema = z.enum(['happy', 'smug', 'starving', 'disgusted', 'sleepy', 'angry', 'sad', 'confused']);

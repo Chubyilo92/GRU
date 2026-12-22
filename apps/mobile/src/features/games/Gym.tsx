@@ -41,6 +41,21 @@ export function gymMarker(phase: number): number {
   return u <= 1 ? u : 2 - u;
 }
 
+/**
+ * Was a tap in the green (pure, tested)? The phone shows the marker a moment after it is really there, and a thumb
+ * lands a moment after the eye says "now", so the tap counts if the marker's middle was in the green at any point in
+ * the last gymTapGraceMs (owner, 21 Dec: "it does not respond exactly when I tap").
+ */
+export function gymHit(phase: number, sweepMs: number, zone: readonly [number, number], barW: number): boolean {
+  const grace = config.games.gymTapGraceMs;
+  for (let back = 0; back <= grace; back += 10) {
+    const pos = gymMarker(phase - back / sweepMs);
+    const c = barW > 8 ? (pos * (barW - 8) + 4) / barW : pos;
+    if (c >= zone[0] && c <= zone[1]) return true;
+  }
+  return false;
+}
+
 export function GymGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best }: GameProps) {
   const { device } = useAppServices();
   const g = config.games;
@@ -107,13 +122,15 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   }, [over, inGreen, run, onEnd, g.gymReps]);
 
   const barW = width - space.lg * 4;
+  // A lift is judged the instant the finger touches Lift (not when it comes off), and the next can come a quarter of a
+  // second later even while Sam is still mid-rep, so a fast marker's next pass through the green is never blocked.
+  const lockUntil = useRef(0);
   const lift = () => {
     // While "BONUS RUN" is up the bar waits (a tap there would be a rep nobody aimed).
-    if (over || lifting || banner) return;
-    // The middle of the marker, as a share of the bar (the marker is 8 points wide).
-    const pos = gymMarker(phaseNow());
-    const c = barW > 8 ? (pos * (barW - 8) + 4) / barW : pos;
-    const good = c >= ZONE[0] && c <= ZONE[1];
+    const now = systemClock.now().getTime();
+    if (over || banner || now < lockUntil.current) return;
+    lockUntil.current = now + config.games.gymTapLockMs;
+    const good = gymHit(phaseNow(), SWEEP_MS, ZONE, barW);
     onScored();
     device.buzz?.(good ? 'medium' : 'light');
     device.play?.(good ? 'correct' : 'rim');
@@ -159,7 +176,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
           <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, width: 8, borderRadius: 4, backgroundColor: colour.black, left: 0, transform: [{ translateX: marker.interpolate({ inputRange: [0, 1, 2], outputRange: [0, barW - 8, 0] }) }] }} />
         </View>
         <Text style={{ textAlign: 'center', fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>{t.liftHint}</Text>
-        <Pressable testID="gym-lift" accessibilityRole="button" onPress={lift} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>
+        <Pressable testID="gym-lift" accessibilityRole="button" onPressIn={lift} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>
           <Text style={{ fontFamily: font.bold, fontSize: 17, color: colour.white }}>{t.lift}</Text>
         </Pressable>
       </View>

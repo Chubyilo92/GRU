@@ -71,6 +71,11 @@ export const config = {
       6: ['meal', 'lunch', 'shower', 'brain', 'gym', 'tidy'],
       7: ['meal', 'lunch', 'shower', 'night_shower', 'brain', 'gym', 'tidy'],
       8: ['breakfast', 'lunch', 'dinner', 'morning_shower', 'night_shower', 'brain', 'gym', 'tidy'],
+      // One game for every member (owner, 22 Dec): from 9, a second gym, tidy, brain, then a third shower.
+      9: ['breakfast', 'lunch', 'dinner', 'morning_shower', 'night_shower', 'brain', 'gym', 'gym_2', 'tidy'],
+      10: ['breakfast', 'lunch', 'dinner', 'morning_shower', 'night_shower', 'brain', 'gym', 'gym_2', 'tidy', 'tidy_2'],
+      11: ['breakfast', 'lunch', 'dinner', 'morning_shower', 'night_shower', 'brain', 'brain_2', 'gym', 'gym_2', 'tidy', 'tidy_2'],
+      12: ['breakfast', 'lunch', 'dinner', 'morning_shower', 'shower', 'night_shower', 'brain', 'brain_2', 'gym', 'gym_2', 'tidy', 'tidy_2'],
     } as const,
     needOfJob: {
       meal: 'hunger',
@@ -80,6 +85,9 @@ export const config = {
       shower: 'hygiene',
       morning_shower: 'hygiene',
       night_shower: 'hygiene',
+      brain_2: 'brain',
+      gym_2: 'fitness',
+      tidy_2: 'tidy',
       brain: 'brain',
       gym: 'fitness',
       tidy: 'tidy',
@@ -108,7 +116,7 @@ export const config = {
     awayAfterDaysWithoutJob: 2,
     removePromptAfterAwayDays: 14,
     minAgeYears: 13,
-    maxJobsPerDayInBigGroup: 8,
+    maxJobsPerDayInBigGroup: 12,
     maxDaysWithoutRealJob: 2,
   },
 
@@ -229,6 +237,10 @@ export const config = {
     confusedSeconds: 3,
     /** Gym: 8 reps (rules). */
     gymReps: 8,
+    /** Gym: a tap counts if the marker was in the green at any point in this many ms before it (the screen and the thumb both lag a little; owner, 21 Dec). */
+    gymTapGraceMs: 80,
+    /** Gym: after a lift, the next tap counts from this many ms later. */
+    gymTapLockMs: 250,
     /** Gym (owner, 20 Dec: faster and smaller progressively): the marker's sweep and the green zone's width go from the
      * first rep's to the last rep's, a step each rep. The zone stays in the middle of the bar. */
     gymSweepMs: [1100, 650],

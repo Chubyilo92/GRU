@@ -5,8 +5,8 @@ import { jobsFor, needOf, type JobKind, type Need } from './care.ts';
 /**
  * The rota (M4a). GRUMANI.md section 4 "Who does what". Pure: the server calls it once at 4am for the whole day.
  *
- *   Up to 8 people get a real job each day; anyone left over (up to 4 in a group of 12) caresses Sam instead.
- *   Caress today means a real job tomorrow: nobody goes more than 2 days without a real job.
+ *   Everyone on the rota gets a real job each day: one game each (owner, 22 Dec); the caress is an extra anyone can do.
+ *   (The caress-instead path and the 2 day rule below only matter if there were ever more people than jobs.)
  *   Small groups double up so all 5 jobs get done.
  *   The rota spreads job types around. Away members are skipped and their jobs go to the active ones.
  */
@@ -33,6 +33,10 @@ const HAND_ROUND: Record<number, readonly JobKind[]> = {
   6: ['meal', 'shower', 'lunch', 'brain', 'gym', 'tidy'],
   7: ['meal', 'shower', 'lunch', 'night_shower', 'brain', 'gym', 'tidy'],
   8: ['breakfast', 'morning_shower', 'lunch', 'brain', 'dinner', 'night_shower', 'gym', 'tidy'],
+  9: ['breakfast', 'morning_shower', 'gym', 'lunch', 'brain', 'gym_2', 'dinner', 'night_shower', 'tidy'],
+  10: ['breakfast', 'morning_shower', 'gym', 'lunch', 'tidy', 'brain', 'gym_2', 'dinner', 'night_shower', 'tidy_2'],
+  11: ['breakfast', 'morning_shower', 'gym', 'brain', 'lunch', 'tidy', 'brain_2', 'gym_2', 'dinner', 'night_shower', 'tidy_2'],
+  12: ['breakfast', 'morning_shower', 'gym', 'brain', 'lunch', 'shower', 'tidy', 'brain_2', 'gym_2', 'dinner', 'night_shower', 'tidy_2'],
 };
 
 const rotate = <T>(list: readonly T[], by: number): T[] => {

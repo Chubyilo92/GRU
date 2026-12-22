@@ -51,23 +51,12 @@ describe('GRUMANI 4 "Who does what": the rota', () => {
     expect(perPerson).toEqual([1, 2, 2]);
   });
 
-  it('groups of 5 to 8: everyone gets one real job and nobody caresses', () => {
-    for (const size of [5, 6, 7, 8]) {
-      for (const rota of play(size, 10).rotas) {
+  it('groups of 5 to 12: everyone gets one real job (one game each) and nobody is left only caressing (owner, 22 Dec)', () => {
+    for (const size of [5, 6, 7, 8, 9, 10, 11, 12]) {
+      for (const rota of play(size, 12).rotas) {
+        expect(rota.jobs).toHaveLength(size);
         expect(new Set(rota.jobs.map((j) => j.userId)).size).toBe(size);
         expect(rota.caress).toEqual([]);
-      }
-    }
-  });
-
-  it('8 people get a real job each day; anyone left over (up to 4 in a group of 12) caresses Sam instead', () => {
-    for (const size of [9, 10, 11, 12]) {
-      for (const rota of play(size, 12).rotas) {
-        expect(rota.jobs).toHaveLength(8);
-        expect(new Set(rota.jobs.map((j) => j.userId)).size).toBe(8);
-        expect(rota.caress).toHaveLength(size - 8);
-        expect(rota.caress.length).toBeLessThanOrEqual(4);
-        expect(rota.jobs.some((j) => rota.caress.includes(j.userId))).toBe(false);
       }
     }
   });
@@ -85,12 +74,10 @@ describe('GRUMANI 4 "Who does what": the rota', () => {
     expect(withinRealJobLimit(3)).toBe(false);
   });
 
-  it('the caress goes round: over 12 days in a group of 12 everyone caresses and everyone works', () => {
-    const { rotas } = play(12, 12);
-    const caressed = new Set(rotas.flatMap((r) => r.caress));
-    const worked = new Set(rotas.flatMap((r) => r.jobs.map((j) => j.userId)));
-    expect(caressed.size).toBe(12);
-    expect(worked.size).toBe(12);
+  it('over 12 days in a group of 12 everyone has played every one of the five games', () => {
+    const { kindsDone } = play(12, 12);
+    expect(kindsDone.size).toBe(12);
+    for (const needs of kindsDone.values()) expect(new Set(needs).size).toBe(5);
   });
 
   it('the rota spreads job types around: nobody gets the same kind of job two working days in a row', () => {
@@ -122,7 +109,8 @@ describe('GRUMANI 4 "Who does what": the rota', () => {
 });
 
 describe('GRUMANI 4: people in several groups get at least one real job a day in total', () => {
-  const rota: Rota = { jobs: jobsFor(12).map((kind, i) => ({ kind, userId: names[i]! })), caress: ['ivy', 'jon', 'kim', 'leo'] };
+  // (Groups no longer leave anyone with only a caress, but the safety net stays and is checked on a made-up rota.)
+  const rota: Rota = { jobs: jobsFor(8).map((kind, i) => ({ kind, userId: names[i]! })), caress: ['ivy', 'jon', 'kim', 'leo'] };
 
   it('someone whose jobs today are all caresses takes a real job from a member who has a real job somewhere else', () => {
     const out = oneRealJobADay(rota, { onlyCaressesElsewhere: new Set(['ivy']), realJobElsewhere: new Set(['cat']) });

@@ -20,6 +20,7 @@ export function gameOf(kind: string): Game {
   if (kind === 'meal' || kind === 'breakfast' || kind === 'lunch' || kind === 'dinner') return 'feed';
   if (kind === 'shower' || kind === 'morning_shower' || kind === 'night_shower') return 'wash';
   if (kind === 'brain' || kind === 'gym' || kind === 'tidy') return kind;
+  if (kind === 'brain_2' || kind === 'gym_2' || kind === 'tidy_2') return kind.slice(0, -2) as Game;
   throw new Error(`No game for job "${kind}"`);
 }
 

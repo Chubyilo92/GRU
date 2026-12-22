@@ -103,7 +103,7 @@ export function LeaveSheet({ visible, scored, onKeep, onLeave }: { visible: bool
  * banner drops in over the game for about a second and a half as the run starts, with a fanfare and a firm tap, so the
  * player knows the timer is gone and only a miss ends it.
  */
-export function BonusBanner({ width, y, testID = 'bonus-banner' }: { width: number; y: number; testID?: string }) {
+export function BonusBanner({ width, y, testID = 'bonus-banner', compact = false }: { width: number; y: number; testID?: string; compact?: boolean }) {
   const { device } = useAppServices();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -124,12 +124,22 @@ export function BonusBanner({ width, y, testID = 'bonus-banner' }: { width: numb
         transform: [{ scale: v.interpolate({ inputRange: [0, 0.1, 0.18, 1], outputRange: [0.4, 1.15, 1, 1] }) }],
       }}
     >
-      <View style={{ backgroundColor: colour.black, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingVertical: space.md, alignItems: 'center' }}>
-        <Text testID={testID} style={{ fontFamily: font.display, fontSize: 34, color: colour.lime }}>
-          {messages.games.bonusRun}
-        </Text>
-        <Text style={{ fontFamily: font.semibold, fontSize: 14, color: colour.white }}>{messages.games.bonusRunSub}</Text>
-      </View>
+      {compact ? (
+        // A slim strip under the top bar, out of the play area (games where things fall through the middle).
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 }}>
+          <Text testID={testID} style={{ fontFamily: font.display, fontSize: 16, color: colour.lime }}>
+            {messages.games.bonusRun}
+          </Text>
+          <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.white }}>{messages.games.bonusRunSub}</Text>
+        </View>
+      ) : (
+        <View style={{ backgroundColor: colour.black, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingVertical: space.md, alignItems: 'center' }}>
+          <Text testID={testID} style={{ fontFamily: font.display, fontSize: 34, color: colour.lime }}>
+            {messages.games.bonusRun}
+          </Text>
+          <Text style={{ fontFamily: font.semibold, fontSize: 14, color: colour.white }}>{messages.games.bonusRunSub}</Text>
+        </View>
+      )}
     </Animated.View>
   );
 }

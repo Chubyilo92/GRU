@@ -232,7 +232,7 @@ describe('the other games send their score', () => {
       await act(async () => {
         await new Promise((r) => setTimeout(r, 520));
       });
-      await fireEvent.press(screen.getByTestId('gym-lift'));
+      await fireEvent(screen.getByTestId('gym-lift'), 'pressIn');
     }
     // Then the bonus run: "BONUS RUN", and lifts until one misses the green (GRUMANI 4, decided 21 Dec).
     expect(await screen.findByTestId('bonus-banner')).toBeTruthy();
@@ -243,7 +243,7 @@ describe('the other games send their score', () => {
       await act(async () => {
         await new Promise((r) => setTimeout(r, 270));
       });
-      if (screen.queryByTestId('gym-lift')) await fireEvent.press(screen.getByTestId('gym-lift'));
+      if (screen.queryByTestId('gym-lift')) await fireEvent(screen.getByTestId('gym-lift'), 'pressIn');
     }
     await waitFor(() => expect(care.doJob).toHaveBeenCalledWith('g1', 'gym', undefined, { score: expect.objectContaining({ of: 8 }), quizId: undefined, run: expect.any(Number) }), { timeout: 4000 });
     expect(await screen.findByTestId('reward')).toBeTruthy();
