@@ -121,17 +121,33 @@ appId: app.grumani
     timeout: 3000
 - takeScreenshot: big-01-home
 # Twelve jobs, one each: the list scrolls; the repeated games read "Gym 2", "Tidy 2", "Brain 2".
-- scrollUntilVisible:
-    element:
-      id: job-row-gym_2
-    direction: DOWN
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-row-gym_2
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 85%"
+          end: "50%, 62%"
+          duration: 500
+- assertVisible:
+    id: job-row-gym_2
 - takeScreenshot: big-02-jobs-middle
-- scrollUntilVisible:
-    element:
-      id: job-row-tidy_2
-    direction: DOWN
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-row-tidy_2
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 85%"
+          end: "50%, 62%"
+          duration: 500
+- assertVisible:
+    id: job-row-tidy_2
 - takeScreenshot: big-03-jobs-end
 # Gym 2: three lifts, then leave halfway. It counts what was done (the go is used) and the row says so.
 - tapOn:
@@ -166,28 +182,52 @@ appId: app.grumani
     visible:
       id: home-care
     timeout: 20000
-- scrollUntilVisible:
-    element:
-      id: job-row-gym_2
-    direction: DOWN
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-row-gym_2
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 85%"
+          end: "50%, 62%"
+          duration: 500
+- assertVisible:
+    id: job-row-gym_2
 - assertNotVisible:
     id: job-rescue-gym_2
 - takeScreenshot: big-06-gym2-done-after-leaving
 # The first Gym is still there to rescue, separately.
-- scrollUntilVisible:
-    element:
-      id: job-rescue-gym
-    direction: UP
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-rescue-gym
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 62%"
+          end: "50%, 85%"
+          duration: 500
+- assertVisible:
+    id: job-rescue-gym
 - assertVisible:
     id: job-rescue-gym
 # Tidy 2: open and leave before throwing anything. Nothing is used up; it can still be rescued.
-- scrollUntilVisible:
-    element:
-      id: job-rescue-tidy_2
-    direction: DOWN
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-rescue-tidy_2
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 85%"
+          end: "50%, 62%"
+          duration: 500
+- assertVisible:
+    id: job-rescue-tidy_2
 - tapOn:
     id: job-rescue-tidy_2
 - extendedWaitUntil:
@@ -207,18 +247,34 @@ appId: app.grumani
     visible:
       id: home-care
     timeout: 20000
-- scrollUntilVisible:
-    element:
-      id: job-rescue-tidy_2
-    direction: DOWN
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-rescue-tidy_2
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 85%"
+          end: "50%, 62%"
+          duration: 500
+- assertVisible:
+    id: job-rescue-tidy_2
 - takeScreenshot: big-07-tidy2-still-open
 # Brain 2: its own quiz (a different round from Brain), answered through to the reward.
-- scrollUntilVisible:
-    element:
-      id: job-rescue-brain_2
-    direction: UP
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-rescue-brain_2
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 62%"
+          end: "50%, 85%"
+          duration: 500
+- assertVisible:
+    id: job-rescue-brain_2
 - tapOn:
     id: job-rescue-brain_2
 - extendedWaitUntil:
@@ -251,11 +307,19 @@ appId: app.grumani
       id: home-care
     timeout: 20000
 # Hammering a job's button twice opens one game, once.
-- scrollUntilVisible:
-    element:
-      id: job-rescue-tidy
-    direction: DOWN
-    timeout: 20000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: job-rescue-tidy
+    commands:
+      # Swipe on the jobs list itself (the room above it does not scroll).
+      - swipe:
+          start: "50%, 85%"
+          end: "50%, 62%"
+          duration: 500
+- assertVisible:
+    id: job-rescue-tidy
 - tapOn:
     id: job-rescue-tidy
 - tapOn:
