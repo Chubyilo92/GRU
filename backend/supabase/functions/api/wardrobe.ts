@@ -1,4 +1,4 @@
-import { shopItem, starterOutfit, type BuiltLook, type Outfit, type RoomSpot, type Worn } from '../_shared/config.ts';
+import { nameOf, starterOutfit, type BuiltLook, type Outfit, type RoomSpot, type Worn } from '../_shared/config.ts';
 import { sameOutfit, takeOffLocked, wornKey, type RoomPlacements } from '../_shared/economy.ts';
 import type { DayKey } from '../_shared/day.ts';
 import type { Sql } from './ports.ts';
@@ -93,7 +93,7 @@ export async function undressLocked(tx: Sql, group: { id: string; look: BuiltLoo
     lost.push(...placed.filter(([, w]) => !ok(w)).map(([, w]) => w));
     await tx.query('update public.groups set room = $2 where id = $1', [group.id, JSON.stringify(Object.fromEntries(kept))]);
   }
-  if (lost.length > 0) await tx.query(`insert into public.events (name, payload) values ('ItemsLocked', $1)`, [JSON.stringify({ groupId: group.id, items: lost.map((w) => shopItem(w.item)?.name ?? w.item) })]);
+  if (lost.length > 0) await tx.query(`insert into public.events (name, payload) values ('ItemsLocked', $1)`, [JSON.stringify({ groupId: group.id, items: lost.map(nameOf) })]);
 }
 
 export async function recordOutfit(tx: Sql, groupId: string, userId: string, day: DayKey, outfit: Outfit, at: Date): Promise<void> {
