@@ -70,6 +70,6 @@ Open Grumani twice (the first open downloads the update). **Me** > **Care test**
 3. **Me** > the gear > **Restore purchases**: "Your purchases are back."
 4. Press **Buy** on something else and close Apple's sheet: nothing should happen, no message.
 
-**Android:** the same four, signed in to Google Play with the tester account. The payment sheet must say it is a **test card**; if it shows your real card, stop and tell me.
+**Android:** the copy must come from Google Play: back up your account first (Me > the gear > Back up your account), delete the Grumani you have now, then open the "Join on Android" link from the internal testing **Testers** tab (B3) on the phone and install. Then the same four, signed in to Google Play with the tester account. The payment sheet must say it is a **test card**; if it shows your real card, stop and tell me.
 
 Tell me what you saw at each number; a photo of anything odd is enough.
