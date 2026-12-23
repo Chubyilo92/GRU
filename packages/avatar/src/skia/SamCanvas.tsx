@@ -68,13 +68,22 @@ export interface SamCanvasProps {
   fallback?: ReactNode;
   /** Draw him as a flat silhouette in this colour ("Revealed at birth": nobody sees him before the reveal). */
   silhouette?: string;
+  /** Show only this window of him, in points of a drawing `height` tall (the shop's close-ups): the canvas is that size. */
+  crop?: { x: number; y: number; width: number; height: number };
   testID?: string;
 }
 
-export function SamCanvas({ state, height, fallback, silhouette, testID }: SamCanvasProps) {
+export function SamCanvas({ state, height, fallback, silhouette, crop, testID }: SamCanvasProps) {
   const svg = useMemo(() => samSkSvg(state, height), [state, height]);
   const width = height * SAM_ASPECT;
   if (!svg) return <>{fallback ?? <SamFallback base={state.base} day={state.day} height={height} testID={testID ? `${testID}-fallback` : undefined} />}</>;
+  if (crop) {
+    return (
+      <Canvas testID={testID} style={{ width: crop.width, height: crop.height }}>
+        <ImageSVG svg={svg} x={-crop.x} y={-crop.y} width={width} height={height} />
+      </Canvas>
+    );
+  }
   return (
     <Canvas testID={testID} style={{ width, height }}>
       {silhouette ? (

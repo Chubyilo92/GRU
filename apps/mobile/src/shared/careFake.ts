@@ -47,6 +47,10 @@ export function careView(over: Partial<CareView> = {}, jobs?: Partial<CareJob>[]
     wallet: { points: 620, today: 0, capReached: false },
     records: [],
     myBests: [],
+    pot: 0,
+    outfit: null,
+    room: {},
+    newLeader: false,
   };
   const v = { ...base, ...over };
   v.jobsDone = v.jobs.filter((j) => j.state === 'done' || j.state === 'rescued').length;

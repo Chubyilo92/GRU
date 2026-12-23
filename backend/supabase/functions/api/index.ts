@@ -2,12 +2,13 @@ import postgres from 'npm:postgres@3.4.11';
 import { createClient } from 'npm:@supabase/supabase-js@2.120.1';
 import { handle } from './handler.ts';
 import { createAppleTokens } from './apple.ts';
+import { createRevenueCat } from './revenuecat.ts';
 import type { Db, ServerDeps, Sql } from './ports.ts';
 
 /**
  * Deno entry point (Supabase Edge Functions). All logic lives in handler.ts and groups.ts; this file only plugs the
  * real services into the ports (ARCHITECTURE-RULES 3). Environment: SUPABASE_URL, SUPABASE_ANON_KEY,
- * SUPABASE_SERVICE_ROLE_KEY and SUPABASE_DB_URL are provided by Supabase; APPLE_* and TURNSTILE_SECRET are set by
+ * SUPABASE_SERVICE_ROLE_KEY and SUPABASE_DB_URL are provided by Supabase; APPLE_*, TURNSTILE_SECRET and REVENUECAT_* are set by
  * the "Deploy backend" workflow.
  */
 declare const Deno: {
@@ -85,6 +86,7 @@ const deps: ServerDeps = {
       console.error(`ALERT: ${subject}\n${body}`);
     },
   },
+  store: createRevenueCat({ secretKey: env('REVENUECAT_SECRET_KEY'), webhookSecret: env('REVENUECAT_WEBHOOK_SECRET') }),
   apple: createAppleTokens({
     teamId: env('APPLE_TEAM_ID'),
     keyId: env('APPLE_KEY_ID'),

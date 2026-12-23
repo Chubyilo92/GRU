@@ -1,12 +1,14 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { BackHandler } from 'react-native';
 import Constants from 'expo-constants';
 import { StarterScreen, type StarterData } from '../features/starter';
 import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
 import { CareTestScreen } from '../features/care-test';
 import { MeScreen } from '../features/me';
-import { HomeCare, HomeEmpty, HomeWithGroup } from '../features/home';
+import { Decorate, HomeCare, HomeEmpty, HomeWithGroup } from '../features/home';
+import { ShopBeforeBirth, ShopTab, SpendCard } from '../features/shop';
 import { VoteTab } from '../features/vote';
+import { messages } from '@grumani/config';
 import { useMe } from '../shared/me';
 import { useNavigation } from '../shared/navigation';
 import { useServices } from '../shared/services';
@@ -77,26 +79,44 @@ function MeTab({ data }: { data: StarterData }) {
   return <MeScreen testTools={tools} />;
 }
 
+/** The Grumani on every tab: the one picked in the switcher or Me, else the one used last (first in the list). */
+function useShownGroup() {
+  const { me } = useMe();
+  const { homeGroupId } = useNavigation();
+  return me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];
+}
+
 /** Home: "No Grumani yet" when the person has none (02 section 13); the room and the group otherwise, until the real Home (M4b). */
 function HomeTab({ data }: { data: StarterData }) {
   const { me } = useMe();
-  const { homeGroupId } = useNavigation();
+  const shown = useShownGroup();
+  const { homeSignal } = useNavigation();
+  // M5: Decorate mode, over the same room (02 section 3.4). Asking for Home always shows Home itself.
+  const [decorating, setDecorating] = useState(false);
+  const done = useCallback(() => setDecorating(false), []);
+  useEffect(() => setDecorating(false), [homeSignal]);
   if (me && me.groups.length === 0) return <HomeEmpty />;
-  // The Grumani picked from Me, else the one used last (first in the list).
-  const shown = me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];
   // M4b: a born Grumani's Home is the room with Sam, the Today card and the jobs; one being built keeps the build button.
-  if (shown && shown.state !== 'building' && !shown.pendingReveal) return <HomeCare key={shown.id} group={shown} />;
+  if (shown && shown.state !== 'building' && !shown.pendingReveal) return decorating ? <Decorate groupId={shown.id} onDone={done} /> : <HomeCare key={shown.id} group={shown} onDecorate={() => setDecorating(true)} />;
   if (shown) return <HomeWithGroup group={shown} />;
   return <StarterScreen data={data} />;
 }
 
-/** Chat arrives in M6a; until then the Chat tab shows the group vote card of the Grumani on Home (M4b). */
+/** Chat arrives in M6a; until then the Chat tab shows the vote cards of the Grumani on Home: spending (M5) and the group vote (M4b). */
 function ChatTab({ data }: { data: StarterData }) {
-  const { me } = useMe();
-  const { homeGroupId } = useNavigation();
-  const shown = me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];
-  if (shown && shown.state !== 'building' && !shown.pendingReveal) return <VoteTab groupId={shown.id} name={shown.mascotName ?? 'Sam'} />;
+  const shown = useShownGroup();
+  if (shown && shown.state !== 'building' && !shown.pendingReveal) return <VoteTab groupId={shown.id} name={shown.mascotName ?? 'Sam'} above={<SpendCard key={shown.id} groupId={shown.id} />} />;
   return <StarterScreen data={data} />;
+}
+
+/** M5: the Shop of the Grumani on Home; one line while it is still being built. */
+function ShopOfShown({ data }: { data: StarterData }) {
+  const { me } = useMe();
+  const shown = useShownGroup();
+  if (me && me.groups.length === 0) return <HomeEmpty />;
+  if (!shown) return <StarterScreen data={data} />;
+  if (shown.state === 'building' || shown.pendingReveal) return <ShopBeforeBirth name={messages.me.defaultName} />;
+  return <ShopTab key={shown.id} group={shown} />;
 }
 
 function PlainScreen({ data }: { data: StarterData }) {
@@ -107,6 +127,6 @@ export const screens: readonly ScreenDefinition[] = [
   { key: 'home', label: 'Home', emptyText: 'Nothing here yet.', load: loadStarterData, Component: HomeTab },
   { key: 'chat', label: 'Chat', emptyText: 'Nothing here yet.', load: loadStarterData, Component: ChatTab },
   { key: 'journey', label: 'Journey', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
-  { key: 'shop', label: 'Shop', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
+  { key: 'shop', label: 'Shop', emptyText: 'Nothing here yet.', load: loadStarterData, Component: ShopOfShown },
   { key: 'me', label: 'Me', emptyText: 'Nothing here yet.', load: loadStarterData, Component: MeTab },
 ];

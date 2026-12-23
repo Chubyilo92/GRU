@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import type { AgeSignalsAdapter, AnalyticsAdapter, CrashAdapter, IdentityAdapter, KeyValueStore } from '@grumani/adapters';
+import type { AgeSignalsAdapter, AnalyticsAdapter, CrashAdapter, IdentityAdapter, KeyValueStore, PurchasesAdapter } from '@grumani/adapters';
 import type { ApiClient } from '@grumani/api';
 
 /** Small things a screen needs from the phone itself (kept here so tests can fake them). */
@@ -21,6 +21,10 @@ export interface DeviceServices {
   play?(sound: GameSound): void;
   /** M3: the phone's own notification permission box (live board, first arrival). */
   askNotifications?(): Promise<void>;
+  /** M5: a web page (Terms, Privacy Policy) as a sheet over the app, closed top right. */
+  openPage?(url: string): Promise<void>;
+  /** M5: leaves the app for a page of the phone's own store (Manage Grumani+). */
+  openLink?(url: string): Promise<void>;
   /** M3: an incoming grumani.app/i/CODE link: the code, now and every time one arrives. Returns a stop function. */
   onInviteLink?(handler: (code: string) => void): () => void;
 }
@@ -38,6 +42,8 @@ export interface Services {
   identity?: IdentityAdapter;
   ageSignals?: AgeSignalsAdapter;
   device?: DeviceServices;
+  /** M5: the App Store and Google Play through RevenueCat. */
+  purchases?: PurchasesAdapter;
 }
 
 const ServicesContext = createContext<Services | null>(null);

@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { JoinRefusalReason } from '@grumani/api';
-import type { CardId } from '@grumani/config';
+import type { CardId, RoomSpot, ShopSection } from '@grumani/config';
 
 /**
  * Where a screen can go, by name. Features ask for a route; the shell decides which feature draws it, so two
@@ -29,7 +29,17 @@ export type Route =
   /** A grumani.app/i/CODE link opened on this phone (01 Flow 4 screen 1). */
   | { name: 'invite'; code: string }
   // M4b: a job's mini-game, full screen (02 section 3.2).
-  | { name: 'game'; groupId: string; kind: 'meal' | 'breakfast' | 'lunch' | 'dinner' | 'shower' | 'morning_shower' | 'night_shower' | 'brain' | 'gym' | 'tidy' | 'brain_2' | 'gym_2' | 'tidy_2' };
+  | { name: 'game'; groupId: string; kind: 'meal' | 'breakfast' | 'lunch' | 'dinner' | 'shower' | 'morning_shower' | 'night_shower' | 'brain' | 'gym' | 'tidy' | 'brain_2' | 'gym_2' | 'tidy_2' }
+  // M5: the information sheets of the economy (02 sections 4b and 7).
+  | { name: 'wallet'; groupId: string }
+  | { name: 'leaderboard'; groupId: string }
+  | { name: 'plus' };
+
+/** Where the Shop tab opens: Decorate's "Get more" goes to one spot of the Room section. */
+export interface ShopPlace {
+  section: ShopSection;
+  spot?: RoomSpot;
+}
 
 export interface Navigation {
   open(route: Route): void;
@@ -46,6 +56,12 @@ export interface Navigation {
   /** Close everything and show the Home tab (after the promise: "it opens the Home screen"). */
   /** Home, showing this Grumani when given one (otherwise the one used last). */
   home?(groupId?: string): void;
+  /** Shows this Grumani on every tab without leaving the one that is open (the switcher on the Shop tab). */
+  choose?(groupId: string): void;
+  /** The Shop tab, at a place in it. `takeShopPlace` hands that place over once. */
+  shop?(place?: ShopPlace): void;
+  shopSignal?: number;
+  takeShopPlace?(): ShopPlace | null;
   /** The Grumani Home shows, when one was chosen (Me → a Grumani). */
   homeGroupId?: string | null;
   /** Goes up each time home() is called; the tab bar listens to it. */

@@ -1,5 +1,7 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { config, messages } from '@grumani/config';
+import { config, fill, messages } from '@grumani/config';
+import { coinSvg } from '@grumani/avatar';
+import { ArtSvg } from '@grumani/avatar/skia';
 import type { GroupSummary } from '@grumani/api';
 import { Button, colour, DefaultSkeleton, font, InitialCircle, radius, SectionLabel, space, Tag } from '@grumani/ui';
 import { useNavigation } from '../../shared/navigation';
@@ -31,10 +33,23 @@ function GrumaniRow({ group, onPress }: { group: GroupSummary; onPress: () => vo
   );
 }
 
+function NumberTile({ value, label, coin, onPress, testID }: { value: string; label: string; coin?: boolean; onPress?: () => void; testID: string }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} style={{ flex: 1, alignItems: 'center', gap: 2, backgroundColor: colour.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colour.grey.line, paddingVertical: space.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        {coin ? <ArtSvg svg={coinSvg()} width={16} height={16} /> : null}
+        <Text testID={testID} style={{ fontFamily: font.bold, fontSize: 19, color: colour.black }}>
+          {value}
+        </Text>
+      </View>
+      <Text style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 /**
  * Me (Grumani-me.png screen 1; 02 section 8): the person, their Grumanis, "New Grumani +200" and "Enter a code",
- * Settings behind the gear. The three number tiles (points to spend, lifetime points, best streak) arrive with the
- * points (M4a and M5); nothing is shown for them until they mean something.
+ * Settings behind the gear, and since M5 the three numbers: points to spend, lifetime points and best streak.
  */
 export function MeScreen({ testTools = [] }: { testTools?: readonly MeTestTool[] }) {
   const nav = useNavigation();
@@ -59,6 +74,14 @@ export function MeScreen({ testTools = [] }: { testTools?: readonly MeTestTool[]
             </Text>
             <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>{t.nicknameLabel}</Text>
           </View>
+        </View>
+      ) : null}
+
+      {me?.wallet ? (
+        <View testID="me-numbers" style={{ flexDirection: 'row', gap: space.sm }}>
+          <NumberTile testID="me-points" value={me.wallet.points.toLocaleString('en-GB')} label={messages.wallet.toSpend} coin onPress={me.groups[0] ? () => nav.open({ name: 'wallet', groupId: me.groups[0]!.id }) : undefined} />
+          <NumberTile testID="me-lifetime" value={me.wallet.lifetime.toLocaleString('en-GB')} label={messages.wallet.lifetime} />
+          <NumberTile testID="me-streak" value={me.wallet.bestStreak === 1 ? messages.wallet.oneDay : fill(messages.wallet.days, { n: me.wallet.bestStreak })} label={messages.wallet.bestStreak} />
         </View>
       ) : null}
 

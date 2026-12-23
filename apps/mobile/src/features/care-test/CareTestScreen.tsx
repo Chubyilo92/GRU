@@ -214,6 +214,8 @@ export function CareTestScreen({ onBack }: { onBack: () => void }) {
             <Button testID="care-test-skip-jobs" kind="secondary" label="Skip to 7am" busy={busy === 'jobs'} onPress={() => void run('jobs', () => api.devSkip(id, 'jobs'))} />
             <Button testID="care-test-skip-rescue" kind="secondary" label="Skip to 9pm" busy={busy === 'rescue'} onPress={() => void run('rescue', () => api.devSkip(id, 'rescue'))} />
             <Button testID="care-test-skip-next" label="Next day (4am)" busy={busy === 'next'} onPress={() => void run('next', () => api.devSkip(id, 'next_day'))} />
+            {/* M5: day 10 with the shop open, and 1,000 points each for you and the pot, to try it with. */}
+            <Button testID="care-test-shop" kind="secondary" label="Open the shop (+1,000 points)" busy={busy === 'shop'} onPress={() => void run('shop', () => api.devShop(id))} />
           </>
         )}
       </ScrollView>

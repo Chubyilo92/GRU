@@ -88,6 +88,8 @@ async function auth() {
   if (Object.values(check).some((v) => v !== true)) throw new Error('An auth setting did not stick');
 }
 
+const REVENUECAT = ['REVENUECAT_SECRET_KEY', 'REVENUECAT_WEBHOOK_SECRET'].filter((name) => process.env[name]);
+
 async function secrets() {
   await call('POST', '/secrets', [
     { name: 'APPLE_TEAM_ID', value: project.apple.teamId },
@@ -97,8 +99,10 @@ async function secrets() {
     { name: 'APPLE_PRIVATE_KEY', value: (process.env.APPLE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n') },
     // Cloudflare Turnstile (web bot check); only sent once the owner has added the GitHub secret.
     ...(process.env.TURNSTILE_SECRET ? [{ name: 'TURNSTILE_SECRET', value: process.env.TURNSTILE_SECRET }] : []),
+    // RevenueCat (M5), once the owner has added the two GitHub secrets: until then buying with money stays off.
+    ...REVENUECAT.map((name) => ({ name, value: process.env[name] })),
   ]);
-  console.log('Edge Function secrets set (names only): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_BUNDLE_ID, APPLE_SERVICES_ID, APPLE_PRIVATE_KEY' + (process.env.TURNSTILE_SECRET ? ', TURNSTILE_SECRET' : ''));
+  console.log('Edge Function secrets set (names only): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_BUNDLE_ID, APPLE_SERVICES_ID, APPLE_PRIVATE_KEY' + (process.env.TURNSTILE_SECRET ? ', TURNSTILE_SECRET' : '') + REVENUECAT.map((n) => `, ${n}`).join(''));
 }
 
 /** The publishable key is public (it ships inside the app); printed so it can be put in eas.json. */

@@ -7,6 +7,8 @@ export type * from './push';
 export type * from './email';
 export type * from './storage';
 export { createFakePurchases } from './purchases.fake';
+export { createNoPurchases, createRevenueCatPurchases } from './revenuecat';
+export type { RevenueCatLike } from './revenuecat';
 export { createFakeAnalytics } from './analytics.fake';
 export { createFakeCrash } from './crash.fake';
 export { createFakeGifs } from './gifs.fake';

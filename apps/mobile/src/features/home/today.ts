@@ -1,4 +1,4 @@
-import { config, fill, messages } from '@grumani/config';
+import { config, fill, jobWords, messages } from '@grumani/config';
 import { gameOf, pronouns } from '@grumani/core';
 import type { CareJob, CareView } from '@grumani/api';
 
@@ -16,22 +16,6 @@ export interface TodayCard {
   /** Which situation of the table it is (for tests and the journey). */
   situation: 'asleep' | 'job' | 'jobs' | 'done' | 'caress' | 'all_done' | 'rescue' | 'late_joiner' | 'frozen';
 }
-
-export const JOB_WORDS: Record<CareJob['kind'], string> = {
-  meal: 'Feed',
-  breakfast: 'Breakfast',
-  lunch: 'Lunch',
-  dinner: 'Dinner',
-  shower: 'Shower',
-  morning_shower: 'Morning shower',
-  night_shower: 'Night shower',
-  brain_2: 'Brain 2',
-  gym_2: 'Gym 2',
-  tidy_2: 'Tidy 2',
-  brain: 'Brain',
-  gym: 'Gym',
-  tidy: 'Tidy',
-};
 
 const isDone = (j: CareJob) => j.state === 'done' || j.state === 'rescued';
 
@@ -65,12 +49,12 @@ export function todayCard(view: CareView): TodayCard {
   }
   if (mineUndone.length === 1) {
     const j = mineUndone[0]!;
-    return { situation: 'job', title: fill(t.yourJob, { job: JOB_WORDS[j.kind] }), sub: t.byNine, action: { type: 'job', kind: j.kind, label: t.doIt } };
+    return { situation: 'job', title: fill(t.yourJob, { job: jobWords[j.kind] }), sub: t.byNine, action: { type: 'job', kind: j.kind, label: t.doIt } };
   }
   if (mineUndone.length > 1) {
     return {
       situation: 'jobs',
-      title: fill(t.twoJobs, { count: mineUndone.length, jobs: mineUndone.map((j) => JOB_WORDS[j.kind]).join(', ') }),
+      title: fill(t.twoJobs, { count: mineUndone.length, jobs: mineUndone.map((j) => jobWords[j.kind]).join(', ') }),
       sub: t.byNineEach,
       action: { type: 'job', kind: mineUndone[0]!.kind, label: t.doNext },
     };
@@ -121,7 +105,7 @@ export function jobRows(view: CareView): JobRow[] {
     const firstOfGame = !shown.has(game);
     shown.add(game);
     const bestToday = firstOfGame && rec && rec.today !== null && rec.today > 0 ? `${fill(messages.games.bestToday, { n: rec.today })}${rec.todayByMe ? ` · ${t.you}` : rec.todayBy ? ` · ${rec.todayBy}` : ''}` : null;
-    return { key: j.kind, initials: j.isMine ? t.you : initialsOf(j.nickname ?? '?'), what: JOB_WORDS[j.kind], who, mine: j.isMine, points, pointsTone: done ? (j.perfect ? 'lime' : 'green') : 'grey', state, crown, bestToday };
+    return { key: j.kind, initials: j.isMine ? t.you : initialsOf(j.nickname ?? '?'), what: jobWords[j.kind], who, mine: j.isMine, points, pointsTone: done ? (j.perfect ? 'lime' : 'green') : 'grey', state, crown, bestToday };
   });
   for (const c of view.caress.people) {
     rows.push({

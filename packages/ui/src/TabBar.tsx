@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colour, font, space } from './tokens';
 
@@ -7,7 +8,7 @@ export interface TabItem {
 }
 
 /** The always-visible tab bar (02-SCREENS-AND-NAVIGATION: Home, Chat, Journey, Shop, Me). It lives outside every screen's error boundary. */
-export function TabBar({ tabs, active, onSelect }: { tabs: readonly TabItem[]; active: string; onSelect: (key: string) => void }) {
+export function TabBar({ tabs, active, onSelect, icon }: { tabs: readonly TabItem[]; active: string; onSelect: (key: string) => void; /** The tab's line icon in this colour: black when active, grey when not (GRUMANI 1). */ icon?: (key: string, tint: string) => ReactNode }) {
   return (
     <View
       testID="tab-bar"
@@ -23,9 +24,10 @@ export function TabBar({ tabs, active, onSelect }: { tabs: readonly TabItem[]; a
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onSelect(tab.key)}
-            style={{ flex: 1, alignItems: 'center', paddingVertical: space.sm }}
+            style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: icon ? 2 : space.sm }}
           >
-            <Text style={{ fontFamily: selected ? font.semibold : font.regular, fontSize: 12, color: selected ? colour.black : colour.grey.text3 }}>
+            {icon?.(tab.key, selected ? colour.black : colour.grey.text3)}
+            <Text style={{ fontFamily: selected ? font.semibold : font.regular, fontSize: icon ? 11 : 12, color: selected ? colour.black : colour.grey.text3 }}>
               {tab.label}
             </Text>
           </Pressable>

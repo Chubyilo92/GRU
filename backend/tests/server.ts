@@ -4,6 +4,7 @@ import { createMockClock, type MockClock } from '@grumani/core';
 import { handle } from '../supabase/functions/api/handler';
 import type { Db, ServerDeps, Sql } from '../supabase/functions/api/ports';
 import { createDatabase } from './harness';
+import { createFakeStore, type FakeStore } from './fakeStore';
 
 /**
  * The whole /v1 function, run against the real migrations in an in-memory Postgres, on the mocked clock, with fake
@@ -16,6 +17,8 @@ export interface TestServer {
   apple: { revoked: string[]; exchanged: string[] };
   deletedUsers: string[];
   alerts: { subject: string; body: string }[];
+  /** M5: the App Store, Google Play and RevenueCat, pretend. */
+  store: FakeStore;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: each test reads the fields it checks
   call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string; headers?: Record<string, string> }): Promise<{ status: number; body: any }>;
   person(id: string): Promise<string>;
@@ -36,6 +39,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
   const apple = { revoked: [] as string[], exchanged: [] as string[] };
   const deletedUsers: string[] = [];
   const alerts: { subject: string; body: string }[] = [];
+  const store = createFakeStore(() => clock.now());
   let seed = 7;
   const wrapped: Db = {
     ...asSql(db),
@@ -66,6 +70,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
         alerts.push({ subject, body });
       },
     },
+    store: store.port,
     apple: {
       webClientId: 'app.grumani.signin',
       async exchangeCode(code) {
@@ -95,6 +100,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
     apple,
     deletedUsers,
     alerts,
+    store,
     async call(method, path, opts = {}) {
       const headers: Record<string, string> = { 'content-type': 'application/json', ...(opts.headers ?? {}) };
       if (opts.token) headers.authorization = `Bearer ${opts.token}`;

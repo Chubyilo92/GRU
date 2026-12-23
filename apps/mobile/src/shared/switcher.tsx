@@ -3,13 +3,13 @@ import { config, messages } from '@grumani/config';
 import type { CareView } from '@grumani/api';
 import { SamCanvas } from '@grumani/avatar/skia';
 import { Button, colour, font, InitialCircle, radius, Sheet, space } from '@grumani/ui';
-import { cachedCare } from '../../shared/care';
-import { useMe } from '../../shared/me';
-import { useNavigation } from '../../shared/navigation';
-import { samStateOf } from './Room';
+import { cachedCare } from './care';
+import { useMe } from './me';
+import { useNavigation } from './navigation';
+import { samStateOf } from './scene';
 
 /**
- * The switcher (02 section 2), M4b: top left of Home, Sam's face, his name and a small dot when this person has a job
+ * The switcher (02 section 2), M4b: top left of Home and the Shop, Sam's face, his name and a small dot when this person has a job
  * waiting. Tapping it opens the Grumani sheet: the person's Grumanis (the Me list), then "New Grumani +200".
  */
 function Face({ view, size }: { view: CareView; size: number }) {
@@ -39,7 +39,7 @@ export function SwitcherPill({ view, onPress }: { view: CareView; onPress: () =>
   );
 }
 
-export function SwitcherSheet({ visible, current, onClose }: { visible: boolean; current: string; onClose: () => void }) {
+export function SwitcherSheet({ visible, current, onClose, onPick }: { visible: boolean; current: string; onClose: () => void; /** The Shop: show that Grumani here instead of going Home. */ onPick?: (groupId: string) => void }) {
   const { me } = useMe();
   const nav = useNavigation();
   const groups = me?.groups ?? [];
@@ -59,6 +59,7 @@ export function SwitcherSheet({ visible, current, onClose }: { visible: boolean;
               onPress={() => {
                 onClose();
                 if (g.state === 'building') nav.open({ name: 'buildEntry', groupId: g.id });
+                else if (onPick) onPick(g.id);
                 else nav.home?.(g.id);
               }}
               style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colour.grey.line, backgroundColor: g.id === current ? colour.grey.bg : 'transparent', borderRadius: radius.sm }}

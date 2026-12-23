@@ -7,6 +7,7 @@ import { ballotProblem, groupGetsVote, isVoteDay, questionAt, questionOrder, tal
 import { brainQuiz } from '../_shared/brainQuiz.ts';
 import { voteQuestions, voteQuestionsByType } from '../_shared/voteQuestions.ts';
 import { ApiFailure } from './groups.ts';
+import { award } from './ledger.ts';
 import { groupNow, iso, latestDay, loadJobs, mine, ON_ROTA_STATES, parse, ready, windowOf, type CareGroup, type CareMember, type DayRow } from './care.ts';
 import type { ServerDeps, Sql } from './ports.ts';
 
@@ -264,6 +265,8 @@ export async function castVote(deps: ServerDeps, userId: string, groupId: string
       throw new ApiFailure(409, problem, text);
     }
     await tx.query(`insert into public.vote_ballots (vote_id, voter, choice, cast_at) values ($1, $2, $3, $4) on conflict do nothing`, [v.id, userId, choice, at.toISOString()]);
+    const day = await latestDay(tx, group.id);
+    if (day) await award(tx, { userId, group, what: 'vote', ref: `vote:${v.id}`, day: day.day, at });
     await tx.query(`insert into public.events (name, payload) values ('Voted', $1)`, [JSON.stringify({ groupId: group.id, voteId: v.id, by: userId, at: at.toISOString() })]);
   });
   return getVote(deps, userId, groupId, now);

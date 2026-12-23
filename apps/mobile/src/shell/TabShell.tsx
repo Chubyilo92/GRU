@@ -2,25 +2,32 @@ import { useEffect, useState } from 'react';
 import { useNavigation } from '../shared/navigation';
 import { View } from 'react-native';
 import { TabBar } from '@grumani/ui';
+import { isIcon, LineIcon } from '../shared/icons';
 import { ScreenHost } from './ScreenHost';
 import { screens as defaultScreens, type ScreenDefinition } from './screens';
 import { journeyRouter } from './journeyRouter';
+
+const tabIcon = (key: string, tint: string) => (isIcon(key) ? <LineIcon testID={`tab-icon-${key}`} name={key} size={26} weight={1.9} tint={tint} /> : null);
 
 /** Tab bar always visible (it sits outside every screen's error boundary), one screen per tab. */
 export function TabShell({ screens = defaultScreens }: { screens?: readonly ScreenDefinition[] }) {
   const [active, setActive] = useState(screens[0]?.key ?? 'home');
   const current = screens.find((s) => s.key === active) ?? screens[0];
   // nav.home() (after the promise) shows the Home tab.
-  const { homeSignal } = useNavigation();
+  const { homeSignal, shopSignal } = useNavigation();
   useEffect(() => {
     if (homeSignal) setActive(screens[0]?.key ?? 'home');
   }, [homeSignal, screens]);
+  // Decorate's "Get more" opens the Shop tab.
+  useEffect(() => {
+    if (shopSignal) setActive('shop');
+  }, [shopSignal]);
   // The journey router has exactly one entry today and draws nothing extra (ARCHITECTURE-RULES 8.3).
   journeyRouter.current();
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>{current ? <ScreenHost key={current.key} definition={current} /> : null}</View>
-      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} />
+      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} icon={tabIcon} />
     </View>
   );
 }

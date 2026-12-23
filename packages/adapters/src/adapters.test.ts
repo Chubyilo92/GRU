@@ -29,7 +29,7 @@ describe('empty fakes need no internet', () => {
     expect(await createFakePush().getToken()).toBeNull();
 
     const purchases = createFakePurchases();
-    expect(await purchases.buy('placeholder')).toEqual({ ok: true, productId: 'placeholder' });
+    expect(await purchases.buyPremiumItem()).toEqual({ ok: true });
   });
 
   it('the memory store behaves like the phone store', async () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
 import { timeLeft, systemClock } from '@grumani/core';
@@ -13,7 +13,7 @@ import { CoinBurst, PointsPop } from '../../shared/rewardFx';
  * results are hidden until you vote; then a celebration plays (points fly to the wallet) and the live tally appears
  * at once ("Mark 4, Jon 4, Luke 2"). Votes are anonymous: only the counts are shown. It closes after 8 hours.
  */
-export function VoteTab({ groupId, name }: { groupId: string; name: string }) {
+export function VoteTab({ groupId, name, above }: { groupId: string; name: string; /** The spending vote card (M5). */ above?: ReactNode }) {
   const { api, device } = useAppServices();
   const [vote, setVote] = useState<VoteCard | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -53,6 +53,7 @@ export function VoteTab({ groupId, name }: { groupId: string; name: string }) {
   const t = messages.vote;
   return (
     <ScrollView testID="vote-tab" contentContainerStyle={{ padding: space.xl, gap: space.md, flexGrow: 1 }}>
+      {above}
       {vote === undefined ? (
         failed ? (
           <Text style={{ fontFamily: font.regular, fontSize: 15, color: colour.grey.text2 }}>

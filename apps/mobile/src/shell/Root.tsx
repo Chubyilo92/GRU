@@ -28,6 +28,7 @@ import { AppFlow } from "./AppFlow";
 import { ageSignals } from "./vendors/ageRange";
 import { api, device, identity } from "./vendors/supabase";
 import { createAnalyticsAdapter } from "./vendors/posthog";
+import { createPurchases } from "./vendors/revenuecat";
 import { createCrashAdapter } from "./vendors/sentry";
 import { crashHistoryStorage, sqliteStore } from "./vendors/sqliteStore";
 
@@ -43,6 +44,7 @@ function createServices(): Services {
     identity,
     ageSignals,
     device,
+    purchases: createPurchases(),
   };
 }
 

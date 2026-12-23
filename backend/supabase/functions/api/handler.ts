@@ -24,6 +24,8 @@ import {
   startWebGuest,
 } from './groups.ts';
 import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobsStatus, playStart } from './care.ts';
+import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
+import { storeWebhook, syncStore } from './store.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
 import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
@@ -95,6 +97,8 @@ function respond<N extends EndpointName>(name: N, body: unknown): Response {
 
 const appleNotificationPath = `/${API_VERSION}/apple/notifications`;
 
+const storeWebhookPath = `/${API_VERSION}/store/revenuecat`;
+
 /** The web page (grumani.app) calls this function from the browser: only that site may (M3). */
 export const WEB_ORIGINS = ['https://grumani.app', 'https://www.grumani.app'];
 
@@ -141,6 +145,13 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       return json(200, { ok: true });
     }
 
+    // RevenueCat's webhook (M5) carries its own secret, not a person's sign-in.
+    if (path === storeWebhookPath) {
+      if (request.method !== 'POST') return error(405, 'method_not_allowed', 'Use POST.');
+      if (!deps) return error(503, 'unavailable', "That's on us. Try again.");
+      return json(200, await storeWebhook(deps, request.headers.get('authorization'), await request.text(), now()));
+    }
+
     const found = route(request.method, path);
     if (found === 'wrong_method') return error(405, 'method_not_allowed', 'Wrong method for this route.');
     if (!found) return error(404, 'not_found', 'Unknown route.');
@@ -157,7 +168,11 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
     }
 
     // The scheduler's knock carries the server's own secret; the status answer says nothing private (M4a).
-    if (found.name === 'closeDays') return respond('closeDays', await closeDueDays(deps, request.headers.get('x-cron-secret'), now()));
+    if (found.name === 'closeDays') {
+      const closed = await closeDueDays(deps, request.headers.get('x-cron-secret'), now());
+      await closeDueSpends(deps, now());
+      return respond('closeDays', closed);
+    }
     if (found.name === 'jobsStatus') return respond('jobsStatus', await jobsStatus(deps, now()));
 
     const user = await signedIn(request, deps);
@@ -169,12 +184,12 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       return respond('webGuest', await startWebGuest(deps, user.userId, clientAddress(request), body.botToken, at));
     }
 
-    await ensureUser(deps.db, user.userId, 'app', at);
+    await ensureUser(deps.db, user.userId, 'app', at, request.headers.get('x-timezone'));
 
     switch (found.name) {
       case 'me':
         await settleMine(deps, user.userId, at);
-        return respond('me', await getMe(deps.db, user.userId));
+        return respond('me', await getMe(deps.db, user.userId, at));
       case 'createGroup':
         return respond('createGroup', await createGroup(deps, user.userId, await readBody(request, endpoints.createGroup.request), at));
       case 'group':
@@ -256,6 +271,41 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       }
       case 'caress':
         return respond('caress', await caress(deps, user.userId, id, (await readBody(request, endpoints.caress.request)).doneAt, at));
+      case 'shop':
+        return respond('shop', await getShop(deps, user.userId, id, at));
+      case 'shopBuy':
+        return respond('shopBuy', await buy(deps, user.userId, id, await readBody(request, endpoints.shopBuy.request), at));
+      case 'shopAsk': {
+        const { chipIn: points, ...worn } = await readBody(request, endpoints.shopAsk.request);
+        return respond('shopAsk', await ask(deps, user.userId, id, worn, points, at));
+      }
+      case 'shopVote': {
+        const body = await readBody(request, endpoints.shopVote.request);
+        return respond('shopVote', await ballot(deps, user.userId, id, body.voteId, body.yes, at));
+      }
+      case 'shopChipIn': {
+        const body = await readBody(request, endpoints.shopChipIn.request);
+        return respond('shopChipIn', await chipIn(deps, user.userId, id, body.voteId, body.points, at));
+      }
+      case 'shopWear':
+        return respond('shopWear', await wear(deps, user.userId, id, (await readBody(request, endpoints.shopWear.request)).outfit, at));
+      case 'shopPlace': {
+        const body = await readBody(request, endpoints.shopPlace.request);
+        return respond('shopPlace', await place(deps, user.userId, id, body.spot, body.piece, at));
+      }
+      case 'shopPremium':
+        return respond('shopPremium', await startPremium(deps, user.userId, id, await readBody(request, endpoints.shopPremium.request), at));
+      case 'shopTake':
+        return respond('shopTake', await takeWithPlus(deps, user.userId, id, await readBody(request, endpoints.shopTake.request), at));
+      case 'wallet':
+        return respond('wallet', await getWallet(deps.db, user.userId, id, at));
+      case 'leaderboard':
+        return respond('leaderboard', await openLeaderboard(deps.db, user.userId, id));
+      case 'storeSync':
+        return respond('storeSync', await syncStore(deps, user.userId, at));
+      case 'devShop':
+        await devShop(deps, user.userId, id, at);
+        return respond('devShop', await getCare(deps, user.userId, id, at));
       case 'devSeed':
         return respond('devSeed', await (async () => {
           const body = await readBody(request, endpoints.devSeed.request);

@@ -6,6 +6,7 @@
  * For the web page, build first with `WEB_DEV=1 node apps/web/build.mjs`.
  *   npx tsx apps/web/dev-server.ts            then open http://localhost:8787/start/
  *   POST /dev/advance?hours=8                 moves the clock
+ *   POST /dev/store?user=<uuid>&what=item|plus   pays in the pretend App Store
  *   POST /dev/as?user=<uuid>&path=/v1/...     calls the API as another person (body = JSON)
  */
 import { createServer } from 'node:http';
@@ -64,6 +65,14 @@ async function main() {
       return sub ? send(200, user(sub, s.clock.now())) : send(401, { msg: 'signed out' });
     }
     if (url.pathname === '/auth/v1/logout') return send(204, {});
+    // The pretend App Store of the Phone check (apps/mobile vendors/revenuecat.ts): what was paid for, and by whom.
+    if (url.pathname === '/dev/store') {
+      const who = url.searchParams.get('user') ?? '';
+      const what = url.searchParams.get('what');
+      if (what === 'item') s.store.payItem(who);
+      if (what === 'plus') s.store.subscribe(who);
+      return send(200, { ok: true });
+    }
     if (url.pathname === '/dev/advance') {
       offsetMs += Number(url.searchParams.get('hours') ?? 0) * 3600 * 1000;
       s.clock.set(systemClock.now().getTime() + offsetMs);

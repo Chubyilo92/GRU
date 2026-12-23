@@ -163,10 +163,10 @@ export type GroupType = (typeof GROUP_TYPES)[number];
  * with them ("he's" / "they're", "arrives" / "arrive"). Before the creator chooses, they/them (owner, 17 Dec: nothing
  * gendered before the choice).
  */
-export function pronouns(base: BuildBase | null | undefined): { he: string; his: string; him: string; He: string; His: string; heIs: string; arrives: string } {
-  if (base === 'm') return { he: 'he', his: 'his', him: 'him', He: 'He', His: 'His', heIs: "he's", arrives: 'arrives' };
-  if (base === 'f') return { he: 'she', his: 'her', him: 'her', He: 'She', His: 'Her', heIs: "she's", arrives: 'arrives' };
-  return { he: 'they', his: 'their', him: 'them', He: 'They', His: 'Their', heIs: "they're", arrives: 'arrive' };
+export function pronouns(base: BuildBase | null | undefined): { he: string; his: string; him: string; He: string; His: string; heIs: string; HeIs: string; arrives: string } {
+  if (base === 'm') return { he: 'he', his: 'his', him: 'him', He: 'He', His: 'His', heIs: "he's", HeIs: 'He is', arrives: 'arrives' };
+  if (base === 'f') return { he: 'she', his: 'her', him: 'her', He: 'She', His: 'Her', heIs: "she's", HeIs: 'She is', arrives: 'arrives' };
+  return { he: 'they', his: 'their', him: 'them', He: 'They', His: 'Their', heIs: "they're", HeIs: 'They are', arrives: 'arrive' };
 }
 
 /** "7h 12m" (Grumani-onboarding-2.png). Never below "0h 00m". */
