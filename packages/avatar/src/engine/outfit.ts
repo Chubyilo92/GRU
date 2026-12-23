@@ -69,6 +69,12 @@ const HAT_LINE: Record<string, number> = { 'Backwards cap': 110, Cap: 114, Beani
 const NARROW = ['Dark jeans', 'Joggers', 'Leather trousers'];
 /** Shoes drawn over narrow trousers: they have a shaft, a sock or ears. */
 const OVER_TROUSERS = ['Slides and socks', 'Boots', 'Platform boots', 'Cowboy boots', 'High-tops', 'Bunny slippers', 'Monster slippers', 'Chunky designer trainers'];
+/** Shoes with a face: always in front of the trousers, or a wide leg cuts the face in half. */
+const FACES = ['Bunny slippers', 'Monster slippers'];
+/** Worn under a hat, not over it. */
+const LIGHT_HATS = ['None', 'Headband', 'Kippah'];
+/** The top of his hair in the middle, where the kippah sits. A bun or a puff stands behind it. */
+const HAIR_TOP: Record<string, number> = { 'Fluffy curtain': 36, 'Buzz cut': 64, 'Side part': 56, Quiff: 27, 'Curly top': 45, Afro: 13, 'Short twists': 56, 'Locs fade': 39, 'High top fade': 6, 'Low taper': 60, 'Slicked back': 49, 'Crew cut': 59, Undercut: 49, 'French crop': 56, '360 waves': 62, Cornrows: 62, 'Shoulder length': 56, Bald: 68, Dreads: 52, Bob: 56, Pixie: 59, 'High ponytail': 60, Curls: 46, 'Wolf cut': 52, Lob: 56, 'Low ponytail': 60, 'Two plaits': 60, 'Low bun': 60, Shag: 52, 'Bantu knots': 46, 'Side swept': 55, Mohawk: 66, 'Man bun': 62, 'Top bun': 61, 'Space buns': 60, 'Afro puff': 62 };
 const clipTo = (id: string, path: string): string => `<clipPath id="${id}"><path d="${path}"/></clipPath>`;
 const clipped = (id: string, inner: string): string => (inner ? `<g clip-path="${B(id)}">${inner}</g>` : '');
 
@@ -141,10 +147,10 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   if (fit && line) {
     // Hair comes out from under the hat: what hangs at the back, and at the sides next to his face.
     const [Lh, Rh] = [150 - W, 150 + W];
-    defs += clipTo(d + 'hb', `M${Lh - 2} ${line} C${Lh - 30} ${line + 4} ${Lh - 46} ${line + 40} ${Lh - 46} ${line + 90} V460 H${Rh + 46} V${line + 90} C${Rh + 46} ${line + 40} ${Rh + 30} ${line + 4} ${Rh + 2} ${line} Z`);
+    defs += clipTo(d + 'hb', `M${Lh - 2} ${line} C${Lh - 12} ${line + 8} ${Lh - 34} ${line + 26} ${Lh - 46} ${line + 90} V460 H${Rh + 46} V${line + 90} C${Rh + 34} ${line + 26} ${Rh + 12} ${line + 8} ${Rh + 2} ${line} Z`);
     defs += clipTo(d + 'hf', `M-20 ${line} H${Lh + 13} V150 H${Lh + 20} V460 H-20 Z M320 ${line} H${Rh - 13} V150 H${Rh - 20} V460 H320 Z`);
     back_hair = style.startsWith('Afro') ? '' : clipped(d + 'hb', back_hair);
-    front_hair = clipped(d + 'hf', front_hair);
+    front_hair = style === 'Top bun' ? '' : clipped(d + 'hb', clipped(d + 'hf', front_hair)); // the bun's loose strand would hang alone
   } else if (fit && hat === 'Gold crown') {
     // The crown sits on his head: tall hair is pressed down inside it.
     defs += clipTo(d + 'hf', `M${150 - W - 40} 460 V130 Q${150 - W - 10} 58 150 56 Q${150 + W + 10} 58 ${150 + W + 40} 130 V460 Z`);
@@ -170,7 +176,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     }
   }
   // ---------- shoes ----------
-  const over = fit && NARROW.includes(bottom) && OVER_TROUSERS.includes(shoes);
+  const over = fit && ((bad < 0.15 && NARROW.includes(bottom) && OVER_TROUSERS.includes(shoes)) || FACES.includes(shoes));
   // Trousers that end above the shoe show his ankles, not a gap.
   if (fit && bottom === 'Parachute pants') for (const cx of [118, 182]) o += R(cx - 9, 580, 18, 30, 4, { fill: B(d + 'skinL') });
   const drawShoes = (): void => {
@@ -183,14 +189,17 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   };
   if (!over) drawShoes();
   // ---------- bottoms ----------
+  const armsOnly = fit && !!opts._core; // a copy to cut the arms from: no trousers behind his hands
+  let trousers: string;
   o += mk('bottom');
   const defs_add2: string[] = [];
   {
     const [bl, bd] = recolor([bottomLayer(bottom, Hh, d, defs_add2, fit), defs_add2.join('')], bottom_c);
-    o += bl;
+    if (!armsOnly) o += bl;
     defs += bd;
+    trousers = bl!;
   }
-  o += grime ? bottomGrime(bottom, Hh, neg, d) : '';
+  o += grime && !armsOnly ? bottomGrime(bottom, Hh, neg, d) : '';
   if (over) drawShoes();
   // ---------- arms (skin) ----------
   o += mk('skin');
@@ -232,7 +241,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   _NWX = _nw0 - (g === 'm' ? 20 : f ? 16 : 18);
   premium.setWidths(_AWX, _NWX);
   o += mk('top');
-  const [tl, td] = dyed(top, topLayer(top, S, f, d), top_c) as [string, string];
+  const [tl, td] = dyed(top, topLayer(top, S, f, d, fit, armsOnly), top_c) as [string, string];
   o += tl;
   defs += td;
   o += grime ? topGrime(top, S, f, neg, d) : '';
@@ -316,19 +325,44 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     if (style === 'Bald') o += E(128, 90, 18, 8, { fill: '#FFFFFF', opacity: fx(gl * 0.45, 2), filter: B(d + 'b4') });
     else if (LONG.has(style) || TEXTURED.has(style) || ROPES.has(style)) o += P('M114 78 Q132 66 154 66', { fill: 'none', stroke: '#FFFFFF', stroke_width: 3 + gl * 2, stroke_linecap: 'round', opacity: fx(gl * 0.45, 2), filter: B(d + 'b2') });
   }
-  o += mk('hat') + recolor1(hatLayer(hat, W, d), hat_c);
-  o += mk('acc') + dyed(acc, [accLayer(acc, W, S, d)], acc_c)[0]!;
   const acc2 = opts.acc2 ?? 'None';
-  o += mk('acc2');
-  if (acc2 !== 'None' && !clashes(hat, acc2)) o += dyed(acc2, [accLayer(acc2, W, S, d)], opts.acc2_c)[0]!;
+  const worn = [dyed(acc, [accLayer(acc, W, S, d)], acc_c)[0]!, acc2 !== 'None' && !clashes(hat, acc2) ? dyed(acc2, [accLayer(acc2, W, S, d)], opts.acc2_c)[0]! : ''];
+  let hatArt = recolor1(hatLayer(hat, W, d), hat_c);
+  let under_hat = '';
+  let watch: [string, string | null | undefined] = ['None', null];
+  if (fit) {
+    if (hat === 'Kippah') hatArt = `<g transform="translate(0 ${fx((HAIR_TOP[style] ?? 58) - 58, 1)})">${recolor1(fittedKippah(), hat_c)}</g>`;
+    if (hat === 'Backwards cap') hatArt = hatArt.replace(/<path d="M130 112[^>]*><\/path>/, P('M129 113 Q150 82 171 113 Q150 103 129 113 Z', { fill: style === 'Bald' ? sk[1]! : hc[2] }));
+    [acc, acc2].forEach((a, i) => {
+      if (a === 'Watch' && opts.pose?.L?.some(Boolean)) {
+        watch = [a, i ? opts.acc2_c : acc_c]; // it goes up with his arm
+        worn[i] = '';
+      }
+      if (hat === 'Fur trapper hat' && a === 'Hoops') worn[i] = ''; // his ears are under the fur
+      else if (hat === 'Fur trapper hat' && ['Glasses', 'Sunglasses', 'Heart sunglasses'].includes(a)) {
+        // The arms of the glasses go under the fur.
+        if (!defs.includes(`id="${d}gl"`)) defs += clipTo(d + 'gl', 'M100 120 H200 V200 H100 Z');
+        worn[i] = clipped(d + 'gl', worn[i]!);
+      } else if (a === 'Headphones' && !LIGHT_HATS.includes(hat)) {
+        // The band goes under the hat; the cups stay on his ears.
+        under_hat += clipped(d + 'hp', worn[i]!);
+        worn[i] = clipped(d + 'hq', worn[i]!);
+        if (!defs.includes(`id="${d}hp"`)) defs += clipTo(d + 'hp', `M-20 ${(HAT_LINE[hat] ?? 106) - 6} H320 V460 H-20 Z`) + clipTo(d + 'hq', 'M-20 127 H320 V460 H-20 Z');
+      }
+    });
+  }
+  o += mk('hat') + under_hat + hatArt;
+  o += mk('acc') + worn[0]!;
+  o += mk('acc2') + worn[1]!;
   o += mk('fx');
   if (bad) o += fliesAndSmell(bad, S, d, marks.flies, marks.smell);
   if (opts._core) return [o, defs];
   if (opts.pose) {
     // The arms are cut from a copy without hair, so long hair stays on the head and does not swing with the arms.
-    const [src] = dress(g, ti, s, { top, bottom, shoes, hat: 'None', acc: 'None', style: 'Bald', hcol, ecol, fit, bg: false, neg, glow, ey, br, no, mo, top_c, bottom_c, shoes_c, bad, _core: true });
-    const [posed, extra] = poseArms(o, opts.pose, S, aw, d, src);
-    o = posed;
+    // The jersey's wide hem hangs over his hands, so its arms (a plain tee's) are cut from the tee.
+    const [src] = dress(g, ti, s, { top: fit && top === 'Basketball jersey' ? 'White tee' : top, bottom, shoes, hat: 'None', acc: watch[0], acc_c: watch[1], style: 'Bald', hcol, ecol, fit, bg: false, neg, glow, ey, br, no, mo, top_c: fit && top === 'Basketball jersey' ? null : top_c, bottom_c, shoes_c, bad, _core: true });
+    const [posed, extra] = poseArms(o, opts.pose, S, aw, d, src, fit);
+    o = (fit ? trousers : '') + posed; // the trousers show where his arm was
     defs += extra;
   }
   return [under + o, defs];
@@ -350,7 +384,7 @@ function rot(px: number, py: number, cx: number, cy: number, deg: number): [numb
   return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
 }
 
-function poseArms(o: string, pose: OutfitPose, S: number, aw: number, d: string, src: string): [string, string] {
+function poseArms(o: string, pose: OutfitPose, S: number, aw: number, d: string, src: string, fit = false): [string, string] {
   let defs = '';
   let holes = '';
   let parts = '';
@@ -382,7 +416,7 @@ function poseArms(o: string, pose: OutfitPose, S: number, aw: number, d: string,
   if (!parts) return [o, defs];
   const body_clip = `${d}body`;
   defs += `<clipPath id="${body_clip}"><path clip-rule="evenodd" d="M-200 -200 H600 V900 H-200 Z ${holes}"/></clipPath>`;
-  const shoulder = `${d}sh`;
+  const shoulder = fit ? `${d}psh` : `${d}sh`; // `sh` is also the name of the open shirt's white
   const caps = (['L', 'R'] as const)
     .map((side) => [side, side === 'L' ? -1 : 1] as const)
     .filter(([side]) => {
@@ -427,7 +461,7 @@ export const OUTFIT_POSES: Record<'celebrate' | 'gym' | 'rinse' | 'tidy' | 'wave
 };
 
 // ---------------- tops ----------------
-function topLayer(kind: string, S: number, f: boolean, d: string): [string, string] {
+function topLayer(kind: string, S: number, f: boolean, d: string, fit = false, armsOnly = false): [string, string] {
   if (PREMIUM_TOPS.includes(kind)) return premium.top(kind, S, f, d);
   let defs = '';
   const waist = S - (f ? 6 : 2);
@@ -489,10 +523,12 @@ function topLayer(kind: string, S: number, f: boolean, d: string): [string, stri
       defs += g3(d, 't', '#2A2B30', '#121215') + g3(d, 'v', '#FFFFFF', '#D2D6DD');
       o += P(body, { fill: B(d + 't') }) + short_sleeves(B(d + 't'));
       [V, line] = [B(d + 'v'), '#AEB3BC'];
+      if (armsOnly) return [short_sleeves(B(d + 't')), defs]; // the vest itself has no sleeves
     } else {
       defs += g3(d, 'v', '#3A3B42', '#16161A');
       [V, line] = [B(d + 'v'), '#55575F'];
       o += long_sleeves(V, '#16161A');
+      if (fit) o += R(143, 256, 14, 156, 2, { fill: '#121215' }); // the zip, not his bare chest
       for (const sg of [-1, 1]) {
         for (const y of [300, 330, 360]) o += P(`M${150 + sg * (S + 2)} ${y} Q${150 + sg * (S + 10)} ${y + 5} ${150 + sg * (S + 18)} ${y}`, { fill: 'none', stroke: line, stroke_width: 2 });
       }
@@ -942,6 +978,10 @@ export function clashes(hat: string, acc: string): boolean {
 }
 
 // ---------------- hats ----------------
+/** The kippah shaped to sit on his hair (58 is the top of the hair here). */
+function fittedKippah(): string {
+  return P('M116 68 Q120 44 150 43 Q180 44 184 68 Q150 54 116 68 Z', { fill: '#2C3E6E' }) + P('M117 67 Q150 53 183 67', { fill: 'none', stroke: '#E0C25A', stroke_width: 2.4, stroke_linecap: 'round' });
+}
 function hatLayer(kind: string, W: number, d: string): string {
   if (premium.HATS.includes(kind)) return premium.hat(kind, W, d);
   const [L, Rr] = [150 - W, 150 + W];

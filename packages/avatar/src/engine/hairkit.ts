@@ -126,6 +126,7 @@ export function hair(style: string, W: number, d: string, hc: readonly string[],
       const x = 70 + ((k * 47) % 160);
       const y = 50 + ((k * 31) % 240);
       if (x > 104 && x < 196 && y > 96 && y < 240) continue;
+      if (fit && y < 100 && ((x - 150) / 80) ** 2 + ((y - 128) / 84) ** 2 > 1) continue; // no loose curl beside his head
       back += C(x, y, 16, { fill: Hb }) + P(`M${x - 7} ${y + 2} q7 -9 14 0`, { fill: 'none', stroke: mid, stroke_width: 2, opacity: '.8' });
     }
     front += P(`M${L - 6} 146 Q${L - 10} 64 150 54 Q${Rr + 10} 64 ${Rr + 6} 146 Q${Rr - 2} 104 176 98 Q150 92 124 98 Q${L + 2} 104 ${L - 6} 146 Z`, { fill: H });

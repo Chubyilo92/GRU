@@ -165,11 +165,12 @@ export const narrowLegs = (H: number, end = 604): string =>
   `M${150 - H} 392 Q${150 - H - 4} 490 ${150 - H - 1} ${end} L134 ${end} Q142 520 149 452 L151 452 Q158 520 166 ${end} L${150 + H + 1} ${end} Q${150 + H + 4} 490 ${150 + H} 392 Z`;
 export function bottom(kind: string, Hh: number, d: string, defs_out: string[], fit = false): string {
   let o = '';
+  const pj = fit ? 'pjb' : 'pj'; // the tracksuit jacket uses `pj` too
   if (kind === 'Parachute pants') {
-    defs_out.push(lin(d + 'pj', [[0, '#86A06A'], [0.5, '#62804A'], [1, '#44602F']], { x2: '1', y2: '0' }));
+    defs_out.push(lin(d + pj, [[0, '#86A06A'], [0.5, '#62804A'], [1, '#44602F']], { x2: '1', y2: '0' }));
     const H = Hh + 4;
     const pth = `M${150 - H} 392 Q${150 - H - 16} 470 ${150 - H - 12} 540 Q${150 - H - 10} 580 ${150 - H + 8} 592 L148 592 L148 452 L152 452 L152 592 ` + `L${150 + H - 8} 592 Q${150 + H + 10} 580 ${150 + H + 12} 540 Q${150 + H + 16} 470 ${150 + H} 392 Z`;
-    o += P(pth, { fill: `url(#${d}pj)` });
+    o += P(pth, { fill: `url(#${d}${pj})` });
     for (const sg of [-1, 1]) {
       o += P(`M${150 + sg * (H + 6)} 590 L${150 + sg * (H - 26)} 590`, { fill: 'none', stroke: '#2E4220', stroke_width: 9, stroke_linecap: 'round' });
       o += P(`M${150 + sg * (H - 4)} 440 Q${150 + sg * (H + 4)} 500 ${150 + sg * (H + 2)} 560`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 10, opacity: '.16', stroke_linecap: 'round' });
@@ -178,10 +179,10 @@ export function bottom(kind: string, Hh: number, d: string, defs_out: string[], 
     o += P(`M${150 - H + 2} 400 L${150 + H - 2} 400`, { fill: 'none', stroke: '#2E4220', stroke_width: 6 });
     o += P('M144 404 L142 432 M156 404 L158 432', { fill: 'none', stroke: '#E8E6D8', stroke_width: 2.2 }) + C(142, 434, 2.6, { fill: '#E8E6D8' }) + C(158, 434, 2.6, { fill: '#E8E6D8' });
   } else if (kind === 'Leather trousers') {
-    defs_out.push(lin(d + 'pj', [[0, '#42424A'], [0.5, '#1E1E23'], [1, '#0B0B0E']], { x2: '1', y2: '0' }));
+    defs_out.push(lin(d + pj, [[0, '#42424A'], [0.5, '#1E1E23'], [1, '#0B0B0E']], { x2: '1', y2: '0' }));
     const H = Hh;
     const pth = fit ? narrowLegs(H) : `M${150 - H} 392 Q${150 - H - 2} 480 ${150 - H + 10} 590 L148 590 L149 452 L151 452 L152 590 L${150 + H - 10} 590 Q${150 + H + 2} 480 ${150 + H} 392 Z`;
-    o += P(pth, { fill: `url(#${d}pj)` });
+    o += P(pth, { fill: `url(#${d}${pj})` });
     o += E(150 - H / 2 - 2, 470, 5, 62, { fill: '#FFFFFF', opacity: '.3', filter: B(d + 'b4') }) + E(150 + H / 2 + 4, 520, 4, 48, { fill: '#FFFFFF', opacity: '.16', filter: B(d + 'b4') });
     o += P(`M${150 - H + 2} 400 L${150 + H - 2} 400`, { fill: 'none', stroke: '#101013', stroke_width: 6 }) + R(144, 396, 12, 8, 2, { fill: '#C9CDD4' });
     for (const sg of [-1, 1]) o += P(`M${150 + sg * (H - 8)} 420 L${150 + sg * (H - 8)} 584`, { fill: 'none', stroke: '#6A6A74', stroke_width: 1.2, stroke_dasharray: '3 3', opacity: '.7' });
