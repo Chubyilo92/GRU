@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { shopItems } from '@grumani/config';
+import { FITTED_POSES } from '../src/engine/arms';
 import { POSE_NAMES, renderSam, type SamState } from '../src/index';
 
 const by = (section: string) => shopItems.filter((i) => i.section === section).map((i) => i.name);
@@ -31,6 +32,9 @@ describe('raised arms (owner, 23 Dec)', () => {
       const bare = renderSam({ base: 'm', day: 14, pose: 'celebrate', wearing: { top: 'Tank top' } });
       if (top !== 'Tank top') expect(up.split('</g>').slice(-3).join(''), top).not.toBe(bare.split('</g>').slice(-3).join(''));
     }
+  });
+  it('never bend the wrong way at the elbow', () => {
+    for (const [name, p] of Object.entries(FITTED_POSES)) for (const a of [p.L, p.R]) if (a && name !== 'tidy') expect(a.fore, name).toBeGreaterThanOrEqual(a.upper);
   });
   it('go up in steps, and a resting Sam is not touched by a pose drawn before him', () => {
     const rest = renderSam({ base: 'm', day: 14 });

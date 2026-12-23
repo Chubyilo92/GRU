@@ -19,7 +19,7 @@ export interface FittedPose {
   prop?: 'dumbbells' | 'binbag';
 }
 export const FITTED_POSES: Record<'celebrate' | 'gym' | 'rinse' | 'tidy' | 'wave', FittedPose> = {
-  celebrate: { L: { upper: 118, fore: 158, hand: 'open' }, R: { upper: 124, fore: 164, hand: 'open' } },
+  celebrate: { L: { upper: 138, fore: 152, hand: 'open' }, R: { upper: 142, fore: 156, hand: 'open' } },
   gym: { L: { upper: 26, fore: 172, hand: 'fist' }, R: { upper: 26, fore: 172, hand: 'fist' }, prop: 'dumbbells' },
   rinse: { L: { upper: 108, fore: 205, hand: 'open' }, R: { upper: 108, fore: 205, hand: 'open' } },
   tidy: { R: { upper: 20, fore: 8, hand: 'fist' }, prop: 'binbag' },
@@ -29,8 +29,8 @@ export const FITTED_POSES: Record<'celebrate' | 'gym' | 'rinse' | 'tidy' | 'wave
 let POSED: FittedPose = {};
 /** Set by outfit.dress before the top is drawn: the tops leave the sleeve of a moved arm to this file. */
 export function setPosed(p: FittedPose, at = 1): void {
-  // On the way up the upper arm leads and the forearm follows, as when someone lifts an arm.
-  const part = (a?: ArmPose): ArmPose | undefined => a && { ...a, upper: 3 + (a.upper - 3) * at, fore: 2 + (a.fore - 2) * (at < 1 ? at ** 1.5 : at) };
+  // An elbow only bends one way: the forearm is never further out than the upper arm (`fore` >= `upper`), also on the way.
+  const part = (a?: ArmPose): ArmPose | undefined => a && { ...a, upper: 3 + (a.upper - 3) * at, fore: 3 + (a.fore - 3) * at + 14 * Math.sin(Math.PI * Math.min(1, at)) };
   POSED = at === 1 ? p : { ...p, L: part(p.L), R: part(p.R) };
 }
 /** Is this arm (-1 is the viewer's left) hanging at rest? */
@@ -56,7 +56,7 @@ function limb(a: ArmPose, sg: number, S: number, aw: number): Limb {
   const [u, f] = [dir(a.upper), dir(a.fore)];
   const el: Pt = [A[0] + u[0] * UPPER, A[1] + u[1] * UPPER];
   const w: Pt = [el[0] + f[0] * FORE, el[1] + f[1] * FORE];
-  const k = Math.abs(a.fore - a.upper) > 100 ? 14 : 26; // a soft bend; a tight one when the arm is folded
+  const k = Math.abs(a.fore - a.upper) > 100 ? 14 : 20; // a soft bend; a tight one when the arm is folded
   const [p, q]: [Pt, Pt] = [[el[0] - u[0] * k, el[1] - u[1] * k], [el[0] + f[0] * k, el[1] + f[1] * k]];
   const pts: Pt[] = [];
   for (let i = 0; i < 8; i++) pts.push([A[0] + ((p[0] - A[0]) * i) / 8, A[1] + ((p[1] - A[1]) * i) / 8]);
