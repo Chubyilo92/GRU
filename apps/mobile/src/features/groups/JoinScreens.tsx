@@ -75,9 +75,9 @@ function CodeBox({ value, onChange }: { value: string; onChange: (v: string) => 
       autoCapitalize="characters"
       autoCorrect={false}
       maxLength={12}
-      placeholder="K7Q2M"
+      placeholder={messages.code.placeholder}
       placeholderTextColor={colour.grey.border}
-      style={{ borderWidth: 1, borderColor: colour.grey.line, borderRadius: radius.md, paddingVertical: 18, textAlign: 'center', fontFamily: font.bold, fontSize: 24, letterSpacing: 6, color: colour.black }}
+      style={{ borderWidth: 1, borderColor: colour.grey.line, borderRadius: radius.md, paddingVertical: 18, textAlign: 'center', fontFamily: font.bold, fontSize: 24, letterSpacing: value ? 6 : 0, color: colour.black }}
     />
   );
 }

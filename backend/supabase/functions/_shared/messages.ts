@@ -40,6 +40,8 @@ export const messages = {
     // Grumani-arrival.png screens 2 and 4.
     pageTitle: 'Your code',
     pageLine: 'Type the code from the web page. Your web parts will join this phone.',
+    // Group codes have 8 characters and web codes 5, so no sample code is shown (owner, 24 Dec).
+    placeholder: 'Your code',
     sheetTitle: 'Enter a code',
     sheetLine: 'Built something on the web? Type your code to bring it here.',
     continue: 'Continue',
