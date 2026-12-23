@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { config, PLAIN_LOOK, shopItem, shopItems, starterOutfit, type Outfit, type Worn } from '@grumani/config';
-import { chipInAmounts, chipInNeeded, clashOf, extraColourPrice, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendOutcome, spendVoters, takeOffLocked, wornKey } from './economy';
+import { config, nameOf, PLAIN_LOOK, shopItem, shopItems, starterOutfit, type Outfit, type Worn } from '@grumani/config';
+import { chipInAmounts, chipInNeeded, clashOf, colourIsOut, extraColourPrice, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendOutcome, spendVoters, takeOffLocked, todaysColour, wornKey } from './economy';
 
 /** GRUMANI.md section 7 and section 16 (12, 15), read as tests. */
 const w = (item: string, colour = 0): Worn => ({ item, colour });
@@ -187,5 +187,40 @@ describe('his room and the leaderboard', () => {
   it('the numbers in config are GRUMANI section 7\'s', () => {
     expect(config.shop).toMatchObject({ opensOnDay: 7, outfitChangesPerMemberPerDay: 1, outfitLockHours: 2, premiumPriceGbp: 1.99, grumaniPlusPriceGbp: 3.99, grumaniPlusItemsPerWeek: 2 });
     expect(config.votes.closeAfterHours).toBe(8);
+  });
+});
+
+describe('one colour a day (owner, 23 Dec)', () => {
+  const daily = shopItems.filter((i) => i.price !== null && i.colours.length > 1);
+  const people = Array.from({ length: 40 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+
+  it('every points item changes every day and shows all its colours in turn, also over New Year', () => {
+    for (const i of daily) {
+      const week = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'].map((d) => todaysColour(i, people[1]!, d));
+      for (let k = 1; k < week.length; k++) expect(week[k], i.name).not.toBe(week[k - 1]);
+      expect(new Set(week.slice(0, i.colours.length)).size, i.name).toBe(i.colours.length);
+    }
+  });
+
+  it('each person has their own shop: no two of 40 people see the same one, and each colour is seen by about a third', () => {
+    const shops = people.map((p) => daily.map((i) => todaysColour(i, p, '2026-12-23')).join(''));
+    expect(new Set(shops).size).toBe(people.length);
+    const all = shops.join('');
+    for (const c of ['0', '1', '2']) expect(all.split(c).length / all.length).toBeGreaterThan(0.25);
+  });
+
+  it('only the colour that is out can be bought; Premium has every colour, every day, for everyone', () => {
+    const hoodie = shopItem('hoodie')!;
+    const out = [0, 1, 2].filter((c) => colourIsOut(hoodie, c, people[3]!, '2026-12-23'));
+    expect(out).toEqual([todaysColour(hoodie, people[3]!, '2026-12-23')]);
+    for (const i of shopItems.filter((x) => x.price === null)) i.colours.forEach((_, c) => expect(colourIsOut(i, c, people[3]!, '2026-12-23')).toBe(true));
+  });
+
+  it('a points item is never called by a colour it does not have', () => {
+    expect([0, 1, 2].map((colour) => nameOf({ item: 'white-tee', colour }))).toEqual(['White tee', 'Black tee', 'Pink tee']);
+    for (const i of daily) i.colours.forEach((c, colour) => {
+      const said = /\b(white|black|pink|red|navy|grey|light|dark)\b/i.exec(nameOf({ item: i.id, colour }))?.[0];
+      if (said && colour > 0 && i.section !== 'room') expect(c.name.toLowerCase(), nameOf({ item: i.id, colour })).toContain(said.toLowerCase());
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { spendOutcome, potShare, type SpendOutcome } from '../_shared/economy.ts';
+import { spendOutcome, potShare, wornKey, type SpendOutcome } from '../_shared/economy.ts';
 import { lockWallet, post } from './ledger.ts';
 import { giveItem } from './wardrobe.ts';
 import type { Sql } from './ports.ts';
@@ -56,17 +56,17 @@ export async function endSpend(tx: Sql, v: SpendRow, how: Exclude<SpendRow['stat
   if (how === 'passed') {
     const pays = potShare(v.price, totalOf(chips));
     const pot = await lockWallet(tx, { potOf: v.group_id });
-    if (pays > 0) await post(tx, pot.id, { kind: 'purchase', points: -pays, ref: `vote:${v.id}`, groupId: v.group_id, item: v.item, at });
+    if (pays > 0) await post(tx, pot.id, { kind: 'purchase', points: -pays, ref: `vote:${v.id}`, groupId: v.group_id, item: wornKey(v), at });
     await giveItem(tx, v.group_id, { item: v.item, colour: v.colour }, 'group', null, at);
   } else {
     // Straight back to the wallet they came from, in a fixed order so two endings can never wait for each other.
     for (const c of [...chips].sort((a, b) => a.wallet_id.localeCompare(b.wallet_id) || a.id.localeCompare(b.id))) {
-      await post(tx, c.wallet_id, { kind: 'chip_in_back', points: c.points, ref: `chip:${c.id}`, groupId: v.group_id, item: v.item, at });
+      await post(tx, c.wallet_id, { kind: 'chip_in_back', points: c.points, ref: `chip:${c.id}`, groupId: v.group_id, item: wornKey(v), at });
     }
     await tx.query('update public.chip_ins set returned_at = $2 where vote_id = $1', [v.id, at.toISOString()]);
   }
   await tx.query(`update public.spend_votes set state = $2, closed_at = $3 where id = $1 and state = 'open'`, [v.id, how, at.toISOString()]);
-  await tx.query(`insert into public.events (name, payload) values ('SpendVoteClosed', $1)`, [JSON.stringify({ groupId: v.group_id, voteId: v.id, item: v.item, how, chippedIn: [...new Set(chips.map((c) => c.user_id).filter(Boolean))] })]);
+  await tx.query(`insert into public.events (name, payload) values ('SpendVoteClosed', $1)`, [JSON.stringify({ groupId: v.group_id, voteId: v.id, item: v.item, colour: v.colour, how, chippedIn: [...new Set(chips.map((c) => c.user_id).filter(Boolean))] })]);
 }
 
 /** Closes the group's open vote if its result is certain or its 8 hours are up. */

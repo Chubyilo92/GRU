@@ -522,6 +522,7 @@ export const messages = {
     cancel: 'Cancel',
     backWithPlus: 'Back with Grumani+',
     noPlus: 'You need Grumani+ for that.', // M5 default (server refusal, never a screen's own words)
+    notToday: 'That colour has gone for today. The shop has a new one.', // M5 default (server refusal, just after 4am)
     // The wardrobe.
     wearing: '{HeIs} wearing',
     trying: 'Trying it on', // M5 default

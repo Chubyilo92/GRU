@@ -23,6 +23,8 @@ export interface ItemColour {
   name: string;
   /** The dot on the item page: the colour the item really has. */
   hex: string;
+  /** What the item is called in this colour, when its own name says another one ("White tee" in black: "Black tee"). */
+  itemName?: string;
   /** From the second colour on, what the drawing is recoloured to, when that is not the dot itself. */
   dye?: string;
 }
@@ -129,6 +131,15 @@ const ACCESSORIES: readonly Row[] = [
 ];
 
 const colourOf = (c: Pal | Shade): ItemColour => (typeof c === 'string' ? { name: c, hex: PAL[c] } : { name: c[1], hex: c[2], dye: PAL[c[0]] });
+/** Items named after a colour, in their other two colours. */
+const RENAMED: Record<string, readonly [string, string]> = {
+  'White tee': ['Black tee', 'Pink tee'],
+  'Baggy light jeans': ['Baggy white jeans', 'Baggy pink jeans'],
+  'Dark jeans': ['Black jeans', 'Grey jeans'],
+  'Baggy grey jeans': ['Baggy camel jeans', 'Baggy navy jeans'],
+  'White trainers': ['Pink-trim trainers', 'Butter-trim trainers'],
+  'Black trainers': ['Slate trainers', 'Red-sole trainers'],
+};
 const wear = (rows: readonly Row[], section: ShopSection, slot: OutfitSlot): ShopItem[] =>
   rows.map(([name, price, native, hex, a, b]) => ({
     id: slug(name),
@@ -136,7 +147,7 @@ const wear = (rows: readonly Row[], section: ShopSection, slot: OutfitSlot): Sho
     section,
     slot,
     price,
-    colours: [{ name: native, hex }, colourOf(a), colourOf(b)],
+    colours: [{ name: native, hex }, ...[a, b].map((c, k) => ({ ...colourOf(c), ...(RENAMED[name] ? { itemName: RENAMED[name][k] } : {}) }))],
   }));
 
 /** GRUMANI 16.15: a hairstyle is 150, a hair colour 50. Every style is for sale to every base ("other-gender styles buyable"). */
@@ -187,6 +198,8 @@ export interface Worn {
   item: string;
   colour: number;
 }
+/** What a thing is called in the colour it has. */
+export const nameOf = (w: Worn): string => byId.get(w.item)?.colours[w.colour]?.itemName ?? byId.get(w.item)?.name ?? '';
 /** Everything he has on (GRUMANI 11 wear limit: 1 top, 1 bottom, 1 shoes, 1 hat, up to 2 accessories), plus his hair. */
 export interface Outfit {
   top: Worn;

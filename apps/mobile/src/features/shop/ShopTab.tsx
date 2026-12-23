@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { config, fill, messages, ROOM_SPOTS, shopItem, shopItems, type Outfit, type RoomSpot, type ShopItem, type ShopSection, type Worn } from '@grumani/config';
-import { potAvailable, priceOf, pronouns } from '@grumani/core';
+import { config, fill, messages, nameOf, ROOM_SPOTS, shopItem, shopItems, type Outfit, type RoomSpot, type ShopItem, type ShopSection, type Worn } from '@grumani/config';
+import { potAvailable, priceOf, pronouns, todaysColour } from '@grumani/core';
 import type { GroupSummary, ShopView } from '@grumani/api';
 import { Button, colour, font, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
@@ -86,7 +86,7 @@ export function ShopTab({ group }: { group: GroupSummary }) {
         <>
           <Segments chosen={segment} onPick={setSegment} />
           {segment === 'shop' ? (
-            <Grid view={view} section={section} spot={spot} onSection={(s) => { setSection(s); setSpot('all'); }} onSpot={setSpot} onOpen={(item) => setOpen({ item: item.id, colour: 0 })} />
+            <Grid view={view} section={section} spot={spot} onSection={(s) => { setSection(s); setSpot('all'); }} onSpot={setSpot} onOpen={setOpen} />
           ) : (
             <Wardrobe view={view} run={run} trying={trying} onTry={setTrying} section={section === 'room' ? 'tops' : section} onSection={setSection} />
           )}
@@ -156,19 +156,23 @@ function Segments({ chosen, onPick }: { chosen: 'shop' | 'wardrobe'; onPick: (s:
 
 const SPOTS = [{ key: 'all' as Spot, label: messages.shop.allSpots }, ...ROOM_SPOTS.map((s) => ({ key: s as Spot, label: messages.shop.spots[s] }))];
 
-function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopView; section: ShopSection; spot: Spot; onSection: (s: ShopSection) => void; onSpot: (s: Spot) => void; onOpen: (item: ShopItem) => void }) {
+function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopView; section: ShopSection; spot: Spot; onSection: (s: ShopSection) => void; onSpot: (s: Spot) => void; onOpen: (w: Worn) => void }) {
   const { width } = useWindowDimensions();
   const t = messages.shop;
   const card = Math.floor((width - space.lg * 2 - space.sm * 2) / 3);
   const items = shopItems.filter((i) => i.section === section && (section !== 'room' || spot === 'all' || i.spot === spot));
   const hold = view.pot.onHold;
+  // A points item is on the rail in one colour a day, this person's own; Premium always looks the same.
+  const { rack } = view;
+  const colourOf = useCallback((item: ShopItem) => (rack ? todaysColour(item, rack.person, rack.day) : 0), [rack]);
   const status = useCallback(
     (item: ShopItem) => {
       const his = view.owned.filter((o) => o.item === item.id);
-      if (his.some((o) => !o.locked)) return 'owned' as const;
+      if (his.some((o) => !o.locked && (item.price === null || o.colour === colourOf(item)))) return 'owned' as const;
+      if (item.price !== null) return 'price' as const;
       return his.length > 0 ? ('locked' as const) : item.price === null ? ('premium' as const) : ('price' as const);
     },
-    [view.owned],
+    [view.owned, colourOf],
   );
   return (
     <View style={{ flex: 1, gap: space.sm + 2 }}>
@@ -197,17 +201,18 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
         contentContainerStyle={{ gap: space.sm, paddingBottom: space.xl }}
         renderItem={({ item }) => {
           const s = status(item);
+          const worn = { item: item.id, colour: colourOf(item) };
           return (
-            <Pressable testID={`item-${item.id}`} accessibilityRole="button" accessibilityLabel={item.name} onPress={() => onOpen(item)} style={{ width: card, backgroundColor: colour.white, borderRadius: radius.lg, padding: 6 }}>
-              <ItemTile worn={{ item: item.id, colour: 0 }} size={card - 12} base={view.base} look={view.look} premium={item.price === null} tag={item.price === null ? <BlackTag small text={t.premium} /> : null} />
-              <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black, marginTop: 6, marginHorizontal: 2 }}>{item.name}</Text>
+            <Pressable testID={`item-${item.id}`} accessibilityRole="button" accessibilityLabel={nameOf(worn)} onPress={() => onOpen(worn)} style={{ width: card, backgroundColor: colour.white, borderRadius: radius.lg, padding: 6 }}>
+              <ItemTile worn={worn} size={card - 12} base={view.base} look={view.look} premium={item.price === null} tag={item.price === null ? <BlackTag small text={t.premium} /> : null} />
+              <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black, marginTop: 6, marginHorizontal: 2 }}>{nameOf(worn)}</Text>
               <View style={{ marginTop: 2, marginHorizontal: 2, marginBottom: 2 }}>
                 {s === 'owned' ? (
                   <Text testID={`owned-${item.id}`} style={{ fontFamily: font.semibold, fontSize: 11, color: colour.doneGreen, backgroundColor: colour.doneGreenTint }}>
                     {item.slot === 'room' ? fill(t.inRoom, pronouns(view.base)) : t.inWardrobe}
                   </Text>
                 ) : s === 'price' ? (
-                  <Price points={priceOf(item, false) ?? 0} size={12} />
+                  <Price points={priceOf(item, view.owned.some((o) => o.item === item.id)) ?? 0} size={12} />
                 ) : (
                   <Text style={{ fontFamily: font.semibold, fontSize: 11, color: colour.grey.text2 }}>{s === 'locked' ? t.backWithPlus : t.plusWord}</Text>
                 )}

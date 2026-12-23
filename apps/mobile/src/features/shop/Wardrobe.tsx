@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { fill, messages, shopItem, type Outfit, type ShopSection, type Worn } from '@grumani/config';
+import { fill, messages, nameOf, shopItem, type Outfit, type ShopSection, type Worn } from '@grumani/config';
 import { clashOf, pronouns, sameOutfit, timeLeft, wornKey } from '@grumani/core';
 import type { OwnedItem, ShopView } from '@grumani/api';
 import { Button, colour, font, Notice, radius, space } from '@grumani/ui';
@@ -95,7 +95,7 @@ function WardrobeCard({ view, owned, outfit, size, onPress }: { view: ShopView; 
   const off = owned.locked || clash !== null;
   const under = owned.locked ? t.backWithPlus : clash ? fill(t.clash, { acc: clash.acc.toLowerCase(), hat: clash.hat.toLowerCase() }) : isOn(view.outfit, owned) ? t.wearingNow : owned.by === 'group' ? t.boughtByGroup : owned.nickname ? fill(t.boughtBy, { nickname: owned.nickname }) : t.owned;
   return (
-    <Pressable testID={`wear-${owned.item}-${owned.colour}`} accessibilityRole="button" accessibilityLabel={item.name} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={onPress} style={{ width: size, backgroundColor: colour.white, borderRadius: radius.lg, padding: 6 }}>
+    <Pressable testID={`wear-${owned.item}-${owned.colour}`} accessibilityRole="button" accessibilityLabel={nameOf(owned)} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={onPress} style={{ width: size, backgroundColor: colour.white, borderRadius: radius.lg, padding: 6 }}>
       <ItemTile
         worn={owned}
         size={size - 12}
@@ -111,7 +111,7 @@ function WardrobeCard({ view, owned, outfit, size, onPress }: { view: ShopView; 
           ) : null
         }
       />
-      <Text style={{ fontFamily: font.semibold, fontSize: 12, color: off ? colour.grey.text3 : colour.black, marginTop: 6, marginHorizontal: 2 }}>{item.name}</Text>
+      <Text style={{ fontFamily: font.semibold, fontSize: 12, color: off ? colour.grey.text3 : colour.black, marginTop: 6, marginHorizontal: 2 }}>{nameOf(owned)}</Text>
       <Text testID={`under-${owned.item}-${owned.colour}`} style={{ fontFamily: font.regular, fontSize: 11, color: off ? colour.grey.text3 : colour.grey.text2, marginHorizontal: 2, marginTop: 1 }}>
         {under}
       </Text>

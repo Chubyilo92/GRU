@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { careViewSchema, shopViewSchema, walletViewSchema, type CareView, type ShopView, type WalletView } from '@grumani/api';
 import type { Outfit, Worn } from '@grumani/config';
 import { readSubscriber } from '../supabase/functions/api/revenuecat';
 import { FAKE_WEBHOOK_SECRET } from './fakeStore';
+import { shopItem } from '@grumani/config';
+import { todaysColour } from '@grumani/core';
+import type * as Economy from '../supabase/functions/_shared/economy.ts';
 import { asPerson, migrationsDir } from './harness';
 import { createTestServer, type TestServer } from './server';
 
@@ -14,12 +17,19 @@ import { createTestServer, type TestServer } from './server';
  * code against the real migrations (in-memory Postgres), on the mocked clock.
  */
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+// Most tests here buy a given colour on any day; only the "one colour a day" tests look at which one is out.
+const rules = vi.hoisted(() => ({ anyColour: true }));
+vi.mock('../supabase/functions/_shared/economy.ts', async (load) => {
+  const real = await load<typeof Economy>();
+  return { ...real, colourIsOut: (...a: Parameters<typeof real.colourIsOut>) => rules.anyColour || real.colourIsOut(...a) };
+});
 const NAMES = ['Mark', 'Sara', 'Jon', 'Luke', 'Ana', 'Ben'];
 const w = (item: string, colour = 0): Worn => ({ item, colour });
 
 let s: TestServer;
 let next = 1;
 beforeEach(async () => {
+  rules.anyColour = true;
   s = await createTestServer('2026-12-16T08:00:00.000Z'); // a Wednesday
   next = 1;
 });
@@ -704,5 +714,59 @@ describe('RevenueCat\'s own answer is read correctly', () => {
     expect(readSubscriber(raw({ grace_period_expires_date: '2027-01-29T10:00:00Z' })).subscriptions[0]!.activeUntil).toBe('2027-01-29T10:00:00Z');
     expect(readSubscriber(raw({ refunded_at: '2026-12-23T00:00:00Z' })).subscriptions[0]).toMatchObject({ activeUntil: null, willRenew: false });
     expect(readSubscriber({})).toEqual({ subscriptions: [], purchases: [] });
+  });
+});
+
+describe('one colour a day (owner, 23 Dec)', () => {
+  it('each person can buy and ask for only the colour their own shop has today; it changes at 4am', async () => {
+    rules.anyColour = false;
+    const g = await bornGroup(3);
+    await openShop(g, { 0: 1000, 1: 1000 }, 1000);
+    const hoodie = shopItem('hoodie')!;
+    const v = await shop(g, 0);
+    expect(v.rack).toEqual({ person: g.people[0], day: '2026-12-16' });
+    const today = todaysColour(hoodie, g.people[0]!, v.rack!.day);
+    for (const path of ['buy', 'ask']) {
+      const no = await post(g, 0, path, { ...w('hoodie', (today + 1) % 3), chipIn: 0 });
+      expect(no.body.error.code, path).toBe('not_today');
+    }
+    expect(await points(g, 0)).toBe(1000);
+    const bought = (await post(g, 0, 'buy', w('hoodie', today))).body;
+    expect(has(bought, 'hoodie', today)).toBeTruthy();
+    expect((await wallet(g, 0)).movements[0]).toMatchObject({ item: 'Hoodie', points: -150 });
+
+    s.clock.advanceHours(24);
+    const next = await shop(g, 0);
+    expect(next.rack!.day).toBe('2026-12-17');
+    const tomorrow = todaysColour(hoodie, g.people[0]!, next.rack!.day);
+    expect(tomorrow).toBe((today + 1) % 3);
+    // An extra colour of something he has: 45, not 150.
+    expect((await post(g, 0, 'buy', w('hoodie', tomorrow))).body.points).toBe(1000 - 150 - 45);
+  });
+
+  it('a vote keeps its colour when the shop has moved on, and anyone can still chip in and vote', async () => {
+    rules.anyColour = false;
+    const g = await bornGroup(3);
+    await openShop(g, { 0: 100, 1: 100 }, 100);
+    s.clock.advanceHours(8); // late evening, so the 8 hours run past 4am
+    const v0 = await shop(g, 0);
+    const colour = todaysColour(shopItem('white-tee')!, g.people[0]!, v0.rack!.day);
+    const item = colour === 0 ? 'beanie' : 'white-tee'; // the white one is already his
+    const c = todaysColour(shopItem(item)!, g.people[0]!, v0.rack!.day);
+    const vote = (await post(g, 0, 'ask', { ...w(item, c), chipIn: 0 })).body.vote;
+    expect(vote).toMatchObject({ item, colour: c, state: 'open' });
+    s.clock.advanceHours(5);
+    expect((await shop(g, 1)).rack!.day).toBe('2026-12-17');
+    expect((await post(g, 1, 'chip-in', { voteId: vote.id, points: 10 })).status).toBe(200);
+    const won = (await post(g, 1, 'vote', { voteId: vote.id, yes: true })).body;
+    expect(won.vote.state).toBe('passed');
+    expect(has(won, item, c)).toBeTruthy();
+  });
+
+  it('Premium is the same for everyone: every colour can be taken any day', async () => {
+    rules.anyColour = false;
+    const g = await bornGroup(2);
+    await openShop(g);
+    for (const c of [0, 1, 2]) expect((await post(g, 0, 'premium', w('varsity-jacket', c))).body.result).toBe('pay');
   });
 });

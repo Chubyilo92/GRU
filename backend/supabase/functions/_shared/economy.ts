@@ -15,6 +15,30 @@ import { addDays, dayKeyAt, type DayKey } from './day.ts';
 /** "The shop opens on day 7. Once open, it stays open, even if Sam slips back": his best day decides. */
 export const shopIsOpen = (bestDay: number): boolean => bestDay >= config.shop.opensOnDay;
 
+/** A steady number from a text, the same on every phone and on the server (FNV-1a). */
+function numberFrom(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+
+/** Things bought with points come in one colour a day, picked for the person; Premium shows all its colours, always. */
+export const hasDailyColour = (item: ShopItem): boolean => item.price !== null && item.colours.length > 1;
+
+/**
+ * The one colour of an item this person's shop has today (owner, 23 Dec: "the store always feels new and every user gets
+ * a different store"). Each item starts at its own colour for each person and moves to the next at 4am, so it always
+ * changes overnight and every colour comes round.
+ */
+export function todaysColour(item: ShopItem, person: string, day: DayKey): number {
+  if (!hasDailyColour(item)) return 0;
+  const days = Math.round(new Date(`${day}T00:00:00Z`).getTime() / 86_400_000);
+  return (numberFrom(`${person}:${item.id}`) + days) % item.colours.length;
+}
+
+/** Can this person buy this colour today? */
+export const colourIsOut = (item: ShopItem, colour: number, person: string, day: DayKey): boolean => !hasDailyColour(item) || colour === todaysColour(item, person, day);
+
 /** An extra colour of an owned item costs 30% of its full price: 15, 45 or 120 points. */
 export const extraColourPrice = (price: number): number => Math.round(price * config.shop.extraColourRate);
 

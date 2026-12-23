@@ -499,6 +499,8 @@ export const shopViewSchema = z.object({
   /** Opens on day 7 and stays open after that. */
   open: z.boolean(),
   now: z.string(),
+  /** Whose shop this is and their own day: which colour of each points item they see (core todaysColour). */
+  rack: z.object({ person: z.string(), day: z.string() }).nullable().default(null),
   points: z.number().int(),
   pot: z.object({ points: z.number().int(), onHold: z.number().int() }),
   owned: z.array(ownedItemSchema),
