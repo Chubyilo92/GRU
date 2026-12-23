@@ -14,7 +14,7 @@ import { hair } from './hairkit';
 import { coolSmile, smellLines } from './studio2';
 import * as premium from './premium';
 import { expression, exprMouth, faith, hijab, pyf } from './extras';
-import { recolor, recolor1 } from './colours';
+import { dyed, recolor, recolor1 } from './colours';
 import { mk } from './layers';
 import { PyRandom, fx, pyInt, pyRound, pyRoundN, range } from './py';
 
@@ -56,7 +56,21 @@ export interface DressOpts {
   _core?: boolean;
   /** days 7 to 9 of the path: counts that carry on from day 6 instead of following bad */
   marks?: Marks | null;
+  /**
+   * Off for the reference drawings only. On, clothes fit together (owner, 23 Dec): hair tucks under hats, narrow trousers
+   * reach the shoes, boots go over them, and soft shadows stay on his skin. Not in outfit.py.
+   */
+  fit?: boolean;
 }
+
+/** Where each closed hat ends on his forehead: above this line the hat covers all hair. */
+const HAT_LINE: Record<string, number> = { 'Backwards cap': 110, Cap: 114, Beanie: 108, 'Bucket hat': 114, Durag: 110, 'Cowboy hat': 112, 'Fur trapper hat': 108, Beret: 102, Bandana: 110 };
+/** Trousers narrow enough to go into a boot. */
+const NARROW = ['Dark jeans', 'Joggers', 'Leather trousers'];
+/** Shoes drawn over narrow trousers: they have a shaft, or ears. */
+const OVER_TROUSERS = ['Boots', 'Platform boots', 'Cowboy boots', 'High-tops', 'Bunny slippers', 'Monster slippers', 'Chunky designer trainers'];
+const clipTo = (id: string, path: string): string => `<clipPath id="${id}"><path d="${path}"/></clipPath>`;
+const clipped = (id: string, inner: string): string => (inner ? `<g clip-path="${B(id)}">${inner}</g>` : '');
 
 let _NWX = 0;
 let _AWX = 0; // extra arm width (chubby days): sleeves grow with the arms so the shoulders never poke out
@@ -76,6 +90,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const bad = opts.bad ?? 0.0;
   const marks: Marks = opts.marks ?? {};
   const grime = marks.grime ?? true;
+  const fit = opts.fit ?? false;
   const { top_c = null, bottom_c = null, shoes_c = null, hat_c = null, acc_c = null } = opts;
 
   let sk: string[] = [...TONES[ti]![1]];
@@ -99,7 +114,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const hc = HAIR_COLS[hcol]![1];
   const ec = EYE_COLS[ecol]![1];
   const style = opts.style || (f ? 'Long straight' : g === 'm' ? 'Low taper' : 'Bob');
-  let defs = blur(d + 'b2', 2) + blur(d + 'b4', 4) + blur(d + 'b8', 8);
+  let defs = blur(d + 'b2', 2, fit) + blur(d + 'b4', 4, fit) + blur(d + 'b8', 8, fit);
   defs += rad(d + 'skin', [[0, sk[0]!], [0.6, sk[1]!], [1, sk[2]!]], { cx: '40%', cy: '34%', r: '72%' });
   defs += lin(d + 'skinL', [[0, sk[1]!], [1, sk[2]!]], { x2: '1', y2: '0' });
   defs += lin(d + 'hair', [[0, hc[0]], [0.35, hc[1]], [1, hc[3]]]);
@@ -119,10 +134,22 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const under = o;
   o = '';
   if (clashes(hat, acc)) acc = 'None';
-  let [back_hair, front_hair] = hair(style, W, d, hc);
+  let [back_hair, front_hair] = hair(style, W, d, hc, fit);
   if (hat === 'Hijab' || hat === 'Turban') [back_hair, front_hair] = ['', '']; // all hair covered
   const hat_back = hat === 'Hijab' ? recolor1(hijab(W, 15, 230, d)[0], hat_c) : '';
-  if (['Beanie', 'Bucket hat', 'Durag', 'Backwards cap', 'Cap'].includes(hat)) {
+  const line = HAT_LINE[hat];
+  if (fit && line) {
+    // Hair comes out from under the hat: what hangs at the back, and at the sides next to his face.
+    const [Lh, Rh] = [150 - W, 150 + W];
+    defs += clipTo(d + 'hb', `M${Lh - 2} ${line} C${Lh - 30} ${line + 4} ${Lh - 46} ${line + 40} ${Lh - 46} ${line + 90} V460 H${Rh + 46} V${line + 90} C${Rh + 46} ${line + 40} ${Rh + 30} ${line + 4} ${Rh + 2} ${line} Z`);
+    defs += clipTo(d + 'hf', `M-20 ${line} H${Lh + 13} V150 H${Lh + 20} V460 H-20 Z M320 ${line} H${Rh - 13} V150 H${Rh - 20} V460 H320 Z`);
+    back_hair = style.startsWith('Afro') ? '' : clipped(d + 'hb', back_hair);
+    front_hair = clipped(d + 'hf', front_hair);
+  } else if (fit && hat === 'Gold crown') {
+    // The crown sits on his head: tall hair is pressed down inside it.
+    defs += clipTo(d + 'hf', `M${150 - W - 40} 460 V130 Q${150 - W - 10} 58 150 56 Q${150 + W + 10} 58 ${150 + W + 40} 130 V460 Z`);
+    front_hair = clipped(d + 'hf', front_hair);
+  } else if (['Beanie', 'Bucket hat', 'Durag', 'Backwards cap', 'Cap'].includes(hat)) {
     front_hair = ''; // hair tucked under the hat; long back hair still shows
     if (['Afro', 'Curls', 'Afro puff', 'High top fade', 'Mohawk', 'Top bun', 'Space buns', 'Man bun', 'Half-up bun', 'Locs fade'].includes(style)) back_hair = '';
   }
@@ -143,23 +170,28 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     }
   }
   // ---------- shoes ----------
-  o += mk('shoes');
-  const defs_add: string[] = [];
-  {
-    const [sl, sd] = recolor([shoeLayer(shoes, d, defs_add), defs_add.join('')], shoes_c);
+  const over = fit && NARROW.includes(bottom) && OVER_TROUSERS.includes(shoes);
+  // Trousers that end above the shoe show his ankles, not a gap.
+  if (fit && bottom === 'Parachute pants') for (const cx of [118, 182]) o += R(cx - 9, 580, 18, 30, 4, { fill: B(d + 'skinL') });
+  const drawShoes = (): void => {
+    o += mk('shoes');
+    const defs_add: string[] = [];
+    const [sl, sd] = dyed(shoes, [shoeLayer(shoes, d, defs_add), defs_add.join('')], shoes_c);
     o += sl;
     defs += sd;
-  }
-  o += grime ? shoeGrime(shoes, neg, d) : '';
+    o += grime ? shoeGrime(shoes, neg, d) : '';
+  };
+  if (!over) drawShoes();
   // ---------- bottoms ----------
   o += mk('bottom');
   const defs_add2: string[] = [];
   {
-    const [bl, bd] = recolor([bottomLayer(bottom, Hh, d, defs_add2), defs_add2.join('')], bottom_c);
+    const [bl, bd] = recolor([bottomLayer(bottom, Hh, d, defs_add2, fit), defs_add2.join('')], bottom_c);
     o += bl;
     defs += bd;
   }
   o += grime ? bottomGrime(bottom, Hh, neg, d) : '';
+  if (over) drawShoes();
   // ---------- arms (skin) ----------
   o += mk('skin');
   const _nw0 = (g === 'm' ? 20 : f ? 16 : 18) + gl * (g === 'm' ? 9 : 2) + bad * 34;
@@ -179,8 +211,11 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   }
   // ---------- neck under the top ----------
   const nw = (g === 'm' ? 20 : f ? 16 : 18) + gl * (g === 'm' ? 9 : 2) + bad * 34;
-  o += P(`M${150 - nw} 206 L${150 - nw} 246 Q${150 - nw - 3} 260 ${150 - nw - 26} 270 L${150 + nw + 26} 270 Q${150 + nw + 3} 260 ${150 + nw} 246 L${150 + nw} 206 Z`, { fill: B(d + 'skinL') });
-  o += E(150, 230, nw + 2, 11, { fill: sk[3]!, opacity: '.45', filter: B(d + 'b4') });
+  const neck = `M${150 - nw} 206 L${150 - nw} 246 Q${150 - nw - 3} 260 ${150 - nw - 26} 270 L${150 + nw + 26} 270 Q${150 + nw + 3} 260 ${150 + nw} 246 L${150 + nw} 206 Z`;
+  o += P(neck, { fill: B(d + 'skinL') });
+  if (fit) defs += clipTo(d + 'nk', neck);
+  const onNeck = (x: string): string => (fit ? clipped(d + 'nk', x) : x);
+  o += onNeck(E(150, 230, nw + 2, 11, { fill: sk[3]!, opacity: '.45', filter: B(d + 'b4') }));
   for (const sg of [-1, 1]) o += P(`M${150 + sg * (nw - 5)} 236 Q${150 + sg * (nw - 9)} 252 ${150 + sg * 4} 266`, { fill: 'none', stroke: sk[3]!, stroke_width: 2.4, opacity: '.22', filter: B(d + 'b2') });
   // ---------- top ----------
   if (bad > 0.05 && bad <= 0.6) {
@@ -197,7 +232,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   _NWX = _nw0 - (g === 'm' ? 20 : f ? 16 : 18);
   premium.setWidths(_AWX, _NWX);
   o += mk('top');
-  const [tl, td] = recolor(topLayer(top, S, f, d), top_c) as [string, string];
+  const [tl, td] = dyed(top, topLayer(top, S, f, d), top_c) as [string, string];
   o += tl;
   defs += td;
   o += grime ? topGrime(top, S, f, neg, d) : '';
@@ -232,7 +267,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   o += mk('head');
   const chinY = 230 + bad * 14;
   const cw = (g === 'm' ? 20 : 15) + bad * 46;
-  o += E(150, 236, 20, 10, { fill: sk[3]!, opacity: '.3', filter: B(d + 'b4') });
+  o += onNeck(E(150, 236, 20, 10, { fill: sk[3]!, opacity: '.3', filter: B(d + 'b4') }));
   for (const sg of [-1, 1]) {
     const x = 150 + sg * (W + 1);
     o += E(x, 156, 10, 16, { fill: sk[1]! }) + P(`M${x - sg} 148 Q${x + sg * 4} 156 ${x} 166`, { fill: 'none', stroke: sk[2]!, stroke_width: 2.2, stroke_linecap: 'round' });
@@ -245,6 +280,8 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const face = `M${150 - W} 140 C${150 - W} 86 ${150 - W * 0.5} 68 150 68 C${150 + W * 0.5} 68 ${150 + W} 86 ${150 + W} 140 ` + `C${150 + W} 176 ${150 + cw + 18} ${chinY - 16} 150 ${chinY} C${150 - cw - 18} ${chinY - 16} ${150 - W} 176 ${150 - W} 140 Z`;
   o += P(face, { fill: B(d + 'skin') });
   if (bad > 0.25) o += P(`M${150 - cw * 0.62} ${chinY - 3} Q150 ${chinY + 5} ${150 + cw * 0.62} ${chinY - 3}`, { fill: 'none', stroke: sk[3]!, stroke_width: 2.2, opacity: '.4', filter: B(d + 'b2') });
+  const beforeShade = o;
+  o = '';
   o += P(`M${150 + W - 14} 120 Q${150 + W - 2} 170 ${150 + cw + 20} ${chinY - 14} Q${150 + W - 8} 172 ${150 + W - 18} 128 Z`, { fill: sk[3]!, opacity: '.35', filter: B(d + 'b8') });
   o += E(124, 104, 26, 14, { fill: hl, opacity: dark ? '.45' : '.3', filter: B(d + 'b8') });
   o += E(150 - W * 0.55, 184, 15, 9, { fill: blush, opacity: '.3', filter: B(d + 'b4') });
@@ -254,6 +291,8 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     o += P(`M${150 - W + 6} 176 Q${150 - cw - 10} ${chinY - 8} 150 ${chinY - 2} Q${150 + cw + 10} ${chinY - 8} ${150 + W - 6} 176`, { fill: 'none', stroke: sk[3]!, stroke_width: 3, opacity: fx(gl * 0.3, 2), filter: B(d + 'b2') });
     o += E(150, 176, 3, 8, { fill: hl, opacity: fx(gl * 0.4, 2), filter: B(d + 'b2') });
   }
+  if (fit) defs += clipTo(d + 'fc', face);
+  o = beforeShade + (fit ? clipped(d + 'fc', o) : o);
   const bc = browCol(hcol, hc);
   if (opts.expr) {
     // A mood face (same eye and mouth places as days 0 to 6): replaces the eyes, brows and mouth; the nose stays.
@@ -278,16 +317,16 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
     else if (LONG.has(style) || TEXTURED.has(style) || ROPES.has(style)) o += P('M114 78 Q132 66 154 66', { fill: 'none', stroke: '#FFFFFF', stroke_width: 3 + gl * 2, stroke_linecap: 'round', opacity: fx(gl * 0.45, 2), filter: B(d + 'b2') });
   }
   o += mk('hat') + recolor1(hatLayer(hat, W, d), hat_c);
-  o += mk('acc') + recolor1(accLayer(acc, W, S, d), acc_c);
+  o += mk('acc') + dyed(acc, [accLayer(acc, W, S, d)], acc_c)[0]!;
   const acc2 = opts.acc2 ?? 'None';
   o += mk('acc2');
-  if (acc2 !== 'None' && !clashes(hat, acc2)) o += recolor1(accLayer(acc2, W, S, d), opts.acc2_c ?? null);
+  if (acc2 !== 'None' && !clashes(hat, acc2)) o += dyed(acc2, [accLayer(acc2, W, S, d)], opts.acc2_c)[0]!;
   o += mk('fx');
   if (bad) o += fliesAndSmell(bad, S, d, marks.flies, marks.smell);
   if (opts._core) return [o, defs];
   if (opts.pose) {
     // The arms are cut from a copy without hair, so long hair stays on the head and does not swing with the arms.
-    const [src] = dress(g, ti, s, { top, bottom, shoes, hat: 'None', acc: 'None', style: 'Bald', hcol, ecol, bg: false, neg, glow, ey, br, no, mo, top_c, bottom_c, shoes_c, bad, _core: true });
+    const [src] = dress(g, ti, s, { top, bottom, shoes, hat: 'None', acc: 'None', style: 'Bald', hcol, ecol, fit, bg: false, neg, glow, ey, br, no, mo, top_c, bottom_c, shoes_c, bad, _core: true });
     const [posed, extra] = poseArms(o, opts.pose, S, aw, d, src);
     o = posed;
     defs += extra;
@@ -523,17 +562,19 @@ function topLayer(kind: string, S: number, f: boolean, d: string): [string, stri
 }
 
 // ---------------- bottoms ----------------
-function bottomLayer(kind: string, Hh: number, d: string, defs_out: string[]): string {
-  if (PREMIUM_BOTTOMS.includes(kind)) return premium.bottom(kind, Hh, d, defs_out);
+function bottomLayer(kind: string, Hh: number, d: string, defs_out: string[], fit = false): string {
+  if (PREMIUM_BOTTOMS.includes(kind)) return premium.bottom(kind, Hh, d, defs_out, fit);
   const jean = (c1: string, c2: string, c3: string, baggy = true): string => {
     defs_out.push(lin(d + 'j', [[0, c1], [0.5, c2], [1, c3]], { x2: '1', y2: '0' }));
     const H = Hh + (baggy ? 8 : 0);
     const pth = baggy
       ? `M${150 - H} 392 Q${150 - H - 6} 480 ${150 - H - 6} 560 Q${150 - H - 8} 592 ${150 - H - 4} 606 L147 606 Q147 540 148 452 L152 452 ` + `Q153 540 153 606 L${150 + H + 4} 606 Q${150 + H + 8} 592 ${150 + H + 6} 560 Q${150 + H + 6} 480 ${150 + H} 392 Z`
-      : `M${150 - H} 392 Q${150 - H - 2} 480 ${150 - H + 10} 590 L148 590 L149 452 L151 452 L152 590 L${150 + H - 10} 590 Q${150 + H + 2} 480 ${150 + H} 392 Z`;
+      : fit
+        ? premium.narrowLegs(H)
+        : `M${150 - H} 392 Q${150 - H - 2} 480 ${150 - H + 10} 590 L148 590 L149 452 L151 452 L152 590 L${150 + H - 10} 590 Q${150 + H + 2} 480 ${150 + H} 392 Z`;
     let o = P(pth, { fill: B(d + 'j') });
     o += E(150 - H / 2, 480, 12, 44, { fill: '#FFFFFF', opacity: '.22', filter: B(d + 'b8') });
-    o += P('M150 452 L150 600', { fill: 'none', stroke: c3, stroke_width: 3, opacity: '.6' });
+    if (baggy || !fit) o += P('M150 452 L150 600', { fill: 'none', stroke: c3, stroke_width: 3, opacity: '.6' });
     if (baggy) {
       for (const y of [566, 580, 594]) o += P(`M${150 - H - 4} ${y} Q${150 - H / 2} ${y - 7} 147 ${y} M153 ${y} Q${150 + H / 2} ${y - 7} ${150 + H + 4} ${y}`, { fill: 'none', stroke: c3, stroke_width: 2, opacity: '.5' });
     }
@@ -552,8 +593,9 @@ function bottomLayer(kind: string, Hh: number, d: string, defs_out: string[]): s
   }
   if (kind === 'Joggers') {
     defs_out.push(lin(d + 'j', [[0, '#8E939C'], [0.5, '#777C85'], [1, '#5F646C']], { x2: '1', y2: '0' }));
-    let o = P(`M${150 - Hh} 392 Q${150 - Hh - 4} 470 ${150 - Hh + 8} 560 L${150 - Hh + 12} 590 L148 590 L149 452 L151 452 L152 590 L${150 + Hh - 12} 590 L${150 + Hh - 8} 560 Q${150 + Hh + 4} 470 ${150 + Hh} 392 Z`, { fill: B(d + 'j') });
-    o += R(150 - Hh + 10, 586, Hh - 12, 18, 6, { fill: '#5F646C' }) + R(152, 586, Hh - 12, 18, 6, { fill: '#5F646C' });
+    let o = P(fit ? premium.narrowLegs(Hh, 594) : `M${150 - Hh} 392 Q${150 - Hh - 4} 470 ${150 - Hh + 8} 560 L${150 - Hh + 12} 590 L148 590 L149 452 L151 452 L152 590 L${150 + Hh - 12} 590 L${150 + Hh - 8} 560 Q${150 + Hh + 4} 470 ${150 + Hh} 392 Z`, { fill: B(d + 'j') });
+    if (fit) o += R(150 - Hh - 2, 588, Hh - 13, 17, 6, { fill: '#5F646C' }) + R(165, 588, Hh - 13, 17, 6, { fill: '#5F646C' });
+    else o += R(150 - Hh + 10, 586, Hh - 12, 18, 6, { fill: '#5F646C' }) + R(152, 586, Hh - 12, 18, 6, { fill: '#5F646C' });
     o += P(`M${150 - Hh + 2} 400 L${150 + Hh - 2} 400`, { fill: 'none', stroke: '#5F646C', stroke_width: 6 });
     return o;
   }

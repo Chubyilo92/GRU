@@ -10,7 +10,7 @@ export function _r(k: number): number {
 }
 
 /** hair(style, W, d, hc) -> [back, front]. Gradients: d+'hair' (hi->base->dark), d+'hairb' (mid->dark). */
-export function hair(style: string, W: number, d: string, hc: readonly string[]): [string, string] {
+export function hair(style: string, W: number, d: string, hc: readonly string[], fit = false): [string, string] {
   const [hi, base, mid, dark] = hc as [string, string, string, string];
   const H = B(d + 'hair');
   const Hb = B(d + 'hairb');
@@ -19,7 +19,8 @@ export function hair(style: string, W: number, d: string, hc: readonly string[])
   let back = '';
   let front = '';
   const strand = (pth: string, w = 2.4, op = '.75'): string => P(pth, { fill: 'none', stroke: hi, stroke_width: w, stroke_linecap: 'round', opacity: op });
-  const shade = E(150, 110, 48, 9, { fill: dark, opacity: '.22', filter: B(d + 'b8') });
+  // `fit`: the shadow under the hair is a skin shadow, so blue or pink hair does not stain his forehead.
+  const shade = E(150, 110, 48, 9, { fill: fit ? '#2A170C' : dark, opacity: '.22', filter: B(d + 'b8') });
   if (style === 'Fluffy curtain') {
     front += P(`M${L - 8} 160 Q${L - 16} 100 ${L + 10} 64 Q122 34 156 36 Q196 36 ${Rr - 6} 66 Q${Rr + 18} 100 ${Rr + 8} 160 Q${Rr + 2} 136 ${Rr - 6} 122 L${L + 6} 122 Q${L - 2} 136 ${L - 8} 160 Z`, { fill: Hb });
     front += P(`M${L - 2} 156 Q${L} 98 128 80 Q150 74 172 80 Q${Rr} 98 ${Rr + 2} 156 Q${Rr - 4} 132 ${Rr - 14} 130 Q${Rr - 16} 112 182 118 ` + `Q178 100 166 110 Q160 96 152 108 Q146 96 138 110 Q128 100 122 118 Q110 112 ${L + 16} 130 Q${L + 4} 132 ${L - 2} 156 Z`, { fill: H });
@@ -41,7 +42,7 @@ export function hair(style: string, W: number, d: string, hc: readonly string[])
   } else if (style === 'Quiff') {
     front += P(`M${L} 140 Q${L - 6} 84 108 64 Q126 22 168 20 Q${Rr + 6} 26 ${Rr + 2} 74 Q${Rr + 8} 104 ${Rr} 140 Q${Rr - 6} 108 ${Rr - 20} 100 Q170 92 150 94 Q128 92 112 102 Q${L + 8} 112 ${L} 140 Z`, { fill: H });
     front += strand('M118 66 Q134 30 168 26 M130 74 Q146 42 182 40 M150 80 Q166 54 196 60', 2.8);
-    front += P(`M${L} 112 L${L} 140 M${Rr} 112 L${Rr} 140`, { fill: 'none', stroke: dark, stroke_width: 6, opacity: '.35' });
+    if (!fit) front += P(`M${L} 112 L${L} 140 M${Rr} 112 L${Rr} 140`, { fill: 'none', stroke: dark, stroke_width: 6, opacity: '.35' });
   } else if (style === 'Curly top') {
     front += P(`M${L - 1} 140 Q${L - 2} 110 ${L + 6} 96 L${Rr - 6} 96 Q${Rr + 2} 110 ${Rr + 1} 140 Q${Rr - 6} 120 ${Rr - 10} 110 L${L + 10} 110 Q${L + 6} 120 ${L - 1} 140 Z`, { fill: dark, opacity: '.75' });
     const pts = [[104, 92], [120, 80], [138, 72], [156, 70], [174, 74], [192, 84], [204, 98], [112, 70], [130, 60], [150, 56], [170, 58], [188, 66], [98, 104], [142, 86], [162, 86], [182, 96], [124, 96]] as const;

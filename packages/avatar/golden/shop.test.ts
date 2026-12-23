@@ -38,3 +38,28 @@ describe('the shop sells exactly what can be drawn', () => {
     }
   });
 });
+
+describe('clothes fit together (owner, 23 Dec)', () => {
+  const at = (svg: string, colour: string) => svg.includes(colour);
+  it('no hair above a closed hat: every hairstyle under every hat is cut at the hat line', () => {
+    for (const hat of ['Cap', 'Beanie', 'Cowboy hat', 'Fur trapper hat', 'Beret', 'Bandana', 'Bucket hat', 'Durag', 'Backwards cap']) {
+      const svg = renderSam({ base: 'm', day: 12, look: { ...PLAIN_LOOK.m, style: 'Quiff', hcol: 10 }, wearing: { hat }, id: 'x' });
+      expect(svg, hat).toContain('clip-path="url(#xhf)"');
+    }
+  });
+  it('boots go over narrow trousers, and under wide ones', () => {
+    const order = (bottom: string) => {
+      const svg = renderSam({ base: 'm', day: 12, look: { ...PLAIN_LOOK.m, bottom, shoes: 'Boots' }, id: 'x' });
+      return svg.indexOf('#A0744A') > svg.indexOf('fill:url(#xj)');
+    };
+    expect(order('Joggers')).toBe(true);
+    expect(order('Dark jeans')).toBe(true);
+    expect(order('Baggy grey jeans')).toBe(false);
+  });
+  it('a painted shoe keeps its sole, a painted graphic tee its smiley', () => {
+    const shoe = renderSam({ base: 'm', day: 12, look: { ...PLAIN_LOOK.m, shoes: 'Black trainers' }, wearing: { colours: { shoes: '!#C8323C' } } });
+    expect(at(shoe, '#C8323C') && at(shoe, '#F2F2F2')).toBe(true);
+    const tee = renderSam({ base: 'm', day: 12, look: { ...PLAIN_LOOK.m, top: 'Graphic tee' }, wearing: { colours: { top: '!#C8323C' } } });
+    expect(at(tee, '#FFC23A')).toBe(true);
+  });
+});

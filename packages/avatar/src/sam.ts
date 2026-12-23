@@ -123,6 +123,8 @@ export interface SamState {
   noFlies?: boolean;
   /** M4b: blushing (the caress; the old engine's own blush, days 0 to 6) */
   blush?: boolean;
+  /** exactly the reference drawing (design/golden) and the web's stacked layers, without the fitting rules (DressOpts.fit) */
+  asDrawn?: boolean;
 }
 
 export type Mood = 'happy' | 'smug' | 'starving' | 'disgusted' | 'sleepy' | 'angry' | 'sad' | 'confused';
@@ -228,6 +230,7 @@ function draw(state: SamState): Drawn {
     mo: look.mo,
     bg: false,
     bad,
+    fit: !state.asDrawn,
     glow: p.glow,
     // days 7 to 9: the marks keep counting down from day 6; girls get no face stubble (decided 15 Dec).
     // Neglect set by hand (test screen, golden items) shows the full neglect marks instead.

@@ -42,7 +42,7 @@ export function cut(inner: string): [string, string][] {
   return [...out.entries()];
 }
 
-const DEF = /<(filter|linearGradient|radialGradient)\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g;
+const DEF = /<(filter|linearGradient|radialGradient|clipPath)\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g;
 
 /** Only the gradient and filter definitions that `content` uses, in their original order. */
 export function pruneDefs(defs: string, content: string): string {

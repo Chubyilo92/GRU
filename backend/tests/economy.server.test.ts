@@ -6,7 +6,7 @@ import type { Outfit, Worn } from '@grumani/config';
 import { readSubscriber } from '../supabase/functions/api/revenuecat';
 import { FAKE_WEBHOOK_SECRET } from './fakeStore';
 import { shopItem } from '@grumani/config';
-import { todaysColour } from '@grumani/core';
+import { todaysColour, todaysColours } from '@grumani/core';
 import type * as Economy from '../supabase/functions/_shared/economy.ts';
 import { asPerson, migrationsDir } from './harness';
 import { createTestServer, type TestServer } from './server';
@@ -717,17 +717,19 @@ describe('RevenueCat\'s own answer is read correctly', () => {
   });
 });
 
-describe('one colour a day (owner, 23 Dec)', () => {
-  it('each person can buy and ask for only the colour their own shop has today; it changes at 4am', async () => {
+describe('new every day (owner, 23 Dec)', () => {
+  it('each person can buy and ask for only the colours their own shop has today; they change at 4am', async () => {
     rules.anyColour = false;
     const g = await bornGroup(3);
     await openShop(g, { 0: 1000, 1: 1000 }, 1000);
     const hoodie = shopItem('hoodie')!;
     const v = await shop(g, 0);
     expect(v.rack).toEqual({ person: g.people[0], day: '2026-12-16' });
-    const today = todaysColour(hoodie, g.people[0]!, v.rack!.day);
+    const out = todaysColours(hoodie, g.people[0]!, v.rack!.day);
+    const today = out[0]!;
+    const notOut = hoodie.colours.findIndex((_, c) => !out.includes(c));
     for (const path of ['buy', 'ask']) {
-      const no = await post(g, 0, path, { ...w('hoodie', (today + 1) % 3), chipIn: 0 });
+      const no = await post(g, 0, path, { ...w('hoodie', notOut), chipIn: 0 });
       expect(no.body.error.code, path).toBe('not_today');
     }
     expect(await points(g, 0)).toBe(1000);
@@ -738,8 +740,8 @@ describe('one colour a day (owner, 23 Dec)', () => {
     s.clock.advanceHours(24);
     const next = await shop(g, 0);
     expect(next.rack!.day).toBe('2026-12-17');
-    const tomorrow = todaysColour(hoodie, g.people[0]!, next.rack!.day);
-    expect(tomorrow).not.toBe(today);
+    const tomorrow = todaysColours(hoodie, g.people[0]!, next.rack!.day)[0]!;
+    expect(out).not.toContain(tomorrow);
     // An extra colour of something he has: 45, not 150.
     expect((await post(g, 0, 'buy', w('hoodie', tomorrow))).body.points).toBe(1000 - 150 - 45);
   });
@@ -750,9 +752,8 @@ describe('one colour a day (owner, 23 Dec)', () => {
     await openShop(g, { 0: 100, 1: 100 }, 100);
     s.clock.advanceHours(8); // late evening, so the 8 hours run past 4am
     const v0 = await shop(g, 0);
-    const colour = todaysColour(shopItem('white-tee')!, g.people[0]!, v0.rack!.day);
-    const item = colour === 0 ? 'beanie' : 'white-tee'; // the white one is already his
-    const c = todaysColour(shopItem(item)!, g.people[0]!, v0.rack!.day);
+    const item = 'white-tee';
+    const c = todaysColours(shopItem(item)!, g.people[0]!, v0.rack!.day).find((x) => x > 0)!; // the white one is already his
     const vote = (await post(g, 0, 'ask', { ...w(item, c), chipIn: 0 })).body.vote;
     expect(vote).toMatchObject({ item, colour: c, state: 'open' });
     s.clock.advanceHours(5);

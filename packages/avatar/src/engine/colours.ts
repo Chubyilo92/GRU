@@ -80,5 +80,28 @@ export function recolor(parts: string[], target: string | null | undefined): str
   return parts.map((p) => p.replace(HX, sub));
 }
 
+/**
+ * Items whose colour is one part of the drawing (owner, 23 Dec: many more colours). A target written "!#RRGGBB" paints
+ * only these: the shoe and not its sole, the shirt and not the vest under it, the tee and not its smiley. The first one
+ * becomes the target; the others keep their difference to it.
+ */
+const MAIN: Record<string, readonly string[]> = {
+  'Black trainers': ['#2A2B30'],
+  'Slides and socks': ['#2A2B30'],
+  'Running shoes': ['#4A7FE0'],
+  'Open shirt': ['#D9DCE2', '#FFFFFF', '#C9CDD4', '#E6E8EC'],
+  'Graphic tee': ['#CDD1D8', '#F4F5F7', '#B9BDC4'],
+  Watch: ['#1E1E22'],
+};
+/** recolor() for a named item: understands "!#RRGGBB". */
+export function dyed(item: string, parts: string[], target: string | null | undefined): string[] {
+  const main = MAIN[item];
+  if (!target?.startsWith('!') || !main) return recolor(parts, target?.replace('!', ''));
+  const [h, tl, s] = rgbToHls(..._rgb(target.slice(1)));
+  const l0 = rgbToHls(..._rgb(main[0]!))[1];
+  const to = new Map(main.map((m) => [m, _hex(...hlsToRgb(h, Math.max(0.04, Math.min(0.97, tl + (rgbToHls(..._rgb(m))[1] - l0) * 0.7)), s))]));
+  return parts.map((p) => p.replace(HX, (m) => to.get(m.toUpperCase()) ?? m));
+}
+
 /** One-part form, for a drawing with no defs. */
 export const recolor1 = (part: string, target: string | null | undefined): string => recolor([part], target)[0]!;

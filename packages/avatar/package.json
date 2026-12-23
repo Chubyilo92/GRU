@@ -32,6 +32,6 @@
   "scripts": {
     "golden": "vitest run --root ../.. packages/avatar/golden",
     "pictures": "tsx scripts/export-pictures.ts",
-    "shop-pictures": "tsx scripts/shop-pictures.ts"
+    "shop-pictures": "node --expose-gc --import tsx scripts/shop-pictures.ts"
   }
 }

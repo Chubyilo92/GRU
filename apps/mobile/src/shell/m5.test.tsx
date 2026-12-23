@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { createFakeAnalytics, createFakeAgeSignals, createFakeCrash, createFakeIdentity, createFakePurchases, createMemoryStore } from '@grumani/adapters';
 import type { ApiClient, Me } from '@grumani/api';
-import { PLAIN_LOOK, shopItem, starterOutfit } from '@grumani/config';
-import { todaysColour } from '@grumani/core';
+import { PLAIN_LOOK, shopItem, starterOutfit, shopItems } from '@grumani/config';
+import { todaysColour, todaysRail } from '@grumani/core';
 import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
 import { careView, fakeCare } from '../shared/careFake';
@@ -66,6 +66,8 @@ async function app(opts: { shop?: ReturnType<typeof fakeShop>; care?: ReturnType
   if (opts.tab) await fireEvent.press(screen.getByTestId(`tab-${opts.tab}`));
   return { api, shop, purchases, pages };
 }
+/** The colour on an item's first tile today, and how many tiles it has. */
+const tilesOf = (id: string, day: string) => todaysRail(shopItems.filter((i) => i.section === shopItem(id)!.section), 'u1', day).filter((w) => w.item === id).map((w) => w.colour);
 const press = (id: string) => fireEvent.press(screen.getByTestId(id));
 /** Opens an item from the Shop tab, on its section. */
 async function openItem(id: string) {
@@ -110,10 +112,11 @@ describe('the Shop tab (02 section 7)', () => {
     expect(screen.queryByText('£1.99')).toBeNull();
   });
 
-  it('a points item is on the rail in today\'s colour only: no dots, its colour named; buying gives that colour', async () => {
+  it('a points item hangs in several of today\'s colours, each its own tile: no dots, its colour named; buying gives that colour', async () => {
     const rack = { person: 'u1', day: '2026-12-23' };
     const beanie = shopItem('beanie')!;
-    const today = todaysColour(beanie, 'u1', rack.day);
+    const today = tilesOf('beanie', rack.day)[0]!;
+    expect(tilesOf('beanie', rack.day)).toHaveLength(3);
     const { shop } = await app({ shop: fakeShop(shopView({ rack })), tab: 'shop' });
     await openItem('beanie');
     expect(screen.getByTestId('item-tag')).toHaveTextContent('On Sam');
@@ -129,17 +132,18 @@ describe('the Shop tab (02 section 7)', () => {
 
   it('the next day another colour hangs there, at about 30% once he has the item, and nobody else\'s shop is the same', async () => {
     const day = '2026-12-24';
-    const have = todaysColour(shopItem('hoodie')!, 'u1', '2026-12-23');
+    const have = tilesOf('hoodie', '2026-12-23')[0]!;
     await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day }, owned: [...shopView().owned, { item: 'hoodie', colour: have, by: 'member', nickname: 'Mark', locked: false }] })), tab: 'shop' });
     await openItem('hoodie');
-    expect(todaysColour(shopItem('hoodie')!, 'u1', day)).not.toBe(have);
+    expect(tilesOf('hoodie', day)).not.toContain(have);
     expect(screen.getByTestId('item-price')).toHaveTextContent('45');
   });
 
   it('Premium the same: today\'s colour, named, no dots', async () => {
     await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day: '2026-12-23' } })), tab: 'shop' });
-    await openItem('puffer-vest');
-    const vest = shopItem('puffer-vest')!;
+    const vest = shopItem(todaysRail(shopItems.filter((i) => i.section === 'tops'), 'u1', '2026-12-23')[4]!.item)!; // one Premium after every four
+    expect(vest.price).toBeNull();
+    await openItem(vest.id);
     expect(screen.queryByTestId('dot-0')).toBeNull();
     expect(screen.getByTestId('item-where')).toHaveTextContent(`Tops · ${vest.colours[todaysColour(vest, 'u1', '2026-12-23')]!.name} · Premium`);
   });

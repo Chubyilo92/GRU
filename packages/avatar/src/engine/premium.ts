@@ -160,7 +160,10 @@ export function top(kind: string, S: number, f: boolean, d: string): [string, st
 }
 
 // ===================================================== bottoms
-export function bottom(kind: string, Hh: number, d: string, defs_out: string[]): string {
+/** Narrow trousers that stand on the shoes (feet at 118 and 182): each leg tapers from both sides and reaches the shoe. */
+export const narrowLegs = (H: number, end = 604): string =>
+  `M${150 - H} 392 Q${150 - H - 4} 490 ${150 - H - 1} ${end} L134 ${end} Q142 520 149 452 L151 452 Q158 520 166 ${end} L${150 + H + 1} ${end} Q${150 + H + 4} 490 ${150 + H} 392 Z`;
+export function bottom(kind: string, Hh: number, d: string, defs_out: string[], fit = false): string {
   let o = '';
   if (kind === 'Parachute pants') {
     defs_out.push(lin(d + 'pj', [[0, '#86A06A'], [0.5, '#62804A'], [1, '#44602F']], { x2: '1', y2: '0' }));
@@ -177,7 +180,7 @@ export function bottom(kind: string, Hh: number, d: string, defs_out: string[]):
   } else if (kind === 'Leather trousers') {
     defs_out.push(lin(d + 'pj', [[0, '#42424A'], [0.5, '#1E1E23'], [1, '#0B0B0E']], { x2: '1', y2: '0' }));
     const H = Hh;
-    const pth = `M${150 - H} 392 Q${150 - H - 2} 480 ${150 - H + 10} 590 L148 590 L149 452 L151 452 L152 590 L${150 + H - 10} 590 Q${150 + H + 2} 480 ${150 + H} 392 Z`;
+    const pth = fit ? narrowLegs(H) : `M${150 - H} 392 Q${150 - H - 2} 480 ${150 - H + 10} 590 L148 590 L149 452 L151 452 L152 590 L${150 + H - 10} 590 Q${150 + H + 2} 480 ${150 + H} 392 Z`;
     o += P(pth, { fill: `url(#${d}pj)` });
     o += E(150 - H / 2 - 2, 470, 5, 62, { fill: '#FFFFFF', opacity: '.3', filter: B(d + 'b4') }) + E(150 + H / 2 + 4, 520, 4, 48, { fill: '#FFFFFF', opacity: '.16', filter: B(d + 'b4') });
     o += P(`M${150 - H + 2} 400 L${150 + H - 2} 400`, { fill: 'none', stroke: '#101013', stroke_width: 6 }) + R(144, 396, 12, 8, 2, { fill: '#C9CDD4' });

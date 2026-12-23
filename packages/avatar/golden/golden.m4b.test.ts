@@ -21,7 +21,7 @@ interface Entry {
 
 const DIR = join(__dirname, 'm4b');
 const entries = (JSON.parse(readFileSync(join(DIR, 'manifest.json'), 'utf8')) as { files: Entry[] }).files;
-const port = (e: Entry) => renderSam({ base: e.base, day: e.day, mood: e.mood, pose: e.pose, blink: e.blink });
+const port = (e: Entry) => renderSam({ base: e.base, day: e.day, mood: e.mood, pose: e.pose, blink: e.blink, asDrawn: true });
 
 describe('golden drawings: mood faces, poses and the blink (M4b)', () => {
   it('covers all 8 moods and every pose on both bases', () => {

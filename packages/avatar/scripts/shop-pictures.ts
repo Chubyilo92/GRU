@@ -93,6 +93,9 @@ async function main() {
       writeFileSync(join(OUT, `${name}.webp`), Buffer.from(file));
       names.push(name);
       bytes += file.byteLength;
+      // Each big picture is thrown away at once: hundreds of them do not fit in memory together.
+      (globalThis as { gc?: () => void }).gc?.();
+      await new Promise((done) => setImmediate(done));
     }
   }
   writeFileSync(
