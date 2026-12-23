@@ -3,6 +3,7 @@ name: EAS phone build
 # so this run goes red if the build fails. Needs the GitHub secret EXPO_TOKEN.
 # development = Expo launcher (needs a computer running the code); preview = the app with its code inside (what the owner checks on his phone);
 # testflight = an App Store build sent to TestFlight (iPhone only; any iPhone, no device registration), with the test tools on.
+# testflight with platform android = the Google Play file (.aab), test tools on, not submitted: the owner uploads the first one himself.
 # iPhone signing is already stored on Expo (set up once on 15 Dec 2026), so this runs without the owner.
 on:
   workflow_dispatch:
@@ -65,7 +66,7 @@ jobs:
         if: ${{ !(inputs.first_store_signing && inputs.profile == 'testflight') }}
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != testflight ] && echo --refresh-ad-hoc-provisioning-profile ) $( [ "${{ inputs.profile }}" = testflight ] && echo --auto-submit-with-profile testflight ) --json > ../../builds.json
+        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != testflight ] && echo --refresh-ad-hoc-provisioning-profile ) $( [ "${{ inputs.profile }}" = testflight ] && [ "${{ inputs.platform }}" = ios ] && echo --auto-submit-with-profile testflight ) --json > ../../builds.json
       - name: Install links
         if: always() && hashFiles('builds.json') != ''
         run: |
