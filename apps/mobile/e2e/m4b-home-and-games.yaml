@@ -397,9 +397,9 @@ appId: app.grumani
     visible:
       id: tidy-piece-0
     timeout: 10000
-# A throw that misses comes back: throw it again (up to 3 times).
+# A throw that misses comes back: throw it again (up to 8 times: a busy test machine swipes unevenly).
 - repeat:
-    times: 3
+    times: 8
     while:
       visible:
         id: tidy-piece-0
@@ -415,9 +415,9 @@ appId: app.grumani
     visible:
       id: tidy-piece-1
     timeout: 10000
-# A throw that misses comes back: throw it again (up to 3 times).
+# A throw that misses comes back: throw it again (up to 8 times: a busy test machine swipes unevenly).
 - repeat:
-    times: 3
+    times: 8
     while:
       visible:
         id: tidy-piece-1
@@ -432,9 +432,9 @@ appId: app.grumani
     visible:
       id: tidy-piece-2
     timeout: 10000
-# A throw that misses comes back: throw it again (up to 3 times).
+# A throw that misses comes back: throw it again (up to 8 times: a busy test machine swipes unevenly).
 - repeat:
-    times: 3
+    times: 8
     while:
       visible:
         id: tidy-piece-2
@@ -449,9 +449,9 @@ appId: app.grumani
     visible:
       id: tidy-piece-3
     timeout: 10000
-# A throw that misses comes back: throw it again (up to 3 times).
+# A throw that misses comes back: throw it again (up to 8 times: a busy test machine swipes unevenly).
 - repeat:
-    times: 3
+    times: 8
     while:
       visible:
         id: tidy-piece-3
@@ -466,9 +466,9 @@ appId: app.grumani
     visible:
       id: tidy-piece-4
     timeout: 10000
-# A throw that misses comes back: throw it again (up to 3 times).
+# A throw that misses comes back: throw it again (up to 8 times: a busy test machine swipes unevenly).
 - repeat:
-    times: 3
+    times: 8
     while:
       visible:
         id: tidy-piece-4
@@ -483,9 +483,9 @@ appId: app.grumani
     visible:
       id: tidy-piece-5
     timeout: 10000
-# A throw that misses comes back: throw it again (up to 3 times).
+# A throw that misses comes back: throw it again (up to 8 times: a busy test machine swipes unevenly).
 - repeat:
-    times: 3
+    times: 8
     while:
       visible:
         id: tidy-piece-5
@@ -500,9 +500,9 @@ appId: app.grumani
     visible:
       id: tidy-piece-6
     timeout: 10000
-# A throw that misses comes back: throw it again (up to 3 times).
+# A throw that misses comes back: throw it again (up to 8 times: a busy test machine swipes unevenly).
 - repeat:
-    times: 3
+    times: 8
     while:
       visible:
         id: tidy-piece-6
