@@ -3,6 +3,7 @@
  * Same coordinates as outfit.ts: viewBox 0 0 300 640, Sam centred on x=150.
  * outfit.ts hands the item name to these functions; each returns the same thing as the matching layer there.
  */
+import { rests } from './arms';
 import { B, C, E, P, R, el, lin } from './svg';
 import { fx, range } from './py';
 
@@ -41,7 +42,7 @@ function _geo(S: number, f: boolean) {
   const body = `M${150 - S - 1} 290 C${150 - S} 268 ${150 - _nw - 26} 256 ${150 - _nw - 4} 247 Q150 262 ${150 + _nw + 4} 247 C${150 + _nw + 26} 256 ${150 + S} 268 ${150 + S + 1} 290 ` + `L${150 + waist + 4} 396 Q150 406 ${150 - waist - 4} 396 Z`;
   const long_sleeves = (fill: string, cuff: string): string => {
     let o = '';
-    for (const sg of [-1, 1]) {
+    for (const sg of [-1, 1].filter(rests)) {
       const o_ = 150 + sg * (S + 19 + AWX);
       const i_ = 150 + sg * (S - 2);
       o += P(`M${150 + sg * (S - 8)} 258 C${150 + sg * (S + 12 + AWX)} 258 ${o_ + sg * 3} 276 ${o_ + sg * 2} 322 Q${o_ + sg * 3} 370 ${o_} 396 L${i_ + sg * 7} 396 Q${i_ + sg * 2} 350 ${i_} 300 Z`, { fill });
@@ -51,7 +52,7 @@ function _geo(S: number, f: boolean) {
   };
   const short_sleeves = (fill: string): string => {
     let o = '';
-    for (const sg of [-1, 1]) {
+    for (const sg of [-1, 1].filter(rests)) {
       const x = 150 + sg * S;
       o += P(`M${x - sg * 8} 258 C${x + sg * (10 + AWX)} 258 ${x + sg * (19 + AWX)} 272 ${x + sg * (20 + AWX)} 304 L${x - sg * 2} 308 Q${x - sg * 6} 286 ${x - sg * 12} 274 Z`, { fill });
     }
@@ -81,8 +82,8 @@ export function top(kind: string, S: number, f: boolean, d: string): [string, st
     o += P(`M${150 - waist - 10} 400 L${150 - 14} 402 L${150 - 14} 414 L${150 - waist - 10} 412 Z M${150 + waist + 10} 400 L${150 + 14} 402 L${150 + 14} 414 L${150 + waist + 10} 412 Z`, { fill: '#0E2A21' });
     o += P('M116 256 Q150 270 184 256 L186 268 Q150 284 114 268 Z', { fill: '#0E2A21' });
     o += P('M150 270 L150 412', { fill: 'none', stroke: '#D5D9DF', stroke_width: 2 });
-    o += R(150 - S - 15, 304, 13, 36, 3, { fill: '#FF7A2F' }) + P(`M${150 - S - 14} 322 l11 0`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 1.6 });
-    o += P(`M${150 + S + 14} 300 Q${150 + S + 16} 340 ${150 + S + 14} 380`, { fill: 'none', stroke: '#FF7A2F', stroke_width: 3 });
+    if (rests(-1)) o += R(150 - S - 15, 304, 13, 36, 3, { fill: '#FF7A2F' }) + P(`M${150 - S - 14} 322 l11 0`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 1.6 });
+    if (rests(1)) o += P(`M${150 + S + 14} 300 Q${150 + S + 16} 340 ${150 + S + 14} 380`, { fill: 'none', stroke: '#FF7A2F', stroke_width: 3 });
     o += E(128, 316, 6, 44, { fill: '#FFFFFF', opacity: '.38', filter: B(d + 'b8') }) + E(176, 350, 5, 40, { fill: '#FFFFFF', opacity: '.22', filter: B(d + 'b8') });
   } else if (kind === 'Leather biker jacket') {
     defs += tee + g3(d, 'pl', '#3C3C43', '#0C0C0F');
@@ -91,7 +92,7 @@ export function top(kind: string, S: number, f: boolean, d: string): [string, st
     o += P('M122 266 L142 262 L174 400', { fill: 'none', stroke: '#C9CDD4', stroke_width: 2.6 });
     o += P(`M${150 - 10} 262 L${150 - 38} 250 L${150 - 30} 306 Z`, { fill: '#1E1E23' }) + P(`M${150 + 10} 262 L${150 + 40} 248 L${150 + 34} 312 L${150 + 4} 300 Z`, { fill: '#26262B' });
     o += P(`M${150 - waist - 8} 378 L${150 + waist + 8} 378`, { fill: 'none', stroke: '#1A1A1E', stroke_width: 8 }) + R(168, 373, 12, 10, 2, { fill: '#C9CDD4' });
-    for (const sg of [-1, 1]) {
+    for (const sg of [-1, 1].filter(rests)) {
       o += P(`M${150 + sg * (S + 10)} 376 L${150 + sg * (S + 28)} 376`, { fill: 'none', stroke: '#C9CDD4', stroke_width: 2.4 });
       o += P(`M${150 + sg * (S - 4)} 298 L${150 + sg * (S + 14)} 300`, { fill: 'none', stroke: '#C9CDD4', stroke_width: 2 });
     }
@@ -104,7 +105,7 @@ export function top(kind: string, S: number, f: boolean, d: string): [string, st
     o += P(`M${150 - waist - 10} 400 L${150 - 10} 402 L${150 - 10} 414 L${150 - waist - 10} 412 Z M${150 + waist + 10} 400 L${150 + 10} 402 L${150 + 10} 414 L${150 + waist + 10} 412 Z`, { fill: '#FFFFFF' });
     o += P('M122 236 Q150 244 178 236 L184 266 Q150 278 116 266 Z', { fill: '#1B3E96' }) + P('M122 236 Q150 244 178 236', { fill: 'none', stroke: '#FFFFFF', stroke_width: 3 });
     o += P('M150 244 L150 412', { fill: 'none', stroke: '#FFFFFF', stroke_width: 2.4 }) + R(146, 246, 8, 12, 2, { fill: '#E6E8EC' });
-    for (const sg of [-1, 1]) {
+    for (const sg of [-1, 1].filter(rests)) {
       o += P(`M${150 + sg * (S + 14)} 280 Q${150 + sg * (S + 17)} 340 ${150 + sg * (S + 14)} 388`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 3.4 });
       o += P(`M${150 + sg * (S + 7)} 282 Q${150 + sg * (S + 10)} 340 ${150 + sg * (S + 8)} 388`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 3.4 });
     }
@@ -120,7 +121,7 @@ export function top(kind: string, S: number, f: boolean, d: string): [string, st
       o += P(`M${fx(x0t, 1)} 262 L${fx(x1t, 1)} 262 L${fx(x1b, 1)} 400 L${fx(x0b, 1)} 400 Z`, { fill: '#F6F6F8', opacity: '.95' });
     }
     o += P('M122 262 Q150 292 178 262 L172 258 Q150 278 128 258 Z', { fill: '#1E1E22' });
-    for (const sg of [-1, 1]) o += P(`M${150 + sg * (S + 2)} 296 L${150 + sg * (S + 20)} 300 L${150 + sg * (S + 19)} 306 L${150 + sg * (S + 1)} 302 Z`, { fill: '#1E1E22' });
+    for (const sg of [-1, 1].filter(rests)) o += P(`M${150 + sg * (S + 2)} 296 L${150 + sg * (S + 20)} 300 L${150 + sg * (S + 19)} 306 L${150 + sg * (S + 1)} 302 Z`, { fill: '#1E1E22' });
     o += C(150 + 26, 296, 8, { fill: '#F2C23A' }) + C(150 + 26, 296, 4.5, { fill: '#D8323C' });
     o += R(124, 330, 52, 4, 2, { fill: '#1E1E22', opacity: '.0' });
     o += E(130, 330, 8, 34, { fill: '#FFFFFF', opacity: '.2', filter: B(d + 'b8') });
@@ -136,7 +137,7 @@ export function top(kind: string, S: number, f: boolean, d: string): [string, st
       const x = 150 - waist - 12 + i * ((2 * waist + 24) / 11);
       o += C(x, 440, 7, { fill: '#F7F1E6' });
     }
-    for (const sg of [-1, 1]) {
+    for (const sg of [-1, 1].filter(rests)) {
       for (const k of range(5)) o += C(150 + sg * (S + 19) + (k - 2) * sg * 3, 394 + (k % 2) * 4, 6, { fill: '#F7F1E6' });
     }
     for (const i of range(0, 11)) {

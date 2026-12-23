@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import { flySvg, smellSvg, sparkleSvg, type SamState } from '@grumani/avatar';
+import { flySvg, smellSvg, sparkleSvg, type PoseName, type SamState } from '@grumani/avatar';
 import { ArtSvg, SamBlinkCanvas, SAM_ASPECT } from '@grumani/avatar/skia';
 import { useStillMotion } from './stillMotion';
 
@@ -109,12 +109,48 @@ function Twinkle({ x, y, k, scale }: { x: number; y: number; k: number; scale: n
   );
 }
 
+/** Poses he moves into from arms down, also when he appears in them. */
+const LIFTS: PoseName[] = ['celebrate', 'reveal', 'wave'];
+const UP = [0.2, 0.42, 0.64, 0.84, 0.97, 1.04, 1];
+const PUMP = [0.95, 0.9, 0.95, 1.02, 0.95, 0.9, 0.95, 1];
+const DOWN = [0.84, 0.64, 0.42, 0.2];
+const FRAME_MS = 45;
+
+/** He lifts his arms, cheers twice with them and lowers them again, instead of jumping between two pictures (day 7 on). */
+function useArms(pose: PoseName | undefined, day: number): { pose?: PoseName; armsAt?: number; moving: boolean } {
+  const still = useStillMotion();
+  const moves = day >= 7 && !still;
+  const [now, setNow] = useState<{ pose?: PoseName; at: number }>(() => ({ pose, at: moves && pose && LIFTS.includes(pose) ? UP[0]! : 1 }));
+  const last = useRef<PoseName | undefined>(pose && LIFTS.includes(pose) ? undefined : pose);
+  useEffect(() => {
+    const before = last.current;
+    last.current = pose;
+    if (before === pose) return undefined;
+    const lifted = pose && LIFTS.includes(pose) ? pose : undefined;
+    const lowered = !pose && before && LIFTS.includes(before) ? before : undefined;
+    if (!moves || (!lifted && !lowered)) {
+      setNow({ pose, at: 1 });
+      return undefined;
+    }
+    const frames = lifted ? [...UP, ...(lifted === 'celebrate' ? [...PUMP, ...PUMP] : [])].map((at) => ({ pose: lifted as PoseName | undefined, at })) : [...DOWN.map((at) => ({ pose: lowered, at })), { pose: undefined, at: 1 }];
+    let k = 0;
+    const tick = setInterval(() => {
+      setNow(frames[k]!);
+      if (++k >= frames.length) clearInterval(tick);
+    }, FRAME_MS);
+    return () => clearInterval(tick);
+  }, [pose, moves]);
+  if (!moves) return { pose, moving: false };
+  return { pose: now.pose, ...(now.at !== 1 ? { armsAt: now.at } : {}), moving: now.at !== 1 };
+}
+
 export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, idle = true, testID }: SamLiveProps) {
   const width = height * SAM_ASPECT;
   const scale = height / 640;
   const oldEngine = state.day <= 6;
+  const { pose, armsAt, moving } = useArms(state.pose, state.day);
   // Days 0 to 6 blush with the old engine's own blush; from day 7 two soft cheeks are laid over the face.
-  const drawn = useMemo<SamState>(() => ({ ...state, noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine]);
+  const drawn = useMemo<SamState>(() => ({ ...state, pose, ...(armsAt === undefined ? {} : { armsAt }), noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, pose, armsAt, blush, oldEngine]);
   const closed = useMemo<SamState>(() => ({ ...state, noFlies: true, blink: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine]);
 
   // Blinking every 3 to 5 seconds.
@@ -161,7 +197,7 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
   }, [lean, leanV]);
   const leanDeg = leanV.interpolate({ inputRange: [-10, 10], outputRange: ['-10deg', '10deg'] });
 
-  const eyesShut = eyesClosed || blinking;
+  const eyesShut = eyesClosed || (blinking && !moving); // the eyes-shut picture is drawn for the arms' last place only
   // A new day or new clothes get a fresh canvas: a drawing swapped while the first one was still being put up (Home
   // painting its saved copy, then the server's) could be lost, leaving yesterday's Sam until the next blink. Moods and
   // blinks stay in the same canvas, so nothing flickers.

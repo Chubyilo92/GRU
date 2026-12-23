@@ -7,6 +7,7 @@
  * item colour variants (colours.ts). Poses and mood faces are not part of the engine yet (see DECISIONS);
  * asking for one throws, so nothing is ever drawn half-finished.
  */
+import { FITTED_POSES, raisedArms, rests, setPosed, sleeve, sleeveDefs } from './arms';
 import { B, C, E, P, R, blur, lin, mix, rad, hex2 } from './svg';
 import { type Marks, EYE_COLS, HAIR_COLS, LONG, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_TOPS, ROPES, TEXTURED, TONES, browCol } from './data';
 import { brow, eye, mouth, nose } from './facekit';
@@ -61,6 +62,8 @@ export interface DressOpts {
    * reach the shoes, boots go over them, and soft shadows stay on his skin. Not in outfit.py.
    */
   fit?: boolean;
+  /** how far a moved arm has got: 0 hanging, 1 there (with `fit` only) */
+  armsAt?: number;
 }
 
 /** Where each closed hat ends on his forehead: above this line the hat covers all hair. */
@@ -97,6 +100,8 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const marks: Marks = opts.marks ?? {};
   const grime = marks.grime ?? true;
   const fit = opts.fit ?? false;
+  const posed = Object.entries(OUTFIT_POSES).find(([, p]) => p.L === opts.pose?.L && p.R === opts.pose?.R && p.prop === opts.pose?.prop)?.[0] as keyof typeof FITTED_POSES | undefined;
+  setPosed(fit && posed ? FITTED_POSES[posed] : {}, opts.armsAt ?? 1);
   const { top_c = null, bottom_c = null, shoes_c = null, hat_c = null, acc_c = null } = opts;
 
   let sk: string[] = [...TONES[ti]![1]];
@@ -189,25 +194,24 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   };
   if (!over) drawShoes();
   // ---------- bottoms ----------
-  const armsOnly = fit && !!opts._core; // a copy to cut the arms from: no trousers behind his hands
-  let trousers: string;
   o += mk('bottom');
   const defs_add2: string[] = [];
   {
     const [bl, bd] = recolor([bottomLayer(bottom, Hh, d, defs_add2, fit), defs_add2.join('')], bottom_c);
-    if (!armsOnly) o += bl;
+    o += bl;
     defs += bd;
-    trousers = bl!;
   }
-  o += grime && !armsOnly ? bottomGrime(bottom, Hh, neg, d) : '';
+  o += grime ? bottomGrime(bottom, Hh, neg, d) : '';
   if (over) drawShoes();
   // ---------- arms (skin) ----------
   o += mk('skin');
   const _nw0 = (g === 'm' ? 20 : f ? 16 : 18) + gl * (g === 'm' ? 9 : 2) + bad * 34;
   const _sw = S + 1 + aw * 0.55;
-  const _t = `M${150 - _nw0 - 4} 252 C${150 - _nw0 - 24} 262 ${150 - _sw + 10} 266 ${150 - _sw} 290 C${150 - _sw - 4} 310 ${150 - S + 2} 330 ${150 - S + 4} 392 L${150 + S - 4} 392 C${150 + S - 2} 330 ${150 + _sw + 4} 310 ${150 + _sw} 290 C${150 + _sw - 10} 266 ${150 + _nw0 + 24} 262 ${150 + _nw0 + 4} 252 Z`;
+  const [_wl, _wr] = [rests(-1) ? _sw : S - 1, rests(1) ? _sw : S - 1]; // no shoulder left behind by a moved arm
+  const _t = `M${150 - _nw0 - 4} 252 C${150 - _nw0 - 24} 262 ${150 - _wl + 10} 266 ${150 - _wl} 290 C${150 - _wl - 4} 310 ${150 - S + 2} 330 ${150 - S + 4} 392 L${150 + S - 4} 392 C${150 + S - 2} 330 ${150 + _wr + 4} 310 ${150 + _wr} 290 C${150 + _wr - 10} 266 ${150 + _nw0 + 24} 262 ${150 + _nw0 + 4} 252 Z`;
   o += P(_t, { fill: B(d + 'skinL') });
   for (const sg of [-1, 1]) {
+    if (!rests(sg)) continue;
     const o_ = 150 + sg * (S + 1 + aw);
     const i_ = 150 + sg * (S + 1);
     const bu = gl * (g === 'm' ? 4 : 3.4) + bad * 9;
@@ -241,7 +245,9 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   _NWX = _nw0 - (g === 'm' ? 20 : f ? 16 : 18);
   premium.setWidths(_AWX, _NWX);
   o += mk('top');
-  const [tl, td] = dyed(top, topLayer(top, S, f, d, fit, armsOnly), top_c) as [string, string];
+  const [tl, td, sL, sR] = dyed(top, [...topLayer(top, S, f, d, fit), sleeve(top, -1, S, aw, d), sleeve(top, 1, S, aw, d)], top_c) as [string, string, string, string];
+  defs += sleeveDefs(top, td, S, d);
+  const sleeves: [string, string] = [sL, sR];
   o += tl;
   defs += td;
   o += grime ? topGrime(top, S, f, neg, d) : '';
@@ -329,13 +335,13 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const worn = [dyed(acc, [accLayer(acc, W, S, d)], acc_c)[0]!, acc2 !== 'None' && !clashes(hat, acc2) ? dyed(acc2, [accLayer(acc2, W, S, d)], opts.acc2_c)[0]! : ''];
   let hatArt = recolor1(hatLayer(hat, W, d), hat_c);
   let under_hat = '';
-  let watch: [string, string | null | undefined] = ['None', null];
+  let watch: string | null = null;
   if (fit) {
     if (hat === 'Kippah') hatArt = `<g transform="translate(0 ${fx((HAIR_TOP[style] ?? 58) - 58, 1)})">${recolor1(fittedKippah(), hat_c)}</g>`;
     if (hat === 'Backwards cap') hatArt = hatArt.replace(/<path d="M130 112[^>]*><\/path>/, P('M129 113 Q150 82 171 113 Q150 103 129 113 Z', { fill: style === 'Bald' ? sk[1]! : hc[2] }));
     [acc, acc2].forEach((a, i) => {
-      if (a === 'Watch' && opts.pose?.L?.some(Boolean)) {
-        watch = [a, i ? opts.acc2_c : acc_c]; // it goes up with his arm
+      if (a === 'Watch' && !rests(-1)) {
+        watch = worn[i]!; // it goes up with his arm
         worn[i] = '';
       }
       if (hat === 'Fur trapper hat' && a === 'Hoops') worn[i] = ''; // his ears are under the fur
@@ -357,12 +363,13 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   o += mk('fx');
   if (bad) o += fliesAndSmell(bad, S, d, marks.flies, marks.smell);
   if (opts._core) return [o, defs];
-  if (opts.pose) {
+  if (opts.pose && fit) {
+    o += raisedArms(S, aw, d, sk, sleeves, watch);
+  } else if (opts.pose) {
     // The arms are cut from a copy without hair, so long hair stays on the head and does not swing with the arms.
-    // The jersey's wide hem hangs over his hands, so its arms (a plain tee's) are cut from the tee.
-    const [src] = dress(g, ti, s, { top: fit && top === 'Basketball jersey' ? 'White tee' : top, bottom, shoes, hat: 'None', acc: watch[0], acc_c: watch[1], style: 'Bald', hcol, ecol, fit, bg: false, neg, glow, ey, br, no, mo, top_c: fit && top === 'Basketball jersey' ? null : top_c, bottom_c, shoes_c, bad, _core: true });
-    const [posed, extra] = poseArms(o, opts.pose, S, aw, d, src, fit);
-    o = (fit ? trousers : '') + posed; // the trousers show where his arm was
+    const [src] = dress(g, ti, s, { top, bottom, shoes, hat: 'None', acc: 'None', style: 'Bald', hcol, ecol, fit, bg: false, neg, glow, ey, br, no, mo, top_c, bottom_c, shoes_c, bad, _core: true });
+    const [posed, extra] = poseArms(o, opts.pose, S, aw, d, src);
+    o = posed;
     defs += extra;
   }
   return [under + o, defs];
@@ -384,7 +391,7 @@ function rot(px: number, py: number, cx: number, cy: number, deg: number): [numb
   return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
 }
 
-function poseArms(o: string, pose: OutfitPose, S: number, aw: number, d: string, src: string, fit = false): [string, string] {
+function poseArms(o: string, pose: OutfitPose, S: number, aw: number, d: string, src: string): [string, string] {
   let defs = '';
   let holes = '';
   let parts = '';
@@ -416,7 +423,7 @@ function poseArms(o: string, pose: OutfitPose, S: number, aw: number, d: string,
   if (!parts) return [o, defs];
   const body_clip = `${d}body`;
   defs += `<clipPath id="${body_clip}"><path clip-rule="evenodd" d="M-200 -200 H600 V900 H-200 Z ${holes}"/></clipPath>`;
-  const shoulder = fit ? `${d}psh` : `${d}sh`; // `sh` is also the name of the open shirt's white
+  const shoulder = `${d}sh`;
   const caps = (['L', 'R'] as const)
     .map((side) => [side, side === 'L' ? -1 : 1] as const)
     .filter(([side]) => {
@@ -461,7 +468,7 @@ export const OUTFIT_POSES: Record<'celebrate' | 'gym' | 'rinse' | 'tidy' | 'wave
 };
 
 // ---------------- tops ----------------
-function topLayer(kind: string, S: number, f: boolean, d: string, fit = false, armsOnly = false): [string, string] {
+function topLayer(kind: string, S: number, f: boolean, d: string, fit = false): [string, string] {
   if (PREMIUM_TOPS.includes(kind)) return premium.top(kind, S, f, d);
   let defs = '';
   const waist = S - (f ? 6 : 2);
@@ -470,7 +477,7 @@ function topLayer(kind: string, S: number, f: boolean, d: string, fit = false, a
   const long_body = `M${150 - S - 2} 290 C${150 - S} 268 ${150 - _nw - 26} 256 ${150 - _nw - 4} 247 Q150 262 ${150 + _nw + 4} 247 C${150 + _nw + 26} 256 ${150 + S + 2} 268 ${150 + S + 3} 290 ` + `L${150 + waist + 10} 412 Q150 422 ${150 - waist - 10} 412 Z`;
   const short_sleeves = (fill: string): string => {
     let o = '';
-    for (const sg of [-1, 1]) {
+    for (const sg of [-1, 1].filter(rests)) {
       const x = 150 + sg * S;
       o += P(`M${x - sg * 8} 258 C${x + sg * (10 + _AWX)} 258 ${x + sg * (19 + _AWX)} 272 ${x + sg * (20 + _AWX)} 304 L${x - sg * 2} 308 Q${x - sg * 6} 286 ${x - sg * 12} 274 Z`, { fill });
     }
@@ -478,7 +485,7 @@ function topLayer(kind: string, S: number, f: boolean, d: string, fit = false, a
   };
   const long_sleeves = (fill: string, cuff: string): string => {
     let o = '';
-    for (const sg of [-1, 1]) {
+    for (const sg of [-1, 1].filter(rests)) {
       const o_ = 150 + sg * (S + 19 + _AWX);
       const i_ = 150 + sg * (S - 2);
       o += P(`M${150 + sg * (S - 8)} 258 C${150 + sg * (S + 12 + _AWX)} 258 ${o_ + sg * 3} 276 ${o_ + sg * 2} 322 Q${o_ + sg * 3} 370 ${o_} 396 L${i_ + sg * 7} 396 Q${i_ + sg * 2} 350 ${i_} 300 Z`, { fill });
@@ -523,13 +530,12 @@ function topLayer(kind: string, S: number, f: boolean, d: string, fit = false, a
       defs += g3(d, 't', '#2A2B30', '#121215') + g3(d, 'v', '#FFFFFF', '#D2D6DD');
       o += P(body, { fill: B(d + 't') }) + short_sleeves(B(d + 't'));
       [V, line] = [B(d + 'v'), '#AEB3BC'];
-      if (armsOnly) return [short_sleeves(B(d + 't')), defs]; // the vest itself has no sleeves
     } else {
       defs += g3(d, 'v', '#3A3B42', '#16161A');
       [V, line] = [B(d + 'v'), '#55575F'];
       o += long_sleeves(V, '#16161A');
       if (fit) o += R(143, 256, 14, 156, 2, { fill: '#121215' }); // the zip, not his bare chest
-      for (const sg of [-1, 1]) {
+      for (const sg of [-1, 1].filter(rests)) {
         for (const y of [300, 330, 360]) o += P(`M${150 + sg * (S + 2)} ${y} Q${150 + sg * (S + 10)} ${y + 5} ${150 + sg * (S + 18)} ${y}`, { fill: 'none', stroke: line, stroke_width: 2 });
       }
     }

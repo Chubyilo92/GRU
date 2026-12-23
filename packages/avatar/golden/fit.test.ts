@@ -19,6 +19,27 @@ const twice = (state: SamState): string[] => {
   return out;
 };
 
+describe('raised arms (owner, 23 Dec)', () => {
+  it('are one limb: no arm is cut out and turned, and both hands have fingers', () => {
+    const svg = renderSam({ base: 'm', day: 14, pose: 'celebrate' });
+    expect(svg).not.toContain('gm14body');
+    expect(svg.match(/stroke-width:5\.4/g)).toHaveLength(8);
+  });
+  it('every top but the tank top has a sleeve on a raised arm, dyed with it', () => {
+    for (const top of by('tops')) {
+      const up = renderSam({ base: 'm', day: 14, pose: 'celebrate', wearing: { top } });
+      const bare = renderSam({ base: 'm', day: 14, pose: 'celebrate', wearing: { top: 'Tank top' } });
+      if (top !== 'Tank top') expect(up.split('</g>').slice(-3).join(''), top).not.toBe(bare.split('</g>').slice(-3).join(''));
+    }
+  });
+  it('go up in steps, and a resting Sam is not touched by a pose drawn before him', () => {
+    const rest = renderSam({ base: 'm', day: 14 });
+    const steps = [0.2, 0.5, 0.8, 1].map((armsAt) => renderSam({ base: 'm', day: 14, pose: 'celebrate', armsAt }));
+    expect(new Set(steps).size).toBe(4);
+    expect(renderSam({ base: 'm', day: 14 })).toBe(rest);
+  });
+});
+
 describe('clothes that fit together', () => {
   it('no top and bottom share a colour name', () => {
     for (const top of by('tops')) for (const bottom of by('bottoms')) expect(twice({ base: 'm', day: 10, wearing: { top, bottom } }), `${top} + ${bottom}`).toEqual([]);
