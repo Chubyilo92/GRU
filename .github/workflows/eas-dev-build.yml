@@ -55,6 +55,24 @@ jobs:
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
         run: node scripts/check-apple-keys.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      # Google's push file. This repo is public, so it lives in a secret and joins the build here only.
+      - name: Add Google's push file (Android)
+        if: inputs.platform != 'ios'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const text = process.env.GOOGLE_SERVICES_JSON || "";
+            let d; try { d = JSON.parse(text); } catch { console.error("The secret GOOGLE_SERVICES_JSON is missing or is not the whole file."); process.exit(1); }
+            const names = d.client.map((c) => c.client_info.android_client_info.package_name);
+            const app = JSON.parse(fs.readFileSync("apps/mobile/app.json", "utf8"));
+            if (!names.includes(app.expo.android.package)) { console.error("The file is for another app."); process.exit(1); }
+            fs.writeFileSync("apps/mobile/google-services.json", text);
+            app.expo.android.googleServicesFile = "./google-services.json";
+            fs.writeFileSync("apps/mobile/app.json", JSON.stringify(app, null, 2) + "\n");
+            console.log("Push file added for " + app.expo.android.package);
+          '
       - name: First App Store build (answers Expo's signing questions)
         if: inputs.first_store_signing && inputs.profile == 'testflight'
         env:
