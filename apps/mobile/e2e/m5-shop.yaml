@@ -56,7 +56,8 @@ appId: app.grumani
 - tapOn:
     id: create-nickname
 - inputText: Mark
-- hideKeyboard
+- hideKeyboard:
+    optional: true # the iPhone simulator sometimes shows no keyboard to hide
 - runFlow:
     when:
       visible:
