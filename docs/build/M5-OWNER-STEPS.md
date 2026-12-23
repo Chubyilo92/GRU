@@ -2,9 +2,14 @@
 
 One sitting at the computer, about an hour, then the check on both phones. Nothing here charges anyone. Checked against Apple's, Google's and RevenueCat's help pages on 22 Dec 2026; a button may have moved a little.
 
-**Say yes to this first (it cannot be changed later):** the £1.99 item is made as a **Consumable** in both stores. A non-consumable can only be bought once per person, so nobody could buy the same jacket for a second Grumani. Our server still keeps the item forever. Small risk: Apple's reviewer may ask why a permanent item is a consumable.
+**One question first: may I make the £1.99 item a "Consumable"?** The stores offer two kinds. *Consumable*: the same product can be bought again and again. *Non-consumable*: each person can buy it once, ever. All our premium items share one £1.99 product, so with the second kind a person could buy one jacket and never anything again. Suggested answer: yes. Downsides: (1) Apple's reviewer may ask why something you keep is a consumable; if they refuse, we make new products of the other kind and I change the app; (2) the store's own Restore does not list consumables, but our server remembers every item, so nothing is lost. The price and the store's cut are the same. It matters only at steps A2 and B4.
 
-**I do first, after your go-ahead:** one Android build for Google Play (one of the 30 builds this month; Google needs one file uploaded before it lets anyone make products). I send you the `.aab` file.
+**Step 0, Firebase (console.firebase.google.com), before the Android build.** Android notifications need one Google file inside the app; with it in now, M6a needs no second Android build.
+1. **Create a project** > name `Grumani` > Google Analytics: off > **Create project**. It is free; stay on the Spark plan.
+2. On the project page, **Add app** > the Android icon > package name `app.grumani` > **Register app**.
+3. **Download google-services.json** and attach it in the chat. Press **Next** through the rest; nothing else to do there.
+
+**Then I make** the one Android build for Google Play (1 of the 30 this month; Google needs one file uploaded before it lets anyone make products) and send you the `.aab` file.
 
 ## A. App Store Connect (appstoreconnect.apple.com)
 1. **Business** (top menu) > Agreements: **Paid Apps** must say Active. If not: View and Agree to Terms, then fill in bank account and tax forms. Purchases do not work, even in the sandbox, until it is Active, and Apple can take a day.
