@@ -155,11 +155,16 @@ async function wanted(c: Counter, w: Worn, now: Date): Promise<{ item: ShopItem;
   return { item, hasOther: his.length > 0, plusOnly: this_?.source === 'plus' };
 }
 
-/** The price in points, for a colour this person's shop really has today. */
+/** Refuses a colour this person's shop does not have today. Asked before any payment starts, never after one. */
+async function mustBeOut(c: Counter, userId: string, item: ShopItem, colour: number): Promise<void> {
+  if (!colourIsOut(item, colour, userId, dayKeyAt(c.at, await zoneOf(c.tx, userId, c.group.timezone)))) throw refuse('not_today', t.notToday);
+}
+
+/** The price in points, for a colour that is out today. */
 async function pointsPrice(c: Counter, userId: string, item: ShopItem, colour: number, hasOther: boolean): Promise<number> {
   const price = priceOf(item, hasOther);
   if (price === null) throw refuse('premium', 'That one is Premium.');
-  if (!colourIsOut(item, colour, userId, dayKeyAt(c.at, await zoneOf(c.tx, userId, c.group.timezone)))) throw refuse('not_today', t.notToday);
+  await mustBeOut(c, userId, item, colour);
   return price;
 }
 
@@ -258,6 +263,7 @@ export async function startPremium(deps: ServerDeps, userId: string, groupId: st
   const result = await atCounter(deps, userId, groupId, now, async (c) => {
     const { item } = await wanted(c, w, now);
     if (item.price !== null) throw refuse('not_premium', 'That one is bought with points.');
+    await mustBeOut(c, userId, item, w.colour);
     await c.tx.query('insert into public.premium_intents (user_id, group_id, item, colour, created_at) values ($1, $2, $3, $4, $5)', [userId, c.group.id, w.item, w.colour, now.toISOString()]);
     return (await handOut(c.tx, userId, now)) > 0 ? ('granted' as const) : ('pay' as const);
   });
@@ -295,6 +301,7 @@ export async function takeWithPlus(deps: ServerDeps, userId: string, groupId: st
     const { item, plusOnly } = await wanted(c, w, now);
     if (item.price !== null) throw refuse('not_premium', 'That one is bought with points.');
     if (plusOnly && (await ownedOf(c.tx, c.group.id, now)).some((o) => o.item === w.item && o.colour === w.colour && !o.locked)) throw refuse('already_his', t.alreadyHis);
+    await mustBeOut(c, userId, item, w.colour);
     // One at a time per person, even from two phones or two Grumanis at once.
     await c.tx.query('select 1 from public.users where id = $1 for update', [userId]);
     const plus = await plusNow(c.tx, userId, now, c.group.timezone);

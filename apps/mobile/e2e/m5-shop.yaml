@@ -240,11 +240,17 @@ appId: app.grumani
     id: section-hats
 - extendedWaitUntil:
     visible:
-      id: item-cap
+      id: shop-grid
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2500
 - takeScreenshot: m5-11-hats
+# The order is new every day: look for it.
+- scrollUntilVisible:
+    element:
+      id: item-cap
+    direction: DOWN
+    timeout: 30000
 - tapOn:
     id: item-cap
 - extendedWaitUntil:
@@ -388,11 +394,6 @@ appId: app.grumani
 - waitForAnimationToEnd:
     timeout: 2500
 - takeScreenshot: m5-22-item-premium
-- tapOn:
-    id: dot-2
-- waitForAnimationToEnd:
-    timeout: 2500
-- takeScreenshot: m5-22b-premium-in-berry
 - scrollUntilVisible:
     element:
       id: item-buy-money

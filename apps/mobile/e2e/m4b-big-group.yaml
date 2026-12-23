@@ -215,14 +215,29 @@ appId: app.grumani
     commands:
       # Swipe on the jobs list itself (the room above it does not scroll).
       - swipe:
-          start: "50%, 62%"
-          end: "50%, 85%"
+          start: "50%, 69%"
+          end: "50%, 86%"
           duration: 500
 - assertVisible:
     id: job-rescue-gym
 - assertVisible:
     id: job-rescue-gym
 # Tidy 2: open and leave before throwing anything. Nothing is used up; it can still be rescued.
+# To the end of the list first: behind the tab bar the iPhone tool would tap the Me tab instead.
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - repeat:
     times: 8
     while:
@@ -255,6 +270,14 @@ appId: app.grumani
     visible:
       id: home-care
     timeout: 20000
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
 - repeat:
     times: 8
     while:
@@ -270,6 +293,12 @@ appId: app.grumani
     id: job-rescue-tidy_2
 - takeScreenshot: big-07-tidy2-still-open
 # Brain 2: its own quiz (a different round from Brain), answered through to the reward.
+# The iPhone test tool calls a row visible while it is scrolled out of sight or behind the tab bar, so move the list first
+# (start on a row: the heading above the list does not scroll).
+- swipe:
+    start: "50%, 69%"
+    end: "50%, 86%"
+    duration: 500
 - repeat:
     times: 8
     while:
@@ -278,8 +307,8 @@ appId: app.grumani
     commands:
       # Swipe on the jobs list itself (the room above it does not scroll).
       - swipe:
-          start: "50%, 62%"
-          end: "50%, 85%"
+          start: "50%, 69%"
+          end: "50%, 86%"
           duration: 500
 - assertVisible:
     id: job-rescue-brain_2
@@ -315,6 +344,21 @@ appId: app.grumani
       id: home-care
     timeout: 20000
 # Hammering a job's button twice opens one game, once.
+# The iPhone test tool calls a row visible while it is scrolled out of sight or behind the tab bar, so move the list first.
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - repeat:
     times: 8
     while:

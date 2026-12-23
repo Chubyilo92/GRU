@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { addDays } from './day';
 import { config, nameOf, PLAIN_LOOK, shopItem, shopItems, starterOutfit, type Outfit, type Worn } from '@grumani/config';
-import { chipInAmounts, chipInNeeded, clashOf, colourIsOut, extraColourPrice, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendOutcome, spendVoters, takeOffLocked, todaysColour, wornKey } from './economy';
+import { chipInAmounts, chipInNeeded, clashOf, colourIsOut, extraColourPrice, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendOutcome, spendVoters, takeOffLocked, todaysColour, todaysOrder, wornKey } from './economy';
 
 /** GRUMANI.md section 7 and section 16 (12, 15), read as tests. */
 const w = (item: string, colour = 0): Worn => ({ item, colour });
@@ -191,14 +192,14 @@ describe('his room and the leaderboard', () => {
 });
 
 describe('one colour a day (owner, 23 Dec)', () => {
-  const daily = shopItems.filter((i) => i.price !== null && i.colours.length > 1);
+  const daily = shopItems.filter((i) => i.colours.length > 1);
   const people = Array.from({ length: 40 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
 
-  it('every points item changes every day and shows all its colours in turn, also over New Year', () => {
+  it('everything in colours, Premium too, changes every day and shows all its colours, also over New Year', () => {
     for (const i of daily) {
-      const week = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'].map((d) => todaysColour(i, people[1]!, d));
-      for (let k = 1; k < week.length; k++) expect(week[k], i.name).not.toBe(week[k - 1]);
-      expect(new Set(week.slice(0, i.colours.length)).size, i.name).toBe(i.colours.length);
+      const days = Array.from({ length: 30 }, (_, k) => todaysColour(i, people[1]!, addDays('2026-12-20', k)));
+      for (let k = 1; k < days.length; k++) expect(days[k], i.name).not.toBe(days[k - 1]);
+      for (let k = 0; k + 5 <= days.length; k++) expect(new Set(days.slice(k, k + 5)).size, i.name).toBe(i.colours.length);
     }
   });
 
@@ -209,17 +210,36 @@ describe('one colour a day (owner, 23 Dec)', () => {
     for (const c of ['0', '1', '2']) expect(all.split(c).length / all.length).toBeGreaterThan(0.25);
   });
 
-  it('only the colour that is out can be bought; Premium has every colour, every day, for everyone', () => {
-    const hoodie = shopItem('hoodie')!;
-    const out = [0, 1, 2].filter((c) => colourIsOut(hoodie, c, people[3]!, '2026-12-23'));
-    expect(out).toEqual([todaysColour(hoodie, people[3]!, '2026-12-23')]);
-    for (const i of shopItems.filter((x) => x.price === null)) i.colours.forEach((_, c) => expect(colourIsOut(i, c, people[3]!, '2026-12-23')).toBe(true));
+  it('only the colour that is out can be bought, Premium the same', () => {
+    for (const id of ['hoodie', 'zip-hoodie']) {
+      const out = [0, 1, 2].filter((c) => colourIsOut(shopItem(id)!, c, people[3]!, '2026-12-23'));
+      expect(out).toEqual([todaysColour(shopItem(id)!, people[3]!, '2026-12-23')]);
+    }
   });
 
-  it('a points item is never called by a colour it does not have', () => {
+  it('the same shop never comes back in 60 days', () => {
+    const shops = Array.from({ length: 60 }, (_, k) => daily.map((i) => todaysColour(i, people[2]!, addDays('2026-12-20', k))).join(''));
+    expect(new Set(shops).size).toBe(60);
+  });
+
+  it('the order is new each day and for each person; nothing is hidden and Premium stays after the rest', () => {
+    for (const section of ['tops', 'hair', 'room'] as const) {
+      const here = shopItems.filter((i) => i.section === section);
+      const ids = (person: string, day: string) => todaysOrder(here, person, day).map((i) => i.id);
+      const today = ids(people[0]!, '2026-12-23');
+      expect([...today].sort()).toEqual(here.map((i) => i.id).sort());
+      expect(ids(people[0]!, '2026-12-23')).toEqual(today);
+      expect(ids(people[0]!, '2026-12-24').slice(0, 6)).not.toEqual(today.slice(0, 6));
+      expect(ids(people[1]!, '2026-12-23').slice(0, 6)).not.toEqual(today.slice(0, 6));
+      const premium = todaysOrder(here, people[0]!, '2026-12-23').map((i) => i.price === null);
+      expect(premium.lastIndexOf(false)).toBeLessThan(premium.includes(true) ? premium.indexOf(true) : premium.length);
+    }
+  });
+
+  it('an item is never called by a colour it does not have', () => {
     expect([0, 1, 2].map((colour) => nameOf({ item: 'white-tee', colour }))).toEqual(['White tee', 'Black tee', 'Pink tee']);
     for (const i of daily) i.colours.forEach((c, colour) => {
-      const said = /\b(white|black|pink|red|navy|grey|light|dark)\b/i.exec(nameOf({ item: i.id, colour }))?.[0];
+      const said = /\b(white|black|pink|red|navy|grey|light|dark|gold)\b/i.exec(nameOf({ item: i.id, colour }))?.[0];
       if (said && colour > 0 && i.section !== 'room') expect(c.name.toLowerCase(), nameOf({ item: i.id, colour })).toContain(said.toLowerCase());
     });
   });

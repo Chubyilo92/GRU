@@ -136,12 +136,12 @@ describe('the Shop tab (02 section 7)', () => {
     expect(screen.getByTestId('item-price')).toHaveTextContent('45');
   });
 
-  it('Premium still shows all its colours as dots, the same for everyone', async () => {
+  it('Premium the same: today\'s colour, named, no dots', async () => {
     await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day: '2026-12-23' } })), tab: 'shop' });
     await openItem('puffer-vest');
-    for (const k of [0, 1, 2]) expect(screen.getByTestId(`dot-${k}`)).toBeTruthy();
-    await press('dot-2');
-    expect(screen.getByTestId('dot-2')).toHaveProp('accessibilityState', { selected: true });
+    const vest = shopItem('puffer-vest')!;
+    expect(screen.queryByTestId('dot-0')).toBeNull();
+    expect(screen.getByTestId('item-where')).toHaveTextContent(`Tops · ${vest.colours[todaysColour(vest, 'u1', '2026-12-23')]!.name} · Premium`);
   });
 
   it('not enough points: "Need 120 more", greyed, and the group can still be asked', async () => {

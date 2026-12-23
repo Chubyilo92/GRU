@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { config, fill, messages, nameOf, ROOM_SPOTS, shopItem, shopItems, type Outfit, type RoomSpot, type ShopItem, type ShopSection, type Worn } from '@grumani/config';
-import { potAvailable, priceOf, pronouns, todaysColour } from '@grumani/core';
+import { potAvailable, priceOf, pronouns, todaysColour, todaysOrder } from '@grumani/core';
 import type { GroupSummary, ShopView } from '@grumani/api';
 import { Button, colour, font, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
@@ -160,17 +160,22 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
   const { width } = useWindowDimensions();
   const t = messages.shop;
   const card = Math.floor((width - space.lg * 2 - space.sm * 2) / 3);
-  const items = shopItems.filter((i) => i.section === section && (section !== 'room' || spot === 'all' || i.spot === spot));
   const hold = view.pot.onHold;
-  // A points item is on the rail in one colour a day, this person's own; Premium always looks the same.
+  // One colour a day of everything, in an order of its own, both this person's (core todaysColour, todaysOrder).
   const { rack } = view;
+  const person = rack?.person;
+  const day = rack?.day;
+  const items = useMemo(() => {
+    const here = shopItems.filter((i) => i.section === section && (section !== 'room' || spot === 'all' || i.spot === spot));
+    return person && day ? todaysOrder(here, person, day) : here;
+  }, [section, spot, person, day]);
   const colourOf = useCallback((item: ShopItem) => (rack ? todaysColour(item, rack.person, rack.day) : 0), [rack]);
   const status = useCallback(
     (item: ShopItem) => {
       const his = view.owned.filter((o) => o.item === item.id);
-      if (his.some((o) => !o.locked && (item.price === null || o.colour === colourOf(item)))) return 'owned' as const;
-      if (item.price !== null) return 'price' as const;
-      return his.length > 0 ? ('locked' as const) : item.price === null ? ('premium' as const) : ('price' as const);
+      const this_ = his.find((o) => o.colour === colourOf(item));
+      if (this_) return this_.locked ? ('locked' as const) : ('owned' as const);
+      return item.price === null ? ('premium' as const) : ('price' as const);
     },
     [view.owned, colourOf],
   );

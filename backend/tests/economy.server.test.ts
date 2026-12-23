@@ -739,7 +739,7 @@ describe('one colour a day (owner, 23 Dec)', () => {
     const next = await shop(g, 0);
     expect(next.rack!.day).toBe('2026-12-17');
     const tomorrow = todaysColour(hoodie, g.people[0]!, next.rack!.day);
-    expect(tomorrow).toBe((today + 1) % 3);
+    expect(tomorrow).not.toBe(today);
     // An extra colour of something he has: 45, not 150.
     expect((await post(g, 0, 'buy', w('hoodie', tomorrow))).body.points).toBe(1000 - 150 - 45);
   });
@@ -763,10 +763,17 @@ describe('one colour a day (owner, 23 Dec)', () => {
     expect(has(won, item, c)).toBeTruthy();
   });
 
-  it('Premium is the same for everyone: every colour can be taken any day', async () => {
+  it('Premium the same: another colour is refused before any payment; what was started before 4am is still given after it', async () => {
     rules.anyColour = false;
     const g = await bornGroup(2);
     await openShop(g);
-    for (const c of [0, 1, 2]) expect((await post(g, 0, 'premium', w('varsity-jacket', c))).body.result).toBe('pay');
+    const out = todaysColour(shopItem('varsity-jacket')!, g.people[0]!, (await shop(g, 0)).rack!.day);
+    for (const path of ['premium', 'take']) expect((await post(g, 0, path, w('varsity-jacket', (out + 1) % 3))).body.error.code, path).toBe('not_today');
+    expect((await post(g, 0, 'premium', w('varsity-jacket', out))).body.result).toBe('pay');
+    s.clock.advanceHours(24);
+    expect(todaysColour(shopItem('varsity-jacket')!, g.people[0]!, (await shop(g, 0)).rack!.day)).not.toBe(out);
+    s.store.payItem(g.people[0]!);
+    await sync(g);
+    expect(has(await shop(g, 0), 'varsity-jacket', out)).toBeTruthy();
   });
 });

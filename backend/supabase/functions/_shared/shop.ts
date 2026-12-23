@@ -140,6 +140,10 @@ const RENAMED: Record<string, readonly [string, string]> = {
   'Baggy grey jeans': ['Baggy camel jeans', 'Baggy navy jeans'],
   'White trainers': ['Pink-trim trainers', 'Butter-trim trainers'],
   'Black trainers': ['Slate trainers', 'Red-sole trainers'],
+  'Pink sweatpants': ['Lilac sweatpants', 'Butter sweatpants'],
+  'Gold crown': ['Silver crown', 'Rose gold crown'],
+  'Gold chain': ['Silver chain', 'Rose gold chain'],
+  'Cuban gold chain': ['Cuban silver chain', 'Cuban rose gold chain'],
 };
 const wear = (rows: readonly Row[], section: ShopSection, slot: OutfitSlot): ShopItem[] =>
   rows.map(([name, price, native, hex, a, b]) => ({

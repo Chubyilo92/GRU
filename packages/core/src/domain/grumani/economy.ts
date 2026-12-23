@@ -14,25 +14,47 @@ import { addDays, dayKeyAt, type DayKey } from './day';
 /** "The shop opens on day 7. Once open, it stays open, even if Sam slips back": his best day decides. */
 export const shopIsOpen = (bestDay: number): boolean => bestDay >= config.shop.opensOnDay;
 
-/** A steady number from a text, the same on every phone and on the server (FNV-1a). */
+/** A steady, well mixed number from a text, the same on every phone and on the server (FNV-1a, then murmur's last mix). */
 function numberFrom(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
-  return h;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** Things bought with points come in one colour a day, picked for the person; Premium shows all its colours, always. */
-export const hasDailyColour = (item: ShopItem): boolean => item.price !== null && item.colours.length > 1;
+/** Everything that comes in more than one colour shows one of them a day, picked for the person; Premium too. */
+export const hasDailyColour = (item: ShopItem): boolean => item.colours.length > 1;
+
+const dayNumber = (day: DayKey): number => Math.round(new Date(`${day}T00:00:00Z`).getTime() / 86_400_000);
 
 /**
- * The one colour of an item this person's shop has today (owner, 23 Dec: "the store always feels new and every user gets
- * a different store"). Each item starts at its own colour for each person and moves to the next at 4am, so it always
- * changes overnight and every colour comes round.
+ * The one colour of an item this person's shop has today (owner, 23 Dec: "the shop should feel new every day" and "every
+ * user gets a different store"). Each item goes round all its colours, from its own starting colour, on its own days and
+ * in an order that is drawn again every round. So it always changes at 4am, every colour comes in every round, and the
+ * whole shop does not simply repeat every 3 days.
  */
 export function todaysColour(item: ShopItem, person: string, day: DayKey): number {
   if (!hasDailyColour(item)) return 0;
-  const days = Math.round(new Date(`${day}T00:00:00Z`).getTime() / 86_400_000);
-  return (numberFrom(`${person}:${item.id}`) + days) % item.colours.length;
+  const n = item.colours.length;
+  const start = numberFrom(`${person}:${item.id}`);
+  const turn = dayNumber(day) + (Math.floor(start / n) % n);
+  const round = Math.floor(turn / n);
+  const backwards = numberFrom(`${item.id}:${round}:${person}`) % 2 === 1;
+  const step = turn % n;
+  return ((start % n) + (backwards ? n - step : step)) % n;
+}
+
+/**
+ * The order things hang in today, this person's own (hairstyles, paints and scarves have one colour, so this is what
+ * makes them new). Things for points stay before Premium, hairstyles before hair colours. Nothing is ever hidden.
+ */
+export function todaysOrder(items: readonly ShopItem[], person: string, day: DayKey): ShopItem[] {
+  const group = (i: ShopItem): number => (i.price === null ? 2 : 0) + (i.slot === 'hairColour' ? 1 : 0);
+  return items
+    .map((item) => ({ item, group: group(item), at: numberFrom(`${day}:${item.id}:${person}`) }))
+    .sort((a, b) => a.group - b.group || a.at - b.at)
+    .map((x) => x.item);
 }
 
 /** Can this person buy this colour today? */
