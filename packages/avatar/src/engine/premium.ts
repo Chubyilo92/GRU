@@ -70,7 +70,9 @@ function _panels(S: number, waist: number, fill: string, bottom = 404, inner = 1
 }
 
 // ===================================================== tops
-export function top(kind: string, S: number, f: boolean, d: string): [string, string] {
+/** "23" in Archivo Black, 54 high, centred on the shirt. */
+const NUMBER_23 = 'M147 349.4Q147 352.5 145.4 355Q143.8 357.6 141.5 359.5Q139.1 361.5 134.9 364.3Q132.6 365.8 131.2 366.9H147.4V376H116.6V373.4Q116.6 370.5 118 368.3Q119.3 366.1 121.8 363.8Q124.4 361.5 129.3 357.6Q133.2 354.6 134.7 352.9Q136.3 351.3 136.3 349.8Q136.3 348.1 135.1 346.9Q134 345.8 131.6 345.8Q129.2 345.8 127.8 347.2Q126.4 348.6 126.4 350.9V352H116.8Q116.7 351.5 116.7 350.8Q116.7 344.9 120.8 341.6Q124.9 338.2 132.7 338.2Q137 338.2 140.3 339.6Q143.5 341 145.2 343.5Q147 346 147 349.4ZM182.7 348.3Q182.7 351.1 181.2 353.3Q179.6 355.6 177.3 356.5V356.7Q180.3 357.7 182 360.1Q183.8 362.5 183.8 365.9Q183.5 370.7 179.6 373.7Q175.7 376.6 168.1 376.6Q162.9 376.6 159.3 375.2Q155.7 373.8 154 371.4Q152.3 369 152.3 366V364.8H161.8Q161.8 369.2 167.4 369.2Q173 369.2 173 364.3Q173 362.4 172 361.4Q170.9 360.4 169.2 360.4H165.3V353.8H168.4Q170 353.8 171.1 352.8Q172.1 351.8 172.1 349.9Q172.1 348.1 170.9 346.8Q169.6 345.6 167.4 345.6Q165.1 345.6 163.8 346.8Q162.5 348 162.5 349.7H153.5V348.4Q153.5 345.5 155.2 343.2Q157 340.9 160.3 339.5Q163.7 338.2 168.3 338.2Q172.7 338.2 176 339.5Q179.3 340.9 181 343.2Q182.7 345.5 182.7 348.3Z';
+export function top(kind: string, S: number, f: boolean, d: string, fit = false): [string, string] {
   const { waist, body, long_sleeves, short_sleeves } = _geo(S, f);
   const tee = g3(d, 'pt', '#F4F5F7', '#CDD1D8');
   let o = '';
@@ -154,7 +156,8 @@ export function top(kind: string, S: number, f: boolean, d: string): [string, st
     for (const sg of [-1, 1]) o += P(`M${150 + sg * (S - 12)} 262 Q${150 + sg * (S - 2)} 290 ${150 + sg * (S - 6)} 312`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 5 });
     o += P(`M${150 - waist - 14} 426 Q150 440 ${150 + waist + 14} 426`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 6 });
     o += P(`M${150 - waist - 13} 414 Q150 428 ${150 + waist + 13} 414`, { fill: 'none', stroke: '#FFFFFF', stroke_width: 2 });
-    o += el('text', { x: 150, y: 376, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 900, 'font-family': 'Archivo Black, DejaVu Sans, sans-serif', fill: '#FFFFFF' }, '23');
+    // The number as a shape: the phone's drawing library has no fonts, so the lettering was missing on the shirt.
+    o += fit ? P(NUMBER_23, { fill: '#FFFFFF' }) : el('text', { x: 150, y: 376, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 900, 'font-family': 'Archivo Black, DejaVu Sans, sans-serif', fill: '#FFFFFF' }, '23');
     o += E(126, 340, 7, 44, { fill: '#FFFFFF', opacity: '.18', filter: B(d + 'b8') });
   }
   return [o, defs];

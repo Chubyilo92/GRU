@@ -469,7 +469,7 @@ export const OUTFIT_POSES: Record<'celebrate' | 'gym' | 'rinse' | 'tidy' | 'wave
 
 // ---------------- tops ----------------
 function topLayer(kind: string, S: number, f: boolean, d: string, fit = false): [string, string] {
-  if (PREMIUM_TOPS.includes(kind)) return premium.top(kind, S, f, d);
+  if (PREMIUM_TOPS.includes(kind)) return premium.top(kind, S, f, d, fit);
   let defs = '';
   const waist = S - (f ? 6 : 2);
   const _nw = (f ? 16 : 20) + _NWX;
