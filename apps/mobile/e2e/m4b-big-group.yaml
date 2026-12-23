@@ -270,6 +270,11 @@ appId: app.grumani
     id: job-rescue-tidy_2
 - takeScreenshot: big-07-tidy2-still-open
 # Brain 2: its own quiz (a different round from Brain), answered through to the reward.
+# The iPhone test tool calls a row visible while it is scrolled out of sight or behind the tab bar, so move the list first.
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 78%"
+    duration: 500
 - repeat:
     times: 8
     while:
@@ -315,6 +320,15 @@ appId: app.grumani
       id: home-care
     timeout: 20000
 # Hammering a job's button twice opens one game, once.
+# The iPhone test tool calls a row visible while it is scrolled out of sight or behind the tab bar, so move the list first.
+- swipe:
+    start: "50%, 85%"
+    end: "50%, 62%"
+    duration: 500
+- swipe:
+    start: "50%, 85%"
+    end: "50%, 62%"
+    duration: 500
 - repeat:
     times: 8
     while:

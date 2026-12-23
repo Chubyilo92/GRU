@@ -377,6 +377,13 @@ appId: app.grumani
 - assertVisible:
     id: job-state-gym
 # ---------------- Tidy: flick the rubbish into the bin (the last job of the day) ----------------
+# The iPhone test tool calls a row visible while it is scrolled out of sight or behind the tab bar, so move the list first.
+- swipe:
+    start: "50%, 85%"
+    end: "50%, 62%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - tapOn:
     id: job-rescue-tidy
 - extendedWaitUntil:

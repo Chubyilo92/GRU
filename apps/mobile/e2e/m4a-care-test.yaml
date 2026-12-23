@@ -103,6 +103,19 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: care-test-skip-rescue
+# The iPhone test tool calls a line visible while it is scrolled out of sight or behind the tab bar, so go to the top first.
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-phase
@@ -238,6 +251,18 @@ appId: app.grumani
           optional: true
 - assertNotVisible:
     id: care-test-job-tidy
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-mood
@@ -259,6 +284,18 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: care-test-skip-next
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-sam-day
@@ -380,6 +417,18 @@ appId: app.grumani
     timeout: 20000
 - doubleTapOn:
     id: care-test-skip-jobs
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-phase
@@ -390,6 +439,18 @@ appId: app.grumani
       id: care-test-phase
       text: "7am to 9pm: do your own job"
     timeout: 20000
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-sam-day
@@ -408,6 +469,18 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: care-test-skip-jobs
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-phase
@@ -438,6 +511,18 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: care-test-skip-next
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-sam-day

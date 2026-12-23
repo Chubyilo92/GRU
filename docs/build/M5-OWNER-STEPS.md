@@ -2,7 +2,9 @@
 
 One sitting at the computer, about an hour, then the check on both phones. Nothing here charges anyone. Checked against Apple's, Google's and RevenueCat's help pages on 22 Dec 2026; a button may have moved a little.
 
-**One question first: may I make the £1.99 item a "Consumable"?** The stores offer two kinds. *Consumable*: the same product can be bought again and again. *Non-consumable*: each person can buy it once, ever. All our premium items share one £1.99 product, so with the second kind a person could buy one jacket and never anything again. Suggested answer: yes. Downsides: (1) Apple's reviewer may ask why something you keep is a consumable; if they refuse, we make new products of the other kind and I change the app; (2) the store's own Restore does not list consumables, but our server remembers every item, so nothing is lost. The price and the store's cut are the same. It matters only at steps A2 and B4.
+**Who does what:** with the owner's laptop on (Claude desktop app open, Chrome running with the Claude extension), Claude does these steps in his Chrome. His own part: signing in, passwords and 2FA codes; accepting agreements; bank and tax forms; pasting the two secret keys into GitHub (step E); the check on both phones (step F).
+
+**Decided (owner, 23 Dec): the £1.99 item is a Consumable** in both stores (steps A2 and B4).
 
 **Step 0, Firebase (console.firebase.google.com), before the Android build.** Android notifications need one Google file inside the app; with it in now, M6a needs no second Android build.
 1. **Create a project** > name `Grumani` > Google Analytics: off > **Create project**. It is free; stay on the Spark plan.
