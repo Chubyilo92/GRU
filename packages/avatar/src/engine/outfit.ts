@@ -67,8 +67,8 @@ export interface DressOpts {
 const HAT_LINE: Record<string, number> = { 'Backwards cap': 110, Cap: 114, Beanie: 108, 'Bucket hat': 114, Durag: 110, 'Cowboy hat': 112, 'Fur trapper hat': 108, Beret: 102, Bandana: 110 };
 /** Trousers narrow enough to go into a boot. */
 const NARROW = ['Dark jeans', 'Joggers', 'Leather trousers'];
-/** Shoes drawn over narrow trousers: they have a shaft, or ears. */
-const OVER_TROUSERS = ['Boots', 'Platform boots', 'Cowboy boots', 'High-tops', 'Bunny slippers', 'Monster slippers', 'Chunky designer trainers'];
+/** Shoes drawn over narrow trousers: they have a shaft, a sock or ears. */
+const OVER_TROUSERS = ['Slides and socks', 'Boots', 'Platform boots', 'Cowboy boots', 'High-tops', 'Bunny slippers', 'Monster slippers', 'Chunky designer trainers'];
 const clipTo = (id: string, path: string): string => `<clipPath id="${id}"><path d="${path}"/></clipPath>`;
 const clipped = (id: string, inner: string): string => (inner ? `<g clip-path="${B(id)}">${inner}</g>` : '');
 
@@ -176,7 +176,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const drawShoes = (): void => {
     o += mk('shoes');
     const defs_add: string[] = [];
-    const [sl, sd] = dyed(shoes, [shoeLayer(shoes, d, defs_add), defs_add.join('')], shoes_c);
+    const [sl, sd] = dyed(shoes, [shoeLayer(shoes, d, defs_add, over), defs_add.join('')], shoes_c);
     o += sl;
     defs += sd;
     o += grime ? shoeGrime(shoes, neg, d) : '';
@@ -622,7 +622,7 @@ function bottomLayer(kind: string, Hh: number, d: string, defs_out: string[], fi
 }
 
 // ---------------- shoes ----------------
-function shoeLayer(kind: string, d: string, defs_out: string[]): string {
+function shoeLayer(kind: string, d: string, defs_out: string[], over = false): string {
   void d;
   void defs_out;
   if (PREMIUM_SHOES.includes(kind)) return premium.shoes(kind, d, defs_out);
@@ -638,7 +638,8 @@ function shoeLayer(kind: string, d: string, defs_out: string[]): string {
       o += P(`M${cx - 22} 590 L${cx + 18} 590 M${cx - 22} 602 L${cx + 22} 602`, { fill: 'none', stroke: '#2A2B30', stroke_width: 2 });
       o += P(`M${cx - 4} 584 l6 0 M${cx - 4} 592 l6 0 M${cx - 4} 600 l6 0`, { fill: 'none', stroke: '#C8323C', stroke_width: 2 });
     } else if (kind === 'Slides and socks') {
-      o += R(cx - 13, 560, 26, 52, 10, { fill: '#FFFFFF' }) + P(`M${cx - 13} 572 L${cx + 13} 572`, { fill: 'none', stroke: '#D0D3DA', stroke_width: 3 });
+      const w = over ? 17 : 13; // pulled up over the trouser leg, the sock is as wide as the leg
+      o += R(cx - w, 560, w * 2, 52, 10, { fill: '#FFFFFF' }) + P(`M${cx - w} 572 L${cx + w} 572`, { fill: 'none', stroke: '#D0D3DA', stroke_width: 3 });
       o += E(cx, 614, 21, 10, { fill: '#FFFFFF' }) + E(cx, 624, 29, 7, { fill: '#2A2B30' });
       o += P(`M${cx - 23} 611 Q${cx} 599 ${cx + 23} 611 L${cx + 22} 617 Q${cx} 606 ${cx - 22} 617 Z`, { fill: '#2A2B30' });
     } else if (kind === 'Boots') {

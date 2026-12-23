@@ -30,10 +30,11 @@ export function hair(style: string, W: number, d: string, hc: readonly string[],
     front += strand('M108 58 Q130 44 156 44 M164 46 Q190 50 206 70', 3, '.7');
   } else if (style === 'Buzz cut') {
     front += P(`M${L - 1} 140 Q${L - 4} 72 150 64 Q${Rr + 4} 72 ${Rr + 1} 140 Q${Rr - 4} 112 ${Rr - 12} 104 Q176 94 150 94 Q124 94 ${L + 12} 104 Q${L + 4} 112 ${L - 1} 140 Z`, { fill: H, opacity: '.88' });
-    for (const k of range(70)) {
-      const x = 96 + ((k * 37) % 110);
-      const y = 70 + ((k * 53) % 34);
-      if (((x - 150) / (W - 2)) ** 2 + ((y - 104) / 38) ** 2 < 1 && y < 100) front += C(x, y, 1, { fill: dark, opacity: '.5' });
+    // `fit`: short hair scattered evenly at random; the drawing's own steps line the dots up in rows.
+    for (const k of range(fit ? 260 : 70)) {
+      const x = fit ? fx(92 + _r(k) * 116, 1) : 96 + ((k * 37) % 110);
+      const y = fit ? fx(66 + _r(k + 500) * 38, 1) : 70 + ((k * 53) % 34);
+      if (((Number(x) - 150) / (W - 2)) ** 2 + ((Number(y) - 104) / 38) ** 2 < 1 && Number(y) < (fit ? 94 : 100)) front += C(x, y, fit ? 0.7 : 1, { fill: dark, opacity: fit ? '.38' : '.5' });
     }
   } else if (style === 'Side part') {
     front += P(`M${L - 2} 142 Q${L - 8} 68 140 56 Q196 52 ${Rr + 4} 92 Q${Rr + 6} 116 ${Rr + 2} 142 Q${Rr - 4} 106 ${Rr - 16} 100 Q160 90 126 98 L120 72 Q106 90 ${L + 8} 112 Q${L + 2} 124 ${L - 2} 142 Z`, { fill: H });
