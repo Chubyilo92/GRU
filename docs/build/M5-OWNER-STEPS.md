@@ -4,6 +4,8 @@ One sitting at the computer, about an hour, then the check on both phones. Nothi
 
 **Who does what:** with the owner's laptop on (Claude desktop app open, Chrome running with the Claude extension), Claude does these steps in his Chrome. His own part: signing in, passwords and 2FA codes; accepting agreements; bank and tax forms; pasting the two secret keys into GitHub (step E); the check on both phones (step F).
 
+**Done by Claude in the owner's Chrome, 23 Dec:** Firebase project `grumani-e65c5` with the Android app (step 0); C1 to C3 (service account `revenuecat@grumani-e65c5.iam.gserviceaccount.com`); RevenueCat project Grumani with both store apps, the four products and the public keys (D1, D4, D5). A4 is not needed: the App Store app uses the in-app purchase key CoupleIn already has in RevenueCat (one key serves the whole Apple account; if that key is ever revoked, both apps need the new one). **This repo is public**, so `google-services.json` is the GitHub secret `GOOGLE_SERVICES_JSON`, never a file here.
+
 **Decided (owner, 23 Dec): the £1.99 item is a Consumable** in both stores (steps A2 and B4).
 
 **Step 0, Firebase (console.firebase.google.com), before the Android build.** Android notifications need one Google file inside the app; with it in now, M6a needs no second Android build.

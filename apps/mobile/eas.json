@@ -18,7 +18,9 @@
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_TEST_TOOLS": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6",
+        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_UXaNuGsvUdjNUpWxILZbJJIzPzJ",
+        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_bsYlaACAqSqLUNhwoihsLKgdlsX"
       },
       "channel": "development"
     },
@@ -35,7 +37,9 @@
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_TEST_TOOLS": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6",
+        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_UXaNuGsvUdjNUpWxILZbJJIzPzJ",
+        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_bsYlaACAqSqLUNhwoihsLKgdlsX"
       },
       "channel": "preview"
     },
@@ -48,7 +52,9 @@
       "env": {
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6",
+        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_UXaNuGsvUdjNUpWxILZbJJIzPzJ",
+        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_bsYlaACAqSqLUNhwoihsLKgdlsX"
       },
       "channel": "production"
     },
@@ -58,6 +64,8 @@
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_SUPABASE_URL": "https://erjpscoucymdpqzhqiwk.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6",
+        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_UXaNuGsvUdjNUpWxILZbJJIzPzJ",
+        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_bsYlaACAqSqLUNhwoihsLKgdlsX",
         "EXPO_PUBLIC_TEST_TOOLS": "true"
       },
       "channel": "testflight"

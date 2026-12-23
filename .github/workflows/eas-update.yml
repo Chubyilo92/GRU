@@ -32,4 +32,7 @@ jobs:
           EXPO_PUBLIC_TEST_TOOLS: 'true'
           EXPO_PUBLIC_SUPABASE_URL: https://erjpscoucymdpqzhqiwk.supabase.co
           EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
+          # RevenueCat public keys: made to be inside the app.
+          EXPO_PUBLIC_REVENUECAT_IOS_KEY: appl_UXaNuGsvUdjNUpWxILZbJJIzPzJ
+          EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: goog_bsYlaACAqSqLUNhwoihsLKgdlsX
         run: cd apps/mobile && npx eas update --channel ${{ inputs.channel }} --message "${{ inputs.message }}" --non-interactive
