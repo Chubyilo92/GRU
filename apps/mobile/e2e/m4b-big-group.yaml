@@ -223,6 +223,21 @@ appId: app.grumani
 - assertVisible:
     id: job-rescue-gym
 # Tidy 2: open and leave before throwing anything. Nothing is used up; it can still be rescued.
+# To the end of the list first: behind the tab bar the iPhone tool would tap the Me tab instead.
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - repeat:
     times: 8
     while:
@@ -255,6 +270,14 @@ appId: app.grumani
     visible:
       id: home-care
     timeout: 20000
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
 - repeat:
     times: 8
     while:
@@ -323,13 +346,19 @@ appId: app.grumani
 # Hammering a job's button twice opens one game, once.
 # The iPhone test tool calls a row visible while it is scrolled out of sight or behind the tab bar, so move the list first.
 - swipe:
-    start: "50%, 85%"
-    end: "50%, 62%"
+    start: "50%, 86%"
+    end: "50%, 69%"
     duration: 500
 - swipe:
-    start: "50%, 85%"
-    end: "50%, 62%"
+    start: "50%, 86%"
+    end: "50%, 69%"
     duration: 500
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 69%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - repeat:
     times: 8
     while:
