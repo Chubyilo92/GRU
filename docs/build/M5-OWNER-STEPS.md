@@ -6,7 +6,7 @@ One sitting at the computer, about an hour, then the check on both phones. Nothi
 
 **Done by Claude in the owner's Chrome, 23 Dec:** Firebase project `grumani-e65c5` with the Android app (step 0); **all of A** (Paid Apps agreement Active, both products created with price, text and review picture; nothing sent for review); **all of C** (service account `revenuecat@grumani-e65c5.iam.gserviceaccount.com`, invited to Play for Grumani only, so it cannot see CoupleIn); RevenueCat project Grumani with both store apps, the four products, the public keys and the webhook (D). A4 is not needed: the App Store app uses the in-app purchase key CoupleIn already has in RevenueCat (one key serves the whole Apple account; if that key is ever revoked, both apps need the new one). A5 is optional: TestFlight purchases are free without it. **This repo is public**, so `google-services.json` is the GitHub secret `GOOGLE_SERVICES_JSON`, never a file here.
 
-**E is done too** (owner, 23 Dec) and proven on the live server. **Left:** the owner uploads the `.aab` (B3), Claude does B4 to B6, then F.
+**E is done too** (owner, 23 Dec) and proven on the live server. **All of B is done** (23 Dec: the owner uploaded the file, Claude did the rest). **Left:** F, the check on both phones. Android install link: https://play.google.com/apps/internaltest/4700815387674232186
 
 **Before the real App Store submission:** replace the two review pictures in App Store Connect; today's show the small test badge ("taps · app").
 
