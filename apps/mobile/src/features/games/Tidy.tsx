@@ -8,7 +8,7 @@ import { useAppServices } from '../../shared/services';
 import { SamLive } from '../../shared/samLive';
 import { GOLD } from '../../shared/rewardFx';
 import { useStillMotion } from '../../shared/stillMotion';
-import { BeatChip, BonusBanner, Chip, CountPill, GameFrame, RUN_OVER_MS, RunOver, RunPill } from './Frame';
+import { BeatChip, Chip, CountPill, GameFrame, RUN_OVER_MS, RunOver, RunPill } from './Frame';
 import { useGameClock } from './clock';
 import type { GameProps } from './types';
 
@@ -100,10 +100,9 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
   const bonus = cur >= g.tidyPieces;
   const bonusIn = Math.max(0, cur - g.tidyPieces);
   const [runOver, setRunOver] = useState(false);
-  const [bannerOn, setBannerOn] = useState(false);
   // The bin stands still until the player has read that it is about to move and taps "I'm ready".
   const [ready, setReady] = useState(false);
-  const asking = bonus && !ready && !still;
+  const asking = bonus && !ready;
   const slideClock = useGameClock(paused || asking || still, bonus && !runOver);
   // The bin's place in its swing, advanced each tick at the speed for the baskets so far (so it never jumps).
   const swing = useRef({ p: 0, last: 0 });
@@ -123,12 +122,6 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
   useEffect(() => {
     report(bonus ? { score: { got: roundGot, of: g.tidyPieces }, run } : { score: { got: roundGot, of: g.tidyPieces } });
   }, [roundGot, run, bonus, report, g.tidyPieces]);
-  useEffect(() => {
-    if (!bonus || !still) return undefined; // with "reduce motion" the bin never moves: the short banner is enough
-    setBannerOn(true);
-    const tm = setTimeout(() => setBannerOn(false), 1600);
-    return () => clearTimeout(tm);
-  }, [bonus, still]);
   useEffect(() => {
     if (!runOver) return undefined;
     const tm = setTimeout(() => {
@@ -173,7 +166,7 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
   const throwIt = (gs: { dx: number; dy: number; vx: number; vy: number }) => {
     drag.setValue({ x: 0, y: 0 });
     if (-gs.dy < 24 && -gs.vy < 0.3) return; // a tap or a slide sideways: nothing thrown
-    if (runOver || bannerOn || asking) return;
+    if (runOver || asking) return;
     onScored();
     setThrown(true);
     device.play?.('whoosh');
@@ -203,7 +196,7 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
         onPanResponderRelease: (_e, gs) => throwIt(gs),
       }),
     // A new responder for every piece and bin position (throwIt reads them).
-    [cur, width, height, streak, still, bonus, runOver, bannerOn, asking, bonusIn],
+    [cur, width, height, streak, still, bonus, runOver, asking, bonusIn],
   );
 
   const state: SamState = useMemo(() => ({ ...sam, pose: 'tidy' as const, mood: count > 0 ? 'happy' : sam.mood }), [sam, count]);
@@ -295,7 +288,6 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
       {!thrown && left > 0 && !paused ? <SwipeHint x={start.x} y={start.y} /> : null}
       {word ? <Word key={word.id} text={word.text} good={word.good} x={binX} y={binTop - 30} /> : null}
       {asking && !paused ? <BinMovesCard y={height * 0.13} onReady={() => setReady(true)} /> : null}
-      {bannerOn && !runOver ? <BonusBanner width={width} y={height * 0.2} /> : null}
       {runOver && !paused ? <RunOver width={width} y={height * 0.24} /> : null}
     </GameFrame>
   );
