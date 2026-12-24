@@ -1,11 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { fill, messages, shopItem, type Outfit, type Worn } from '@grumani/config';
-import { chipInNeeded, clashOf, potAvailable, priceOf, pronouns, timeLeft } from '@grumani/core';
+import { fill, messages, nameOf, shopItem, type Outfit, type Worn } from '@grumani/config';
+import { chipInNeeded, clashOf, hasDailyColour, potAvailable, priceOf, pronouns, timeLeft } from '@grumani/core';
 import type { ShopView } from '@grumani/api';
 import { Button, colour, font, Notice, radius, Sheet, space } from '@grumani/ui';
 import { partFor, PREMIUM_GOLD, putOn, SamStage, STAGE } from '../../shared/itemArt';
-import { LineIcon } from '../../shared/icons';
 import { useNavigation } from '../../shared/navigation';
 import { WalletPill } from '../../shared/rewardFx';
 import { RoomView } from '../../shared/roomView';
@@ -16,7 +15,8 @@ import { StoreSheet, useStore, useStorePrices, type StoreProblem } from '../../s
 import { BlackTag, Line, Price } from './parts';
 
 /**
- * An item's page (02 section 7; Grumani-shop.png 3 to 8, -shop-need.png), M5: Sam tries it on, the colour dots, then
+ * An item's page (02 section 7; Grumani-shop.png 3 to 8, -shop-need.png), M5: Sam tries it on, in today's
+ * colour (owner, 23 Dec: nobody picks it), then
  * buy with your points or ask the group; a Premium one costs money or one of Grumani+'s 2 a week. Nothing is bought
  * until a button is pressed; ‹ Shop goes back to the grid.
  */
@@ -30,8 +30,9 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
   const t = messages.shop;
   const p = pronouns(view.base);
   const his = view.owned.filter((o) => o.item === item.id);
-  const [colourNo, setColourNo] = useState(() => (his.find((o) => !o.locked) ?? his[0])?.colour ?? first.colour);
-  const worn: Worn = { item: item.id, colour: colourNo };
+  const colourNo = first.colour;
+  const worn: Worn = first;
+  const name = nameOf(worn);
   const mine = his.find((o) => o.colour === colourNo);
   const owned = mine && !mine.locked;
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
   const room = item.slot === 'room';
 
   const celebrate = () => {
-    setSaid(fill(room ? t.boughtForRoom : t.bought, { item: item.name, ...p }));
+    setSaid(fill(room ? t.boughtForRoom : t.bought, { item: name, ...p }));
     setParty(true);
     device.play?.('fanfare');
     device.buzz?.('heavy');
@@ -124,27 +125,16 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
           <Text testID="item-name" style={{ flex: 1, fontFamily: font.display, fontSize: 22, color: colour.black }}>
-            {item.name}
+            {name}
           </Text>
           {owned ? null : price === null ? <Text testID="item-money" style={{ fontFamily: font.bold, fontSize: 20, color: colour.black }}>{prices.premiumItem}</Text> : <Price testID="item-price" points={price} size={20} />}
         </View>
         <Text testID="item-where" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2, marginTop: -6 }}>
           {room ? t.spots[item.spot!] : t.sections[item.section]}
+          {hasDailyColour(item) ? ` · ${item.colours[colourNo]!.name}` : ''}
           {item.price === null ? ` · ${t.premium}` : ''}
           {mine && mine.by !== 'starter' ? ` · ${mine.by === 'group' ? t.boughtByGroup : fill(t.boughtBy, { nickname: mine.nickname ?? messages.care.someone })}` : ''}
         </Text>
-        {item.colours.length > 1 ? (
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            {item.colours.map((c, k) => (
-              <Pressable key={c.name} testID={`dot-${k}`} accessibilityRole="button" accessibilityLabel={c.name} accessibilityState={{ selected: k === colourNo }} onPress={() => { setColourNo(k); setSaid(null); setProblem(null); setParty(false); }} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: k === colourNo ? colour.black : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.hex, borderWidth: 1, borderColor: colour.grey.border, alignItems: 'center', justifyContent: 'center' }}>
-                  {his.some((o) => o.colour === k && !o.locked) ? <LineIcon testID={`dot-owned-${k}`} name="check" size={15} weight={3} tint={isLight(c.hex) ? colour.black : colour.white} /> : null}
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
-
         {said ? <Line testID="item-said">{said}</Line> : null}
         {problem ? <Notice testID="item-problem" text={problem} /> : null}
 
@@ -165,7 +155,7 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
               busy={busy === 'ask'}
               onPress={() => void act('ask', () => api.shopAsk(view.groupId, worn, chip), (v) => (v.vote?.state === 'open' ? (setSaid(t.voteStarted), device.buzz?.('medium')) : celebrate()))}
             />
-            {vote && !said ? <Line testID="item-vote-running">{fill(t.voteRunning, { item: shopItem(vote.item)?.name ?? '', time: timeLeft(vote.closesAt, now) })}</Line> : null}
+            {vote && !said ? <Line testID="item-vote-running">{fill(t.voteRunning, { item: nameOf(vote), time: timeLeft(vote.closesAt, now) })}</Line> : null}
           </>
         ) : (
           <>
@@ -186,17 +176,11 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
       <View {...edge.panHandlers} testID="item-edge" style={{ position: 'absolute', left: 0, top: 60, bottom: 0, width: 14 }} />
 
       {/* A decision sheet: no ×, "Not now" (Grumani-shop.png 8). */}
-      <Sheet visible={take} title={fill(t.takeTitle, { item: item.name })} body={fill(t.takeBody, { left: Math.max(0, view.plus.left - 1) })} onDismiss={() => setTake(false)} testID="take-sheet">
+      <Sheet visible={take} title={fill(t.takeTitle, { item: name })} body={fill(t.takeBody, { left: Math.max(0, view.plus.left - 1) })} onDismiss={() => setTake(false)} testID="take-sheet">
         <Button testID="take-it" label={t.takeIt} busy={busy === 'take'} onPress={() => void act('take', () => api.shopTake(view.groupId, worn), celebrate).finally(() => setTake(false))} />
         <Button testID="take-not-now" label={t.notNow} kind="secondary" onPress={() => setTake(false)} />
       </Sheet>
       <StoreSheet what={storeSays} onOk={() => setStoreSays(null)} onRetry={() => void payWithMoney()} />
     </View>
   );
-}
-
-/** Whether a tick on this colour should be black. */
-function isLight(hex: string): boolean {
-  const n = parseInt(hex.slice(1), 16);
-  return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150;
 }

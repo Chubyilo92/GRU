@@ -4,8 +4,9 @@ import { roomPieces } from './roomPieces';
 /**
  * The shop's catalogue (GRUMANI.md section 7 "Item list and prices", section 11, section 16.13, 16.15): every item, its
  * price in points (50, 150 or 400) or Premium (null: £1.99 or Grumani+), and its colours. Clothes, hats and accessories
- * have 3 colours each: the drawn one first, then two from the renderer's palette (docs/DECISIONS.md, 22 Dec). The first
- * colour a group buys costs the full price, each further one about 30% (15 / 45 / 120).
+ * have 3 colours each: the drawn one first, then two from the renderer's palette (docs/DECISIONS.md, 22 Dec). Everything
+ * for points has many more (EXTRA below, 23 Dec), so at least 80% of what hangs in the shop is for points. New colours
+ * are only ever added at the end: what a group owns is remembered by its place in the list. The first colour a group buys costs the full price, each further one about 30% (15 / 45 / 120).
  * Pure data: the server and the phones read the same list. A test in packages/avatar proves the clothes are exactly the
  * drawing catalogue and that the Premium ones are the 32 in GRUMANI section 7.
  */
@@ -23,6 +24,8 @@ export interface ItemColour {
   name: string;
   /** The dot on the item page: the colour the item really has. */
   hex: string;
+  /** What the item is called in this colour, when its own name says another one ("White tee" in black: "Black tee"). */
+  itemName?: string;
   /** From the second colour on, what the drawing is recoloured to, when that is not the dot itself. */
   dye?: string;
 }
@@ -129,6 +132,76 @@ const ACCESSORIES: readonly Row[] = [
 ];
 
 const colourOf = (c: Pal | Shade): ItemColour => (typeof c === 'string' ? { name: c, hex: PAL[c] } : { name: c[1], hex: c[2], dye: PAL[c[0]] });
+/** Items named after a colour, in their other two colours. */
+const RENAMED: Record<string, readonly [string, string]> = {
+  'White tee': ['Black tee', 'Pink tee'],
+  'Baggy light jeans': ['Baggy white jeans', 'Baggy pink jeans'],
+  'Dark jeans': ['Black jeans', 'Grey jeans'],
+  'Baggy grey jeans': ['Baggy camel jeans', 'Baggy navy jeans'],
+  'White trainers': ['Pink-trim trainers', 'Butter-trim trainers'],
+  'Black trainers': ['Slate trainers', 'Red-sole trainers'],
+  'Pink sweatpants': ['Lilac sweatpants', 'Butter sweatpants'],
+  'Gold crown': ['Silver crown', 'Rose gold crown'],
+  'Gold chain': ['Silver chain', 'Rose gold chain'],
+  'Cuban gold chain': ['Cuban silver chain', 'Cuban rose gold chain'],
+};
+/** The wider palette for things bought with points (owner, 23 Dec: "a lot more than the paid"). */
+const WIDE = {
+  ...PAL,
+  Sky: '#8EC1E8', Orange: '#E8813A', Forest: '#2F6B45', Burgundy: '#7A1F33', Teal: '#2E8C8C', Brown: '#6B4A32', Mint: '#A8DCC4', Cobalt: '#2F5FC8',
+} as const;
+/** The further colours of each points item, after its first three. Picked by eye from a sheet of all of them. */
+const EXTRA: Record<string, string> = {
+  'White tee': 'Navy Red Sky Sage Butter Forest Orange Lilac',
+  'Tank top': 'Navy Pink Sky Butter Forest Orange Lilac Grey',
+  'Open shirt': 'Sky Pink Lilac Mint Camel Red Navy Forest',
+  'Graphic tee': 'Black Pink Sky Mint Red Cobalt Forest Grey',
+  'Crop top': 'Red Lilac Sky Butter Mint Orange Cobalt Sage',
+  Hoodie: 'Black Pink Sage Sky Forest Burgundy Lilac Butter',
+  'Knit sweater': 'Navy Black White Pink Sky Forest Burgundy Butter',
+  'Denim jacket': 'Grey Pink Sage Burgundy Forest Sky Camel Lilac',
+  'Baggy light jeans': 'Sky Sage Lilac Black Red Butter',
+  Joggers: 'Red Forest Camel Pink Sky Burgundy',
+  Shorts: 'Navy Sky Orange Cobalt Butter Pink',
+  'Dark jeans': 'White Brown Burgundy Forest Camel Pink',
+  'Mini skirt': 'Red Camel Navy Lilac Sky Burgundy',
+  'Baggy grey jeans': 'Forest Burgundy Brown Cobalt Teal Orange',
+  'White trainers': 'Red Sky Cobalt Forest Lilac Orange',
+  'Black trainers': 'Red Cobalt Pink Forest Butter Burgundy',
+  'Slides and socks': 'Red Cobalt Pink Forest Butter Orange',
+  'Running shoes': 'Pink Forest Lilac Teal Grey Burgundy',
+  'Bunny slippers': 'Brown Black Sky Lilac Butter Mint',
+  Boots: 'White Brown Pink Navy Forest Burgundy',
+  Cap: 'White Pink Forest Sky Camel Burgundy',
+  Beanie: 'Red Black Pink Forest Orange Sky',
+  Headband: 'Pink Sky Navy Lilac Butter Forest',
+  'Backwards cap': 'Red Navy Pink Sky Burgundy Orange',
+  Hijab: 'Sage Camel Burgundy Navy Lilac Teal',
+  Turban: 'Red Black Burgundy Forest Pink Teal',
+  Kippah: 'Burgundy Forest Sky Grey Brown Teal',
+  Durag: 'White Pink Burgundy Forest Sky Grey',
+  Glasses: 'Navy White Pink Forest Burgundy Cobalt Gold Silver',
+  Watch: 'White Red Navy Forest Pink Brown Sky Orange',
+  Hoops: 'Black Red Pink Cobalt Forest Lilac Orange',
+  Headphones: 'Red Navy Sky Mint Lilac Butter Camel Orange',
+  Sunglasses: 'White Pink Cobalt Forest Lilac Sky Orange Burgundy',
+};
+/** These paint one part of the drawing (packages/avatar colours.ts MAIN). */
+const ONE_PART = new Set(['Black trainers', 'Slides and socks', 'Running shoes', 'Open shirt', 'Graphic tee', 'Watch']);
+/** What an item named after a colour is called in its further colours. */
+const NAMED: Record<string, (c: string) => string> = {
+  'White tee': (c) => `${c} tee`,
+  'Baggy light jeans': (c) => `Baggy ${c.toLowerCase()} jeans`,
+  'Dark jeans': (c) => `${c} jeans`,
+  'Baggy grey jeans': (c) => `Baggy ${c.toLowerCase()} jeans`,
+  'White trainers': (c) => `${c}-trim trainers`,
+  'Black trainers': (c) => `${c} trainers`,
+};
+const furtherColours = (item: string): ItemColour[] =>
+  (EXTRA[item]?.split(' ') ?? []).map((c) => {
+    const hex = WIDE[c as keyof typeof WIDE];
+    return { name: c, hex, ...(ONE_PART.has(item) ? { dye: `!${hex}` } : {}), ...(NAMED[item] ? { itemName: NAMED[item](c) } : {}) };
+  });
 const wear = (rows: readonly Row[], section: ShopSection, slot: OutfitSlot): ShopItem[] =>
   rows.map(([name, price, native, hex, a, b]) => ({
     id: slug(name),
@@ -136,7 +209,7 @@ const wear = (rows: readonly Row[], section: ShopSection, slot: OutfitSlot): Sho
     section,
     slot,
     price,
-    colours: [{ name: native, hex }, colourOf(a), colourOf(b)],
+    colours: [{ name: native, hex }, ...[a, b].map((c, k) => ({ ...colourOf(c), ...(RENAMED[name] ? { itemName: RENAMED[name][k] } : {}) })), ...furtherColours(name)],
   }));
 
 /** GRUMANI 16.15: a hairstyle is 150, a hair colour 50. Every style is for sale to every base ("other-gender styles buyable"). */
@@ -150,6 +223,7 @@ const hair: ShopItem[] = [
 const ROOM_DOTS: Record<string, string> = {
   Red: '#C8323C', Blue: '#2F6FD0', Green: '#3F9A5A', Yellow: '#F2C230', Teal: '#14A89A', Amber: '#F0A020', Orange: '#F07A1A', Lime: '#B8E62E', Pink: '#F28AB8', Cyan: '#5AD0E8', Peach: '#F4B48A', Sage: '#9DB89A', Mint: '#A8DCC4', Sand: '#E6CFA0', Sky: '#A9CBE3', Rose: '#E9A8B8', Mist: '#C9D3E6', Cream: '#EDE6D6', Clay: '#E9C4B0', Navy: '#2F3A55', Forest: '#1F5F4A', Wine: '#8A2E3C', Charcoal: '#3D3D44',
   Black: '#24252A', White: '#F2F0EA', Grey: '#9A9CA2', Silver: '#C9CDD4', Wood: '#A9743F', Oak: '#C99A5E', Walnut: '#6B4428', Natural: '#C9A06A', Sepia: '#D8BE8C', Warm: '#D8B48A', Cool: '#8FB0D0', Mono: '#6E7178', Pastel: '#F4C6D0', Ice: '#BFE6F5', Light: '#D0D0D4', Dark: '#6A6A72', Terracotta: '#D07A50', Day: '#8FC8F0', Sunset: '#F08A5A', Night: '#26305A', Champagne: '#E8D2A8', Emerald: '#0F6B4B',
+  Mustard: '#E0A92E', Honey: '#DDA54E', Cherry: '#96492F',
   'Warm white': '#FFE7B0', 'Black frames': '#24252A', 'White frames': '#F2F0EA', 'Wood frames': '#B9824F', 'Black and white': '#7A7A80', 'Blue and white': '#5E8AB8', 'Red velvet': '#8E0F1F', 'Royal blue': '#1C2F8C', Classic: '#E2B64A',
 };
 const room: ShopItem[] = roomPieces.map((p) => ({
@@ -174,6 +248,28 @@ export const shopItems: readonly ShopItem[] = [
 const byId = new Map(shopItems.map((i) => [i.id, i]));
 export const shopItem = (id: string): ShopItem | undefined => byId.get(id);
 
+/** What hangs together in the shop: a section, or one spot of the room. */
+const rail = (i: ShopItem): string => (i.section === 'room' ? `room ${i.spot}` : i.section);
+const RAILS = new Map<string, { points: ShopItem[]; premium: number }>();
+for (const i of shopItems) {
+  const r = RAILS.get(rail(i)) ?? { points: [], premium: 0 };
+  if (i.price === null) r.premium++;
+  else r.points.push(i);
+  RAILS.set(rail(i), r);
+}
+/**
+ * How many of its colours an item shows each day (owner, 23 Dec: the shop is 80% for points, 20% Premium, "across the
+ * board"). Premium shows one. Points items show as many as it takes for at least 4 points tiles to every Premium one.
+ */
+export function coloursADay(item: ShopItem): number {
+  if (item.price === null) return 1;
+  const { points, premium } = RAILS.get(rail(item))!;
+  let n = 1;
+  const tiles = (): number => points.reduce((sum, i) => sum + Math.min(i.colours.length, n), 0);
+  while (tiles() < premium * 4 && points.some((i) => i.colours.length > n)) n++;
+  return Math.min(item.colours.length, n);
+}
+
 /**
  * Pairs that cannot be worn together (GRUMANI 11; the drawing engine's own list, a test proves they are the same),
  * by name: hat, accessory.
@@ -187,6 +283,8 @@ export interface Worn {
   item: string;
   colour: number;
 }
+/** What a thing is called in the colour it has. */
+export const nameOf = (w: Worn): string => byId.get(w.item)?.colours[w.colour]?.itemName ?? byId.get(w.item)?.name ?? '';
 /** Everything he has on (GRUMANI 11 wear limit: 1 top, 1 bottom, 1 shoes, 1 hat, up to 2 accessories), plus his hair. */
 export interface Outfit {
   top: Worn;

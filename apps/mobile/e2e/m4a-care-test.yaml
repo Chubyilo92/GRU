@@ -66,7 +66,7 @@ appId: app.grumani
     element:
       id: dev-care-test
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
 - tapOn:
     id: dev-care-test
 - extendedWaitUntil:
@@ -91,7 +91,7 @@ appId: app.grumani
     element:
       id: care-test-row-tidy
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: m4a-03-day-0-jobs
@@ -100,14 +100,34 @@ appId: app.grumani
     element:
       id: care-test-skip-rescue
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+# Clear of the tab bar: the iPhone tool would tap the tab in front of it instead.
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - tapOn:
     id: care-test-skip-rescue
+# The iPhone test tool calls a line visible while it is scrolled out of sight or behind the tab bar, so go to the top first.
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-phase
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: care-test-phase
@@ -130,7 +150,13 @@ appId: app.grumani
     element:
       id: care-test-job-meal
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 # Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
 - repeat:
     times: 3
@@ -152,7 +178,13 @@ appId: app.grumani
     element:
       id: care-test-job-shower
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 # Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
 - repeat:
     times: 3
@@ -174,7 +206,13 @@ appId: app.grumani
     element:
       id: care-test-job-brain
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 # Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
 - repeat:
     times: 3
@@ -196,7 +234,13 @@ appId: app.grumani
     element:
       id: care-test-job-gym
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 # Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
 - repeat:
     times: 3
@@ -218,7 +262,13 @@ appId: app.grumani
     element:
       id: care-test-job-tidy
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 # Tap until the server has answered and the button has gone (a tap can land while the list is still settling).
 - repeat:
     times: 3
@@ -238,11 +288,23 @@ appId: app.grumani
           optional: true
 - assertNotVisible:
     id: care-test-job-tidy
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-mood
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: care-test-mood
@@ -256,14 +318,32 @@ appId: app.grumani
     element:
       id: care-test-skip-next
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - tapOn:
     id: care-test-skip-next
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-sam-day
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: care-test-sam-day
@@ -300,7 +380,7 @@ appId: app.grumani
     element:
       id: dev-care-test
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
 - tapOn:
     id: dev-care-test
 - extendedWaitUntil:
@@ -355,7 +435,7 @@ appId: app.grumani
     element:
       id: dev-care-test
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
 - tapOn:
     id: dev-care-test
 - extendedWaitUntil:
@@ -377,24 +457,54 @@ appId: app.grumani
     element:
       id: care-test-skip-jobs
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - doubleTapOn:
     id: care-test-skip-jobs
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-phase
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: care-test-phase
       text: "7am to 9pm: do your own job"
     timeout: 20000
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-sam-day
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: care-test-sam-day
@@ -405,14 +515,32 @@ appId: app.grumani
     element:
       id: care-test-skip-jobs
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - tapOn:
     id: care-test-skip-jobs
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-phase
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: care-test-phase
@@ -422,7 +550,13 @@ appId: app.grumani
     element:
       id: care-test-others
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - tapOn:
     id: care-test-others
 # Wait for the server's answer before the next press (the screen takes one press at a time).
@@ -430,19 +564,37 @@ appId: app.grumani
     element:
       text: ".*4 of 5 done"
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - scrollUntilVisible:
     element:
       id: care-test-skip-next
     direction: DOWN
-    timeout: 20000
+    timeout: 60000
+- swipe:
+    start: "50%, 62%"
+    end: "50%, 48%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 1500
 - tapOn:
     id: care-test-skip-next
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 85%"
+    duration: 500
 - scrollUntilVisible:
     element:
       id: care-test-sam-day
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: care-test-sam-day
@@ -467,7 +619,7 @@ appId: app.grumani
     element:
       id: grumani-row-Test group
     direction: UP
-    timeout: 20000
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: m4a-08-me-with-test-group

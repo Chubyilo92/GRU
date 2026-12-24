@@ -117,12 +117,16 @@ export interface SamState {
   mood?: Mood;
   /** M4b: a pose for the animations (design/renderer/poses.py on days 0 to 6, outfit.py POSES from day 7) */
   pose?: PoseName;
+  /** day 7 on: how far the pose's arms have got, 0 hanging to 1 there (the phone draws him lifting them) */
+  armsAt?: number;
   /** M4b: eyes closed (the blink in the idle animation) */
   blink?: boolean;
   /** M4b: leave out the flies and smell lines (the phone draws them moving around him instead) */
   noFlies?: boolean;
   /** M4b: blushing (the caress; the old engine's own blush, days 0 to 6) */
   blush?: boolean;
+  /** exactly the reference drawing (design/golden) and the web's stacked layers, without the fitting rules (DressOpts.fit) */
+  asDrawn?: boolean;
 }
 
 export type Mood = 'happy' | 'smug' | 'starving' | 'disgusted' | 'sleepy' | 'angry' | 'sad' | 'confused';
@@ -228,12 +232,14 @@ function draw(state: SamState): Drawn {
     mo: look.mo,
     bg: false,
     bad,
+    fit: !state.asDrawn,
     glow: p.glow,
     // days 7 to 9: the marks keep counting down from day 6; girls get no face stubble (decided 15 Dec).
     // Neglect set by hand (test screen, golden items) shows the full neglect marks instead.
     marks: state.bad === undefined && PARTS_MARKS[dd] ? { ...PARTS_MARKS[dd], ...(base === 'f' ? { stubble: 0 } : {}) } : null,
     expr,
     pose: posed ? { ...OUTFIT_POSES[posed] } : null,
+    armsAt: state.armsAt,
     blink: state.blink,
   });
   return { inner, defs, viewBox: PARTS_VIEWBOX, radius: '14px', transform: `translate(150 632) scale(${fx(PARTS_SCALE, 3)}) translate(-150 -632)` };

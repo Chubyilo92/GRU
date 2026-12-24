@@ -27,3 +27,22 @@ jobs:
         run: |
           cd apps/mobile && npx eas build:view "$BUILD_ID" --json > ../../build.json
           cd ../.. && node -e "const x=require('./build.json');console.log(JSON.stringify({platform:x.platform,status:x.status,profile:x.buildProfile,error:x.error,logs:x.logFiles,artifacts:x.artifacts},null,1))" | tee -a "$GITHUB_STEP_SUMMARY"
+      # The compile error itself: only the lines around "went wrong" or "error:", because this repo's logs are public.
+      - name: What went wrong
+        run: |
+          cat > /tmp/log.mjs <<'JS'
+          import fs from 'node:fs';
+          const build = JSON.parse(fs.readFileSync('build.json', 'utf8'));
+          const lines = [];
+          for (const url of build.logFiles ?? []) {
+            const text = await (await fetch(url)).text();
+            for (const line of text.split('\n')) {
+              try { const row = JSON.parse(line); lines.push(`[${row.phase ?? ''}] ${row.msg ?? ''}`); } catch { if (line) lines.push(line); }
+            }
+          }
+          const keep = new Set();
+          lines.forEach((line, i) => { if (/went wrong|FAILED|error:|^\S*\s*e: |Exception:|OutOfMemory|Execution failed/i.test(line)) for (let k = i - 1; k <= i + 8; k++) keep.add(k); });
+          console.log(`${lines.length} lines in the log`);
+          console.log([...keep].sort((a, b) => a - b).slice(-160).map((i) => (lines[i] ?? '').slice(0, 400)).join('\n'));
+          JS
+          node /tmp/log.mjs

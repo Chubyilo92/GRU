@@ -2,9 +2,22 @@
 
 One sitting at the computer, about an hour, then the check on both phones. Nothing here charges anyone. Checked against Apple's, Google's and RevenueCat's help pages on 22 Dec 2026; a button may have moved a little.
 
-**Say yes to this first (it cannot be changed later):** the £1.99 item is made as a **Consumable** in both stores. A non-consumable can only be bought once per person, so nobody could buy the same jacket for a second Grumani. Our server still keeps the item forever. Small risk: Apple's reviewer may ask why a permanent item is a consumable.
+**Who does what:** with the owner's laptop on (Claude desktop app open, Chrome running with the Claude extension), Claude does these steps in his Chrome. His own part: signing in, passwords and 2FA codes; accepting agreements; bank and tax forms; pasting the two secret keys into GitHub (step E); the check on both phones (step F).
 
-**I do first, after your go-ahead:** one Android build for Google Play (one of the 30 builds this month; Google needs one file uploaded before it lets anyone make products). I send you the `.aab` file.
+**Done by Claude in the owner's Chrome, 23 Dec:** Firebase project `grumani-e65c5` with the Android app (step 0); **all of A** (Paid Apps agreement Active, both products created with price, text and review picture; nothing sent for review); **all of C** (service account `revenuecat@grumani-e65c5.iam.gserviceaccount.com`, invited to Play for Grumani only, so it cannot see CoupleIn); RevenueCat project Grumani with both store apps, the four products, the public keys and the webhook (D). A4 is not needed: the App Store app uses the in-app purchase key CoupleIn already has in RevenueCat (one key serves the whole Apple account; if that key is ever revoked, both apps need the new one). A5 is optional: TestFlight purchases are free without it. **This repo is public**, so `google-services.json` is the GitHub secret `GOOGLE_SERVICES_JSON`, never a file here.
+
+**E is done too** (owner, 23 Dec) and proven on the live server. **All of B is done** (23 Dec: the owner uploaded the file, Claude did the rest). **Left:** F, the check on both phones. Android install link: https://play.google.com/apps/internaltest/4700815387674232186
+
+**Before the real App Store submission:** replace the two review pictures in App Store Connect; today's show the small test badge ("taps · app").
+
+**Decided (owner, 23 Dec): the £1.99 item is a Consumable** in both stores (steps A2 and B4).
+
+**Step 0, Firebase (console.firebase.google.com), before the Android build.** Android notifications need one Google file inside the app; with it in now, M6a needs no second Android build.
+1. **Create a project** > name `Grumani` > Google Analytics: off > **Create project**. It is free; stay on the Spark plan.
+2. On the project page, **Add app** > the Android icon > package name `app.grumani` > **Register app**.
+3. **Download google-services.json** and attach it in the chat. Press **Next** through the rest; nothing else to do there.
+
+**Then I make** the one Android build for Google Play (1 of the 30 this month; Google needs one file uploaded before it lets anyone make products) and send you the `.aab` file.
 
 ## A. App Store Connect (appstoreconnect.apple.com)
 1. **Business** (top menu) > Agreements: **Paid Apps** must say Active. If not: View and Agree to Terms, then fill in bank account and tax forms. Purchases do not work, even in the sandbox, until it is Active, and Apple can take a day.
@@ -38,7 +51,7 @@ One sitting at the computer, about an hour, then the check on both phones. Nothi
 1. Pick a project at the top (any; the one used for Google sign-in is fine). Search bar: **Google Play Android Developer API** > **Enable**. Then **Google Play Developer Reporting API** > **Enable**.
 2. **IAM & Admin** > **Service Accounts** > **Create service account** > name `revenuecat` > **Create and continue** > roles **Pub/Sub Editor** and **Monitoring Viewer** > **Done**.
 3. In its row: three dots > **Manage keys** > **Add key** > **Create new key** > **JSON**. A file downloads. Copy the service account's email address.
-4. Play Console > **Users and permissions** > **Invite new users** > paste that email address. **App permissions**: add Grumani. **Account permissions**: tick *View app information and download bulk reports*, *View financial data, orders and cancellation survey responses*, *Manage orders and subscriptions*, *Manage store presence* > **Invite user**.
+4. Play Console > **Users and permissions** > **Invite new users** > paste that email address. **Permissions for specific apps** > **Add app** > Grumani, and tick *View app information*, *View financial data*, *Manage orders and subscriptions*, *Manage store presence* > **Apply** > **Invite user**. (Grumani only on purpose. If RevenueCat still refuses the key after 36 hours, give the same four account-wide.)
    Google can take up to 36 hours to accept this key, so do C early. The iPhone check does not wait for it.
 
 ## D. RevenueCat (app.revenuecat.com, Continue with Google, chubyilo92@gmail.com)

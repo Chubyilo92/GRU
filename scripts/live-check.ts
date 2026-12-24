@@ -49,6 +49,10 @@ async function main() {
   const me1 = await p1.api.me();
   check('new account has no groups', me1.groups.length === 0);
 
+  // Goes server > RevenueCat and back with the secret key: a new account owns nothing, and an unanswered store throws.
+  const store = await p1.api.storeSync().catch((e: unknown) => String(e));
+  check('the server can look a person up in RevenueCat', typeof store === 'object' && !store.plusActive && !store.found, JSON.stringify(store));
+
   const g = await p1.api.createGroup({ nickname: 'Sam', groupName: 'Live check', groupSize: 5, timezone: 'Europe/London' });
   check('phone 1 creates a group', g.memberCount === 1 && g.role === 'creator', `code ${g.inviteCode.length} letters`);
   check('invite code is 8 letters with no confusing ones', /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/.test(g.inviteCode));

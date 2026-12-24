@@ -24,13 +24,16 @@ function keyOf(state: SamState, height: number): string {
   return `${height.toFixed(1)}|${JSON.stringify({ ...state, day: clampDay(state.day) })}`;
 }
 
+/** From day 7 his drawing is 300 wide, centred in the 420 frame: say so, so an arm stretched out is never cut off. */
+const inFrame = (svg: string): string => svg.replace('viewBox="0 0 300 640"', 'viewBox="-60 0 420 640"');
+
 /** The parsed Skia drawing for a state and canvas height (null if Skia could not read it). */
 export function samSkSvg(state: SamState, height: number): SkSVG | null {
   const key = keyOf(state, height);
   if (kept.has(key)) return kept.get(key) ?? null;
   let svg: SkSVG | null;
   try {
-    svg = Skia.SVG.MakeFromString(toSkiaSvg(renderSam(state), { width: height * SAM_ASPECT, height }));
+    svg = Skia.SVG.MakeFromString(toSkiaSvg(inFrame(renderSam(state)), { width: height * SAM_ASPECT, height }));
   } catch {
     svg = null;
   }

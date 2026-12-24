@@ -149,5 +149,5 @@ export function defaultChoice(base: Base): WebChoice {
 /** The renderSam state that draws a choice on a moment. */
 export function stateFor(m: Moment, c: WebChoice): SamState {
   const look: SamLook = { style: c.style, hcol: c.hcol, tone: c.tone, ecol: c.ecol, top: c.top, bottom: c.bottom, shoes: c.shoes, ey: c.ey, br: c.br, no: c.no, mo: c.mo };
-  return { base: c.base, day: MOMENTS[m].day, look, wearing: { hat: c.hat, accs: c.acc === 'None' ? [] : [c.acc] }, id: 's' };
+  return { base: c.base, day: MOMENTS[m].day, look, wearing: { hat: c.hat, accs: c.acc === 'None' ? [] : [c.acc] }, id: 's', asDrawn: true };
 }

@@ -3,6 +3,7 @@ name: EAS phone build
 # so this run goes red if the build fails. Needs the GitHub secret EXPO_TOKEN.
 # development = Expo launcher (needs a computer running the code); preview = the app with its code inside (what the owner checks on his phone);
 # testflight = an App Store build sent to TestFlight (iPhone only; any iPhone, no device registration), with the test tools on.
+# testflight with platform android = the Google Play file (.aab), test tools on, not submitted: the owner uploads the first one himself.
 # iPhone signing is already stored on Expo (set up once on 15 Dec 2026), so this runs without the owner.
 on:
   workflow_dispatch:
@@ -21,6 +22,13 @@ on:
         type: choice
         options: [preview, development, testflight]
         default: preview
+      on_github:
+        description: Android only - compile on this free GitHub machine instead of Expo's (same signing, uses none of the 30 builds a month)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # only for the branch that carries the locked file (on_github)
 
 jobs:
   build:
@@ -54,6 +62,24 @@ jobs:
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
         run: node scripts/check-apple-keys.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      # Google's push file. This repo is public, so it lives in a secret and joins the build here only.
+      - name: Add Google's push file (Android)
+        if: inputs.platform != 'ios'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const text = process.env.GOOGLE_SERVICES_JSON || "";
+            let d; try { d = JSON.parse(text); } catch { console.error("The secret GOOGLE_SERVICES_JSON is missing or is not the whole file."); process.exit(1); }
+            const names = d.client.map((c) => c.client_info.android_client_info.package_name);
+            const app = JSON.parse(fs.readFileSync("apps/mobile/app.json", "utf8"));
+            if (!names.includes(app.expo.android.package)) { console.error("The file is for another app."); process.exit(1); }
+            fs.writeFileSync("apps/mobile/google-services.json", text);
+            app.expo.android.googleServicesFile = "./google-services.json";
+            fs.writeFileSync("apps/mobile/app.json", JSON.stringify(app, null, 2) + "\n");
+            console.log("Push file added for " + app.expo.android.package);
+          '
       - name: First App Store build (answers Expo's signing questions)
         if: inputs.first_store_signing && inputs.profile == 'testflight'
         env:
@@ -62,10 +88,38 @@ jobs:
           sudo apt-get install -y expect >/dev/null
           cd apps/mobile && expect ../../scripts/ci/eas-first-store-build.exp
       - name: Build and wait
-        if: ${{ !(inputs.first_store_signing && inputs.profile == 'testflight') }}
+        if: ${{ !inputs.on_github && !(inputs.first_store_signing && inputs.profile == 'testflight') }}
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != testflight ] && echo --refresh-ad-hoc-provisioning-profile ) $( [ "${{ inputs.profile }}" = testflight ] && echo --auto-submit-with-profile testflight ) --json > ../../builds.json
+        run: cd apps/mobile && npx eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive $( [ "${{ inputs.platform }}" != android ] && [ "${{ inputs.profile }}" != testflight ] && echo --refresh-ad-hoc-provisioning-profile ) $( [ "${{ inputs.profile }}" = testflight ] && [ "${{ inputs.platform }}" = ios ] && echo --auto-submit-with-profile testflight ) --json > ../../builds.json
+      # The same build, on this machine. The repo is public, so the finished file leaves here locked: only the holder of
+      # the private half of scripts/ci/build-file-key.pem (the coding session that asked) can open it.
+      - uses: actions/setup-java@v4
+        if: inputs.on_github
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build on GitHub (no Expo build used)
+        if: inputs.on_github
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          [ "${{ inputs.platform }}" = android ] || { echo "on_github is for android only"; exit 1; }
+          ( while true; do awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo >> "$RUNNER_TEMP/mem.txt"; sleep 3; done ) &
+          cd apps/mobile && npx eas build --local --profile ${{ inputs.profile }} --platform android --non-interactive --output "$RUNNER_TEMP/grumani-build"
+      - name: Lowest free memory
+        if: always() && inputs.on_github
+        run: echo "Lowest free memory during the build - $(sort -n "$RUNNER_TEMP/mem.txt" | head -1) MB of $(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Lock the file and put it on the branch play-build-file
+        if: inputs.on_github
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out
+          ls -l "$RUNNER_TEMP/grumani-build" && sha256sum "$RUNNER_TEMP/grumani-build" | cut -d' ' -f1 > sha256.txt
+          (umask 077; openssl rand -hex 32 > "$RUNNER_TEMP/pass")
+          openssl enc -aes-256-cbc -pbkdf2 -in "$RUNNER_TEMP/grumani-build" -pass "file:$RUNNER_TEMP/pass" | split -b 45m - file.enc.
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/scripts/ci/build-file-key.pem" -pkeyopt rsa_padding_mode:oaep -in "$RUNNER_TEMP/pass" -out pass.enc
+          git init -q -b play-build-file && git add . && git -c user.name=phone-build -c user.email=phone-build@users.noreply.github.com commit -qm "Locked build file, run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" play-build-file
       - name: Install links
         if: always() && hashFiles('builds.json') != ''
         run: |

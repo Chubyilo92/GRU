@@ -10,7 +10,7 @@ export function _r(k: number): number {
 }
 
 /** hair(style, W, d, hc) -> [back, front]. Gradients: d+'hair' (hi->base->dark), d+'hairb' (mid->dark). */
-export function hair(style: string, W: number, d: string, hc: readonly string[]): [string, string] {
+export function hair(style: string, W: number, d: string, hc: readonly string[], fit = false): [string, string] {
   const [hi, base, mid, dark] = hc as [string, string, string, string];
   const H = B(d + 'hair');
   const Hb = B(d + 'hairb');
@@ -19,7 +19,8 @@ export function hair(style: string, W: number, d: string, hc: readonly string[])
   let back = '';
   let front = '';
   const strand = (pth: string, w = 2.4, op = '.75'): string => P(pth, { fill: 'none', stroke: hi, stroke_width: w, stroke_linecap: 'round', opacity: op });
-  const shade = E(150, 110, 48, 9, { fill: dark, opacity: '.22', filter: B(d + 'b8') });
+  // `fit`: the shadow under the hair is a skin shadow, so blue or pink hair does not stain his forehead.
+  const shade = E(150, 110, 48, 9, { fill: fit ? '#2A170C' : dark, opacity: '.22', filter: B(d + 'b8') });
   if (style === 'Fluffy curtain') {
     front += P(`M${L - 8} 160 Q${L - 16} 100 ${L + 10} 64 Q122 34 156 36 Q196 36 ${Rr - 6} 66 Q${Rr + 18} 100 ${Rr + 8} 160 Q${Rr + 2} 136 ${Rr - 6} 122 L${L + 6} 122 Q${L - 2} 136 ${L - 8} 160 Z`, { fill: Hb });
     front += P(`M${L - 2} 156 Q${L} 98 128 80 Q150 74 172 80 Q${Rr} 98 ${Rr + 2} 156 Q${Rr - 4} 132 ${Rr - 14} 130 Q${Rr - 16} 112 182 118 ` + `Q178 100 166 110 Q160 96 152 108 Q146 96 138 110 Q128 100 122 118 Q110 112 ${L + 16} 130 Q${L + 4} 132 ${L - 2} 156 Z`, { fill: H });
@@ -29,10 +30,11 @@ export function hair(style: string, W: number, d: string, hc: readonly string[])
     front += strand('M108 58 Q130 44 156 44 M164 46 Q190 50 206 70', 3, '.7');
   } else if (style === 'Buzz cut') {
     front += P(`M${L - 1} 140 Q${L - 4} 72 150 64 Q${Rr + 4} 72 ${Rr + 1} 140 Q${Rr - 4} 112 ${Rr - 12} 104 Q176 94 150 94 Q124 94 ${L + 12} 104 Q${L + 4} 112 ${L - 1} 140 Z`, { fill: H, opacity: '.88' });
-    for (const k of range(70)) {
-      const x = 96 + ((k * 37) % 110);
-      const y = 70 + ((k * 53) % 34);
-      if (((x - 150) / (W - 2)) ** 2 + ((y - 104) / 38) ** 2 < 1 && y < 100) front += C(x, y, 1, { fill: dark, opacity: '.5' });
+    // `fit`: short hair scattered evenly at random; the drawing's own steps line the dots up in rows.
+    for (const k of range(fit ? 260 : 70)) {
+      const x = fit ? fx(92 + _r(k) * 116, 1) : 96 + ((k * 37) % 110);
+      const y = fit ? fx(66 + _r(k + 500) * 38, 1) : 70 + ((k * 53) % 34);
+      if (((Number(x) - 150) / (W - 2)) ** 2 + ((Number(y) - 104) / 38) ** 2 < 1 && Number(y) < (fit ? 94 : 100)) front += C(x, y, fit ? 0.7 : 1, { fill: dark, opacity: fit ? '.38' : '.5' });
     }
   } else if (style === 'Side part') {
     front += P(`M${L - 2} 142 Q${L - 8} 68 140 56 Q196 52 ${Rr + 4} 92 Q${Rr + 6} 116 ${Rr + 2} 142 Q${Rr - 4} 106 ${Rr - 16} 100 Q160 90 126 98 L120 72 Q106 90 ${L + 8} 112 Q${L + 2} 124 ${L - 2} 142 Z`, { fill: H });
@@ -41,7 +43,7 @@ export function hair(style: string, W: number, d: string, hc: readonly string[])
   } else if (style === 'Quiff') {
     front += P(`M${L} 140 Q${L - 6} 84 108 64 Q126 22 168 20 Q${Rr + 6} 26 ${Rr + 2} 74 Q${Rr + 8} 104 ${Rr} 140 Q${Rr - 6} 108 ${Rr - 20} 100 Q170 92 150 94 Q128 92 112 102 Q${L + 8} 112 ${L} 140 Z`, { fill: H });
     front += strand('M118 66 Q134 30 168 26 M130 74 Q146 42 182 40 M150 80 Q166 54 196 60', 2.8);
-    front += P(`M${L} 112 L${L} 140 M${Rr} 112 L${Rr} 140`, { fill: 'none', stroke: dark, stroke_width: 6, opacity: '.35' });
+    if (!fit) front += P(`M${L} 112 L${L} 140 M${Rr} 112 L${Rr} 140`, { fill: 'none', stroke: dark, stroke_width: 6, opacity: '.35' });
   } else if (style === 'Curly top') {
     front += P(`M${L - 1} 140 Q${L - 2} 110 ${L + 6} 96 L${Rr - 6} 96 Q${Rr + 2} 110 ${Rr + 1} 140 Q${Rr - 6} 120 ${Rr - 10} 110 L${L + 10} 110 Q${L + 6} 120 ${L - 1} 140 Z`, { fill: dark, opacity: '.75' });
     const pts = [[104, 92], [120, 80], [138, 72], [156, 70], [174, 74], [192, 84], [204, 98], [112, 70], [130, 60], [150, 56], [170, 58], [188, 66], [98, 104], [142, 86], [162, 86], [182, 96], [124, 96]] as const;
@@ -124,6 +126,7 @@ export function hair(style: string, W: number, d: string, hc: readonly string[])
       const x = 70 + ((k * 47) % 160);
       const y = 50 + ((k * 31) % 240);
       if (x > 104 && x < 196 && y > 96 && y < 240) continue;
+      if (fit && y < 100 && ((x - 150) / 80) ** 2 + ((y - 128) / 84) ** 2 > 1) continue; // no loose curl beside his head
       back += C(x, y, 16, { fill: Hb }) + P(`M${x - 7} ${y + 2} q7 -9 14 0`, { fill: 'none', stroke: mid, stroke_width: 2, opacity: '.8' });
     }
     front += P(`M${L - 6} 146 Q${L - 10} 64 150 54 Q${Rr + 10} 64 ${Rr + 6} 146 Q${Rr - 2} 104 176 98 Q150 92 124 98 Q${L + 2} 104 ${L - 6} 146 Z`, { fill: H });

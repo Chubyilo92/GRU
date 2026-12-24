@@ -1,7 +1,8 @@
-import { config, messages, shopItem, starterOutfit, PLAIN_LOOK, type BuiltLook, type Outfit, type RoomSpot, type ShopItem, type Worn } from '../_shared/config.ts';
+import { config, messages, nameOf, shopItem, starterOutfit, PLAIN_LOOK, type BuiltLook, type Outfit, type RoomSpot, type ShopItem, type Worn } from '../_shared/config.ts';
 import type { Leaderboard, OwnedItem, ShopView, SpendVote, WalletView } from '../_shared/api.ts';
-import { chipInNeeded, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendVoters, wornKey } from '../_shared/economy.ts';
+import { chipInNeeded, colourIsOut, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendVoters, wornKey } from '../_shared/economy.ts';
 import { ApiFailure } from './groups.ts';
+import { dayKeyAt } from '../_shared/day.ts';
 import { groupNow, iso, latestDay, mine, parse, ready, type CareGroup, type CareMember } from './care.ts';
 import { leaderOf, lockWallet, movementsOf, post, potOf, walletOf, zoneOf } from './ledger.ts';
 import { ballotsOf, chipsOf, endSpend, openSpend, outcomeNow, potOnHold, settleSpend, SPEND_COLUMNS, totalOf, votersOf, type SpendRow } from './spend.ts';
@@ -91,6 +92,7 @@ async function shopView(db: Sql, groupId: string, userId: string, now: Date): Pr
     samDay: group.sam_day,
     open: shopIsOpen(group.best_day),
     now: at.toISOString(),
+    rack: { person: userId, day: dayKeyAt(at, await zoneOf(db, userId, group.timezone)) },
     points: (await walletOf(db, userId, at, group.timezone)).points,
     pot: { points: await potOf(db, group.id), onHold: await potOnHold(db, group.id) },
     owned,
@@ -153,9 +155,16 @@ async function wanted(c: Counter, w: Worn, now: Date): Promise<{ item: ShopItem;
   return { item, hasOther: his.length > 0, plusOnly: this_?.source === 'plus' };
 }
 
-function pointsPrice(item: ShopItem, hasOther: boolean): number {
+/** Refuses a colour this person's shop does not have today. Asked before any payment starts, never after one. */
+async function mustBeOut(c: Counter, userId: string, item: ShopItem, colour: number): Promise<void> {
+  if (!colourIsOut(item, colour, userId, dayKeyAt(c.at, await zoneOf(c.tx, userId, c.group.timezone)))) throw refuse('not_today', t.notToday);
+}
+
+/** The price in points, for a colour that is out today. */
+async function pointsPrice(c: Counter, userId: string, item: ShopItem, colour: number, hasOther: boolean): Promise<number> {
   const price = priceOf(item, hasOther);
   if (price === null) throw refuse('premium', 'That one is Premium.');
+  await mustBeOut(c, userId, item, colour);
   return price;
 }
 
@@ -163,12 +172,12 @@ function pointsPrice(item: ShopItem, hasOther: boolean): number {
 export async function buy(deps: ServerDeps, userId: string, groupId: string, w: Worn, now: Date): Promise<ShopView> {
   await atCounter(deps, userId, groupId, now, async (c) => {
     const { item, hasOther } = await wanted(c, w, now);
-    const price = pointsPrice(item, hasOther);
+    const price = await pointsPrice(c, userId, item, w.colour, hasOther);
     const wallet = await lockWallet(c.tx, { userId });
     if (wallet.points < price) throw refuse('not_enough', t.needMore.replace('{n}', String(price - wallet.points)));
     const id = await giveItem(c.tx, c.group.id, w, 'points', userId, c.at);
     if (!id) throw refuse('already_his', t.alreadyHis);
-    await post(c.tx, wallet.id, { kind: 'purchase', points: -price, ref: `item:${id}`, groupId: c.group.id, item: w.item, at: c.at });
+    await post(c.tx, wallet.id, { kind: 'purchase', points: -price, ref: `item:${id}`, groupId: c.group.id, item: wornKey(w), at: c.at });
     // The group was voting on this very thing: there is nothing left to vote on, and the chip-ins go back.
     const v = await openSpend(c.tx, c.group.id);
     if (v && v.item === w.item && v.colour === w.colour) await endSpend(c.tx, v, 'cancelled', c.at);
@@ -181,7 +190,7 @@ export async function ask(deps: ServerDeps, userId: string, groupId: string, w: 
   await atCounter(deps, userId, groupId, now, async (c) => {
     if (await openSpend(c.tx, c.group.id)) throw refuse('vote_running', t.voteRunningShort);
     const { item, hasOther } = await wanted(c, w, now);
-    const price = pointsPrice(item, hasOther);
+    const price = await pointsPrice(c, userId, item, w.colour, hasOther);
     const pot = await lockWallet(c.tx, { potOf: c.group.id });
     const least = chipInNeeded(price, potAvailable(pot.points, 0));
     if (chipIn < least) throw refuse('pot_short', t.needMore.replace('{n}', String(least - chipIn)));
@@ -200,7 +209,7 @@ export async function ask(deps: ServerDeps, userId: string, groupId: string, w: 
     )[0]!;
     // The person asking counts as one yes (GRUMANI 16.12).
     await c.tx.query('insert into public.spend_ballots (vote_id, voter, yes, cast_at) values ($1, $2, true, $3)', [v.id, userId, c.at.toISOString()]);
-    await c.tx.query(`insert into public.events (name, payload) values ('SpendVoteOpened', $1)`, [JSON.stringify({ groupId: c.group.id, voteId: v.id, by: userId, item: w.item, price })]);
+    await c.tx.query(`insert into public.events (name, payload) values ('SpendVoteOpened', $1)`, [JSON.stringify({ groupId: c.group.id, voteId: v.id, by: userId, item: w.item, colour: w.colour, price })]);
     if (chipIn > 0) await holdChip(c, v, userId, chipIn);
     await settleSpend(c.tx, c.group.id, c.at);
   });
@@ -211,7 +220,7 @@ async function holdChip(c: Counter, v: SpendRow, userId: string, points: number)
   const wallet = await lockWallet(c.tx, { userId });
   if (wallet.points < points) throw refuse('not_enough', t.needMore.replace('{n}', String(points - wallet.points)));
   const chip = (await c.tx.query<{ id: string }>('insert into public.chip_ins (vote_id, wallet_id, user_id, points, at) values ($1, $2, $3, $4, $5) returning id', [v.id, wallet.id, userId, points, c.at.toISOString()]))[0]!;
-  await post(c.tx, wallet.id, { kind: 'chip_in', points: -points, ref: `chip:${chip.id}`, groupId: c.group.id, item: v.item, at: c.at });
+  await post(c.tx, wallet.id, { kind: 'chip_in', points: -points, ref: `chip:${chip.id}`, groupId: c.group.id, item: wornKey(v), at: c.at });
 }
 
 async function theVote(c: Counter, voteId: string): Promise<SpendRow> {
@@ -254,6 +263,7 @@ export async function startPremium(deps: ServerDeps, userId: string, groupId: st
   const result = await atCounter(deps, userId, groupId, now, async (c) => {
     const { item } = await wanted(c, w, now);
     if (item.price !== null) throw refuse('not_premium', 'That one is bought with points.');
+    await mustBeOut(c, userId, item, w.colour);
     await c.tx.query('insert into public.premium_intents (user_id, group_id, item, colour, created_at) values ($1, $2, $3, $4, $5)', [userId, c.group.id, w.item, w.colour, now.toISOString()]);
     return (await handOut(c.tx, userId, now)) > 0 ? ('granted' as const) : ('pay' as const);
   });
@@ -291,6 +301,7 @@ export async function takeWithPlus(deps: ServerDeps, userId: string, groupId: st
     const { item, plusOnly } = await wanted(c, w, now);
     if (item.price !== null) throw refuse('not_premium', 'That one is bought with points.');
     if (plusOnly && (await ownedOf(c.tx, c.group.id, now)).some((o) => o.item === w.item && o.colour === w.colour && !o.locked)) throw refuse('already_his', t.alreadyHis);
+    await mustBeOut(c, userId, item, w.colour);
     // One at a time per person, even from two phones or two Grumanis at once.
     await c.tx.query('select 1 from public.users where id = $1 for update', [userId]);
     const plus = await plusNow(c.tx, userId, now, c.group.timezone);
@@ -340,6 +351,12 @@ export async function place(deps: ServerDeps, userId: string, groupId: string, s
 // The wallet sheet and the leaderboard
 // ---------------------------------------------------------------------------------------------------------------
 
+/** "hoodie:2" (or "hoodie", from before colours were kept in the ledger) to its name in that colour. */
+const movedItem = (key: string): string | null => {
+  const [item, colour] = key.split(':');
+  return nameOf({ item: item!, colour: Number(colour ?? 0) }) || null;
+};
+
 export async function getWallet(db: Db, userId: string, groupId: string, now: Date): Promise<WalletView> {
   const { group } = await mine(db, groupId, userId, false);
   const w = await walletOf(db, userId, groupNow(group, now), group.timezone);
@@ -349,7 +366,7 @@ export async function getWallet(db: Db, userId: string, groupId: string, now: Da
     today: w.today,
     dailyMax: config.points.dailyCapPerPerson,
     pot: { points: await potOf(db, group.id), onHold: await potOnHold(db, group.id) },
-    movements: (await movementsOf(db, userId)).map((m) => ({ kind: m.kind as WalletView['movements'][number]['kind'], points: m.points, item: m.item ? (shopItem(m.item)?.name ?? null) : null, job: m.job as WalletView['movements'][number]['job'], at: iso(m.at) })),
+    movements: (await movementsOf(db, userId)).map((m) => ({ kind: m.kind as WalletView['movements'][number]['kind'], points: m.points, item: m.item ? movedItem(m.item) : null, job: m.job as WalletView['movements'][number]['job'], at: iso(m.at) })),
   };
 }
 

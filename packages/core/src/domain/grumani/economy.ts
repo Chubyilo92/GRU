@@ -1,4 +1,4 @@
-import { config, ITEM_CLASHES, shopItem, type Outfit, type RoomSpot, type ShopItem, type Worn } from '@grumani/config';
+import { coloursADay, config, ITEM_CLASHES, shopItem, type Outfit, type RoomSpot, type ShopItem, type Worn } from '@grumani/config';
 import { addDays, dayKeyAt, type DayKey } from './day';
 
 /**
@@ -13,6 +13,76 @@ import { addDays, dayKeyAt, type DayKey } from './day';
 
 /** "The shop opens on day 7. Once open, it stays open, even if Sam slips back": his best day decides. */
 export const shopIsOpen = (bestDay: number): boolean => bestDay >= config.shop.opensOnDay;
+
+/** A steady, well mixed number from a text, the same on every phone and on the server (FNV-1a, then murmur's last mix). */
+function numberFrom(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** Things that come in colours show some of them a day, picked for the person: one of a Premium item, several of a points item. */
+export const hasDailyColour = (item: ShopItem): boolean => item.colours.length > 1;
+
+const dayNumber = (day: DayKey): number => Math.round(new Date(`${day}T00:00:00Z`).getTime() / 86_400_000);
+
+/**
+ * The one colour of a Premium item this person's shop has today (owner, 23 Dec: "the shop should feel new every day" and "every
+ * user gets a different store"). Each item goes round all its colours, from its own starting colour, on its own days and
+ * in an order that is drawn again every round. So it always changes at 4am, every colour comes in every round, and the
+ * whole shop does not simply repeat every 3 days.
+ */
+export function todaysColour(item: ShopItem, person: string, day: DayKey): number {
+  if (!hasDailyColour(item)) return 0;
+  const n = item.colours.length;
+  const start = numberFrom(`${person}:${item.id}`);
+  const turn = dayNumber(day) + (Math.floor(start / n) % n);
+  const round = Math.floor(turn / n);
+  const backwards = numberFrom(`${item.id}:${round}:${person}`) % 2 === 1;
+  const step = turn % n;
+  return ((start % n) + (backwards ? n - step : step)) % n;
+}
+
+/**
+ * All the colours of an item in this person's shop today: one of a Premium item, `coloursADay` of a points item. A points
+ * item's colours are dealt like a pack of cards shuffled for this person: tomorrow's are the next ones in the pack.
+ */
+export function todaysColours(item: ShopItem, person: string, day: DayKey): number[] {
+  const n = item.colours.length;
+  const out = coloursADay(item);
+  if (out >= n) return item.colours.map((_, c) => c);
+  if (out === 1) return [todaysColour(item, person, day)];
+  const pack = item.colours.map((_, c) => ({ c, at: numberFrom(`${person}:${item.id}:${c}`) })).sort((a, b) => a.at - b.at);
+  return Array.from({ length: out }, (_, k) => pack[(dayNumber(day) * out + k) % n]!.c);
+}
+
+/**
+ * The shop's rail today, this person's own order: the colours of one item are spread out, not side by side, hairstyles
+ * come before hair colours, and one Premium thing hangs after every four for points, so 80 / 20 is what you see as you
+ * scroll. Nothing is ever hidden: every item is there every day.
+ */
+export function todaysRail(items: readonly ShopItem[], person: string, day: DayKey): Worn[] {
+  const tiles = items.flatMap((item) =>
+    todaysColours(item, person, day)
+      .map((colour) => ({ item, colour, at: numberFrom(`${day}:${item.id}:${colour}:${person}`) }))
+      .sort((a, b) => a.at - b.at)
+      .map((t, turn) => ({ ...t, turn: (t.item.slot === 'hairColour' ? 100 : 0) + turn })),
+  );
+  const hang = (premium: boolean): Worn[] =>
+    tiles
+      .filter((t) => (t.item.price === null) === premium)
+      .sort((a, b) => a.turn - b.turn || a.at - b.at)
+      .map((t) => ({ item: t.item.id, colour: t.colour }));
+  const [points, premium] = [hang(false), hang(true)];
+  const rail: Worn[] = [];
+  for (let k = 0; k < points.length || premium.length > 0; k += 4) rail.push(...points.slice(k, k + 4), ...premium.splice(0, 1));
+  return rail;
+}
+
+/** Can this person buy this colour today? */
+export const colourIsOut = (item: ShopItem, colour: number, person: string, day: DayKey): boolean => todaysColours(item, person, day).includes(colour);
 
 /** An extra colour of an owned item costs 30% of its full price: 15, 45 or 120 points. */
 export const extraColourPrice = (price: number): number => Math.round(price * config.shop.extraColourRate);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { fill, messages, shopItem } from '@grumani/config';
+import { fill, messages, nameOf } from '@grumani/config';
 import { chipInAmounts, timeLeft } from '@grumani/core';
 import type { SpendVote } from '@grumani/api';
 import { Button, colour, font, Notice, radius, Sheet, space } from '@grumani/ui';
@@ -22,7 +22,7 @@ export function SpendCard({ groupId }: { groupId: string }) {
   const t = messages.shop;
   const v = view?.vote;
   if (!view || !v || v.state === 'cancelled') return null;
-  const name = shopItem(v.item)?.name ?? '';
+  const name = nameOf(v);
 
   if (v.state !== 'open') {
     const words = { passed: t.closedPassed, tie: t.closedTie, failed: t.closedFailed }[v.state];

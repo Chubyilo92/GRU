@@ -60,10 +60,11 @@ export function rad(
   return el('radialGradient', a, stops(cs));
 }
 
-export function blur(i: string, sd: number): string {
+/** `wide`: room for the whole soft edge, so a flat shape's shadow is never cut off in a straight line. */
+export function blur(i: string, sd: number, wide = false): string {
   return el(
     'filter',
-    { id: i, x: '-50%', y: '-50%', width: '200%', height: '200%' },
+    wide ? { id: i, x: '-100%', y: '-100%', width: '300%', height: '300%' } : { id: i, x: '-50%', y: '-50%', width: '200%', height: '200%' },
     el('feGaussianBlur', { stdDeviation: String(sd) }),
   );
 }

@@ -13,6 +13,7 @@ export function shopView(over: Partial<ShopView> = {}): ShopView {
     samDay: 10,
     open: true,
     now: '2026-12-22T12:00:00.000Z',
+    rack: null,
     points: 620,
     pot: { points: 820, onHold: 0 },
     owned: [outfit.top, outfit.bottom, outfit.shoes, outfit.hair, outfit.hairColour].map((w) => ({ ...w, by: 'starter' as const, nickname: null, locked: false })),

@@ -181,7 +181,7 @@ async function landing(): Promise<void> {
   let total = 0;
   for (const day of [0, 30]) {
     const file = join(WEB, `sam-day-${String(day).padStart(2, '0')}.webp`);
-    total += await webp(renderSamFramed({ base: 'm', day, look: LANDING_LOOK, id: `w${day}` }), { width: WIDTH, effort: 6 }, file);
+    total += await webp(renderSamFramed({ base: 'm', day, look: LANDING_LOOK, id: `w${day}`, asDrawn: true }), { width: WIDTH, effort: 6 }, file);
   }
   console.log(`landing: 2 pictures, ${(total / 1024).toFixed(0)} KB together (budget about 100 KB)`);
   if (total > BUDGET.landingPair) throw new Error(`the website's two Sam pictures are ${(total / 1024).toFixed(0)} KB, over budget`);
@@ -195,7 +195,7 @@ async function fallbacks(): Promise<void> {
     const req: string[] = [];
     for (let day = 0; day <= 30; day++) {
       const name = `${base}-day-${String(day).padStart(2, '0')}.webp`;
-      total += await webp(renderSamFramed({ base, day, look: GOLDEN_LOOKS[base], id: `fb${day}` }), { height: FALLBACK_HEIGHT, effort: 6 }, join(FALLBACK_DIR, name));
+      total += await webp(renderSamFramed({ base, day, look: GOLDEN_LOOKS[base], id: `fb${day}`, asDrawn: true }), { height: FALLBACK_HEIGHT, effort: 6 }, join(FALLBACK_DIR, name));
       req.push(`require('../../fallback/${name}')`);
     }
     lines.push(`  ${base}: [\n    ${req.join(',\n    ')},\n  ],`);

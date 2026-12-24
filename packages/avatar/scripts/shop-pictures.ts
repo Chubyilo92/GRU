@@ -69,8 +69,34 @@ function thumb(layers: Pix[]): { data: Uint8ClampedArray; width: number; height:
     for (let c = 0; c < 3; c++) out[o + c] = a > 0 ? Math.round(((sum[c]! / n) * 255) / a) : 0;
     out[o + 3] = Math.round(a);
   }
-  return { data: out, width: tw, height: th };
+  return edged(out, tw, th);
 }
+
+/** White and very light things get a thin grey edge, or they vanish on the shop's light grey tile. */
+function edged(px: Uint8ClampedArray, w: number, h: number): { data: Uint8ClampedArray; width: number; height: number } {
+  let [light, n] = [0, 0];
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3]! > 128) { light += (0.3 * px[i]! + 0.59 * px[i + 1]! + 0.11 * px[i + 2]!) / 255; n++; }
+  if (n === 0 || light / n < 0.8) return { data: px, width: w, height: h };
+  const PAD = 3;
+  const [W, H] = [w + PAD * 2, h + PAD * 2];
+  const at = (x: number, y: number): number => (x < 0 || y < 0 || x >= w || y >= h ? 0 : px[(y * w + x) * 4 + 3]!);
+  const out = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let near = 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const far = Math.hypot(dx, dy);
+      if (far < 2.5) near = Math.max(near, at(x - PAD + dx, y - PAD + dy) * Math.min(1, 2.5 - far));
+    }
+    const a = at(x - PAD, y - PAD) / 255;
+    const edge = (near / 255) * 0.85 * (1 - a);
+    const o = (y * W + x) * 4;
+    const i = ((y - PAD) * w + x - PAD) * 4;
+    for (let c = 0; c < 3; c++) out[o + c] = a + edge > 0 ? ((a > 0 ? px[i + c]! : 0) * a + EDGE * edge) / (a + edge) : 0;
+    out[o + 3] = Math.round((a + edge) * 255);
+  }
+  return { data: out, width: W, height: H };
+}
+const EDGE = 138; // the design's grey text3, #8A8A8A
 
 type Encode = (img: { data: Uint8ClampedArray; width: number; height: number }, o: { quality: number; method: number; alpha_quality: number }) => Promise<ArrayBuffer>;
 
@@ -93,6 +119,9 @@ async function main() {
       writeFileSync(join(OUT, `${name}.webp`), Buffer.from(file));
       names.push(name);
       bytes += file.byteLength;
+      // Each big picture is thrown away at once: hundreds of them do not fit in memory together.
+      (globalThis as { gc?: () => void }).gc?.();
+      await new Promise((done) => setImmediate(done));
     }
   }
   writeFileSync(

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { fill, messages, ROOM_SPOTS, shopItem, type RoomSpot, type Worn } from '@grumani/config';
+import { fill, messages, nameOf, ROOM_SPOTS, shopItem, type RoomSpot, type Worn } from '@grumani/config';
 import type { CareView } from '@grumani/api';
 import { colour, font, Notice, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
@@ -136,7 +136,7 @@ function DecorateBody({ view, width, height, onDone }: { view: CareView; width: 
                 const here = placed[spot];
                 const on = here?.item === o.item && here.colour === o.colour;
                 return (
-                  <TrayCard key={layerOf(o)} testID={`tray-${layerOf(o)}`} name={shopItem(o.item)!.name} on={on} off={o.locked} under={o.locked ? t.backWithPlus : on ? t.inTheRoom : o.by === 'group' ? t.boughtByGroup : o.nickname ? fill(t.boughtBy, { nickname: o.nickname }) : t.owned} onPress={() => void place({ item: o.item, colour: o.colour })}>
+                  <TrayCard key={layerOf(o)} testID={`tray-${layerOf(o)}`} name={nameOf(o)} on={on} off={o.locked} under={o.locked ? t.backWithPlus : on ? t.inTheRoom : o.by === 'group' ? t.boughtByGroup : o.nickname ? fill(t.boughtBy, { nickname: o.nickname }) : t.owned} onPress={() => void place({ item: o.item, colour: o.colour })}>
                     <ItemPicture worn={o} size={CARD - 12} base={view.base} look={view.look} />
                   </TrayCard>
                 );

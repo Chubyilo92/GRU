@@ -72,6 +72,46 @@ def piece(spot, name, price, colours, draw):
         inner, defs = draw(k)
         add(f"{i}-{k}", inner, defs)
 
+# More colours for the pieces for points (owner, 23 Dec: at least 80% of what the shop shows is for points). A piece is
+# drawn by the same code in each of its own 3 colours, so whatever differs between them is its colour, and only that is
+# painted; the rest (wood, soil, faces, balls) stays as drawn. The approved drawings themselves are not touched.
+import colorsys
+MORE = {"Red": "#C8323C", "Sage": "#8FB08C", "Navy": "#2F3F66", "Rose": "#E58FA6", "Mustard": "#E0A92E", "Teal": "#1F9A94", "Sky": "#7DB8E0", "Forest": "#2C6B4A", "Orange": "#E8813A", "Mint": "#8FD4B4"}
+HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
+def _hls(h): return colorsys.rgb_to_hls(*(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+BY_BODY = {"football", "mapprint", "discoball", "speaker"}
+def paint(fn, target):
+    """fn's drawing in a colour of ours: the places where its own colours differ take the target's hue, keeping light and dark."""
+    drawings = [fn(k) for k in range(3)]
+    toks = [HEX.findall(d) for d in drawings]
+    base = drawings[0]
+    if len({len(t) for t in toks}) != 1: raise SystemExit(f"{fn.__name__}: colours change the drawing itself")
+    spots = [i for i in range(len(toks[0])) if len({t[i].upper() for t in toks}) > 1]
+    if fn.__name__ == "bed_gaming": spots = [i for i in spots if _hls(toks[0][i])[1] > 0.35]   # the lights, not the dark cover
+    ls = sorted(_hls(toks[0][i])[1] for i in spots)
+    mid = _hls(toks[0][spots[0]])[1] if fn.__name__ in BY_BODY else ls[len(ls) // 2]
+    th, tl, ts = _hls(target)
+    place, n = set(spots), [-1]
+    def sub(m):
+        n[0] += 1
+        if n[0] not in place: return m.group(0)
+        l = max(0.08, min(0.95, tl + (_hls(m.group(0))[1] - mid) * 0.8))
+        return "#" + "".join(f"{round(v * 255):02X}" for v in colorsys.hls_to_rgb(th, l, ts))
+    return HEX.sub(sub, base)
+def more_for(name, cols, count):
+    have = {c.lower() for c in cols} | {"blue" if c in ("Sky", "Navy") else c.lower() for c in cols}
+    near = {"Rose": "pink", "Mustard": "yellow", "Forest": "green", "Sage": "green", "Sky": "cyan", "Navy": "charcoal"}
+    free = [c for c in MORE if c.lower() not in have and near.get(c, "") not in have]
+    start = sum(map(ord, name)) % len(free)
+    return list(dict.fromkeys(free[(start + 3 * k) % len(free)] for k in range(3 * len(free))))[:count]
+AS_DRAWN = {"City view"}   # day, sunset and night are three different drawings
+# Lights glow in bright colours only; bare floors come in the colours such floors really have.
+GLOW = {"Red": "#FF5A66", "Orange": "#FF9A3C", "Green": "#4FE08A", "Blue": "#5AA6FF"}
+OWN = {n: GLOW for n in ("Neon sign", "Fairy-light net", "Fairy-light curtains", "Star stickers")}
+OWN["Gaming duvet"] = {"Red": "#FF5A66", "Green": "#4FE08A", "Blue": "#5AA6FF", "Pink": "#FF7FB8"}
+OWN["Concrete"] = {"Sand": "#D6C6A2", "Sage": "#A3B49E", "Rose": "#D8B3AE", "Charcoal": "#5A5B62"}
+OWN["Wooden planks"] = {"White": "#E9E4D8", "Black": "#3A3532", "Honey": "#DDA54E", "Cherry": "#96492F"}
+
 for spot in ORDER:
     S = PZ.SPOTS[spot]
     if spot == "walls":
@@ -83,11 +123,19 @@ for spot in ORDER:
             piece(spot, n + " paint", None, [n], lambda k, c=c: (lambda p: (p[0] + PC._trim(), p[3]))(parts(10, wallc=c)))
         continue
     for t, (n, fn, cols) in enumerate(S["points"]):
-        piece(spot, n, FLOORING[n] if spot == "flooring" else TIERS[t], list(cols), lambda k, fn=fn: (fn(k).replace("<!--U-->", ""), ""))
+        paints = OWN.get(n, MORE)
+        extra = [] if n in AS_DRAWN else list(paints) if n in OWN else more_for(n, cols, 4)
+        piece(spot, n, FLOORING[n] if spot == "flooring" else TIERS[t], list(cols) + extra,
+              lambda k, fn=fn, extra=extra, paints=paints: ((fn(k) if k < 3 else paint(fn, paints[extra[k - 3]])).replace("<!--U-->", ""), ""))
     for n, fn, cols in S["premium"]:
         piece(spot, n, None, list(cols or ["Classic"]), lambda k, fn=fn, cols=cols: ((fn(k) if cols else fn()).replace("<!--U-->", ""), ""))
 
 # The Grumani mark above the bed: the scarf (12 colours at 50 points, 8 Premium) and the ten softer marks (5 at 150, 5 Premium).
+# More scarves for points (owner, 23 Dec), in the same drawing: a body colour and the colour of its stripes and "GR".
+BODY = {"Black": "#141414", "Red": "#C8102E", "Blue": "#1D4FA8", "Navy": "#16223F", "Green": "#1F7A3E", "Claret": "#7A1E34", "Orange": "#F07A1A", "Pink": "#EE7FA8", "Teal": "#12807A", "Sky blue": "#6CB4E4", "White": "#F4F2EC", "Brown": "#5A3A26"}
+STRIPE = {"white": "#FFFFFF", "yellow": "#F2C230", "red": "#E0303E", "pink": "#F6A6C4", "sky": "#8FC6EA", "mint": "#A8E6CC", "orange": "#F08A3A", "navy": "#16223F", "green": "#1F7A3E", "black": "#141414"}
+PAIRS = {"Black": "white red pink sky mint orange", "Red": "yellow black sky", "Blue": "yellow red orange", "Navy": "white red pink sky", "Green": "yellow red black", "Claret": "yellow white pink", "Orange": "white navy", "Pink": "black navy red", "Teal": "white yellow orange", "Sky blue": "navy yellow", "White": "red navy green orange", "Brown": "sky pink"}
+R.SCARVES += [(f"{b} and {e}", BODY[b], STRIPE[e], STRIPE[e], "#141414" if b in ("Orange", "Pink", "Sky blue", "White") else "#FFFFFF", 0) for b, es in PAIRS.items() for e in es.split()]
 for k, s in enumerate(R.SCARVES):
     piece("mark", f"{s[0]} scarf", None if s[5] else 50, [s[0]], lambda c, k=k: (scarf_fn("r", 0.0, k), DEFS))
 MARK_PREMIUM = {"Neon script", "Fairy-light wire", "Embroidery hoop", "Flower garland", "Polaroid string"}
