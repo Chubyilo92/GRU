@@ -312,6 +312,8 @@ export const config = {
     tidyBinSlideMs: 2600,
     tidyBinStepMs: 160,
     tidyBinSlideMinMs: 900,
+    /** Tidy: after "I'm ready" the bin takes this long (s) to get up to speed, so it never jerks away. */
+    tidyBinEaseS: 1.5,
     /**
      * Fair play: the most a person can possibly score per second of play (well above anyone's real best), plus the
      * round's own count. A score above this for the time the server saw the game open is not a record.

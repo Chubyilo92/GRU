@@ -2,7 +2,7 @@
 // (no database password): applies new migrations, sets the Edge Function secrets, switches on the sign-in
 // providers and prints the public (publishable) key. Run by .github/workflows/backend-deploy.yml.
 //
-//   node scripts/supabase-deploy.mjs migrations|auth|secrets|settings|publishable-key
+//   node scripts/supabase-deploy.mjs migrations|google-check|auth|secrets|settings|publishable-key
 //
 // Needs SUPABASE_ACCESS_TOKEN; `auth` also needs APPLE_PRIVATE_KEY and GOOGLE_CLIENT_SECRET; `secrets` needs
 // APPLE_PRIVATE_KEY. Public ids come from backend/project.json. Management API checked 15 Dec 2026.
@@ -61,9 +61,31 @@ function appleClientSecret() {
   return `${header}.${claims}.${signature.toString('base64url')}`;
 }
 
+/**
+ * Asks Google whether the client secret is right, with a made-up sign-in code: "invalid_grant" means only the code was
+ * refused, "invalid_client" means the secret is wrong (24 Dec: a wrong one broke every Google backup, unnoticed).
+ */
+async function checkGoogle(secret) {
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code: 'not-a-real-code',
+      client_id: project.google.webClientId,
+      client_secret: secret,
+      redirect_uri: `https://${ref}.supabase.co/auth/v1/callback`,
+      grant_type: 'authorization_code',
+    }),
+  });
+  const { error } = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+  if (error === 'invalid_client') throw new Error('Google says GOOGLE_CLIENT_SECRET is wrong: make a new one in Google Cloud and save it as the GitHub secret');
+  console.log(`Google accepts the client secret (it answered "${error}" to a made-up code, as it should)`);
+}
+
 async function auth() {
   const google = process.env.GOOGLE_CLIENT_SECRET;
   if (!google) throw new Error('GOOGLE_CLIENT_SECRET is missing (GitHub secret)');
+  await checkGoogle(google);
   await call('PATCH', '/config/auth', {
     site_url: 'https://grumani.app',
     uri_allow_list: `${project.app.authRedirect},grumani://**`,
@@ -125,7 +147,7 @@ async function settings() {
   console.log('server settings set: function_url. Scheduled jobs:', JSON.stringify(jobs));
 }
 
-const steps = { migrations, auth, secrets, settings, 'publishable-key': publishableKey };
+const steps = { migrations, 'google-check': () => checkGoogle(process.env.GOOGLE_CLIENT_SECRET ?? ''), auth, secrets, settings, 'publishable-key': publishableKey };
 const step = steps[process.argv[2]];
 if (!step) throw new Error(`Unknown step. Use one of: ${Object.keys(steps).join(', ')}`);
 await step();

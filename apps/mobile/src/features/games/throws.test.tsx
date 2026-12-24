@@ -1,5 +1,5 @@
 import { config } from '@grumani/config';
-import { binSweepMs, shotOf } from './Tidy';
+import { binSweepMs, binTravel, shotOf } from './Tidy';
 import { contactOf, makeDrops } from './Feed';
 import { gymHit, gymMarker, gymStep } from './Gym';
 import { washRound } from './Wash';
@@ -129,6 +129,15 @@ describe('the bonus run gets harder in fixed steps (GRUMANI 4, decided 21 Dec)',
     expect(binSweepMs(0)).toBe(g.tidyBinSlideMs);
     for (let n = 1; n < 30; n++) expect(binSweepMs(n)).toBeLessThanOrEqual(binSweepMs(n - 1));
     expect(binSweepMs(100)).toBe(g.tidyBinSlideMinMs);
+  });
+  it('tidy: after "I\'m ready" the bin starts gently, then goes at its full speed (feedback, 24 Dec)', () => {
+    const full = (0.1 * 1000) / binSweepMs(0);
+    expect(binTravel(0, 0.1, 0)).toBeLessThan(full * 0.1);
+    expect(binTravel(g.tidyBinEaseS, g.tidyBinEaseS + 0.1, 0)).toBeCloseTo(full);
+    // The same way in one step or in many: a slow phone sees the bin in the same place.
+    let sum = 0;
+    for (let s = 0; s < 30; s++) sum += binTravel(s / 10, (s + 1) / 10, 0);
+    expect(sum).toBeCloseTo(binTravel(0, 3, 0));
   });
   it('shower: fresh dirt in new places each round, 0.4 s less each time down to 4.5 s, and every round can be done in time', () => {
     let before = washRound(0, 4).spots;
