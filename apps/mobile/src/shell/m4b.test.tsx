@@ -435,16 +435,22 @@ describe('the dot on the Shop tab (owner, 24 Dec)', () => {
 
 describe('the app opens on the Grumani looked at last (owner, 24 Dec; CLAUDE.md "Never again")', () => {
   const two = { ...me, groups: [...me.groups, { ...me.groups[0]!, id: 'g2', name: 'Flat 12', mascotName: 'Zoe' }] };
+  /** A server that answers for whichever Grumani is asked for. */
+  const both = () => {
+    const care = fakeCare();
+    care.care.mockImplementation((async (id: string) => ({ ...careView(), groupId: id })) as never);
+    return care;
+  };
   const asked = (care: ReturnType<typeof fakeCare>) => (care as unknown as { care: jest.Mock }).care.mock.calls.map((c) => c[0]);
 
   it('closed on the second Grumani, it opens on the second, and never shows or loads the first on the way', async () => {
     const keep = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...TOLD });
-    await renderHome(fakeCare(), { me: two, keep });
+    await renderHome(both(), { me: two, keep });
     await fireEvent.press(await screen.findByTestId('home-switcher'));
     await fireEvent.press(await screen.findByTestId('switcher-row-Flat 12'));
     await waitFor(async () => expect(await keep.getItem(LAST_GRUMANI_KEY)).toBe('g2'));
     await screen.unmount();
-    const again = fakeCare();
+    const again = both();
     await renderHome(again, { me: two, keep });
     await screen.findByTestId('home-care');
     expect(asked(again).length).toBeGreaterThan(0);
@@ -452,7 +458,7 @@ describe('the app opens on the Grumani looked at last (owner, 24 Dec; CLAUDE.md 
   });
 
   it('that Grumani is gone: the first one, as before', async () => {
-    const care = fakeCare();
+    const care = both();
     await renderHome(care, { me: two, store: { [LAST_GRUMANI_KEY]: 'gone' } });
     await screen.findByTestId('home-care');
     expect(new Set(asked(care))).toEqual(new Set(['g1']));
