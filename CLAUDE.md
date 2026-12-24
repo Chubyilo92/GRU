@@ -20,7 +20,7 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - **Navigation rule** (02 section 8b) applies to every screen: full pages have a back arrow top left; information sheets have a close top right; decision sheets have Cancel or "Not now"; mini-games have a close top left that asks "Leave the game?"; the promise has no skip; reveal, day-complete and reward are forward only; Home banners have a close that hides them for 7 days.
 - **Home layout:** the room fills only the top half of the screen (up to the ceiling), with the Today card and the jobs list with names underneath (`design/screens/Grumani-home.png`). Never draw the room full screen. Banners, bars and sheets are laid over this same Home.
 - **Mockups and screenshots show Sam**, never other people. People in lists are a grey circle with the first letter of the nickname.
-- Chat is text, emoji and GIFs (Klipy, rated PG at most, "Powered by KLIPY" shown); never photos, uploads or links. Messages and vote cards are wiped 24 hours after sending. Votes close after 8 hours at most.
+- Chat is text, emoji, GIFs (Klipy, rated PG at most, "Powered by KLIPY" shown) and voice notes recorded in the app (owner, 25 Dec); never photos, uploads or links. Messages and vote cards are wiped 24 hours after sending. Votes close after 8 hours at most.
 - No ads, no random rewards, no spins or mystery boxes. Every reward shows points the person actually earned.
 
 ## How to work with the owner

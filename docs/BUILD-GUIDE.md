@@ -63,7 +63,7 @@ Each ends on his real phone. For each: build it, write the tests described, then
 
 ### M6 Notifications, chat, room, group vote (widget is version 1.1)
 - Read: GRUMANI.md sections 4 (group vote), 9, 10; chat pictures.
-- Build: the morning push, 6pm, 9pm rescue, birth and away pushes (max 2 group pings a day, one combined push per slot), chat with Sam's lines (text, emoji and GIFs), the 24 hour wipe job, the first-open privacy sheet, the "Who is most likely to" vote every 3 days for groups of 4 or more (anonymous, closes after 8 hours), the room and its mess, the widget (shows the latest picture and Sam's line, no animation). Animations follow `animations/videos/` and the timing rules in GRUMANI.md section 10.
+- Build: the morning push, 6pm, 9pm rescue, birth and away pushes (max 2 group pings a day, one combined push per slot), chat with Sam's lines (text, emoji, GIFs and voice notes), the 24 hour wipe job, the first-open privacy sheet, the "Who is most likely to" vote every 3 days for groups of 4 or more (anonymous, closes after 8 hours), the room and its mess, the widget (shows the latest picture and Sam's line, no animation). Animations follow `animations/videos/` and the timing rules in GRUMANI.md section 10.
 - Done when: the notification log proves the cap, a message disappears 24 hours after sending (mocked clock), (the widget is not in version 1).
 
 ### M7 Safety and store

@@ -9,13 +9,16 @@
 ## Build
 - Pushes: morning, 6pm, 9pm rescue, birth and away, max 2 group pings a day, one combined push per slot; Android FCM set up; permission asked in context.
 - Chat with Sam's lines, text and emoji and **GIFs** through the Klipy Edge Function (rating pg, "Powered by Klipy (use the official mark from Klipy's brand kit)", store only the id), the 24 hour wipe job, report and block on every message type.
-- Draw first if missing: the GIF search sheet (information sheet, × top right). Ask the owner to approve the picture before building.
+- **Voice notes in the chat (owner, 25 Dec; 02 section 5):** record, send, play. Private storage, readable only by the group's members; the 24 hour wipe job deletes the sound file as well as the message. A reported one is turned into text for the hourly check.
+  - Needs a **new Expo build** on both phones: the microphone is switched off in `apps/mobile/app.json` (`microphonePermission: false`, Android `RECORD_AUDIO` blocked). Batch it with the Firebase push setup, one build for both.
+  - Update with it: `content/community-rules.md` (and `communityRules.ts`), the privacy policy, both stores' privacy answers (audio), and the safety risk assessments for the UK lawyer.
+- Draw first if missing: the voice note in the chat and while recording; the GIF search sheet (information sheet, × top right). Ask the owner to approve the picture before building.
 
 ## Owner steps in this chat
 - Firebase project and upload key to Expo; Klipy partner account and test key (production key application comes in M7).
 
 ## Done when
-The notification log proves the cap; a message and a GIF disappear 24 hours after sending (mocked clock); GIF search fails open if Klipy is down.
+The notification log proves the cap; a message, a GIF and a voice note (with its sound file) disappear 24 hours after sending (mocked clock); GIF search fails open if Klipy is down.
 
 ## Before the chat ends
 - Run the full test suite and CI; nothing from earlier milestones may break (that is the separation rule).

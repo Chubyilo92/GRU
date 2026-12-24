@@ -253,7 +253,7 @@ One line stays here because it is the point of the product: **the group builds h
 - **Notifications:** one morning push with Sam's state; one personal reminder at **6pm** if your job isn't done; one **9pm "rescue Sam"** ping to everyone if jobs are left (counts as one of the **max 2 group pings a day**). Plus the birth push and the away re-engagement push (every 3–4 days).
 - **Sound:** short effects (munching, splashing, heart pops, confetti burst), following the phone's silent switch.
 - **People in several groups** get one combined push per slot (morning, 6pm, 9pm) that lists the Grumanis that need them, never one push per group. [decided]
-- **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Sam's lines and nudges disappear with them. Nothing is kept except reported messages (section 12).
+- **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Sam's lines and nudges disappear with them. **Voice notes (owner, 25 Dec):** people can send them; the sound is deleted after 24 hours like any message, muting, Report and Block work the same, and a reported one is turned into text for the hourly check. Nothing is kept except reported messages (section 12).
 
 ## 10. Animations
 
@@ -359,7 +359,7 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 - Written **illegal content risk assessment** and **children's access assessment**; because 13 to 17 year olds use it, also a **children's risk assessment**. Each follows Ofcom's four-step method, is reviewed yearly and whenever a feature changes, and is kept as a record.
 - **Terms of service** that say plainly what is not allowed and what happens (the report and strike rules above).
 - **Easy reporting** of any message or person, and a **complaints route** (an in-app "Contact us" plus the support email) that is answered.
-- Safety by design for under-18s: no strangers (you only ever see people in your groups), no public profiles, no search for other users, no photos or links in chat at launch (text, emoji and GIFs only; GIFs are picked from a rated library, never uploaded or pasted, decided 14 Dec), block works instantly.
+- Safety by design for under-18s: no strangers (you only ever see people in your groups), no public profiles, no search for other users, no photos or links in chat at launch (text, emoji, GIFs and voice notes only; voice notes are recorded in the chat, never uploaded as a file, owner 25 Dec; GIFs are picked from a rated library, never uploaded or pasted, decided 14 Dec), block works instantly.
 
 **UK GDPR and the ICO Children's Code**
 - Privacy policy written for teenagers in plain words; collect only what is needed (nickname, the groups, the care data; no email, no phone number, no location, no contacts).
