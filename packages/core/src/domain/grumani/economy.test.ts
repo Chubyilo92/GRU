@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './day';
 import { config, nameOf, PLAIN_LOOK, shopItem, shopItems, starterOutfit, type Outfit, type Worn, coloursADay, ROOM_SPOTS, SHOP_SECTIONS } from '@grumani/config';
-import { chipInAmounts, chipInNeeded, clashOf, colourIsOut, extraColourPrice, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendOutcome, spendVoters, takeOffLocked, todaysColour, todaysColours, todaysRail, wornKey } from './economy';
+import { chipInAmounts, chipInNeeded, clashOf, colourIsOut, extraColourPrice, outfitLock, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendOutcome, spendVoters, takeOffLocked, todaysColours, todaysRail, wornKey } from './economy';
 
 /** GRUMANI.md section 7 and section 16 (12, 15), read as tests. */
 const w = (item: string, colour = 0): Worn => ({ item, colour });
@@ -120,10 +120,14 @@ describe('the wardrobe', () => {
     for (const k of [start.top, start.bottom, start.shoes, start.hair, start.hairColour]) expect(shopItem(k.item), k.item).toBeDefined();
   });
 
-  it('a change locks him for 2 hours', () => {
-    expect(outfitLockedUntil(null, now)).toBeNull();
-    expect(outfitLockedUntil('2026-12-23T10:00:01Z', now)).toBe('2026-12-23T12:00:01.000Z');
-    expect(outfitLockedUntil('2026-12-23T10:00:00Z', now)).toBeNull();
+  it('a change keeps him for that person for 2 hours; their later changes never make it longer; after it the next one starts', () => {
+    const c = (by: string, at: string) => ({ by, at: `2026-12-23T${at}Z` });
+    expect(outfitLock([], now)).toBeNull();
+    expect(outfitLock([c('sara', '10:00:01')], now)).toEqual({ by: 'sara', until: '2026-12-23T12:00:01.000Z' });
+    expect(outfitLock([c('sara', '10:00:00')], now)).toBeNull();
+    expect(outfitLock([c('sara', '10:30:00'), c('sara', '11:59:00')], now)?.until).toBe('2026-12-23T12:30:00.000Z');
+    expect(outfitLock([c('sara', '09:30:00'), c('sara', '11:29:00')], now)).toBeNull();
+    expect(outfitLock([c('sara', '08:00:00'), c('jon', '11:00:00')], now)).toEqual({ by: 'jon', until: '2026-12-23T13:00:00.000Z' });
   });
 
   it('only owned things, each in its own slot, 2 accessories at most, no clash', () => {
@@ -186,60 +190,71 @@ describe('his room and the leaderboard', () => {
     expect(rankByLifetime([m('late', 50, '2'), m('top', 90, '3'), m('early', 50, '1')]).map((x) => x.id)).toEqual(['top', 'early', 'late']);
   });
   it('the numbers in config are GRUMANI section 7\'s', () => {
-    expect(config.shop).toMatchObject({ opensOnDay: 7, outfitChangesPerMemberPerDay: 1, outfitLockHours: 2, premiumPriceGbp: 1.99, grumaniPlusPriceGbp: 3.99, grumaniPlusItemsPerWeek: 2 });
+    expect(config.shop).toMatchObject({ opensOnDay: 7, outfitLockHours: 2, premiumPriceGbp: 1.99, grumaniPlusPriceGbp: 3.99, grumaniPlusItemsPerWeek: 2 });
     expect(config.votes.closeAfterHours).toBe(8);
   });
 });
 
-describe('new every day (owner, 23 Dec)', () => {
+describe('other items every day (owner, 24 Dec)', () => {
   const daily = shopItems.filter((i) => i.colours.length > 1);
-  const onePerDay = daily.filter((i) => i.price === null);
   const people = Array.from({ length: 40 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+  const pages = [...SHOP_SECTIONS.map((x) => shopItems.filter((i) => i.section === x)), ...ROOM_SPOTS.map((x) => shopItems.filter((i) => i.spot === x))];
+  const called = (here: typeof shopItems) => here[0]!.section + (here[0]!.spot ?? '');
+  const days = Array.from({ length: 30 }, (_, k) => addDays('2026-12-20', k)); // over New Year
+  const ids = (here: typeof shopItems, person: string, day: string) => new Set(todaysRail(here, person, day).map((x) => x.item));
 
-  it('every Premium item with colours shows one, which changes every day and shows all its colours, also over New Year', () => {
-    for (const i of onePerDay) {
-      const days = Array.from({ length: 30 }, (_, k) => todaysColour(i, people[1]!, addDays('2026-12-20', k)));
-      for (let k = 1; k < days.length; k++) expect(days[k], i.name).not.toBe(days[k - 1]);
-      for (let k = 0; k + 5 <= days.length; k++) expect(new Set(days.slice(k, k + 5)).size, i.name).toBe(i.colours.length);
+  it('on every page, nothing that hangs today hangs tomorrow, and there is always something for points and something Premium', () => {
+    for (const person of people.slice(0, 8)) for (const here of pages) for (const day of days.slice(0, 12)) {
+      const [today, tomorrow] = [ids(here, person, day), ids(here, person, addDays(day, 1))];
+      expect([...tomorrow].filter((x) => today.has(x)), called(here)).toEqual([]);
+      expect([...today].some((x) => shopItem(x)!.price !== null), called(here)).toBe(true);
+      if (here.some((i) => i.price === null) && here[0]!.section !== 'room') expect([...today].some((x) => shopItem(x)!.price === null), called(here)).toBe(true);
     }
   });
 
-  it('each person has their own shop: no two of 40 people see the same one, and each Premium colour is seen by about a third', () => {
-    const shops = people.map((p) => onePerDay.map((i) => todaysColour(i, p, '2026-12-23')).join(''));
-    expect(new Set(shops).size).toBe(people.length);
-    const all = shops.join('');
-    for (const c of ['0', '1', '2']) expect(all.split(c).length / all.length).toBeGreaterThan(0.25);
+  it('everything comes round: points items every second day, Premium within a week, and in the end every colour', () => {
+    for (const i of shopItems) {
+      const out = days.map((d) => todaysColours(i, people[4]!, d));
+      const gaps = out.map((c, k) => (c.length ? k : -1)).filter((k) => k >= 0);
+      for (let k = 1; k < gaps.length; k++) expect(gaps[k]! - gaps[k - 1]!, i.name).toBeLessThanOrEqual(i.price === null ? 7 : 2);
+      out.filter((c) => c.length).forEach((c) => {
+        expect(c).toHaveLength(coloursADay(i));
+        expect(new Set(c).size).toBe(c.length);
+      });
+      const long = Array.from({ length: 60 }, (_, k) => todaysColours(i, people[4]!, addDays('2026-12-20', k))).flat();
+      expect(new Set(long).size, i.name).toBe(i.colours.length);
+    }
   });
 
-  it('at least 80% of every section and every spot of the room is for points, and 1 in 5 tiles at most is Premium as you scroll', () => {
-    const rails = [...SHOP_SECTIONS.filter((x) => x !== 'room').map((x) => shopItems.filter((i) => i.section === x)), ...ROOM_SPOTS.map((x) => shopItems.filter((i) => i.spot === x)), shopItems.filter((i) => i.section === 'room')];
-    for (const here of rails) for (const day of ['2026-12-23', '2026-12-24', '2027-02-03']) {
-      const rail = todaysRail(here, people[0]!, day).map((w) => shopItem(w.item)!.price === null);
-      expect(rail.filter((premium) => !premium).length / rail.length, here[0]!.section + (here[0]!.spot ?? '')).toBeGreaterThanOrEqual(0.8);
+  it('when an item comes back, it comes in other colours if it has enough of them', () => {
+    for (const i of daily.filter((x) => x.colours.length > coloursADay(x))) {
+      const times = days.map((d) => todaysColours(i, people[4]!, d)).filter((c) => c.length);
+      for (let k = 1; k < times.length; k++) expect([...times[k]!].sort(), i.name).not.toEqual([...times[k - 1]!].sort());
+    }
+  });
+
+  it('each person has their own shop: no two of 40 people see the same one, and half of the tops are others', () => {
+    const shops = people.map((p) => JSON.stringify(todaysRail(shopItems, p, '2026-12-23')));
+    expect(new Set(shops).size).toBe(people.length);
+    const tops = shopItems.filter((i) => i.section === 'tops');
+    expect(new Set(people.map((p) => [...ids(tops, p, '2026-12-23')].sort().join())).size).toBeGreaterThan(30);
+  });
+
+  it('at least 80% of every section and every spot of the room is for points, every day, and 1 in 5 tiles at most is Premium as you scroll', () => {
+    for (const person of people.slice(0, 8)) for (const here of pages) for (const day of days.slice(0, 12)) {
+      const rail = todaysRail(here, person, day).map((x) => shopItem(x.item)!.price === null);
+      expect(rail.filter((premium) => !premium).length / rail.length, called(here)).toBeGreaterThanOrEqual(0.8);
       for (let k = 1; k <= rail.length; k++) expect(rail.slice(0, k).filter(Boolean).length).toBeLessThanOrEqual(Math.ceil(k / 5));
     }
   });
 
-  it('a points item shows several colours, never the same one twice, and all of them come round within days', () => {
-    for (const i of daily.filter((x) => x.price !== null)) {
-      const seen = new Set<number>();
-      for (let k = 0; k < i.colours.length; k++) {
-        const out = todaysColours(i, people[4]!, addDays('2026-12-28', k));
-        expect(out).toHaveLength(coloursADay(i));
-        expect(new Set(out).size).toBe(out.length);
-        out.forEach((c) => seen.add(c));
-      }
-      expect(seen.size, i.name).toBe(i.colours.length);
-      if (i.section !== 'room') expect(todaysColours(i, people[4]!, '2026-12-28')).not.toEqual(todaysColours(i, people[4]!, '2026-12-29'));
-    }
-  });
-
-  it('only the colours that are out can be bought, Premium the same', () => {
+  it('only what is out can be bought, Premium the same', () => {
     for (const id of ['hoodie', 'zip-hoodie']) {
       const i = shopItem(id)!;
-      const out = i.colours.map((_, c) => c).filter((c) => colourIsOut(i, c, people[3]!, '2026-12-23'));
-      expect(out).toEqual([...todaysColours(i, people[3]!, '2026-12-23')].sort((x, y) => x - y));
-      expect(out).toHaveLength(id === 'hoodie' ? 5 : 1);
+      for (const day of days.slice(0, 4)) {
+        const out = i.colours.map((_, c) => c).filter((c) => colourIsOut(i, c, people[3]!, day));
+        expect(out).toEqual([...todaysColours(i, people[3]!, day)].sort((x, y) => x - y));
+      }
     }
   });
 
@@ -248,16 +263,10 @@ describe('new every day (owner, 23 Dec)', () => {
     expect(new Set(shops).size).toBe(60);
   });
 
-  it('the order is new each day and for each person, nothing is hidden, and one item does not hang next to itself', () => {
-    for (const section of ['tops', 'hair', 'room'] as const) {
-      const here = shopItems.filter((i) => i.section === section);
-      const ids = (person: string, day: string) => todaysRail(here, person, day).map((w) => w.item);
-      const today = ids(people[0]!, '2026-12-23');
-      expect([...new Set(today)].sort()).toEqual(here.map((i) => i.id).sort());
-      expect(ids(people[0]!, '2026-12-23')).toEqual(today);
-      expect(ids(people[0]!, '2026-12-24').slice(0, 6)).not.toEqual(today.slice(0, 6));
-      expect(ids(people[1]!, '2026-12-23').slice(0, 6)).not.toEqual(today.slice(0, 6));
-      if (section === 'tops') expect(new Set(today.slice(0, 9)).size).toBe(9);
+  it('one item never hangs next to itself among the clothes', () => {
+    for (const here of pages.filter((x) => x[0]!.section !== 'room')) for (const person of people.slice(0, 8)) for (const day of days.slice(0, 6)) {
+      const rail = todaysRail(here, person, day).map((x) => x.item);
+      for (let k = 1; k < rail.length; k++) expect(rail[k], called(here)).not.toBe(rail[k - 1]);
     }
   });
 

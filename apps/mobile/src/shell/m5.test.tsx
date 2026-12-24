@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { createFakeAnalytics, createFakeAgeSignals, createFakeCrash, createFakeIdentity, createFakePurchases, createMemoryStore } from '@grumani/adapters';
 import type { ApiClient, Me } from '@grumani/api';
 import { PLAIN_LOOK, shopItem, starterOutfit, shopItems } from '@grumani/config';
-import { todaysColour, todaysRail } from '@grumani/core';
+import { addDays, todaysColours, todaysRail } from '@grumani/core';
 import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
 import { careView, fakeCare } from '../shared/careFake';
@@ -68,6 +68,8 @@ async function app(opts: { shop?: ReturnType<typeof fakeShop>; care?: ReturnType
   if (opts.tab) await fireEvent.press(screen.getByTestId(`tab-${opts.tab}`));
   return { api, shop, purchases, pages };
 }
+/** The first day from the 23rd that this item hangs in u1's shop (things take turns, owner 24 Dec). */
+const dayOf = (id: string, from = '2026-12-23'): string => (todaysColours(shopItem(id)!, 'u1', from).length ? from : dayOf(id, addDays(from, 1)));
 /** The colour on an item's first tile today, and how many tiles it has. */
 const tilesOf = (id: string, day: string) => todaysRail(shopItems.filter((i) => i.section === shopItem(id)!.section), 'u1', day).filter((w) => w.item === id).map((w) => w.colour);
 const press = (id: string) => fireEvent.press(screen.getByTestId(id));
@@ -115,7 +117,7 @@ describe('the Shop tab (02 section 7)', () => {
   });
 
   it('a points item hangs in several of today\'s colours, each its own tile: no dots, its colour named; buying gives that colour', async () => {
-    const rack = { person: 'u1', day: '2026-12-23' };
+    const rack = { person: 'u1', day: dayOf('beanie') };
     const beanie = shopItem('beanie')!;
     const today = tilesOf('beanie', rack.day)[0]!;
     expect(tilesOf('beanie', rack.day)).toHaveLength(3);
@@ -132,16 +134,17 @@ describe('the Shop tab (02 section 7)', () => {
     expect(await screen.findByTestId('owned-beanie')).toBeTruthy();
   });
 
-  it('the next day another colour hangs there, at about 30% once he has the item, and nobody else\'s shop is the same', async () => {
-    const day = '2026-12-24';
-    const have = tilesOf('hoodie', '2026-12-23')[0]!;
+  it('the next time other colours hang there, at about 30% once he has the item, and nobody else\'s shop is the same', async () => {
+    const first = dayOf('hoodie');
+    const day = dayOf('hoodie', addDays(first, 1));
+    const have = tilesOf('hoodie', first)[0]!;
     await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day }, owned: [...shopView().owned, { item: 'hoodie', colour: have, by: 'member', nickname: 'Mark', locked: false }] })), tab: 'shop' });
     await openItem('hoodie');
     expect(tilesOf('hoodie', day)).not.toContain(have);
     expect(screen.getByTestId('item-price')).toHaveTextContent('45');
   });
 
-  it('"New items tomorrow" once above the things that change every day, never on Hair, which does not; opening the Shop clears its dot', async () => {
+  it('"New items tomorrow" once on every page of the Shop, never in the Wardrobe; opening the Shop clears its dot', async () => {
     await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day: '2026-12-23' } })) });
     expect(await screen.findByTestId('tab-dot-shop')).toBeTruthy();
     await press('tab-shop');
@@ -150,6 +153,8 @@ describe('the Shop tab (02 section 7)', () => {
     await press('section-shoes');
     expect(await screen.findByTestId('shop-new-tomorrow')).toBeTruthy();
     await press('section-hair');
+    expect(await screen.findByTestId('shop-new-tomorrow')).toBeTruthy();
+    await press('segment-wardrobe');
     await waitFor(() => expect(screen.queryByTestId('shop-new-tomorrow')).toBeNull());
   });
 
@@ -159,7 +164,7 @@ describe('the Shop tab (02 section 7)', () => {
     expect(vest.price).toBeNull();
     await openItem(vest.id);
     expect(screen.queryByTestId('dot-0')).toBeNull();
-    expect(screen.getByTestId('item-where')).toHaveTextContent(`Tops · ${vest.colours[todaysColour(vest, 'u1', '2026-12-23')]!.name} · Premium`);
+    expect(screen.getByTestId('item-where')).toHaveTextContent(`Tops · ${vest.colours[todaysColours(vest, 'u1', '2026-12-23')[0]!]!.name} · Premium`);
   });
 
   it('not enough points: "Need 120 more", greyed, and the group can still be asked', async () => {
@@ -206,21 +211,33 @@ describe('the Shop tab (02 section 7)', () => {
 describe('the Wardrobe (Grumani-wardrobe.png)', () => {
   const owned = (item: string, over = {}) => ({ item, colour: 0, by: 'member' as const, nickname: 'Sara', locked: false, ...over });
 
-  it('tap to try it on, "Wear now" dresses him, then it is locked for 2 hours', async () => {
+  it('tap to try it on, "Wear now" dresses him, as often as you like: no limit a day and no line about one (owner, 24 Dec)', async () => {
     const { shop } = await app({ shop: fakeShop(shopView({ owned: [...shopView().owned, owned('hoodie', { colour: 2 }), owned('puffer-vest')] })), tab: 'shop' });
     await screen.findByTestId('shop-grid');
     await press('segment-wardrobe');
     expect(screen.getByTestId('wardrobe-tag')).toHaveTextContent('He is wearing');
-    expect(screen.getByTestId('wardrobe-line')).toHaveTextContent('You can change his outfit once a day');
+    expect(screen.queryByTestId('wardrobe-line')).toBeNull();
+    expect(screen.queryByText(/once a day/)).toBeNull();
     expect(screen.getByTestId('under-puffer-vest-0')).toHaveTextContent('Bought by Sara');
     await press('wear-puffer-vest-0');
     await press('wear-now');
     await waitFor(() => expect(shop.api.shopWear).toHaveBeenCalledTimes(1));
     expect(shop.api.shopWear.mock.calls[0]![1].top).toEqual({ item: 'puffer-vest', colour: 0 });
-    await waitFor(() => expect(screen.getByTestId('wardrobe-line')).toHaveTextContent("Locked by Mark's outfit for 2h 00m"));
+    await waitFor(() => expect(screen.getByTestId('wardrobe-tag')).toHaveTextContent('He is wearing'));
     await press('wear-hoodie-2');
     await press('wear-now');
-    expect(shop.api.shopWear).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(shop.api.shopWear).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId('wardrobe-line')).toBeNull();
+  });
+
+  it("someone else dressed him less than 2 hours ago: the line says so and Wear now waits", async () => {
+    const { shop } = await app({ shop: fakeShop(shopView({ lock: { until: '2026-12-22T13:12:00.000Z', by: 'Sara' }, owned: [...shopView().owned, owned('puffer-vest')] })), tab: 'shop' });
+    await screen.findByTestId('shop-grid');
+    await press('segment-wardrobe');
+    expect(screen.getByTestId('wardrobe-line')).toHaveTextContent("Locked by Sara's outfit for 1h 12m");
+    await press('wear-puffer-vest-0');
+    await press('wear-now');
+    expect(shop.api.shopWear).not.toHaveBeenCalled();
   });
 
   it('what clashes with his hat is greyed with the reason; a locked Grumani+ item says "Back with Grumani+"', async () => {

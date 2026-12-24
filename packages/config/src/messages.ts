@@ -544,9 +544,6 @@ export const messages = {
     trying: 'Trying it on', // M5 default
     owned: 'Owned',
     wearingNow: 'Wearing',
-    onceADay: 'You can change {his} outfit once a day',
-    changedToday: "You've changed the outfit today.", // M5 default (server refusal)
-    changedTodayHim: "You've changed {his} outfit today", // M5 default
     lockedBy: "Locked by {nickname}'s outfit for {time}",
     lockedNow: 'The outfit is locked for now.', // M5 default (server refusal)
     outfitBy: 'Outfit by {nickname}',

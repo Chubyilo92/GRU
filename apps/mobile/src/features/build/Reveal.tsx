@@ -144,7 +144,7 @@ export function PromiseScreen({ groupId }: { groupId: string }) {
           }
           setTimeout(() => {
             nav.refreshMe();
-            if (nav.home) nav.home();
+            if (nav.home) nav.home(groupId);
             else nav.reset();
           }, 1000);
         });

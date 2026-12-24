@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { fill, messages, nameOf, shopItem, type Outfit, type Worn } from '@grumani/config';
-import { chipInNeeded, clashOf, hasDailyColour, potAvailable, priceOf, pronouns, timeLeft } from '@grumani/core';
+import { chipInNeeded, clashOf, potAvailable, priceOf, pronouns, timeLeft } from '@grumani/core';
 import type { ShopView } from '@grumani/api';
 import { Button, colour, font, Notice, radius, Sheet, space } from '@grumani/ui';
 import { partFor, PREMIUM_GOLD, putOn, SamStage, STAGE } from '../../shared/itemArt';
@@ -131,7 +131,7 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
         </View>
         <Text testID="item-where" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2, marginTop: -6 }}>
           {room ? t.spots[item.spot!] : t.sections[item.section]}
-          {hasDailyColour(item) ? ` · ${item.colours[colourNo]!.name}` : ''}
+          {item.colours.length > 1 ? ` · ${item.colours[colourNo]!.name}` : ''}
           {item.price === null ? ` · ${t.premium}` : ''}
           {mine && mine.by !== 'starter' ? ` · ${mine.by === 'group' ? t.boughtByGroup : fill(t.boughtBy, { nickname: mine.nickname ?? messages.care.someone })}` : ''}
         </Text>

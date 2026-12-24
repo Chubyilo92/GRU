@@ -4,7 +4,9 @@ import { View } from 'react-native';
 import { TabBar } from '@grumani/ui';
 import { isIcon, LineIcon } from '../shared/icons';
 import { ScreenHost } from './ScreenHost';
+import { useCachedCare } from '../shared/care';
 import { useShopNews } from '../shared/shopNews';
+import { needsMe } from '../shared/switcher';
 import { screens as defaultScreens, useShownGroup, type ScreenDefinition } from './screens';
 import { journeyRouter } from './journeyRouter';
 
@@ -23,13 +25,17 @@ export function TabShell({ screens = defaultScreens }: { screens?: readonly Scre
   useEffect(() => {
     if (shopSignal) setActive('shop');
   }, [shopSignal]);
-  const shopNews = useShopNews(useShownGroup()?.id);
+  // Dots sit on the tab they are about (owner, 24 Dec): Home while this person's job is not done, Shop while today's
+  // new things have not been looked at. Both are about the Grumani being shown.
+  const shown = useShownGroup()?.id;
+  const shopNews = useShopNews(shown);
+  const jobWaits = needsMe(useCachedCare(shown));
   // The journey router has exactly one entry today and draws nothing extra (ARCHITECTURE-RULES 8.3).
   journeyRouter.current();
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>{current ? <ScreenHost key={current.key} definition={current} /> : null}</View>
-      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} icon={tabIcon} dots={shopNews ? ['shop'] : []} />
+      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} icon={tabIcon} dots={[...(jobWaits ? ['home'] : []), ...(shopNews ? ['shop'] : [])]} />
     </View>
   );
 }

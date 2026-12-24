@@ -19,6 +19,9 @@ import { SHOW_TEST_BADGE, TestBadge, useTapCounter } from './TestBadge';
 /** Kept outside "screen:" so the crash-loop guard never forgets that this person confirmed they are 13 or older. */
 export const AGE_CONFIRMED_KEY = 'identity:age-confirmed';
 
+/** The Grumani this person was looking at last, on this phone. */
+export const LAST_GRUMANI_KEY = 'home:last';
+
 function isMe(raw: unknown): Me | null {
   const me = raw as Me | null;
   return me && typeof me === 'object' && Array.isArray(me.groups) && Array.isArray(me.notices) ? me : null;
@@ -108,7 +111,26 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
   const [homeSignal, setHomeSignal] = useState(0);
   const [shopSignal, setShopSignal] = useState(0);
   const shopPlace = useRef<ShopPlace | null>(null);
-  const [homeGroupId, setHomeGroupId] = useState<string | null>(null);
+  // The app always opens on the Grumani this person was looking at last (owner, 24 Dec; CLAUDE.md "Never again").
+  // Undefined while the phone looks it up: nothing is shown before that, so no other Grumani flashes by.
+  const [homeGroupId, setShown] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    store
+      .getItem(LAST_GRUMANI_KEY)
+      .catch(() => null)
+      .then((id) => alive && setShown((now) => (now === undefined ? id : now)));
+    return () => {
+      alive = false;
+    };
+  }, [store]);
+  const setHomeGroupId = useCallback(
+    (id: string) => {
+      setShown(id);
+      store.setItem(LAST_GRUMANI_KEY, id).catch(() => {});
+    },
+    [store],
+  );
   const nav: Navigation = useMemo(
     () => ({
       home: (groupId?: string) => {
@@ -143,7 +165,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       refreshMe: refresh,
       signedOut: onSignedOut,
     }),
-    [setStack, refresh, onSignedOut, homeSignal, homeGroupId, shopSignal],
+    [setStack, refresh, onSignedOut, homeSignal, homeGroupId, setHomeGroupId, shopSignal],
   );
 
   const top = stack[stack.length - 1];
@@ -177,7 +199,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
   const [hidden, setHidden] = useState<number[]>([]);
 
   return (
-    <MeProvider value={{ me: me.data, loading: me.state === 'loading', failed: me.state === 'error', refresh }}>
+    <MeProvider value={{ me: homeGroupId === undefined ? null : me.data, loading: homeGroupId === undefined || me.state === 'loading', failed: me.state === 'error', refresh }}>
       <NavigationProvider value={nav}>
         <View style={{ flex: 1 }}>
           {tabs}

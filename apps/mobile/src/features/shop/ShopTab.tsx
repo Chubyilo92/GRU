@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { config, fill, messages, nameOf, ROOM_SPOTS, shopItem, shopItems, type Outfit, type RoomSpot, type ShopSection, type Worn } from '@grumani/config';
-import { isNewTomorrow, potAvailable, priceOf, pronouns, todaysRail } from '@grumani/core';
+import { potAvailable, priceOf, pronouns, todaysRail } from '@grumani/core';
 import type { GroupSummary, ShopView } from '@grumani/api';
 import { Button, colour, font, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
@@ -165,13 +165,11 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
   const t = messages.shop;
   const card = Math.floor((width - space.lg * 2 - space.sm * 2) / 3);
   const hold = view.pot.onHold;
-  // Today's rail, this person's own (core todaysRail): 4 tiles for points to every Premium one, new colours every day.
+  // Today's rail, this person's own (core todaysRail): 4 tiles for points to every Premium one, other items every day.
   const { rack } = view;
   const person = rack?.person;
   const day = rack?.day;
   const here = useMemo(() => shopItems.filter((i) => i.section === section && (section !== 'room' || spot === 'all' || i.spot === spot)), [section, spot]);
-  // Said only where it is true (hairstyles and marks are the same every day).
-  const newTomorrow = useMemo(() => !!person && !!day && isNewTomorrow(here, person, day), [here, person, day]);
   const tiles = useMemo(() => {
     const rail = person && day ? todaysRail(here, person, day) : here.map((i) => ({ item: i.id, colour: 0 }));
     // The first tile of an item is `item-<id>` for the test robot, its other colours `item-<id>-<colour>`.
@@ -214,7 +212,7 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
         numColumns={3}
         initialNumToRender={12}
         ListHeaderComponent={
-          newTomorrow ? (
+          view.rack ? (
             <View testID="shop-new-tomorrow" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               <LineIcon name="clock" size={15} />
               <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.black }}>{t.newTomorrow}</Text>

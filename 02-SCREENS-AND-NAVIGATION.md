@@ -60,7 +60,8 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 
 ## 2. The switcher (moving between Grumanis)
 
-- **Where:** top-left of Home, Journey and Shop, and at the top of an open chat. Shows Sam's face, his name and a small dot.
+- **Where:** top-left of Home, Journey and Shop, and at the top of an open chat. Shows Sam's face and his name, no dot (owner, 24 Dec: dots sit on the tab they are about, below).
+- **Dots on the tab bar (owner, 24 Dec):** a small red dot on **Home** while your own job in the Grumani shown is not done, and on **Shop** each day until you have opened the Shop of that Grumani (only once his shop is open).
 - **Tap** opens the Grumani sheet. On Home only, **swiping left or right** on Sam also moves to the next Grumani (the order of the sheet).
 - **The Grumani sheet** lists up to 10 rows (it scrolls past 5), then one button:
 
@@ -75,7 +76,7 @@ Five tabs is the ceiling. Nothing new ever becomes a sixth tab; it goes inside o
 
   Order: Grumanis needing you first, then the rest by most recent activity. Long-press a row to reach that group's screen (section 4).
 - **"New Grumani +200"** at the bottom: a solid dark button with a gold coin and "+200" (no gradients), the button that stands out most on the sheet opens Doc 1 Flow 2 at screen 2. At 10 Grumanis it is greyed with "You're in 10 groups, the most allowed. Leave one to start another."
-- **The app always opens on** the Grumani the notification was about; otherwise the last one used.
+- **The app always opens on** the Grumani the notification was about; otherwise the one the person was looking at last, also after the app was fully closed (the phone remembers it; nothing of another Grumani flashes by first).
 
 ---
 
@@ -206,7 +207,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 ## 7. Shop, wardrobe and the wallet
 
 ### Shop tab (segments along the top: **Shop · Wardrobe**)
-- **New every day (owner, 24 Dec):** one line above the items, "New items tomorrow", on every section where something does change at 4am (not Hair or Marks, which stay the same), and a small red dot on the Shop tab until the person has opened the Shop that day (only once his shop is open).
+- **New every day (owner, 24 Dec):** other items hang every day (GRUMANI 7). One line above the items on every page of the Shop, "New items tomorrow", never in the Wardrobe, and a small red dot on the Shop tab until the person has opened the Shop that day (only once his shop is open).
 - **Before day 7:** the tab shows Sam's day-7 look, "Shop opens on day 7" and the person's points. Once open it stays open, even if Sam slips back.
 - **Shop:** sections Tops, Bottoms, Shoes, Hats, Accessories, Hair, Room. Each item shows price tier (50, 150, 400) and "✓ In wardrobe" if already owned in the colour shown today.
 - **Item page (every item, points or Premium, opens a try-on first):** a big preview of the item on Sam (clothes on Sam; room pieces in his **whole** room, never cropped, so you see what it sits next to), **the colour of the tile you tapped** named under the title (no dots; GRUMANI 7 "What hangs in the shop today"); an extra colour costs about 30% of the price, then two buttons. **‹ Shop** top left (or swipe from the edge) goes back to the grid where you were; nothing is bought until a button is pressed.
@@ -220,7 +221,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
   - **Subscribed:** the row reads "Take it with Grumani+ · 1 of 2 left this week". Tapping it asks once ("Take the Gold speaker? It uses 1 of your 2 Grumani+ items this week. You will have 1 left until Monday." **Take it** / **Not now**) so a mis-tap cannot use one up. When none are left it reads "Back Monday".
 - **Grumani+ sheet** (information sheet with a × top right): "Grumani+", "£3.99 a month", two lines ("2 premium items every week, one colour each", "Take them on any Grumani you are in"), **Subscribe · £3.99 a month**, then the renewal and cancel wording ("Renews every month until you cancel. Cancel any time in your App Store subscriptions; deleting the app does not cancel it. Payment is taken from your Apple Account when you confirm."), and the links **Terms of Use · Privacy Policy · Restore purchases**. These are required by Apple (guideline 3.1.2) and Google Play: subscription name, length, price, what you get, working Terms and Privacy links in the app and in the store listing, a Restore purchases action, and clear renewal and cancel wording. Terms and Privacy open as an information sheet with × top right. The same links also live in Settings (below).
 - **Every item is shown on the user's own Grumani**, never on other people.
-- **Wardrobe:** everything this Grumani owns. Tap to dress Sam. Rules shown in place: "You can change his outfit once a day" and, during the 2-hour lock, "Locked by Sara's outfit for 1h 12m". Clashing items greyed with the reason ("No headphones with a cap").
+- **Wardrobe:** everything this Grumani owns. Tap to dress Sam. No limit on changes a day and no line about one (owner, 24 Dec; the picture's old line is out). Only while someone else's 2 hours run it says "Locked by Sara's outfit for 1h 12m". Clashing items greyed with the reason ("No headphones with a cap").
 - **Group pot** shown at the top of the Shop: "Group points: 820".
 
 ### Wallet sheet (tap the coins on any tab)

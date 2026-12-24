@@ -1,9 +1,9 @@
 import { config, messages, nameOf, shopItem, starterOutfit, PLAIN_LOOK, type BuiltLook, type Outfit, type RoomSpot, type ShopItem, type Worn } from '../_shared/config.ts';
 import type { Leaderboard, OwnedItem, ShopView, SpendVote, WalletView } from '../_shared/api.ts';
-import { chipInNeeded, colourIsOut, outfitLockedUntil, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendVoters, wornKey } from '../_shared/economy.ts';
+import { chipInNeeded, colourIsOut, outfitLock, outfitProblem, placeProblem, plusIsActive, plusLeft, plusWeek, potAvailable, potShare, priceOf, rankByLifetime, sameOutfit, shopIsOpen, spendVoters, wornKey } from '../_shared/economy.ts';
 import { ApiFailure } from './groups.ts';
 import { dayKeyAt } from '../_shared/day.ts';
-import { groupNow, iso, latestDay, mine, parse, ready, type CareGroup, type CareMember } from './care.ts';
+import { groupNow, iso, mine, parse, ready, type CareGroup, type CareMember } from './care.ts';
 import { leaderOf, lockWallet, movementsOf, post, potOf, walletOf, zoneOf } from './ledger.ts';
 import { ballotsOf, chipsOf, endSpend, openSpend, outcomeNow, potOnHold, settleSpend, SPEND_COLUMNS, totalOf, votersOf, type SpendRow } from './spend.ts';
 import { giveItem, ownedOf, recordOutfit, starterItems, usableSet, wardrobeOf } from './wardrobe.ts';
@@ -67,6 +67,13 @@ async function voteCard(db: Sql, group: CareGroup, members: readonly CareMember[
   };
 }
 
+/** The lock as this person meets it: none for whoever dressed him. */
+async function lockFor(db: Sql, groupId: string, userId: string, at: Date): Promise<ReturnType<typeof outfitLock>> {
+  const rows = await db.query<{ at: string | Date; user_id: string | null }>("select at, user_id from public.outfit_changes where group_id = $1 and at > $2::timestamptz - interval '1 day' order by id", [groupId, at.toISOString()]);
+  const lock = outfitLock(rows.map((r) => ({ by: r.user_id, at: iso(r.at) })), at);
+  return lock && lock.by !== userId ? lock : null;
+}
+
 async function shopView(db: Sql, groupId: string, userId: string, now: Date): Promise<ShopView> {
   const { group, members } = await mine(db, groupId, userId, false);
   const at = groupNow(group, now);
@@ -79,10 +86,7 @@ async function shopView(db: Sql, groupId: string, userId: string, now: Date): Pr
     owned.push({ item: o.item, colour: o.colour, by: o.source === 'group' ? 'group' : 'member', nickname: nick(o.bought_by), locked: o.locked });
   }
   const w = await wardrobeOf(db, group.id);
-  const day = await latestDay(db, group.id);
-  const last = (await db.query<{ at: string | Date; user_id: string | null }>('select at, user_id from public.outfit_changes where group_id = $1 order by id desc limit 1', [group.id]))[0];
-  const until = outfitLockedUntil(last ? iso(last.at) : null, at);
-  const changedToday = day ? (await db.query('select 1 from public.outfit_changes where group_id = $1 and user_id = $2 and day = $3 limit 1', [group.id, userId, day.day])).length > 0 : false;
+  const lock = await lockFor(db, group.id, userId, at);
   const plus = await plusNow(db, userId, now, group.timezone);
   return {
     groupId: group.id,
@@ -98,8 +102,9 @@ async function shopView(db: Sql, groupId: string, userId: string, now: Date): Pr
     owned,
     outfit: w.outfit ?? starterOutfit(look),
     outfitBy: w.outfit ? nick(w.outfitBy) : null,
-    lock: until ? { until, by: nick(last!.user_id) } : null,
-    changedToday,
+    lock: lock ? { until: lock.until, by: nick(lock.by) } : null,
+    // Apps from before 24 Dec insist on this field; there is no limit on changes a day any more.
+    ...{ changedToday: false },
     room: w.room,
     vote: await voteCard(db, group, members, userId, at),
     plus: { active: plus.active, left: plus.left, perWeek: config.shop.grumaniPlusItemsPerWeek },
@@ -317,13 +322,10 @@ export async function takeWithPlus(deps: ServerDeps, userId: string, groupId: st
 // Dressing him, and his room
 // ---------------------------------------------------------------------------------------------------------------
 
-/** "Wear now": once a day per member, no vote, then locked for 2 hours. */
+/** "Wear now": as often as you like, no vote; for everyone else he is then locked for 2 hours. */
 export async function wear(deps: ServerDeps, userId: string, groupId: string, outfit: Outfit, now: Date): Promise<ShopView> {
   await atCounter(deps, userId, groupId, now, async (c) => {
-    const last = (await c.tx.query<{ at: string | Date }>('select at from public.outfit_changes where group_id = $1 order by id desc limit 1', [c.group.id]))[0];
-    if (outfitLockedUntil(last ? iso(last.at) : null, c.at)) throw refuse('locked', t.lockedNow);
-    const used = await c.tx.query('select 1 from public.outfit_changes where group_id = $1 and user_id = $2 and day = $3 limit 1', [c.group.id, userId, c.day]);
-    if (used.length > 0) throw refuse('changed_today', t.changedToday);
+    if (await lockFor(c.tx, c.group.id, userId, c.at)) throw refuse('locked', t.lockedNow);
     const look = lookOf(c.group);
     const usable = usableSet(look, await ownedOf(c.tx, c.group.id, now));
     const problem = outfitProblem(outfit, (w) => usable.has(wornKey(w)));

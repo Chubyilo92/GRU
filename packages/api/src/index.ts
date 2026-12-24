@@ -506,10 +506,8 @@ export const shopViewSchema = z.object({
   outfit: outfitSchema,
   /** "Outfit by Sara". */
   outfitBy: z.string().nullable(),
-  /** Nobody can change him for 2 hours after a change. */
+  /** Nobody else can change him for 2 hours after a change; whoever dressed him gets null. */
   lock: z.object({ until: z.string(), by: z.string().nullable() }).nullable(),
-  /** This person has used today's one change. */
-  changedToday: z.boolean(),
   room: roomSchema,
   vote: spendVoteSchema.nullable(),
   plus: z.object({ active: z.boolean(), left: z.number().int(), perWeek: z.number().int() }),

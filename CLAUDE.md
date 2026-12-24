@@ -35,5 +35,11 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - Time is testable: the server clock must be mockable so a day, a neglect and a recovery can be tested in seconds.
 - Commit small, with a plain-English message. Never commit secrets (`.env`). Never delete or rewrite anything in `design/`.
 
+## Never again (the owner corrected these; each has a test, keep it passing in every version)
+- **The app opens on the Grumani the person was looking at last**, also after it was fully closed. Never on the first of the list, and no other one may flash by. (24 Dec; `m4b.test.tsx`.)
+- **No limit on outfit changes a day**, and no line that says so. (24 Dec; `economy.server.test.ts`, `m5.test.tsx`.)
+- **The shop shows other items every day, different per person, and says "New items tomorrow" on the Shop's pages, never in the Wardrobe.** (24 Dec; `economy.test.ts`, `m5.test.tsx`.)
+- **Dots sit on the tab they are about**: Home while your job is not done, Shop until today's items were looked at. Never next to Sam's name at the top. (24 Dec; `m4b.test.tsx`.)
+
 ## The one hard part: drawing Sam
 The art is drawn by Python code in `design/renderer/` (SVG). The app and the web page need the same drawings in TypeScript. **Port it, do not redraw it.** `design/golden/` holds 216 reference SVGs (both bases, days 0 to 30, every top, bottom, shoe, hat and accessory) with `manifest.json`. The port is correct when each of its drawings renders to the same pixels as the matching golden file (a script in `packages/avatar` compares them and fails the build if not). See M1 in `docs/BUILD-GUIDE.md`.

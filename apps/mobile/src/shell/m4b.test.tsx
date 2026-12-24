@@ -6,7 +6,7 @@ import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
 import { forgetShopNews } from '../shared/shopNews';
 import { ServicesProvider, type Services } from '../shared/services';
-import { AppFlow, AGE_CONFIRMED_KEY, backAction } from './AppFlow';
+import { AppFlow, AGE_CONFIRMED_KEY, backAction, LAST_GRUMANI_KEY } from './AppFlow';
 import { TabShell } from './TabShell';
 import { careView, fakeCare } from '../shared/careFake';
 import { freshLine, nextLove } from '../features/home';
@@ -30,14 +30,14 @@ const me: Me = {
 /** Every game has been explained on this phone already. */
 const TOLD = Object.fromEntries(['feed', 'wash', 'brain', 'gym', 'tidy'].map((g) => [`howto:${g}`, '1']));
 
-async function renderHome(care = fakeCare(), opts: { store?: Record<string, string>; newToGames?: boolean } = {}) {
+async function renderHome(care = fakeCare(), opts: { store?: Record<string, string>; newToGames?: boolean; me?: typeof me; keep?: ReturnType<typeof createMemoryStore> } = {}) {
   forgetShopNews();
   forgetBuilds();
   forgetCare();
   const played: string[] = [];
   const buzzes: string[] = [];
   const api = {
-    me: jest.fn(async () => me),
+    me: jest.fn(async () => opts.me ?? me),
     group: jest.fn(),
     noticeSeen: jest.fn(async () => ({ ok: true })),
     castVote: jest.fn(),
@@ -46,7 +46,7 @@ async function renderHome(care = fakeCare(), opts: { store?: Record<string, stri
   const services: Services = {
     analytics: createFakeAnalytics(),
     crash: createFakeCrash(),
-    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.newToGames ? {} : TOLD), ...(opts.store ?? {}) }),
+    store: opts.keep ?? createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.newToGames ? {} : TOLD), ...(opts.store ?? {}) }),
     api: api as unknown as ApiClient,
     identity: createFakeIdentity(),
     ageSignals: createFakeAgeSignals(null),
@@ -76,9 +76,9 @@ describe('Home as drawn (Grumani-home.png): the room with Sam in the top half, t
     expect(screen.queryByTestId('page-back')).toBeNull();
   });
 
-  it('the switcher (Sam\'s face and name, a red dot while your job waits) opens the Grumani sheet with × top right', async () => {
+  it('the switcher (Sam\'s face and name; the dot for a waiting job is on the Home tab) opens the Grumani sheet with × top right', async () => {
     await renderHome();
-    expect(await screen.findByTestId('home-switcher-dot')).toBeTruthy();
+    expect(await screen.findByTestId('tab-dot-home')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-switcher'));
     expect(await screen.findByTestId('switcher-sheet')).toBeTruthy();
     expect(screen.getByTestId('sheet-close')).toBeTruthy();
@@ -430,5 +430,31 @@ describe('the dot on the Shop tab (owner, 24 Dec)', () => {
     await renderHome(fakeCare(careView({ sam: { ...careView().sam, bestDay: 6 } })));
     expect(await screen.findByTestId('home-care')).toBeTruthy();
     expect(screen.queryByTestId('tab-dot-shop')).toBeNull();
+  });
+});
+
+describe('the app opens on the Grumani looked at last (owner, 24 Dec; CLAUDE.md "Never again")', () => {
+  const two = { ...me, groups: [...me.groups, { ...me.groups[0]!, id: 'g2', name: 'Flat 12', mascotName: 'Zoe' }] };
+  const asked = (care: ReturnType<typeof fakeCare>) => (care as unknown as { care: jest.Mock }).care.mock.calls.map((c) => c[0]);
+
+  it('closed on the second Grumani, it opens on the second, and never shows or loads the first on the way', async () => {
+    const keep = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...TOLD });
+    await renderHome(fakeCare(), { me: two, keep });
+    await fireEvent.press(await screen.findByTestId('home-switcher'));
+    await fireEvent.press(await screen.findByTestId('switcher-row-Flat 12'));
+    await waitFor(async () => expect(await keep.getItem(LAST_GRUMANI_KEY)).toBe('g2'));
+    await screen.unmount();
+    const again = fakeCare();
+    await renderHome(again, { me: two, keep });
+    await screen.findByTestId('home-care');
+    expect(asked(again).length).toBeGreaterThan(0);
+    expect(new Set(asked(again))).toEqual(new Set(['g2']));
+  });
+
+  it('that Grumani is gone: the first one, as before', async () => {
+    const care = fakeCare();
+    await renderHome(care, { me: two, store: { [LAST_GRUMANI_KEY]: 'gone' } });
+    await screen.findByTestId('home-care');
+    expect(new Set(asked(care))).toEqual(new Set(['g1']));
   });
 });
