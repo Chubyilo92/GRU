@@ -455,6 +455,25 @@ appId: app.grumani
       - waitForAnimationToEnd:
           timeout: 1500
 # The bonus run: throws that go nowhere (a tap, a swipe down) change nothing; a throw far to the side ends it.
+# The bin is about to move: a card says so and the bin stands still until the tap. A throw before it does nothing.
+- extendedWaitUntil:
+    visible:
+      id: bin-moves
+    timeout: 10000
+- swipe:
+    start: "50%, 82%"
+    end: "5%, 60%"
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: bin-moves
+- takeScreenshot: break-07b-bin-moves
+- tapOn:
+    id: bin-ready
+- waitForAnimationToEnd:
+    timeout: 1200
+- takeScreenshot: break-07c-bin-moving
 - extendedWaitUntil:
     visible:
       id: tidy-piece-7

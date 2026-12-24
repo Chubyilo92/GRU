@@ -429,6 +429,10 @@ export const messages = {
     firstRecord: 'Set the first record',
     bonusRun: 'BONUS RUN',
     bonusRunSub: 'Keep going until you miss',
+    // Tidy: a card before the bin starts to slide (feedback, 24 Dec: it moved without warning).
+    binMoves: 'Now the bin moves',
+    binMovesSub: 'Throw where it is going. The first miss ends the run.',
+    binReady: "I'm ready",
     run: 'Run {n}',
     runOver: 'Run over',
     newRecord: 'NEW RECORD!',
