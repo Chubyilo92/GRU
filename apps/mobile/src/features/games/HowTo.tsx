@@ -68,19 +68,24 @@ function Demo({ game, sam, width }: { game: Game; sam: SamState; width: number }
     const slide = at([0, -62], [0.15, -62], [0.5, 40], [1, 40]);
     inside = (
       <>
-        <Animated.View style={{ position: 'absolute', left: mid - (h * SAM_ASPECT) / 2, top: 14, transform: [{ translateX: slide }] }}>
+        <Animated.View style={{ position: 'absolute', left: mid - (h * SAM_ASPECT) / 2, top: -10, transform: [{ translateX: slide }] }}>
           <SamLive state={{ ...sam, mood: 'starving' }} height={h} idle={false} />
         </Animated.View>
-        <Animated.View style={{ position: 'absolute', left: mid + 40 - 14, top: 0, opacity: at([0, 1], [0.66, 1], [0.7, 0], [1, 0]), transform: [{ translateY: at([0, -30], [0.7, 76], [1, 76]) }] }}>
+        <Animated.View style={{ position: 'absolute', left: mid + 40 - 14, top: 0, opacity: at([0, 1], [0.66, 1], [0.7, 0], [1, 0]), transform: [{ translateY: at([0, -30], [0.7, 52], [1, 52]) }] }}>
           <ArtSvg svg={foodSvg(FOODS[0]!)} width={28} height={28} />
         </Animated.View>
-        {finger(mid, H - 20, slide, 0)}
+        {finger(mid, H - 18, slide, 0)}
       </>
     );
   } else if (game === 'wash') {
     const rub = at([0, -34], [0.12, 30], [0.24, -30], [0.36, 30], [0.48, -30], [0.6, 30], [0.72, 44], [1, 44]);
+    const h = 460;
     inside = (
       <>
+        {/* His tummy, close up. */}
+        <View style={{ position: 'absolute', left: mid - (h * SAM_ASPECT) / 2, top: H / 2 - h * 0.6 }}>
+          <SamLive state={sam} height={h} idle={false} />
+        </View>
         <Animated.View style={{ position: 'absolute', left: mid - 44, top: H / 2 - 33, opacity: at([0, 1], [0.6, 0], [0.94, 0], [1, 1]) }}>
           <ArtSvg svg={dirtSvg()} width={88} height={66} />
         </Animated.View>

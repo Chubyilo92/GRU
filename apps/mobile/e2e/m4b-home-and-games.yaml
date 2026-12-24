@@ -559,10 +559,9 @@ appId: app.grumani
       id: tidy-piece-7
     timeout: 10000
 - takeScreenshot: m4b-17c-tidy-bonus-run
-- extendedWaitUntil:
-    notVisible:
-      id: bonus-banner
-    timeout: 10000
+# The bin waits until "I'm ready" (24 Dec).
+- tapOn:
+    id: bin-ready
 - swipe:
     start: "50%, 82%"
     end: "50%, 54%"
