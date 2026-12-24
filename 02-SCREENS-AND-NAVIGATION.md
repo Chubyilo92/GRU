@@ -206,6 +206,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 ## 7. Shop, wardrobe and the wallet
 
 ### Shop tab (segments along the top: **Shop · Wardrobe**)
+- **New every day (owner, 24 Dec):** one line above the items, "New items tomorrow", on every section where something does change at 4am (not Hair or Marks, which stay the same), and a small red dot on the Shop tab until the person has opened the Shop that day (only once his shop is open).
 - **Before day 7:** the tab shows Sam's day-7 look, "Shop opens on day 7" and the person's points. Once open it stays open, even if Sam slips back.
 - **Shop:** sections Tops, Bottoms, Shoes, Hats, Accessories, Hair, Room. Each item shows price tier (50, 150, 400) and "✓ In wardrobe" if already owned in the colour shown today.
 - **Item page (every item, points or Premium, opens a try-on first):** a big preview of the item on Sam (clothes on Sam; room pieces in his **whole** room, never cropped, so you see what it sits next to), **the colour of the tile you tapped** named under the title (no dots; GRUMANI 7 "What hangs in the shop today"); an extra colour costs about 30% of the price, then two buttons. **‹ Shop** top left (or swipe from the edge) goes back to the grid where you were; nothing is bought until a button is pressed.

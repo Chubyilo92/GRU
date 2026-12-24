@@ -4,12 +4,14 @@ import { createFakeAgeSignals, createFakeAnalytics, createFakeCrash, createFakeI
 import type { ApiClient, Me } from '@grumani/api';
 import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
+import { forgetShopNews } from '../shared/shopNews';
 import { ServicesProvider, type Services } from '../shared/services';
 import { AppFlow, AGE_CONFIRMED_KEY, backAction } from './AppFlow';
 import { TabShell } from './TabShell';
 import { careView, fakeCare } from '../shared/careFake';
 import { freshLine, nextLove } from '../features/home';
 import { samLines } from '@grumani/config';
+import { addDays, dayKeyAt } from '@grumani/core';
 
 /**
  * M4b on the phone side: Home as drawn (the room with Sam, the Today card, Today's jobs), the mini-games and their
@@ -25,7 +27,11 @@ const me: Me = {
   maxGroups: 10,
 };
 
-async function renderHome(care = fakeCare(), opts: { store?: Record<string, string> } = {}) {
+/** Every game has been explained on this phone already. */
+const TOLD = Object.fromEntries(['feed', 'wash', 'brain', 'gym', 'tidy'].map((g) => [`howto:${g}`, '1']));
+
+async function renderHome(care = fakeCare(), opts: { store?: Record<string, string>; newToGames?: boolean } = {}) {
+  forgetShopNews();
   forgetBuilds();
   forgetCare();
   const played: string[] = [];
@@ -40,7 +46,7 @@ async function renderHome(care = fakeCare(), opts: { store?: Record<string, stri
   const services: Services = {
     analytics: createFakeAnalytics(),
     crash: createFakeCrash(),
-    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.store ?? {}) }),
+    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.newToGames ? {} : TOLD), ...(opts.store ?? {}) }),
     api: api as unknown as ApiClient,
     identity: createFakeIdentity(),
     ageSignals: createFakeAgeSignals(null),
@@ -369,5 +375,60 @@ describe('try to break it (owner, 19 Dec)', () => {
       fireEvent.press(rescue);
     });
     expect(await screen.findAllByTestId('game-feed')).toHaveLength(1);
+  });
+});
+
+describe('how to play comes before the first go at each game (owner, 24 Dec)', () => {
+  it('nothing starts until Play; the next go at that game opens straight away', async () => {
+    const { api } = await renderHome(fakeCare(), { newToGames: true });
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('howto-title')).toHaveTextContent('Catch the food');
+    expect(screen.queryByTestId('game-feed')).toBeNull();
+    expect(api.playStart).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('howto-play'));
+    expect(await screen.findByTestId('game-feed')).toBeTruthy();
+    expect(api.playStart).toHaveBeenCalledTimes(1);
+    // The card said it: the game does not say it again.
+    expect(screen.queryByTestId('feed-hint')).toBeNull();
+    await fireEvent.press(screen.getByTestId('game-close'));
+    await fireEvent.press(await screen.findByTestId('leave-go'));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('game-screen')).toBeNull());
+    // (Do it waits a moment after a tap, so a double tap never opens two games.)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 1200));
+    });
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('game-feed')).toBeTruthy();
+    expect(screen.queryByTestId('howto-title')).toBeNull();
+  });
+
+  it("the brain quiz's clock starts on the server only after Play, and the close goes straight Home", async () => {
+    const v = careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]);
+    const { api } = await renderHome(fakeCare(v), { newToGames: true });
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('howto-title')).toHaveTextContent('Answer 3 questions');
+    expect(screen.getByText('You have 30 seconds for all of them.')).toBeTruthy();
+    expect(api.quizStart).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('game-close'));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.queryByText('Leave the game?')).toBeNull();
+  });
+});
+
+describe('the dot on the Shop tab (owner, 24 Dec)', () => {
+  it('shows once a day while his shop is open, never before day 7, and not when it was opened today', async () => {
+    const open = careView({ sam: { ...careView().sam, bestDay: 8 } });
+    const today = dayKeyAt(new Date(open.now), 'Europe/London');
+    await renderHome(fakeCare(open), { store: { 'shop:seen:g1': addDays(today, -1) } });
+    expect(await screen.findByTestId('tab-dot-shop')).toBeTruthy();
+    await screen.unmount();
+    await renderHome(fakeCare(open), { store: { 'shop:seen:g1': today } });
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.queryByTestId('tab-dot-shop')).toBeNull();
+    await screen.unmount();
+    await renderHome(fakeCare(careView({ sam: { ...careView().sam, bestDay: 6 } })));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.queryByTestId('tab-dot-shop')).toBeNull();
   });
 });

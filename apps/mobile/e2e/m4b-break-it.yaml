@@ -134,6 +134,13 @@ appId: app.grumani
 # 1 · Double tap Rescue: one game opens, and its close still works.
 - doubleTapOn:
     id: job-rescue-meal
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: game-feed
@@ -230,6 +237,13 @@ appId: app.grumani
 # 3 · Brain: every answer pressed at once, again and again.
 - tapOn:
     id: job-rescue-brain
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: brain-question
@@ -256,6 +270,13 @@ appId: app.grumani
 # 4 · Gym: Lift hammered twenty times.
 - tapOn:
     id: job-rescue-gym
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: gym-lift
@@ -304,6 +325,13 @@ appId: app.grumani
 # 5 · Tidy: every wrong move (a tap, a swipe down, sideways, far too hard, far too soft), then real throws.
 - tapOn:
     id: job-rescue-tidy
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: tidy-piece-0
@@ -506,6 +534,13 @@ appId: app.grumani
 # 6 · Close the app in the middle of the shower, open it again: Home is back and the shower is still to do.
 - tapOn:
     id: job-rescue-shower
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: game-wash

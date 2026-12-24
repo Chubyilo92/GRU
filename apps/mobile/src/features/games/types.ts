@@ -34,6 +34,8 @@ export interface GameProps {
   onClose: () => void;
   /** The group's best for this game ("Beat N"), or null when nobody has played it yet. */
   best?: number | null;
+  /** The how-to-play page was just shown: the small hint in the game would only say it again. */
+  told?: boolean;
   /** Tests only: the clock runs this many times faster. */
   testSpeed?: number;
 }

@@ -172,6 +172,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
   - **Personal bests (owner, 21 Dec):** each person's best score in each game is kept for good, across all their groups, raised only when beaten. The reward shows "Your best 31" or "Personal best". It is the base for leaderboards later.
   - **Group records:** each group keeps one all-time record per game ("Feed record: Jon 47"). Before playing, the game shows "Beat 47". Breaking it plays a big "NEW RECORD!" moment, Sam posts one line in the chat ("Jon just set a new Feed record: 47"), and the holder has a small crown next to that job in Today's jobs. The jobs list also shows today's best for each game. Jobs rotate, so everyone gets turns at every game.
   - **Fair play:** the server checks that every score could have been made in the time played (as it does for points), so a made-up record is refused.
+- **How to play (owner, 24 Dec):** before the first go at each game on a phone, Sam waits in his room and one card shows the move being made, says it in one line and says a bonus run follows. Nothing starts and no clock runs until "Play". After that first time the game opens straight away.
 - **Every game uses one frame:** Sam in his room, close button top left, the game's name in the middle, a timer or count top right, and the score card at the end. Pictures: `design/screens/Grumani-games.png`.
 - **Quiz:** maths plus general questions suitable for any age. Different questions per member; a question can come back on a later day but **never twice on the same day in one group**.
 

@@ -9,6 +9,7 @@ const PATHS = {
   pencil: 'M4 20 L5 15.5 L16.3 4.2 A1.7 1.7 0 0 1 18.7 4.2 L19.8 5.3 A1.7 1.7 0 0 1 19.8 7.7 L8.5 19 Z M14.3 6.2 L17.8 9.7',
   check: 'M4.5 12.5 L10 18 L20 6.5',
   plus: 'M12 5 V19 M5 12 H19',
+  clock: 'M3.5 12 A8.5 8.5 0 1 0 20.5 12 A8.5 8.5 0 1 0 3.5 12 M12 7 V12 L15.5 14',
   // The tab bar's five, exactly as drawn (design/screens/p1lib.py TAB).
   home: 'M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z',
   chat: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',

@@ -15,6 +15,7 @@ import { WashGame } from './Wash';
 import { BrainGame } from './Brain';
 import { GymGame } from './Gym';
 import { TidyGame } from './Tidy';
+import { HowTo } from './HowTo';
 import type { GameProps, GameResult } from './types';
 
 /**
@@ -31,6 +32,11 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
   const { width: screenW, height: screenH } = useWindowDimensions();
   const [size, setSize] = useState({ w: screenW, h: screenH });
   const [leave, setLeave] = useState(false);
+  // How to play comes before the first go at each game on this phone (owner, 24 Dec); nothing of the game starts, and
+  // no clock runs, until "Play". After that the game opens straight away.
+  const { api, store } = useAppServices();
+  const [start, setStart] = useState<'checking' | 'howto' | 'playing'>('checking');
+  const told = useRef(false);
   const scored = useRef(false);
   const sofar = useRef<GameResult>({});
   const [reward, setReward] = useState<null | { perfect: boolean; earned: number; before: number; capped: boolean; got: number; of: number; run: number | null; record: number | null; newRecord: boolean; firstRecord: boolean; myBest: number | null; newPersonal: boolean; note: string | null; jobsLine: string }>(null);
@@ -62,10 +68,25 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
 
   // The server times the game from here, so a bonus run is kept only if it fits the time played (GRUMANI 4, 21 Dec).
   // The brain quiz is timed by its own round. No connection: the run is simply not kept; the round still counts.
-  const { api } = useAppServices();
   useEffect(() => {
-    if (game !== 'brain') api.playStart(groupId, kind).catch(() => {});
-  }, [api, groupId, kind, game]);
+    if (start === 'playing' && game !== 'brain') api.playStart(groupId, kind).catch(() => {});
+  }, [api, groupId, kind, game, start]);
+  const toldKey = `howto:${game}`;
+  useEffect(() => {
+    let alive = true;
+    store
+      .getItem(toldKey)
+      .catch(() => null)
+      .then((seen) => alive && setStart((s) => (s === 'checking' ? (seen ? 'playing' : 'howto') : s)));
+    return () => {
+      alive = false;
+    };
+  }, [store, toldKey]);
+  const play = useCallback(() => {
+    told.current = true;
+    store.setItem(toldKey, '1').catch(() => {});
+    setStart('playing');
+  }, [store, toldKey]);
 
   const finish = useCallback(
     async (result: GameResult) => {
@@ -98,11 +119,13 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       // Forward only once the game is over: while the job is being sent and during the reward, back does nothing.
-      if (!reward && !sending.current) setLeave(true);
+      // Nothing has started on the how-to-play page, so there is nothing to ask.
+      if (start !== 'playing') goBack();
+      else if (!reward && !sending.current) setLeave(true);
       return true;
     });
     return () => sub.remove();
-  }, [reward]);
+  }, [reward, start, goBack]);
 
   const onScored = useCallback(() => {
     scored.current = true;
@@ -148,13 +171,14 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
     report,
     onClose: askLeave,
     best: bestBefore.current ?? null,
+    told: told.current,
   };
   const words = reward ? rewardWords(game, reward.perfect, reward.got, reward.of) : null;
   return (
     <View testID="game-screen" style={{ flex: 1, backgroundColor: scene.ceiling }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {size.w > 0 ? (
         <>
-          {game === 'feed' ? <FeedGame {...props} /> : game === 'wash' ? <WashGame {...props} /> : game === 'brain' ? <BrainGame {...props} /> : game === 'gym' ? <GymGame {...props} /> : <TidyGame {...props} />}
+          {start === 'checking' ? null : start === 'howto' ? <HowTo game={game} sam={sam} width={size.w} height={size.h} room={scene.source} ceiling={scene.ceiling} onPlay={play} onClose={goBack} /> : game === 'feed' ? <FeedGame {...props} /> : game === 'wash' ? <WashGame {...props} /> : game === 'brain' ? <BrainGame {...props} /> : game === 'gym' ? <GymGame {...props} /> : <TidyGame {...props} />}
           {reward && words ? (
             <Reward
               sam={sam}

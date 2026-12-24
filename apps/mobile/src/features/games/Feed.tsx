@@ -138,7 +138,7 @@ export function contactOf(foodX: number, yPrev: number, y: number, samX: number,
 
 
 
-export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best, testSpeed = 1 }: GameProps) {
+export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best, told, testSpeed = 1 }: GameProps) {
   const g = config.games;
   const t = messages.games;
   const { device } = useAppServices();
@@ -359,7 +359,7 @@ export function FeedGame({ sam, width, height, room, ceiling, paused, onScored, 
         {word ? <Word key={word.id} text={word.text} good={word.good} x={samX > width / 2 ? samX - width * 0.3 : samX + width * 0.3} y={samTop + samH * 0.25} /> : null}
         {bonus && clock < g.feedSeconds + 1.8 ? <BonusBanner compact width={width} y={86} /> : null}
         {over && !paused ? <RunOver width={width} y={height * 0.3} /> : null}
-        {!moved && !paused && !over ? (
+        {!moved && !told && !paused && !over ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: samTop - 60, alignItems: 'center' }}>
             <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6 }}>
               <Text testID="feed-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>

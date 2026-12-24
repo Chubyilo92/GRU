@@ -178,6 +178,8 @@ appId: app.grumani
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2500
+- assertVisible:
+    id: shop-new-tomorrow
 - takeScreenshot: m5-05-shop-tops
 # Buy a hoodie with points: he tries it on first.
 - scrollUntilVisible:

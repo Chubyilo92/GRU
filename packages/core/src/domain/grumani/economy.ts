@@ -81,6 +81,13 @@ export function todaysRail(items: readonly ShopItem[], person: string, day: DayK
   return rail;
 }
 
+/** Does this part of the shop hang something tomorrow that is not out today? ("New items tomorrow", owner, 24 Dec) */
+export const isNewTomorrow = (items: readonly ShopItem[], person: string, day: DayKey): boolean =>
+  items.some((item) => {
+    const today = todaysColours(item, person, day);
+    return todaysColours(item, person, addDays(day, 1)).some((c) => !today.includes(c));
+  });
+
 /** Can this person buy this colour today? */
 export const colourIsOut = (item: ShopItem, colour: number, person: string, day: DayKey): boolean => todaysColours(item, person, day).includes(colour);
 

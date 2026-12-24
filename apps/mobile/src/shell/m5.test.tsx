@@ -11,6 +11,7 @@ import { roomArt } from '../shared/roomArt';
 import { roomLayers } from '../shared/roomView';
 import { samStateOf } from '../shared/scene';
 import { ServicesProvider, type Services } from '../shared/services';
+import { forgetShopNews } from '../shared/shopNews';
 import { forgetShop } from '../shared/shop';
 import { fakeShop, shopView } from '../shared/shopFake';
 import { AppFlow, AGE_CONFIRMED_KEY, backAction } from './AppFlow';
@@ -37,6 +38,7 @@ async function app(opts: { shop?: ReturnType<typeof fakeShop>; care?: ReturnType
   forgetBuilds();
   forgetCare();
   forgetShop();
+  forgetShopNews();
   const shop = opts.shop ?? fakeShop();
   const care = opts.care ?? fakeCare(careView({ sam: { ...careView().sam, day: 10, bestDay: 10 } }));
   const pages: string[] = [];
@@ -137,6 +139,18 @@ describe('the Shop tab (02 section 7)', () => {
     await openItem('hoodie');
     expect(tilesOf('hoodie', day)).not.toContain(have);
     expect(screen.getByTestId('item-price')).toHaveTextContent('45');
+  });
+
+  it('"New items tomorrow" once above the things that change every day, never on Hair, which does not; opening the Shop clears its dot', async () => {
+    await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day: '2026-12-23' } })) });
+    expect(await screen.findByTestId('tab-dot-shop')).toBeTruthy();
+    await press('tab-shop');
+    expect(await screen.findAllByText('New items tomorrow')).toHaveLength(1);
+    await waitFor(() => expect(screen.queryByTestId('tab-dot-shop')).toBeNull());
+    await press('section-shoes');
+    expect(await screen.findByTestId('shop-new-tomorrow')).toBeTruthy();
+    await press('section-hair');
+    await waitFor(() => expect(screen.queryByTestId('shop-new-tomorrow')).toBeNull());
   });
 
   it('Premium the same: today\'s colour, named, no dots', async () => {

@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { config, fill, messages, nameOf, ROOM_SPOTS, shopItem, shopItems, type Outfit, type RoomSpot, type ShopSection, type Worn } from '@grumani/config';
-import { potAvailable, priceOf, pronouns, todaysRail } from '@grumani/core';
+import { isNewTomorrow, potAvailable, priceOf, pronouns, todaysRail } from '@grumani/core';
 import type { GroupSummary, ShopView } from '@grumani/api';
 import { Button, colour, font, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
 import { ItemTile, SamStage } from '../../shared/itemArt';
+import { LineIcon } from '../../shared/icons';
 import { useNavigation } from '../../shared/navigation';
 import { WalletPill } from '../../shared/rewardFx';
 import { dressed } from '../../shared/scene';
 import { useShop } from '../../shared/shop';
+import { useShopSeen } from '../../shared/shopNews';
 import { SwitcherPill, SwitcherSheet } from '../../shared/switcher';
 import { ItemPage } from './ItemPage';
 import { BlackTag, Chips, Price } from './parts';
@@ -27,6 +29,8 @@ export function ShopTab({ group }: { group: GroupSummary }) {
   const nav = useNavigation();
   const { view, failed, refresh, run } = useShop(group.id);
   const care = useCare(group.id);
+  // On Home's clock, which the dot goes by.
+  useShopSeen(group.id, view?.open ? (care.view?.now ?? view.now) : null);
   const [switcher, setSwitcher] = useState(false);
   const [segment, setSegment] = useState<'shop' | 'wardrobe'>('shop');
   const [section, setSection] = useState<ShopSection>('tops');
@@ -165,8 +169,10 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
   const { rack } = view;
   const person = rack?.person;
   const day = rack?.day;
+  const here = useMemo(() => shopItems.filter((i) => i.section === section && (section !== 'room' || spot === 'all' || i.spot === spot)), [section, spot]);
+  // Said only where it is true (hairstyles and marks are the same every day).
+  const newTomorrow = useMemo(() => !!person && !!day && isNewTomorrow(here, person, day), [here, person, day]);
   const tiles = useMemo(() => {
-    const here = shopItems.filter((i) => i.section === section && (section !== 'room' || spot === 'all' || i.spot === spot));
     const rail = person && day ? todaysRail(here, person, day) : here.map((i) => ({ item: i.id, colour: 0 }));
     // The first tile of an item is `item-<id>` for the test robot, its other colours `item-<id>-<colour>`.
     const seen = new Set<string>();
@@ -175,7 +181,7 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
       seen.add(worn.item);
       return { worn, item: shopItem(worn.item)!, id: first ? worn.item : `${worn.item}-${worn.colour}` };
     });
-  }, [section, spot, person, day]);
+  }, [here, person, day]);
   const status = useCallback(
     (worn: Worn, premium: boolean) => {
       const his = view.owned.find((o) => o.item === worn.item && o.colour === worn.colour);
@@ -207,6 +213,14 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
         keyExtractor={(t) => `${t.worn.item}:${t.worn.colour}`}
         numColumns={3}
         initialNumToRender={12}
+        ListHeaderComponent={
+          newTomorrow ? (
+            <View testID="shop-new-tomorrow" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <LineIcon name="clock" size={15} />
+              <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.black }}>{t.newTomorrow}</Text>
+            </View>
+          ) : undefined
+        }
         columnWrapperStyle={{ gap: space.sm, paddingHorizontal: space.lg }}
         contentContainerStyle={{ gap: space.sm, paddingBottom: space.xl }}
         renderItem={({ item: { worn, item, id } }) => {
