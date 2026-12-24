@@ -303,7 +303,7 @@ On first arrival at this screen the phone asks for permission to send notificati
 
 1. **App's first screen** (Flow 2 screen 1, replaces its single button): two equal buttons, **"Start a new Grumani"** and **"I was invited"** (opens the code box). Small links underneath: "Already backed up? Sign in." (Apple and Google).
 2. **"Already have the app? Open in Grumani"** on the web offer screen, live board and status page: opens the app with the person's code inside, so nothing is typed. Android also links automatically after install.
-3. **"Enter a code"** also lives in the Me tab and at the bottom of the Grumani switcher, for people who already use the app and built something on the web (for example on a laptop). Entering it merges that web seat into their account.
+3. **"Enter a code"** also lives in the Me tab and at the bottom of the Grumani switcher, for people who already use the app and built something on the web (for example on a laptop). Entering it merges that web seat into their account. The box takes both kinds of code (a friend's group code of 8 characters, a web code of 5) and says so everywhere: "Type the code from your friend or from the web page." (owner, 24 Dec).
 4. **Signing in to a backup after starting fresh:** the fresh account is merged into the backed-up one; groups are combined up to the 10-group cap (the newest are dropped past 10, with a message saying which).
 5. **Web guest who lost their browser session** (in-app browsers forget): reopening the link shows "Is this you? Continue as Sara" for any seat that has not installed the app yet; choosing it takes that seat back.
 6. **Same nickname twice in a group:** "There's already a Sara here. Add a letter?" (Sara B).
