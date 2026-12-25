@@ -144,11 +144,11 @@ describe('the Shop tab (02 section 7)', () => {
     expect(screen.getByTestId('item-price')).toHaveTextContent('45');
   });
 
-  it('"New items tomorrow" once on every page of the Shop, never in the Wardrobe; opening the Shop clears its dot', async () => {
+  it('"New items every 24h" once on every page of the Shop, never in the Wardrobe; opening the Shop clears its dot', async () => {
     await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day: '2026-12-23' } })) });
     expect(await screen.findByTestId('tab-dot-shop')).toBeTruthy();
     await press('tab-shop');
-    expect(await screen.findAllByText('New items tomorrow')).toHaveLength(1);
+    expect(await screen.findAllByText('New items every 24h')).toHaveLength(1);
     await waitFor(() => expect(screen.queryByTestId('tab-dot-shop')).toBeNull());
     await press('section-shoes');
     expect(await screen.findByTestId('shop-new-tomorrow')).toBeTruthy();

@@ -504,7 +504,7 @@ export const messages = {
     onHold: '{pot} · {hold} on hold',
     sections: { tops: 'Tops', bottoms: 'Bottoms', shoes: 'Shoes', hats: 'Hats', accessories: 'Accessories', hair: 'Hair', room: 'Room' },
     spots: { backwall: 'Back wall', leftwall: 'Left wall', rightwall: 'Right wall', window: 'Window', ceiling: 'Ceiling', bed: 'Bed', desk: 'Desk', seat: 'Seat', floor: 'Rugs', flooring: 'Flooring', corner: 'Corner', walls: 'Wall colour', mark: 'Grumani mark' },
-    newTomorrow: 'New items tomorrow', // owner, 24 Dec
+    newItems: 'New items every 24h', // owner, 24 Dec
     allSpots: 'All', // M5 default
     inWardrobe: '✓ In wardrobe',
     inRoom: '✓ In {his} things', // M5 default (room pieces)

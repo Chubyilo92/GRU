@@ -9,6 +9,7 @@
 ## Build
 - Pushes: morning, 6pm, 9pm rescue, birth and away, max 2 group pings a day, one combined push per slot; Android FCM set up; permission asked in context.
 - Chat with Sam's lines, text and emoji and **GIFs** through the Klipy Edge Function (rating pg, "Powered by Klipy (use the official mark from Klipy's brand kit)", store only the id), the 24 hour wipe job, report and block on every message type.
+- **Chat points (owner, 25 Dec; GRUMANI 7):** 1 pot point for every 3 messages people send, at most 30 a day per group; counted on the server, numbers in `packages/config`, shown as its own line in the pot's history. Put it in the children's risk assessment for the UK lawyer (a reward for sending messages, 13 to 17 year olds).
 - **Voice notes in the chat (owner, 25 Dec; 02 section 5):** record, send, play. Private storage, readable only by the group's members; the 24 hour wipe job deletes the sound file as well as the message. A reported one is turned into text for the hourly check.
   - Needs a **new Expo build** on both phones: the microphone is switched off in `apps/mobile/app.json` (`microphonePermission: false`, Android `RECORD_AUDIO` blocked). Batch it with the Firebase push setup, one build for both.
   - Update with it: `content/community-rules.md` (and `communityRules.ts`), the privacy policy, both stores' privacy answers (audio), and the safety risk assessments for the UK lawyer.

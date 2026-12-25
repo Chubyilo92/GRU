@@ -215,7 +215,7 @@ function Grid({ view, section, spot, onSection, onSpot, onOpen }: { view: ShopVi
           view.rack ? (
             <View testID="shop-new-tomorrow" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               <LineIcon name="clock" size={15} />
-              <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.black }}>{t.newTomorrow}</Text>
+              <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.black }}>{t.newItems}</Text>
             </View>
           ) : undefined
         }
