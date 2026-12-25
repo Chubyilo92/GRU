@@ -110,6 +110,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
 
   const [homeSignal, setHomeSignal] = useState(0);
   const [shopSignal, setShopSignal] = useState(0);
+  const [chatSignal, setChatSignal] = useState(0);
   const shopPlace = useRef<ShopPlace | null>(null);
   // The app always opens on the Grumani this person was looking at last (owner, 24 Dec; CLAUDE.md "Never again").
   // Undefined while the phone looks it up: nothing is shown before that, so no other Grumani flashes by.
@@ -147,6 +148,11 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
         setShopSignal((n) => n + 1);
       },
       shopSignal,
+      chat: () => {
+        setStack(() => []);
+        setChatSignal((n) => n + 1);
+      },
+      chatSignal,
       takeShopPlace: () => {
         const place = shopPlace.current;
         shopPlace.current = null;
@@ -165,7 +171,7 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
       refreshMe: refresh,
       signedOut: onSignedOut,
     }),
-    [setStack, refresh, onSignedOut, homeSignal, homeGroupId, setHomeGroupId, shopSignal],
+    [setStack, refresh, onSignedOut, homeSignal, homeGroupId, setHomeGroupId, shopSignal, chatSignal],
   );
 
   const top = stack[stack.length - 1];

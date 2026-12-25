@@ -99,25 +99,36 @@ One short row that shows only the thing that matters to **you** right now, with 
 | 4:00am to 7:00am | "Sam's asleep. Jobs open at 7am." | none |
 | You have a job, not done | "Your job: Shower" + deadline "by 9pm" | Do it |
 | You have two jobs | "2 jobs: Shower, Gym" | Do next |
-| Your jobs done, others not | "You're done ✓ · 3 of 5 done" | Nudge |
-| You caress today | "No job today. Give Sam some love." | Caress |
-| All jobs done | "All done. See you tomorrow" | none |
+| Your jobs done, others not | The next step (below); Nudge sits on their rows in the list | the step's button |
+| No job today, or the whole group is done | The next step (below) | the step's button |
 | After 9pm, jobs left | "Rescue Sam: 2 jobs left until 4am" | Rescue |
 | You joined after birth | "You're on the rota from tomorrow. Caress today?" | Caress |
 | You're marked away | "Welcome back! Do one job to wake up" | Do it |
 | Everyone away | "Sam fell asleep 💤. Do any job to wake him." | Do it |
+
+**The next step (owner, 25 Dec: never "All done. See you tomorrow", never a goodbye).** When nothing is left for you to do, one step shows at a time, in this order; what you already did today is skipped:
+
+| Step | When | Title | Line under it | Button |
+|---|---|---|---|---|
+| 1 | Not caressed today | Show Sam some love | Caress him and see what happens | Caress |
+| 2 | His shop is open (day 7) and you have not opened it today | Get Sam something new | New items every 24h | Go to shop |
+| 3 | Otherwise | See what the group's up to | 4 of 5 jobs done today (M6a: the unread count or the last message) | Open chat |
+| 3, alone in the group | instead of the chat | Sam needs more friends | Invite someone to look after him | Invite |
+| After the chat was opened today | Days 0 to 9, when something changes overnight (from day 10 the chat step stays) | Tomorrow: acne half gone | 5 of 5 jobs done today, or "If all 5 jobs get done" | Open chat |
+
+It shows in three places: on the points after a game (with a quiet "Home" under it), at the end of Day complete, and on this card. First come your other jobs, then after 9pm a rescue; then "Nice" on the points leads Home. The words are plain because they are read every day; the jokes are Sam's (speech bubble, chat). Each Grumani has its own steps.
 
 **Today's jobs** sits under the card, always open, never collapsed, and scrolls when the group is big. Heading "Today's jobs" (Archivo Black) with "2 of 5 done" on the right. One row per job, then one row per person caressing, each with:
 - initials in a grey circle, the job and who has it ("Feed · Jon"); **your own row has the lime tint and a lime circle**;
 - the points: grey while not done (+10, caress +5); green when done (+10), and lime tint for a perfect score ("+15 perfect");
 - the state: "To do" (grey), "by 9pm" (red, your own job), "Done ✓" (green), "rescued by Mark". Once your own job is done, every undone row shows a **Nudge** button (an in-app push to that person, Sam knocks on the glass; one nudge per person per day, 7am to 9pm; GRUMANI 16.7, built with notifications in M6a). After 9pm every undone row shows "Rescue". There is no separate "Today" or "Rescue" sheet: both are this same bottom half (picture: `design/screens/Grumani-rescue.png`).
 
-When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the Day complete sequence plays first (section 3.2), then Home shows Sam happy and clean with a thank-you line, the card "All done. See you tomorrow" with the points you earned, every row ticked, no buttons, and no red dot on the switcher.
+When everyone is done (picture: `design/screens/Grumani-home-alldone.png`): the Day complete sequence plays first (section 3.2), then Home shows Sam happy and clean with a thank-you line, the card with the next step, every row ticked, and no red dot on the Home tab. (The picture's "All done. See you tomorrow" is out, owner 25 Dec.)
 
 ### 3.2 Doing a job
 - Tap Do it → the job's **mini-game, full screen** (feed, wash, brain quiz, gym, tidy). A close button asks "Leave the game? Your go is not used up." before the first scoring move; after it, "Leave the game? Your score so far counts." (14 Dec) (one attempt per job per day).
 - End of game → **score card** with the celebration (points fly to the wallet), then back to Home where Sam's surface problem clears immediately (flies gone after wash, and so on).
-- If that completes the day → **Day complete** sequence (before/after, stats counting up, tomorrow's preview) plays over Home. Drawn 13 Dec (`design/screens/Grumani-journey.png`): beat 1 "DAY 6 DONE!" with yesterday's Sam next to today's and one line saying what changed (chime, confetti, firm vibration); beat 2 a card with Jobs, Streak and Group pot counting up with coin clinks, then a greyed, locked peek at tomorrow's change ("His two missing teeth come back") and the button "See you tomorrow".
+- If that completes the day → **Day complete** sequence (before/after, stats counting up, tomorrow's preview) plays over Home. Drawn 13 Dec (`design/screens/Grumani-journey.png`): beat 1 "DAY 6 DONE!" with yesterday's Sam next to today's and one line saying what changed (chime, confetti, firm vibration); beat 2 a card with Jobs, Streak and Group pot counting up with coin clinks, then a greyed, locked peek at tomorrow's change ("His two missing teeth come back") and the next step (3.1) with "Home" under it.
 
 ### 3.3 Caress
 - On Home, stroke Sam. Hearts, vibration, love meter. After about 7 seconds (owner, 19 Dec): celebration, +5. Counts once a day; later strokes still animate but say "Sam loves it (already counted today)".

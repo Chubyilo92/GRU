@@ -17,7 +17,7 @@ export function TabShell({ screens = defaultScreens }: { screens?: readonly Scre
   const [active, setActive] = useState(screens[0]?.key ?? 'home');
   const current = screens.find((s) => s.key === active) ?? screens[0];
   // nav.home() (after the promise) shows the Home tab.
-  const { homeSignal, shopSignal } = useNavigation();
+  const { homeSignal, shopSignal, chatSignal } = useNavigation();
   useEffect(() => {
     if (homeSignal) setActive(screens[0]?.key ?? 'home');
   }, [homeSignal, screens]);
@@ -25,6 +25,9 @@ export function TabShell({ screens = defaultScreens }: { screens?: readonly Scre
   useEffect(() => {
     if (shopSignal) setActive('shop');
   }, [shopSignal]);
+  useEffect(() => {
+    if (chatSignal) setActive('chat');
+  }, [chatSignal]);
   // Dots sit on the tab they are about (owner, 24 Dec): Home while this person's job is not done, Shop while today's
   // new things have not been looked at. Both are about the Grumani being shown.
   const shown = useShownGroup()?.id;

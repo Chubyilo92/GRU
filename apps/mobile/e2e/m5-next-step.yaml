@@ -1,0 +1,249 @@
+# M5 on a phone against the test backend, with the pretend App Store (vendors/revenuecat.ts): the closed shop, the
+# shop, buying with points, dressing him, asking the group and chipping in, Decorate, a Premium item for money, the
+# Grumani+ sheet and taking one, the wallet, the leaderboard, Me's numbers and Restore purchases. The test group gets
+# day 10 and 1,000 points for the person and the pot (Me > Care test > "Open the shop").
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+# The iPhone simulator can leave an "Open in Grumani?" prompt from the last journey over the start screen: clear it.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Cancel"
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard:
+    optional: true # the iPhone simulator sometimes shows no keyboard to hide
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-01-me-numbers
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-02-home-trophy-and-pencil
+- tapOn:
+    id: tab-shop
+- extendedWaitUntil:
+    visible:
+      id: shop-closed
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m5-03-shop-closed
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: care-test-shop
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: care-test-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: next-01-home-your-job
+# ---------------- Your own job, then one next step at a time, never a goodbye (owner, 25 Dec) ----------------
+- tapOn:
+    id: today-action
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 240000
+- waitForAnimationToEnd:
+    timeout: 2500
+- assertVisible:
+    text: "Show Sam some love"
+- takeScreenshot: next-02-points-then-caress
+- tapOn:
+    id: reward-next
+# Caress: Home, with the finger on his head.
+- extendedWaitUntil:
+    visible:
+      id: stroke-hint
+    timeout: 20000
+- takeScreenshot: next-03-home-caress
+# Until the meter is full, as a person would: a slow test phone feels fewer movements in each stroke.
+- repeat:
+    times: 40
+    while:
+      notVisible:
+        text: "Get Sam something new"
+    commands:
+      - swipe:
+          from:
+            id: sam-touch
+          direction: RIGHT
+          duration: 900
+# His shop is open and nobody looked today: the shop.
+- extendedWaitUntil:
+    visible:
+      id: today-title
+      text: "Get Sam something new"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: next-04-home-shop
+- tapOn:
+    id: today-action
+- extendedWaitUntil:
+    visible:
+      id: shop-grid
+    timeout: 30000
+- takeScreenshot: next-05-shop
+- tapOn:
+    id: tab-home
+# Looked: the chat.
+- extendedWaitUntil:
+    visible:
+      id: today-title
+      text: "See what the group's up to"
+    timeout: 20000
+- takeScreenshot: next-06-home-chat
+- tapOn:
+    id: today-action
+- extendedWaitUntil:
+    visible:
+      id: vote-tab
+    timeout: 20000
+- tapOn:
+    id: tab-home
+# Day 10: nothing is planned to change overnight, so the card stays with the chat (days 0 to 9 show "Tomorrow: ...").
+- extendedWaitUntil:
+    visible:
+      id: today-title
+      text: "See what the group's up to"
+    timeout: 20000

@@ -25,7 +25,7 @@ export const samLines: SamLines = {
       "Every job ticked. I feel like a new me. Slightly.",
       "You did everything. I checked twice because I didn't believe it.",
       "I've been looked after so well today I'm suspicious.",
-      "Clean room, full belly, sharp brain. See you tomorrow.",
+      "Clean room, full belly, sharp brain. Who even am I?",
       "That's the whole list. Sleep well, you earned it.",
       "Nobody forgot me today. Screenshot this.",
       "All done. One step closer to the me you built.",

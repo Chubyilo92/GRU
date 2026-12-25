@@ -189,6 +189,9 @@ describe('the brain quiz: questions from the server, each answer checked there',
     await fireEvent.press(screen.getByTestId('reward'));
     expect(await screen.findByTestId('reward-title')).toHaveTextContent('Perfect brain!');
     expect(screen.getByTestId('reward-points')).toHaveTextContent('+15');
+    // Nothing left for this person: the next step, with a quiet Home under it (owner, 25 Dec).
+    expect(screen.getByTestId('step-title')).toHaveTextContent('Show Sam some love');
+    expect(screen.getByTestId('reward-next')).toHaveTextContent('Caress');
     await fireEvent.press(screen.getByTestId('reward-nice'));
     expect(await screen.findByTestId('home-care')).toBeTruthy();
   });
@@ -270,7 +273,7 @@ describe('the caress is stroking his head (GRUMANI 4)', () => {
     const v = careView({ caress: { isMyTask: true, doneByMe: false, people: [{ userId: 'u1', nickname: 'Mark', done: false, isMe: true }] } }, [{ isMine: false, canDo: false }]);
     const care = fakeCare(v);
     await renderHome(care);
-    expect(await screen.findByTestId('today-title')).toHaveTextContent('No job today');
+    expect(await screen.findByTestId('today-title')).toHaveTextContent('Show Sam some love');
     await fireEvent.press(screen.getByTestId('today-action'));
     expect(await screen.findByTestId('stroke-hint')).toHaveTextContent('Stroke his head');
     expect(screen.getByTestId('love-meter-pct')).toHaveTextContent('0%');
@@ -308,7 +311,7 @@ describe('the caress is stroking his head (GRUMANI 4)', () => {
 });
 
 describe('big moments play over Home, once each, forward only', () => {
-  it('the last job of the day sets off Day complete: DAY N DONE!, then the numbers and "See you tomorrow"', async () => {
+  it('the last job of the day sets off Day complete: DAY N DONE!, then the numbers and the next step, never a goodbye', async () => {
     const care = fakeCare(careView({}, [{}, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }]));
     await renderHome(care);
     await screen.findByTestId('home-care');
@@ -319,7 +322,10 @@ describe('big moments play over Home, once each, forward only', () => {
     await fireEvent.press(screen.getByTestId('day-complete'));
     expect(await screen.findByTestId('day-complete-card')).toBeTruthy();
     expect(screen.getByTestId('day-complete-tomorrow')).toHaveTextContent('Acne half gone');
-    await fireEvent.press(screen.getByTestId('see-you-tomorrow'));
+    expect(screen.getByTestId('step-title')).toHaveTextContent('Show Sam some love');
+    expect(screen.getByTestId('day-complete-home')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('day-complete-next'));
+    expect(await screen.findByTestId('stroke-hint')).toBeTruthy();
     expect(screen.queryByTestId('day-complete')).toBeNull();
   }, 15000);
 
@@ -462,5 +468,24 @@ describe('the app opens on the Grumani looked at last (owner, 24 Dec; CLAUDE.md 
     await renderHome(care, { me: two, store: { [LAST_GRUMANI_KEY]: 'gone' } });
     await screen.findByTestId('home-care');
     expect(new Set(asked(care))).toEqual(new Set(['g1']));
+  });
+});
+
+describe('the next step takes you there (owner, 25 Dec)', () => {
+  const loved = { isMyTask: false, doneByMe: true, people: [] };
+  const mine = [{ state: 'done' as const, canDo: false, as: null }];
+
+  it('caressed and the shop open: Home sends you to the Shop; once looked at, to the Chat; then it shows tomorrow', async () => {
+    await renderHome(fakeCare(careView({ caress: loved, sam: { ...careView().sam, bestDay: 8 } }, mine)), { store: { 'shop:seen:g1': '2026-12-19' } });
+    expect(await screen.findByTestId('today-title')).toHaveTextContent("See what the group's up to");
+    await fireEvent.press(screen.getByTestId('today-action'));
+    await waitFor(() => expect(screen.queryByTestId('home-care')).toBeNull());
+    await fireEvent.press(screen.getByTestId('tab-home'));
+    await waitFor(() => expect(screen.getByTestId('today-title')).toHaveTextContent('Tomorrow: Acne half gone'));
+  });
+
+  it('the shop not looked at today comes before the chat', async () => {
+    await renderHome(fakeCare(careView({ caress: loved, sam: { ...careView().sam, bestDay: 8 } }, mine)));
+    await waitFor(() => expect(screen.getByTestId('today-title')).toHaveTextContent('Get Sam something new'));
   });
 });

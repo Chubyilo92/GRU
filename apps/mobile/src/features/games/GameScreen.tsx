@@ -15,6 +15,7 @@ import { WashGame } from './Wash';
 import { BrainGame } from './Brain';
 import { GymGame } from './Gym';
 import { TidyGame } from './Tidy';
+import { useNextStep } from '../../shared/nextStep';
 import { HowTo } from './HowTo';
 import type { GameProps, GameResult } from './types';
 
@@ -59,6 +60,16 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
     gone.current = true;
     nav.back();
   }, [nav]);
+
+  // What comes after the points (owner, 25 Dec). Only when nothing here waits for this person: another job of theirs or
+  // a rescue comes first, and the day's last job has Day complete, which shows the step itself.
+  const next = useNextStep(view);
+  const free = !!view && !!reward && !reward.note && view.jobsDone < view.jobsTotal && view.day.phase !== 'rescue' && !view.jobs.some((j) => j.isMine && j.state !== 'done' && j.state !== 'rescued');
+  const goNext = useCallback(() => {
+    if (gone.current) return;
+    gone.current = true;
+    next?.go();
+  }, [next]);
 
   // One sequence at a time: Home holds Day complete until the game and its reward are closed.
   useEffect(() => {
@@ -200,6 +211,8 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
               newPersonal={reward.newPersonal}
               note={reward.note}
               onNice={goBack}
+              step={free && next ? next.step : null}
+              onNext={goNext}
             />
           ) : null}
         </>

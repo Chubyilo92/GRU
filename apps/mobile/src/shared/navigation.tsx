@@ -60,6 +60,9 @@ export interface Navigation {
   choose?(groupId: string): void;
   /** The Shop tab, at a place in it. `takeShopPlace` hands that place over once. */
   shop?(place?: ShopPlace): void;
+  /** The Chat tab. */
+  chat?(): void;
+  chatSignal?: number;
   shopSignal?: number;
   takeShopPlace?(): ShopPlace | null;
   /** The Grumani Home shows, when one was chosen (Me → a Grumani). */
