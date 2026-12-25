@@ -4,6 +4,7 @@ import { config, fill, messages } from '@grumani/config';
 import type { CareView, Me } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
 import { useCare, usePlaying } from '../../shared/care';
+import { useNextStep } from '../../shared/nextStep';
 import { LineIcon } from '../../shared/icons';
 import { useNavigation } from '../../shared/navigation';
 import { useAppServices } from '../../shared/services';
@@ -62,7 +63,8 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
   // The room fills the top half (CLAUDE.md "Home layout"); the panel slides over its bottom edge.
   const roomH = roomHeightFor(width, height);
   const panelTop = roomH - 20;
-  const card = todayCard(view);
+  const next = useNextStep(view)!;
+  const card = todayCard(view, next.step);
   const rows = jobRows(view);
   const [switcher, setSwitcher] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -179,6 +181,7 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
       setHint(true);
       return;
     }
+    if (a.type !== 'job') return next.go();
     openGame(a.kind);
   };
   const squash = useSquash();
@@ -297,7 +300,11 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
         </>
       ) : null}
 
-      {dayDone && !playing ? <DayComplete view={view} width={width} height={height} onDone={() => setDayDone(false)} /> : null}
+      {dayDone && !playing ? <DayComplete view={view} step={next.step} width={width} height={height} onDone={() => setDayDone(false)} onNext={() => {
+        setDayDone(false);
+        if (next.step.type === 'caress') setHint(true);
+        else next.go();
+      }} /> : null}
       {moment && !dayDone && !playing ? <MorningMoment view={view} moment={moment} width={width} height={height} onDone={() => setMoment(null)} /> : null}
       <SwitcherSheet visible={switcher} current={view.groupId} onClose={() => setSwitcher(false)} />
     </View>

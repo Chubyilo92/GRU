@@ -605,17 +605,17 @@ appId: app.grumani
     id: day-complete
 - extendedWaitUntil:
     visible:
-      id: see-you-tomorrow
+      id: day-complete-next
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: m4b-20-day-complete-numbers
 - tapOn:
-    id: see-you-tomorrow
+    id: day-complete-home
 - extendedWaitUntil:
     visible:
       id: today-title
-      text: "All done. See you tomorrow"
+      text: "Show Sam some love"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2000
@@ -636,9 +636,16 @@ appId: app.grumani
     timeout: 15000
     optional: true
 - takeScreenshot: m4b-23-caress-done
+# The caress is done: the card moves on to the chat and takes you there (owner, 25 Dec; his shop is still closed).
+- extendedWaitUntil:
+    visible:
+      id: today-title
+      text: "See what the group's up to"
+    timeout: 20000
+- takeScreenshot: m4b-23b-next-chat
 # ---------------- The vote tab (no vote on day 0) ----------------
 - tapOn:
-    id: tab-chat
+    id: today-action
 - extendedWaitUntil:
     visible:
       id: vote-tab

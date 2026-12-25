@@ -1,51 +1,49 @@
 import { config, fill, jobWords, messages } from '@grumani/config';
 import { gameOf, pronouns } from '@grumani/core';
 import type { CareJob, CareView } from '@grumani/api';
+import { nextStep, type NextStep } from '../../shared/nextStep';
 
 /**
  * The Today card (02 section 3.1): one short row that shows only the thing that matters to this person right now.
- * Pure, so every row of the table is tested (today.test.tsx). Nudges arrive with notifications (M6a), so the
- * "You're done" card has no button yet (docs/DECISIONS.md, M4b).
+ * Pure, so every row of the table is tested (today.test.tsx). Once there is
+ * nothing left for you to do, it shows the next step (shared/nextStep.ts), never a goodbye (owner, 25 Dec).
  */
-export type CardAction = { type: 'job'; kind: CareJob['kind']; label: string } | { type: 'caress'; label: string } | null;
+export type CardAction = { type: 'job'; kind: CareJob['kind']; label: string } | { type: NextStep['type']; label: string } | null;
 
 export interface TodayCard {
   title: string;
   sub: string;
   action: CardAction;
   /** Which situation of the table it is (for tests and the journey). */
-  situation: 'asleep' | 'job' | 'jobs' | 'done' | 'caress' | 'all_done' | 'rescue' | 'late_joiner' | 'frozen';
+  situation: 'asleep' | 'job' | 'jobs' | 'next' | 'rescue' | 'late_joiner' | 'frozen';
 }
 
 const isDone = (j: CareJob) => j.state === 'done' || j.state === 'rescued';
 
-export function todayCard(view: CareView): TodayCard {
+export function todayCard(view: CareView, step: NextStep = nextStep(view)): TodayCard {
   const t = messages.today;
   const p = pronouns(view.base);
   const name = view.name;
   const undone = view.jobs.filter((j) => !isDone(j));
   const mineUndone = undone.filter((j) => j.isMine);
-  const caresses = view.caress.people.filter((c) => c.done).length;
+  const next: TodayCard = { situation: 'next', title: step.title, sub: step.sub, action: { type: step.type, label: step.label } };
 
   if (view.sam.frozen) {
     return { situation: 'frozen', title: fill(t.fellAsleep, { name }), sub: fill(t.fellAsleepSub, p), action: view.caress.doneByMe ? null : { type: 'caress', label: t.caress } };
   }
   if (view.day.phase === 'early') return { situation: 'asleep', title: fill(t.asleepTitle, { name }), sub: t.asleepSub, action: null };
-  if (view.jobs.length > 0 && undone.length === 0) {
-    const sub = caresses === 0 ? t.allDoneSubNone : caresses === 1 ? t.allDoneSubOne : t.allDoneSub;
-    return { situation: 'all_done', title: t.allDone, sub: fill(sub, { points: view.me.earnedToday, done: view.jobsDone, total: view.jobsTotal, caresses }), action: null };
-  }
+  if (view.jobs.length > 0 && undone.length === 0) return next;
   if (view.day.phase === 'rescue') {
-    const next = mineUndone.find((j) => j.canDo) ?? undone.find((j) => j.canDo);
+    const open = mineUndone.find((j) => j.canDo) ?? undone.find((j) => j.canDo);
     return {
       situation: 'rescue',
       title: fill(t.rescueTitle, { name }),
       sub: undone.length === 1 ? t.rescueSubOne : fill(t.rescueSub, { count: undone.length }),
-      action: next ? { type: 'job', kind: next.kind, label: t.rescue } : null,
+      action: open ? { type: 'job', kind: open.kind, label: t.rescue } : null,
     };
   }
-  if (!view.me.onRota) {
-    return { situation: 'late_joiner', title: t.lateJoiner, sub: t.lateJoinerSub, action: view.caress.doneByMe ? null : { type: 'caress', label: t.caress } };
+  if (!view.me.onRota && !view.caress.doneByMe) {
+    return { situation: 'late_joiner', title: t.lateJoiner, sub: t.lateJoinerSub, action: { type: 'caress', label: t.caress } };
   }
   if (mineUndone.length === 1) {
     const j = mineUndone[0]!;
@@ -59,10 +57,7 @@ export function todayCard(view: CareView): TodayCard {
       action: { type: 'job', kind: mineUndone[0]!.kind, label: t.doNext },
     };
   }
-  if (view.caress.isMyTask && !view.caress.doneByMe) {
-    return { situation: 'caress', title: t.noJob, sub: fill(t.noJobSub, { name }), action: { type: 'caress', label: t.caress } };
-  }
-  return { situation: 'done', title: t.youreDone, sub: fill(t.youreDoneSub, { points: view.me.earnedToday, done: view.jobsDone, total: view.jobsTotal }), action: null };
+  return next;
 }
 
 /** One row of Today's jobs (02 section 3.1): who, the points, and the state. */

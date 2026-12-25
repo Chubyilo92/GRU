@@ -170,7 +170,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
      - **Tidy:** more pieces, until a miss. From the very first game (no waiting for later days), once the round's 7 are in, the bin slides side to side, slowly at first and a little faster after every basket (owner, 21 Dec). **Before it moves** a card says "Now the bin moves" and the bin stands still until the player taps "I'm ready"; it then gets up to speed gently (feedback, 24 Dec). A sliding bin has to be led, like a moving hoop.
   - **The score** is everything got in the round plus the run (pieces caught, spots cleaned, answers right, reps in the green, baskets). It never changes the points.
   - **Personal bests (owner, 21 Dec):** each person's best score in each game is kept for good, across all their groups, raised only when beaten. The reward shows "Your best 31" or "Personal best". It is the base for leaderboards later.
-  - **Group records:** each group keeps one all-time record per game ("Feed record: Jon 47"). Before playing, the game shows "Beat 47". Breaking it plays a big "NEW RECORD!" moment, Sam posts one line in the chat ("Jon just set a new Feed record: 47"), and the holder has a small crown next to that job in Today's jobs. The jobs list also shows today's best for each game. Jobs rotate, so everyone gets turns at every game.
+  - **Group records:** each group keeps one all-time record per game ("Feed record: Jon 47"). Before playing, the game shows "Beat 47". Breaking it plays a big "NEW RECORD!" moment, **Sam himself tells the group in the chat and speaks to the person who lost it** (owner, 25 Dec: "Hey John, Mark just broke your record. Just saying."; section 8), and the holder has a small crown next to that job in Today's jobs. The jobs list also shows today's best for each game. Jobs rotate, so everyone gets turns at every game.
   - **Fair play:** the server checks that every score could have been made in the time played (as it does for points), so a made-up record is refused.
 - **How to play (owner, 24 Dec):** before the first go at each game on a phone, Sam waits in his room and one card shows the move being made, says it in one line and says a bonus run follows. Nothing starts and no clock runs until "Play". After that first time the game opens straight away.
 - **Every game uses one frame:** Sam in his room, close button top left, the game's name in the middle, a timer or count top right, and the score card at the end. Pictures: `design/screens/Grumani-games.png`.
@@ -247,6 +247,20 @@ One line stays here because it is the point of the product: **the group builds h
 - Lines rotate from a big pool (about 20 per mood, written at build time); the same line never shows twice in a row in a group.
 - **Pronouns follow the base:** Boy uses he, Girl uses she, Neither uses they. Sam's own lines are written in the first person ("You forgot me again") so most need no pronoun; any text about Sam (pushes, cards, the reveal) is written as a template with he/she/they filled in from the base.
 - Lines show in the home-screen bubble, the widget (short version), notifications, and **Sam also posts his lines and nudges into the group chat**.
+
+**Sam is a member of the group chat and starts conversations himself (owner, 25 Dec; built in M6a).** He writes without being asked, as a message with his face:
+
+| What happened | He writes, for example |
+|---|---|
+| Someone broke another person's record | "Hey Jon, Mark just broke your Gym record. 47. Just saying." |
+| Someone beat their own record | "Mark just broke Mark's own Gym record. 47. Show-off." |
+| The first record of a game | "First Gym record: Mark, 47. Beat that." |
+| Someone new is #1 | "Mark just took #1 on the leaderboard" |
+| Something was bought, a chip-in, a Grumani+ item came off | the lines in section 7 |
+
+Several versions of each, so nobody reads the same one twice in a row; the owner approves them (section 16.17). The joke is on the score, never on the person. One message per event. Only the person who lost the record gets a push for it; everyone else sees it as unread in the chat. He never writes about someone who has blocked, left or is away. His messages vanish after 24 hours and earn no chat points.
+
+---
 
 ## 9. Notifications and sound
 

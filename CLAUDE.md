@@ -40,6 +40,9 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - **No limit on outfit changes a day**, and no line that says so. (24 Dec; `economy.server.test.ts`, `m5.test.tsx`.)
 - **The shop shows other items every day, different per person, and says "New items every 24h" on the Shop's pages, never in the Wardrobe.** (24 Dec; `economy.test.ts`, `m5.test.tsx`.)
 - **Dots sit on the tab they are about**: Home while your job is not done, Shop until today's items were looked at. Never next to Sam's name at the top. (24 Dec; `m4b.test.tsx`.)
+- **No goodbye after a game or a finished day** ("All done. See you tomorrow" is banned). There is always one next step: caress, then shop if it is open, then chat (alone: invite). Same plain words every day. (25 Dec; 02 section 3.1; `today.test.tsx`, `m4b.test.tsx`.)
+- **Every game explains itself before the first go**, and nothing moves or counts before the player taps. (24 Dec; `m4b.test.tsx`, `throws.test.tsx`.)
+- **Clothes fit in every combination and arms bend like arms.** (24 Dec; `packages/avatar/golden/fit.test.ts`.)
 
 ## The one hard part: drawing Sam
 The art is drawn by Python code in `design/renderer/` (SVG). The app and the web page need the same drawings in TypeScript. **Port it, do not redraw it.** `design/golden/` holds 216 reference SVGs (both bases, days 0 to 30, every top, bottom, shoe, hat and accessory) with `manifest.json`. The port is correct when each of its drawings renders to the same pixels as the matching golden file (a script in `packages/avatar` compares them and fails the build if not). See M1 in `docs/BUILD-GUIDE.md`.

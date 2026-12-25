@@ -12,6 +12,8 @@ import { messages } from '@grumani/config';
 import { useMe } from '../shared/me';
 import { useNavigation } from '../shared/navigation';
 import { useServices } from '../shared/services';
+import { useCachedCare } from '../shared/care';
+import { useChatSeen } from '../shared/shopNews';
 
 /**
  * The screen registry. Every tab is one entry, and every entry is drawn inside the ScreenFrame (four states,
@@ -105,6 +107,7 @@ function HomeTab({ data }: { data: StarterData }) {
 /** Chat arrives in M6a; until then the Chat tab shows the vote cards of the Grumani on Home: spending (M5) and the group vote (M4b). */
 function ChatTab({ data }: { data: StarterData }) {
   const shown = useShownGroup();
+  useChatSeen(shown?.id, useCachedCare(shown?.id)?.now ?? null);
   if (shown && shown.state !== 'building' && !shown.pendingReveal) return <VoteTab groupId={shown.id} name={shown.mascotName ?? 'Sam'} above={<SpendCard key={shown.id} groupId={shown.id} />} />;
   return <StarterScreen data={data} />;
 }

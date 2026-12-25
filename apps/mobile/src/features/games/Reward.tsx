@@ -7,7 +7,9 @@ import { colour, font, radius, space } from '@grumani/ui';
 import { systemClock } from '@grumani/core';
 import { useAppServices } from '../../shared/services';
 import { CoinBurst, GOLD, GOLD_LIGHT, Rays, WalletPill } from '../../shared/rewardFx';
+import type { NextStep } from '../../shared/nextStep';
 import { SamLive } from '../../shared/samLive';
+import { StepButtons } from '../../shared/StepButtons';
 
 /**
  * The reward moment (GRUMANI 4 "Every reward feels good", decided 13 Dec; Grumani-reward.png), about 2 seconds, any
@@ -49,9 +51,12 @@ export interface RewardProps {
   myBest?: number | null;
   newPersonal?: boolean;
   onNice: () => void;
+  /** What to do next, when this person has nothing left to do here (owner, 25 Dec); else just "Nice". */
+  step?: NextStep | null;
+  onNext?: () => void;
 }
 
-export function Reward({ sam, width, height, perfect: perfectRound, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, run = null, newRecord = false, record = null, firstRecord = false, myBest = null, newPersonal = false, onNice }: RewardProps) {
+export function Reward({ sam, width, height, perfect: perfectRound, earned, walletBefore, title, scoreLine, hint, jobsLine, capped, note, run = null, newRecord = false, record = null, firstRecord = false, myBest = null, newPersonal = false, onNice, step = null, onNext }: RewardProps) {
   // A new record gets the big stamp moment too (lime spotlight, confetti), whatever the round scored.
   const perfect = perfectRound || newRecord;
   const { device } = useAppServices();
@@ -95,6 +100,10 @@ export function Reward({ sam, width, height, perfect: perfectRound, earned, wall
   const nice = () => {
     if (systemClock.now().getTime() - cardAt.current < 700) return;
     onNice();
+  };
+  const next = () => {
+    if (systemClock.now().getTime() - cardAt.current < 700) return;
+    onNext?.();
   };
 
   const coins = note || capped || earned <= 0 ? 0 : Math.min(15, earned);
@@ -195,9 +204,9 @@ export function Reward({ sam, width, height, perfect: perfectRound, earned, wall
             <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>{hint}</Text>
           )}
           <Text style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>{jobsLine}</Text>
-          <Pressable testID="reward-nice" accessibilityRole="button" onPress={nice} style={{ alignSelf: 'stretch', marginTop: space.sm, backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>
+          {step ? <StepButtons step={step} onNext={next} onHome={nice} nextID="reward-next" homeID="reward-nice" /> : <Pressable testID="reward-nice" accessibilityRole="button" onPress={nice} style={{ alignSelf: 'stretch', marginTop: space.sm, backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>
             <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.white }}>{t.nice}</Text>
-          </Pressable>
+          </Pressable>}
         </Animated.View>
       ) : null}
     </Pressable>

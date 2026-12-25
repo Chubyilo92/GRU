@@ -1,0 +1,54 @@
+import { useMemo } from 'react';
+import { fill, messages } from '@grumani/config';
+import { pronouns } from '@grumani/core';
+import type { CareView } from '@grumani/api';
+import { useMe } from './me';
+import { useNavigation } from './navigation';
+import { useChatOpened, useShopNews } from './shopNews';
+
+/**
+ * What to do next once your own job is done (owner, 25 Dec: never "All done. See you tomorrow"). One step at a time, in
+ * this order, and what was already done today is skipped: caress him, look in the shop (only when it is open), then the
+ * chat (or, alone in the group, invite someone). Plain words that can be read every day; the jokes are Sam's.
+ * The same step shows on the points after a game, on Day complete and on Home's card.
+ */
+export interface NextStep {
+  type: 'caress' | 'shop' | 'chat' | 'invite';
+  title: string;
+  sub: string;
+  label: string;
+}
+
+export function nextStep(view: CareView, on: { shopNews?: boolean; alone?: boolean; chatOpened?: boolean } = {}): NextStep {
+  const t = messages.next;
+  const words = { name: view.name, ...pronouns(view.base) };
+  if (!view.caress.doneByMe) return { type: 'caress', title: fill(t.caress, words), sub: fill(t.caressSub, words), label: messages.today.caress };
+  if (on.shopNews) return { type: 'shop', title: fill(t.shop, words), sub: messages.shop.newItems, label: t.shopGo };
+  if (on.alone) return { type: 'invite', title: fill(t.invite, words), sub: fill(t.inviteSub, words), label: t.inviteGo };
+  const jobs = { done: view.jobsDone, total: view.jobsTotal };
+  // Everything is done and the chat was opened: what changes tomorrow, and the chat stays one tap away.
+  if (on.chatOpened && view.sam.tomorrow)
+    return { type: 'chat', title: fill(t.tomorrow, { change: view.sam.tomorrow }), sub: fill(jobs.done === jobs.total ? t.chatSub : t.tomorrowIf, jobs), label: t.chatGo };
+  return { type: 'chat', title: t.chat, sub: fill(t.chatSub, jobs), label: t.chatGo };
+}
+
+/** The step for this Grumani now, and the way there. The caress happens on Home, so `go` for it leads Home. */
+export function useNextStep(view: CareView | null): { step: NextStep; go: () => void } | null {
+  const nav = useNavigation();
+  const { me } = useMe();
+  const groupId = view?.groupId;
+  const shopNews = useShopNews(groupId);
+  const chatOpened = useChatOpened(groupId);
+  const alone = me?.groups.find((g) => g.id === groupId)?.memberCount === 1;
+  return useMemo(() => {
+    if (!view) return null;
+    const step = nextStep(view, { shopNews, alone, chatOpened });
+    const go = () => {
+      if (step.type === 'shop') nav.shop?.();
+      else if (step.type === 'chat') nav.chat?.();
+      else if (step.type === 'invite') nav.open({ name: 'group', groupId: view.groupId });
+      else nav.home?.(view.groupId);
+    };
+    return { step, go };
+  }, [view, shopNews, alone, chatOpened, nav]);
+}

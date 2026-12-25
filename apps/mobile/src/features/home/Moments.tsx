@@ -8,14 +8,16 @@ import { ArtSvg, SamCanvas } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
 import { useAppServices } from '../../shared/services';
 import { useCountUp } from '../../shared/rewardFx';
+import type { NextStep } from '../../shared/nextStep';
 import { SamLive } from '../../shared/samLive';
+import { StepButtons } from '../../shared/StepButtons';
 import { samStateOf } from './Room';
 
 /**
  * The big moments that play over Home, once each (02 section 3.5), M4b. Day complete (Grumani-journey.png panels 3
  * and 4): beat 1 "DAY 6 DONE!" with yesterday's Sam next to today's and one line saying what changed (chime,
  * confetti, firm vibration); beat 2 a card with Jobs, Streak and Group pot counting up with coin clinks, then a
- * greyed, locked peek at tomorrow's change and "See you tomorrow". The morning reveal, so close and slipped back
+ * greyed, locked peek at tomorrow's change and the next step (shared/nextStep.ts; owner, 25 Dec: no goodbye). The morning reveal, so close and slipped back
  * follow their videos (animations/videos/), in Grumani's look. One-way moments: forward only; a tap skips ahead.
  */
 export type Moment = 'morning' | 'so_close' | 'slipped';
@@ -66,7 +68,7 @@ function useAppear(delay: number, run: boolean) {
 }
 
 /** Day complete: plays when the last job of the day is done (02 section 3.2). */
-export function DayComplete({ view, width, height, onDone }: { view: CareView; width: number; height: number; onDone: () => void }) {
+export function DayComplete({ view, step, width, height, onDone, onNext }: { view: CareView; step: NextStep; width: number; height: number; onDone: () => void; onNext: () => void }) {
   const { device } = useAppServices();
   const [beat, setBeat] = useState<1 | 2>(1);
   useEffect(() => {
@@ -153,9 +155,7 @@ export function DayComplete({ view, width, height, onDone }: { view: CareView; w
               </View>
             </View>
           ) : null}
-          <Pressable testID="see-you-tomorrow" accessibilityRole="button" onPress={onDone} style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' }}>
-            <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.white }}>{messages.moments.seeYouTomorrow}</Text>
-          </Pressable>
+          <StepButtons step={step} onNext={onNext} onHome={onDone} nextID="day-complete-next" homeID="day-complete-home" />
         </Animated.View>
       ) : null}
     </Pressable>
