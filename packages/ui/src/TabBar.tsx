@@ -8,7 +8,7 @@ export interface TabItem {
 }
 
 /** The always-visible tab bar (02-SCREENS-AND-NAVIGATION: Home, Chat, Journey, Shop, Me). It lives outside every screen's error boundary. */
-export function TabBar({ tabs, active, onSelect, icon }: { tabs: readonly TabItem[]; active: string; onSelect: (key: string) => void; /** The tab's line icon in this colour: black when active, grey when not (GRUMANI 1). */ icon?: (key: string, tint: string) => ReactNode }) {
+export function TabBar({ tabs, active, onSelect, icon, dots = [] }: { /** Tabs with something new: a small dot on the icon. */ dots?: readonly string[]; tabs: readonly TabItem[]; active: string; onSelect: (key: string) => void; /** The tab's line icon in this colour: black when active, grey when not (GRUMANI 1). */ icon?: (key: string, tint: string) => ReactNode }) {
   return (
     <View
       testID="tab-bar"
@@ -26,7 +26,10 @@ export function TabBar({ tabs, active, onSelect, icon }: { tabs: readonly TabIte
             onPress={() => onSelect(tab.key)}
             style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: icon ? 2 : space.sm }}
           >
-            {icon?.(tab.key, selected ? colour.black : colour.grey.text3)}
+            <View>
+              {icon?.(tab.key, selected ? colour.black : colour.grey.text3)}
+              {dots.includes(tab.key) ? <View testID={`tab-dot-${tab.key}`} accessibilityLabel="New" style={{ position: 'absolute', right: -3, top: -2, width: 11, height: 11, borderRadius: 6, borderWidth: 2, borderColor: colour.white, backgroundColor: colour.red }} /> : null}
+            </View>
             <Text style={{ fontFamily: selected ? font.semibold : font.regular, fontSize: icon ? 11 : 12, color: selected ? colour.black : colour.grey.text3 }}>
               {tab.label}
             </Text>

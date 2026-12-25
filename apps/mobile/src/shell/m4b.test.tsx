@@ -4,12 +4,14 @@ import { createFakeAgeSignals, createFakeAnalytics, createFakeCrash, createFakeI
 import type { ApiClient, Me } from '@grumani/api';
 import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
+import { forgetShopNews } from '../shared/shopNews';
 import { ServicesProvider, type Services } from '../shared/services';
-import { AppFlow, AGE_CONFIRMED_KEY, backAction } from './AppFlow';
+import { AppFlow, AGE_CONFIRMED_KEY, backAction, LAST_GRUMANI_KEY } from './AppFlow';
 import { TabShell } from './TabShell';
 import { careView, fakeCare } from '../shared/careFake';
 import { freshLine, nextLove } from '../features/home';
 import { samLines } from '@grumani/config';
+import { addDays, dayKeyAt } from '@grumani/core';
 
 /**
  * M4b on the phone side: Home as drawn (the room with Sam, the Today card, Today's jobs), the mini-games and their
@@ -25,13 +27,17 @@ const me: Me = {
   maxGroups: 10,
 };
 
-async function renderHome(care = fakeCare(), opts: { store?: Record<string, string> } = {}) {
+/** Every game has been explained on this phone already. */
+const TOLD = Object.fromEntries(['feed', 'wash', 'brain', 'gym', 'tidy'].map((g) => [`howto:${g}`, '1']));
+
+async function renderHome(care = fakeCare(), opts: { store?: Record<string, string>; newToGames?: boolean; me?: typeof me; keep?: ReturnType<typeof createMemoryStore> } = {}) {
+  forgetShopNews();
   forgetBuilds();
   forgetCare();
   const played: string[] = [];
   const buzzes: string[] = [];
   const api = {
-    me: jest.fn(async () => me),
+    me: jest.fn(async () => opts.me ?? me),
     group: jest.fn(),
     noticeSeen: jest.fn(async () => ({ ok: true })),
     castVote: jest.fn(),
@@ -40,7 +46,7 @@ async function renderHome(care = fakeCare(), opts: { store?: Record<string, stri
   const services: Services = {
     analytics: createFakeAnalytics(),
     crash: createFakeCrash(),
-    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.store ?? {}) }),
+    store: opts.keep ?? createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.newToGames ? {} : TOLD), ...(opts.store ?? {}) }),
     api: api as unknown as ApiClient,
     identity: createFakeIdentity(),
     ageSignals: createFakeAgeSignals(null),
@@ -70,9 +76,9 @@ describe('Home as drawn (Grumani-home.png): the room with Sam in the top half, t
     expect(screen.queryByTestId('page-back')).toBeNull();
   });
 
-  it('the switcher (Sam\'s face and name, a red dot while your job waits) opens the Grumani sheet with × top right', async () => {
+  it('the switcher (Sam\'s face and name; the dot for a waiting job is on the Home tab) opens the Grumani sheet with × top right', async () => {
     await renderHome();
-    expect(await screen.findByTestId('home-switcher-dot')).toBeTruthy();
+    expect(await screen.findByTestId('tab-dot-home')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-switcher'));
     expect(await screen.findByTestId('switcher-sheet')).toBeTruthy();
     expect(screen.getByTestId('sheet-close')).toBeTruthy();
@@ -369,5 +375,92 @@ describe('try to break it (owner, 19 Dec)', () => {
       fireEvent.press(rescue);
     });
     expect(await screen.findAllByTestId('game-feed')).toHaveLength(1);
+  });
+});
+
+describe('how to play comes before the first go at each game (owner, 24 Dec)', () => {
+  it('nothing starts until Play; the next go at that game opens straight away', async () => {
+    const { api } = await renderHome(fakeCare(), { newToGames: true });
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('howto-title')).toHaveTextContent('Catch the food');
+    expect(screen.queryByTestId('game-feed')).toBeNull();
+    expect(api.playStart).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('howto-play'));
+    expect(await screen.findByTestId('game-feed')).toBeTruthy();
+    expect(api.playStart).toHaveBeenCalledTimes(1);
+    // The card said it: the game does not say it again.
+    expect(screen.queryByTestId('feed-hint')).toBeNull();
+    await fireEvent.press(screen.getByTestId('game-close'));
+    await fireEvent.press(await screen.findByTestId('leave-go'));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('game-screen')).toBeNull());
+    // (Do it waits a moment after a tap, so a double tap never opens two games.)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 1200));
+    });
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('game-feed')).toBeTruthy();
+    expect(screen.queryByTestId('howto-title')).toBeNull();
+  });
+
+  it("the brain quiz's clock starts on the server only after Play, and the close goes straight Home", async () => {
+    const v = careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]);
+    const { api } = await renderHome(fakeCare(v), { newToGames: true });
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    expect(await screen.findByTestId('howto-title')).toHaveTextContent('Answer 3 questions');
+    expect(screen.getByText('You have 30 seconds for all of them.')).toBeTruthy();
+    expect(api.quizStart).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('game-close'));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.queryByText('Leave the game?')).toBeNull();
+  });
+});
+
+describe('the dot on the Shop tab (owner, 24 Dec)', () => {
+  it('shows once a day while his shop is open, never before day 7, and not when it was opened today', async () => {
+    const open = careView({ sam: { ...careView().sam, bestDay: 8 } });
+    const today = dayKeyAt(new Date(open.now), 'Europe/London');
+    await renderHome(fakeCare(open), { store: { 'shop:seen:g1': addDays(today, -1) } });
+    expect(await screen.findByTestId('tab-dot-shop')).toBeTruthy();
+    await screen.unmount();
+    await renderHome(fakeCare(open), { store: { 'shop:seen:g1': today } });
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.queryByTestId('tab-dot-shop')).toBeNull();
+    await screen.unmount();
+    await renderHome(fakeCare(careView({ sam: { ...careView().sam, bestDay: 6 } })));
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(screen.queryByTestId('tab-dot-shop')).toBeNull();
+  });
+});
+
+describe('the app opens on the Grumani looked at last (owner, 24 Dec; CLAUDE.md "Never again")', () => {
+  const two = { ...me, groups: [...me.groups, { ...me.groups[0]!, id: 'g2', name: 'Flat 12', mascotName: 'Zoe' }] };
+  /** A server that answers for whichever Grumani is asked for. */
+  const both = () => {
+    const care = fakeCare();
+    care.care.mockImplementation((async (id: string) => ({ ...careView(), groupId: id })) as never);
+    return care;
+  };
+  const asked = (care: ReturnType<typeof fakeCare>) => (care as unknown as { care: jest.Mock }).care.mock.calls.map((c) => c[0]);
+
+  it('closed on the second Grumani, it opens on the second, and never shows or loads the first on the way', async () => {
+    const keep = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...TOLD });
+    await renderHome(both(), { me: two, keep });
+    await fireEvent.press(await screen.findByTestId('home-switcher'));
+    await fireEvent.press(await screen.findByTestId('switcher-row-Flat 12'));
+    await waitFor(async () => expect(await keep.getItem(LAST_GRUMANI_KEY)).toBe('g2'));
+    await screen.unmount();
+    const again = both();
+    await renderHome(again, { me: two, keep });
+    await screen.findByTestId('home-care');
+    expect(asked(again).length).toBeGreaterThan(0);
+    expect(new Set(asked(again))).toEqual(new Set(['g2']));
+  });
+
+  it('that Grumani is gone: the first one, as before', async () => {
+    const care = both();
+    await renderHome(care, { me: two, store: { [LAST_GRUMANI_KEY]: 'gone' } });
+    await screen.findByTestId('home-care');
+    expect(new Set(asked(care))).toEqual(new Set(['g1']));
   });
 });

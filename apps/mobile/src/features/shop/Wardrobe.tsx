@@ -14,8 +14,8 @@ import { sectionChips } from './sections';
 
 /**
  * The wardrobe (02 section 7; Grumani-wardrobe.png), M5: everything he owns to wear. Tap to try it on him, "Wear now"
- * to dress him: once a day for each person, then nobody changes him for 2 hours. What does not go with his hat is
- * greyed with the reason.
+ * to dress him, as often as you like; for 2 hours after that nobody else can change him, and only then does a line say
+ * so. What does not go with his hat is greyed with the reason.
  */
 type Section = Exclude<ShopSection, 'room'>;
 
@@ -38,7 +38,7 @@ export function Wardrobe({ view, run, trying, onTry, section, onSection }: { vie
   const stageH = Math.round(Math.min(height * 0.29, 252));
   const part = section === 'bottoms' ? 'full' : section === 'shoes' ? 'legs' : section === 'hats' || (section === 'accessories' && outfit.hat) ? 'head' : 'bust';
   const changed = !sameOutfit(outfit, view.outfit);
-  const line = view.lock ? fill(t.lockedBy, { nickname: view.lock.by ?? messages.care.someone, time: timeLeft(view.lock.until, new Date(view.now)) }) : view.changedToday ? fill(t.changedTodayHim, p) : fill(t.onceADay, p);
+  const line = view.lock ? fill(t.lockedBy, { nickname: view.lock.by ?? messages.care.someone, time: timeLeft(view.lock.until, new Date(view.now)) }) : null;
 
   const wear = async () => {
     setBusy(true);
@@ -66,11 +66,13 @@ export function Wardrobe({ view, run, trying, onTry, section, onSection }: { vie
           <SamStage testID="wardrobe-sam" part={part} width={width - space.lg * 2} height={stageH} state={{ ...dressed(view.base, view.look, outfit), day: Math.max(view.samDay, 10), id: 'ward' }} />
           <BlackTag testID="wardrobe-tag" text={changed ? t.trying : fill(t.wearing, p)} />
         </View>
-        <View style={{ marginHorizontal: space.lg }}>
-          <Line testID="wardrobe-line" grey={view.lock !== null || view.changedToday}>
-            {line}
-          </Line>
-        </View>
+        {line ? (
+          <View style={{ marginHorizontal: space.lg }}>
+            <Line testID="wardrobe-line" grey>
+              {line}
+            </Line>
+          </View>
+        ) : null}
         <Chips id="wardrobe" items={sectionChips(false) as { key: Section; label: string }[]} chosen={section} onPick={onSection} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.lg }}>
           {items.length === 0 ? <Text testID="wardrobe-empty" style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2, paddingVertical: space.lg }}>{t.nothingYet}</Text> : null}
@@ -81,7 +83,7 @@ export function Wardrobe({ view, run, trying, onTry, section, onSection }: { vie
       </ScrollView>
       <View style={{ paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm }}>
         {problem ? <Notice testID="wardrobe-problem" text={problem} /> : null}
-        <Button testID="wear-now" label={t.wearNow} disabled={view.lock !== null || view.changedToday || !changed} busy={busy} onPress={() => void wear()} />
+        <Button testID="wear-now" label={t.wearNow} disabled={view.lock !== null || !changed} busy={busy} onPress={() => void wear()} />
       </View>
     </View>
   );

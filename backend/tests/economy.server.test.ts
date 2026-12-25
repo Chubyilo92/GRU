@@ -6,7 +6,7 @@ import type { Outfit, Worn } from '@grumani/config';
 import { readSubscriber } from '../supabase/functions/api/revenuecat';
 import { FAKE_WEBHOOK_SECRET } from './fakeStore';
 import { shopItem } from '@grumani/config';
-import { todaysColour, todaysColours } from '@grumani/core';
+import { todaysColours } from '@grumani/core';
 import type * as Economy from '../supabase/functions/_shared/economy.ts';
 import { asPerson, migrationsDir } from './harness';
 import { createTestServer, type TestServer } from './server';
@@ -410,19 +410,22 @@ describe('the wardrobe', () => {
     return { g, outfit: (await shop(g)).outfit };
   }
 
-  it('Wear now changes him, says whose outfit it is, locks him 2 hours, and is one change a day each', async () => {
+  it('Wear now changes him, says whose outfit it is, locks him 2 hours for the others, and has no limit a day', async () => {
     const { g, outfit } = await dressed();
     const o: Outfit = { ...outfit, top: w('hoodie'), hat: w('cap'), accs: [w('glasses'), w('watch')] };
     const v = shopViewSchema.parse((await post(g, 1, 'wear', { outfit: o })).body);
-    expect(v).toMatchObject({ outfit: o, outfitBy: 'Sara', changedToday: true, lock: { by: 'Sara' } });
+    expect(v).toMatchObject({ outfit: o, outfitBy: 'Sara', lock: null });
     expect((await care(g, 2)).outfit).toEqual(o);
+    expect((await shop(g, 2)).lock).toMatchObject({ by: 'Sara' });
     expect((await post(g, 2, 'wear', { outfit })).body.error.code).toBe('locked');
-    s.clock.advanceHours(2);
+    // Sara changes her mind as often as she likes, which does not keep the others waiting longer (owner, 24 Dec).
+    s.clock.advanceHours(1);
+    for (const next of [outfit, o, outfit, o]) expect((await post(g, 1, 'wear', { outfit: next })).body).toMatchObject({ outfit: next, lock: null });
+    expect((await post(g, 2, 'wear', { outfit })).body.error.code).toBe('locked');
+    s.clock.advanceHours(1);
     expect((await shop(g, 2)).lock).toBeNull();
-    expect((await post(g, 1, 'wear', { outfit })).body.error.code).toBe('changed_today');
     expect((await post(g, 2, 'wear', { outfit })).body).toMatchObject({ outfitBy: 'Jon' });
-    s.clock.set(new Date('2026-12-17T08:00:00Z').getTime());
-    expect((await post(g, 1, 'wear', { outfit: o })).status).toBe(200);
+    expect((await post(g, 1, 'wear', { outfit: o })).body.error.code).toBe('locked');
   });
 
   it('only what he has, and no clash (no headphones with a cap)', async () => {
@@ -431,10 +434,9 @@ describe('the wardrobe', () => {
     expect((await post(g, 0, 'wear', { outfit: { ...outfit, top: w('hoodie', 1) } })).body.error.code).toBe('not_owned');
     expect((await post(g, 0, 'wear', { outfit: { ...outfit, hat: w('cap'), accs: [w('headphones')] } })).body.error.code).toBe('clash');
     expect((await post(g, 0, 'wear', { outfit: { ...outfit, top: w('cap') } })).body.error.code).toBe('unknown_item');
-    // Nothing refused has used up the day's change.
-    expect((await shop(g)).changedToday).toBe(false);
-    // Putting on what he already wears uses nothing either.
-    expect((await post(g, 0, 'wear', { outfit })).body).toMatchObject({ changedToday: false, lock: null });
+    // Nothing refused, and nothing he already wears, keeps the others waiting.
+    expect((await post(g, 0, 'wear', { outfit })).body).toMatchObject({ lock: null });
+    expect((await shop(g, 1)).lock).toBeNull();
   });
 });
 
@@ -451,7 +453,7 @@ describe('decorating his room', () => {
     expect((await post(g, 1, 'place', { spot: 'corner', piece: w('lava-lamp') })).body.error.code).toBe('not_owned');
     expect((await post(g, 1, 'place', { spot: 'bed', piece: w('lava-lamp', 1) })).status).toBe(409);
     expect((await post(g, 1, 'place', { spot: 'corner', piece: null })).body.room).toEqual({ mark: w('red-and-white-scarf') });
-    expect((await shop(g, 1)).changedToday).toBe(false);
+    expect((await shop(g, 1)).lock).toBeNull();
   });
 });
 
@@ -717,14 +719,24 @@ describe('RevenueCat\'s own answer is read correctly', () => {
   });
 });
 
-describe('new every day (owner, 23 Dec)', () => {
+describe('other items every day (owner, 24 Dec)', () => {
+  /** Waits until this item hangs in the first person's shop; returns that day's view. */
+  async function until(g: Awaited<ReturnType<typeof bornGroup>>, id: string) {
+    for (let k = 0; k < 8; k++) {
+      const v = await shop(g, 0);
+      if (todaysColours(shopItem(id)!, g.people[0]!, v.rack!.day).length > 0) return v;
+      s.clock.advanceHours(24);
+    }
+    throw new Error(`${id} never hangs`);
+  }
+
   it('each person can buy and ask for only the colours their own shop has today; they change at 4am', async () => {
     rules.anyColour = false;
     const g = await bornGroup(3);
     await openShop(g, { 0: 1000, 1: 1000 }, 1000);
     const hoodie = shopItem('hoodie')!;
-    const v = await shop(g, 0);
-    expect(v.rack).toEqual({ person: g.people[0], day: '2026-12-16' });
+    expect((await shop(g, 0)).rack).toEqual({ person: g.people[0], day: '2026-12-16' });
+    const v = await until(g, 'hoodie');
     const out = todaysColours(hoodie, g.people[0]!, v.rack!.day);
     const today = out[0]!;
     const notOut = hoodie.colours.findIndex((_, c) => !out.includes(c));
@@ -737,10 +749,11 @@ describe('new every day (owner, 23 Dec)', () => {
     expect(has(bought, 'hoodie', today)).toBeTruthy();
     expect((await wallet(g, 0)).movements[0]).toMatchObject({ item: 'Hoodie', points: -150 });
 
+    // Tomorrow no hoodie hangs at all; the day after it is back in its next colours.
     s.clock.advanceHours(24);
-    const next = await shop(g, 0);
-    expect(next.rack!.day).toBe('2026-12-17');
-    const tomorrow = todaysColours(hoodie, g.people[0]!, next.rack!.day)[0]!;
+    for (let c = 0; c < hoodie.colours.length; c++) if (c !== today) expect((await post(g, 0, 'buy', w('hoodie', c))).body.error.code).toBe('not_today');
+    s.clock.advanceHours(24);
+    const tomorrow = todaysColours(hoodie, g.people[0]!, (await shop(g, 0)).rack!.day)[0]!;
     expect(out).not.toContain(tomorrow);
     // An extra colour of something he has: 45, not 150.
     expect((await post(g, 0, 'buy', w('hoodie', tomorrow))).body.points).toBe(1000 - 150 - 45);
@@ -751,13 +764,13 @@ describe('new every day (owner, 23 Dec)', () => {
     const g = await bornGroup(3);
     await openShop(g, { 0: 100, 1: 100 }, 100);
     s.clock.advanceHours(8); // late evening, so the 8 hours run past 4am
-    const v0 = await shop(g, 0);
     const item = 'white-tee';
+    const v0 = await until(g, item);
     const c = todaysColours(shopItem(item)!, g.people[0]!, v0.rack!.day).find((x) => x > 0)!; // the white one is already his
     const vote = (await post(g, 0, 'ask', { ...w(item, c), chipIn: 0 })).body.vote;
     expect(vote).toMatchObject({ item, colour: c, state: 'open' });
     s.clock.advanceHours(5);
-    expect((await shop(g, 1)).rack!.day).toBe('2026-12-17');
+    expect((await shop(g, 1)).rack!.day).not.toBe(v0.rack!.day);
     expect((await post(g, 1, 'chip-in', { voteId: vote.id, points: 10 })).status).toBe(200);
     const won = (await post(g, 1, 'vote', { voteId: vote.id, yes: true })).body;
     expect(won.vote.state).toBe('passed');
@@ -768,11 +781,11 @@ describe('new every day (owner, 23 Dec)', () => {
     rules.anyColour = false;
     const g = await bornGroup(2);
     await openShop(g);
-    const out = todaysColour(shopItem('varsity-jacket')!, g.people[0]!, (await shop(g, 0)).rack!.day);
+    const out = todaysColours(shopItem('varsity-jacket')!, g.people[0]!, (await until(g, 'varsity-jacket')).rack!.day)[0]!;
     for (const path of ['premium', 'take']) expect((await post(g, 0, path, w('varsity-jacket', (out + 1) % 3))).body.error.code, path).toBe('not_today');
     expect((await post(g, 0, 'premium', w('varsity-jacket', out))).body.result).toBe('pay');
     s.clock.advanceHours(24);
-    expect(todaysColour(shopItem('varsity-jacket')!, g.people[0]!, (await shop(g, 0)).rack!.day)).not.toBe(out);
+    expect(todaysColours(shopItem('varsity-jacket')!, g.people[0]!, (await shop(g, 0)).rack!.day)).toEqual([]);
     s.store.payItem(g.people[0]!);
     await sync(g);
     expect(has(await shop(g, 0), 'varsity-jacket', out)).toBeTruthy();

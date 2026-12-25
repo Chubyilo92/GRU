@@ -178,22 +178,24 @@ appId: app.grumani
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2500
+- assertVisible:
+    id: shop-new-tomorrow
 - takeScreenshot: m5-05-shop-tops
 # Buy a hoodie with points: he tries it on first.
 - scrollUntilVisible:
     element:
-      id: item-hoodie
+      id: "item-(white-tee|tank-top|open-shirt|graphic-tee|crop-top|hoodie|knit-sweater|denim-jacket)"
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: item-hoodie
+    id: "item-(white-tee|tank-top|open-shirt|graphic-tee|crop-top|hoodie|knit-sweater|denim-jacket)"
 - extendedWaitUntil:
     visible:
       id: item-page
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2500
-- takeScreenshot: m5-06-item-hoodie
+- takeScreenshot: m5-06-item-top
 - scrollUntilVisible:
     element:
       id: item-buy
@@ -226,14 +228,12 @@ appId: app.grumani
     id: wear-now
 - waitForAnimationToEnd:
     timeout: 3000
-- extendedWaitUntil:
-    visible:
-      id: wardrobe-line
-      text: "Locked by.*"
-    timeout: 20000
+# No limit on changes a day, and no lock for whoever dressed him (owner, 24 Dec).
+- assertNotVisible:
+    id: wardrobe-line
 - waitForAnimationToEnd:
     timeout: 2500
-- takeScreenshot: m5-10-wardrobe-locked
+- takeScreenshot: m5-10-wardrobe-dressed
 # Ask the group for a hat, vote card on the Chat tab, chip in.
 - tapOn:
     id: segment-shop
@@ -249,18 +249,18 @@ appId: app.grumani
 # The order is new every day: look for it.
 - scrollUntilVisible:
     element:
-      id: item-cap
+      id: "item-(cap|beanie|headband|backwards-cap|hijab|turban|kippah|durag)"
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: item-cap
+    id: "item-(cap|beanie|headband|backwards-cap|hijab|turban|kippah|durag)"
 - extendedWaitUntil:
     visible:
       id: item-page
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2500
-- takeScreenshot: m5-12-item-cap
+- takeScreenshot: m5-12-item-hat
 - scrollUntilVisible:
     element:
       id: item-ask
@@ -335,20 +335,20 @@ appId: app.grumani
     id: tray-more
 - extendedWaitUntil:
     visible:
-      id: item-lava-lamp
+      id: "item-(floor-speaker|punch-bag|lava-lamp|arcade-machine)"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2500
 - takeScreenshot: m5-19-shop-corner
 - tapOn:
-    id: item-lava-lamp
+    id: "item-(floor-speaker|punch-bag|lava-lamp|arcade-machine)"
 - extendedWaitUntil:
     visible:
       id: item-page
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 2500
-- takeScreenshot: m5-20-item-lava-lamp
+- takeScreenshot: m5-20-item-corner
 - scrollUntilVisible:
     element:
       id: item-buy
@@ -383,11 +383,11 @@ appId: app.grumani
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: item-varsity-jacket
+      id: "item-(zip-hoodie|puffer-vest|puffer-jacket|varsity-jacket|satin-bomber-jacket|leather-biker-jacket|retro-tracksuit-jacket|football-shirt|shearling-coat|basketball-jersey)"
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: item-varsity-jacket
+    id: "item-(zip-hoodie|puffer-vest|puffer-jacket|varsity-jacket|satin-bomber-jacket|leather-biker-jacket|retro-tracksuit-jacket|football-shirt|shearling-coat|basketball-jersey)"
 - extendedWaitUntil:
     visible:
       id: item-page
@@ -414,11 +414,13 @@ appId: app.grumani
 # Grumani+: the sheet, subscribe, take one.
 - scrollUntilVisible:
     element:
-      id: item-puffer-jacket
+      id: "item-(zip-hoodie|puffer-vest|puffer-jacket|varsity-jacket|satin-bomber-jacket|leather-biker-jacket|retro-tracksuit-jacket|football-shirt|shearling-coat|basketball-jersey)"
+      index: 1
     direction: DOWN
     timeout: 30000
 - tapOn:
-    id: item-puffer-jacket
+    id: "item-(zip-hoodie|puffer-vest|puffer-jacket|varsity-jacket|satin-bomber-jacket|leather-biker-jacket|retro-tracksuit-jacket|football-shirt|shearling-coat|basketball-jersey)"
+    index: 1
 - extendedWaitUntil:
     visible:
       id: item-page

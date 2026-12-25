@@ -9,8 +9,8 @@ import { useNavigation } from './navigation';
 import { samStateOf } from './scene';
 
 /**
- * The switcher (02 section 2), M4b: top left of Home and the Shop, Sam's face, his name and a small dot when this person has a job
- * waiting. Tapping it opens the Grumani sheet: the person's Grumanis (the Me list), then "New Grumani +200".
+ * The switcher (02 section 2), M4b: top left of Home and the Shop, Sam's face and his name. (A job that waits
+ * shows as a dot on the Home tab, not here: owner, 24 Dec.) Tapping it opens the Grumani sheet: the person's Grumanis (the Me list), then "New Grumani +200".
  */
 function Face({ view, size }: { view: CareView; size: number }) {
   // His head, cut from his own drawing: the drawing is scaled so the head fills the circle.
@@ -24,7 +24,8 @@ function Face({ view, size }: { view: CareView; size: number }) {
   );
 }
 
-const needsMe = (v: CareView | null) => !!v && v.day.phase !== 'early' && v.jobs.some((j) => j.isMine && j.state === 'assigned');
+/** This person's own job in that Grumani is not done yet. */
+export const needsMe = (v: CareView | null) => !!v && v.day.phase !== 'early' && v.jobs.some((j) => j.isMine && j.state === 'assigned');
 
 export function SwitcherPill({ view, onPress }: { view: CareView; onPress: () => void }) {
   return (
@@ -34,7 +35,6 @@ export function SwitcherPill({ view, onPress }: { view: CareView; onPress: () =>
         {view.name}
       </Text>
       <Text style={{ fontFamily: font.regular, fontSize: 11, color: colour.grey.text3 }}>▾</Text>
-      {needsMe(view) ? <View testID="home-switcher-dot" style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colour.red }} /> : null}
     </Pressable>
   );
 }

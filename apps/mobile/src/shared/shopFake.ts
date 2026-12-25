@@ -20,7 +20,6 @@ export function shopView(over: Partial<ShopView> = {}): ShopView {
     outfit,
     outfitBy: null,
     lock: null,
-    changedToday: false,
     room: {},
     vote: null,
     plus: { active: false, left: 2, perWeek: 2 },
@@ -71,7 +70,7 @@ export function fakeShop(start: ShopView = shopView()) {
         return view;
       }),
       shopWear: jest.fn(async (_id: string, outfit: Outfit) => {
-        view = { ...view, outfit, outfitBy: 'Mark', lock: { until: '2026-12-22T14:00:00.000Z', by: 'Mark' }, changedToday: true };
+        view = { ...view, outfit, outfitBy: 'Mark' };
         return view;
       }),
       shopPlace: jest.fn(async (_id: string, spot: RoomSpot, piece: Worn | null) => {

@@ -74,7 +74,7 @@ interface Shot {
   v: Animated.Value;
 }
 
-export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best }: GameProps) {
+export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best, told }: GameProps) {
   const { device } = useAppServices();
   const g = config.games;
   const t = messages.games;
@@ -285,7 +285,7 @@ export function TidyGame({ sam, width, height, room, ceiling, paused, onScored, 
           <ArtSvg svg={rubbishSvg(kind(cur), cur)} width={PIECE_W} height={PIECE_H} />
         </Animated.View>
       ) : null}
-      {!thrown && left > 0 && !paused ? <SwipeHint x={start.x} y={start.y} /> : null}
+      {!thrown && !told && left > 0 && !paused ? <SwipeHint x={start.x} y={start.y} /> : null}
       {word ? <Word key={word.id} text={word.text} good={word.good} x={binX} y={binTop - 30} /> : null}
       {asking && !paused ? <BinMovesCard y={height * 0.13} onReady={() => setReady(true)} /> : null}
       {runOver && !paused ? <RunOver width={width} y={height * 0.24} /> : null}

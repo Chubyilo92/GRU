@@ -376,6 +376,16 @@ export const messages = {
     names: { feed: 'Meal', wash: 'Shower', brain: 'Brain', gym: 'Gym', tidy: 'Tidy' },
     caught: 'Caught {n}',
     missed: 'Missed {n}',
+    // How to play, before the first go at each game (owner, 24 Dec): what to do, how, and what comes after the round.
+    howTo: {
+      feed: { title: 'Catch the food', how: 'Slide him left and right so it lands in his mouth.' },
+      wash: { title: 'Scrub him clean', how: 'Rub every dirty spot before the time runs out.' },
+      brain: { title: 'Answer {n} questions', how: 'You have {s} seconds for all of them.' },
+      gym: { title: 'Lift on green', how: 'Tap Lift when the marker is in the green.' },
+      tidy: { title: 'Bin the rubbish', how: 'Swipe up to throw each piece in the bin.' },
+    },
+    howToThen: 'Then a bonus run: keep going until you miss.',
+    play: 'Play',
     // Owner, 19 Dec: the games play like real mobile games (wording for the owner's approval, docs/DECISIONS.md).
     tidyHint: 'Swipe up to throw it in the bin',
     tidySwish: 'Swish!',
@@ -493,6 +503,7 @@ export const messages = {
     onHold: '{pot} · {hold} on hold',
     sections: { tops: 'Tops', bottoms: 'Bottoms', shoes: 'Shoes', hats: 'Hats', accessories: 'Accessories', hair: 'Hair', room: 'Room' },
     spots: { backwall: 'Back wall', leftwall: 'Left wall', rightwall: 'Right wall', window: 'Window', ceiling: 'Ceiling', bed: 'Bed', desk: 'Desk', seat: 'Seat', floor: 'Rugs', flooring: 'Flooring', corner: 'Corner', walls: 'Wall colour', mark: 'Grumani mark' },
+    newItems: 'New items every 24h', // owner, 24 Dec
     allSpots: 'All', // M5 default
     inWardrobe: '✓ In wardrobe',
     inRoom: '✓ In {his} things', // M5 default (room pieces)
@@ -533,9 +544,6 @@ export const messages = {
     trying: 'Trying it on', // M5 default
     owned: 'Owned',
     wearingNow: 'Wearing',
-    onceADay: 'You can change {his} outfit once a day',
-    changedToday: "You've changed the outfit today.", // M5 default (server refusal)
-    changedTodayHim: "You've changed {his} outfit today", // M5 default
     lockedBy: "Locked by {nickname}'s outfit for {time}",
     lockedNow: 'The outfit is locked for now.', // M5 default (server refusal)
     outfitBy: 'Outfit by {nickname}',

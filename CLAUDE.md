@@ -20,7 +20,7 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - **Navigation rule** (02 section 8b) applies to every screen: full pages have a back arrow top left; information sheets have a close top right; decision sheets have Cancel or "Not now"; mini-games have a close top left that asks "Leave the game?"; the promise has no skip; reveal, day-complete and reward are forward only; Home banners have a close that hides them for 7 days.
 - **Home layout:** the room fills only the top half of the screen (up to the ceiling), with the Today card and the jobs list with names underneath (`design/screens/Grumani-home.png`). Never draw the room full screen. Banners, bars and sheets are laid over this same Home.
 - **Mockups and screenshots show Sam**, never other people. People in lists are a grey circle with the first letter of the nickname.
-- Chat is text, emoji and GIFs (Klipy, rated PG at most, "Powered by KLIPY" shown); never photos, uploads or links. Messages and vote cards are wiped 24 hours after sending. Votes close after 8 hours at most.
+- Chat is text, emoji, GIFs (Klipy, rated PG at most, "Powered by KLIPY" shown) and voice notes recorded in the app (owner, 25 Dec); never photos, uploads or links. Messages and vote cards are wiped 24 hours after sending. Votes close after 8 hours at most.
 - No ads, no random rewards, no spins or mystery boxes. Every reward shows points the person actually earned.
 
 ## How to work with the owner
@@ -34,6 +34,12 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - Work in small steps. Every milestone ends with something he can open on his phone (QR code in Expo Go). Tell him how to open it and what to tap to check it.
 - Time is testable: the server clock must be mockable so a day, a neglect and a recovery can be tested in seconds.
 - Commit small, with a plain-English message. Never commit secrets (`.env`). Never delete or rewrite anything in `design/`.
+
+## Never again (the owner corrected these; each has a test, keep it passing in every version)
+- **The app opens on the Grumani the person was looking at last**, also after it was fully closed. Never on the first of the list, and no other one may flash by. (24 Dec; `m4b.test.tsx`.)
+- **No limit on outfit changes a day**, and no line that says so. (24 Dec; `economy.server.test.ts`, `m5.test.tsx`.)
+- **The shop shows other items every day, different per person, and says "New items every 24h" on the Shop's pages, never in the Wardrobe.** (24 Dec; `economy.test.ts`, `m5.test.tsx`.)
+- **Dots sit on the tab they are about**: Home while your job is not done, Shop until today's items were looked at. Never next to Sam's name at the top. (24 Dec; `m4b.test.tsx`.)
 
 ## The one hard part: drawing Sam
 The art is drawn by Python code in `design/renderer/` (SVG). The app and the web page need the same drawings in TypeScript. **Port it, do not redraw it.** `design/golden/` holds 216 reference SVGs (both bases, days 0 to 30, every top, bottom, shoe, hat and accessory) with `manifest.json`. The port is correct when each of its drawings renders to the same pixels as the matching golden file (a script in `packages/avatar` compares them and fails the build if not). See M1 in `docs/BUILD-GUIDE.md`.

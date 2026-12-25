@@ -152,6 +152,13 @@ appId: app.grumani
 # Gym 2: three lifts, then leave halfway. It counts what was done (the go is used) and the row says so.
 - tapOn:
     id: job-rescue-gym_2
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: game-gym
@@ -253,6 +260,13 @@ appId: app.grumani
     id: job-rescue-tidy_2
 - tapOn:
     id: job-rescue-tidy_2
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: game-tidy
@@ -314,6 +328,13 @@ appId: app.grumani
     id: job-rescue-brain_2
 - tapOn:
     id: job-rescue-brain_2
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: brain-choice-0

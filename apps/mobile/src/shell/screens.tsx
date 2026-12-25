@@ -80,7 +80,7 @@ function MeTab({ data }: { data: StarterData }) {
 }
 
 /** The Grumani on every tab: the one picked in the switcher or Me, else the one used last (first in the list). */
-function useShownGroup() {
+export function useShownGroup() {
   const { me } = useMe();
   const { homeGroupId } = useNavigation();
   return me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];

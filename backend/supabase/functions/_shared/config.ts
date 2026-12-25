@@ -195,7 +195,6 @@ export const config = {
 
   shop: {
     opensOnDay: 7,
-    outfitChangesPerMemberPerDay: 1,
     outfitLockHours: 2,
     /** GRUMANI 11: "Wear limit: ... up to 2 accessories". */
     maxAccessories: 2,

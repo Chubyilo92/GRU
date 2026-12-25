@@ -154,6 +154,14 @@ appId: app.grumani
 # ---------------- Feed: 30 seconds of food falling, faster every 10, then the bonus run ----------------
 - tapOn:
     id: job-rescue-meal
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- takeScreenshot: howto-feed
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: game-feed
@@ -205,6 +213,14 @@ appId: app.grumani
 # ---------------- Wash: scrub, then the shower rinses him ----------------
 - tapOn:
     id: job-rescue-shower
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- takeScreenshot: howto-wash
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: game-wash
@@ -273,6 +289,14 @@ appId: app.grumani
 # ---------------- Brain: 3 questions from the server, checked there ----------------
 - tapOn:
     id: job-rescue-brain
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- takeScreenshot: howto-brain
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: brain-question
@@ -328,6 +352,14 @@ appId: app.grumani
 # ---------------- Gym: 8 lifts ----------------
 - tapOn:
     id: job-rescue-gym
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- takeScreenshot: howto-gym
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: gym-lift
@@ -386,6 +418,14 @@ appId: app.grumani
     timeout: 1500
 - tapOn:
     id: job-rescue-tidy
+# How to play comes first, once per game (owner, 24 Dec).
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- takeScreenshot: howto-tidy
+- tapOn:
+    id: howto-play
 - extendedWaitUntil:
     visible:
       id: game-tidy
@@ -519,10 +559,9 @@ appId: app.grumani
       id: tidy-piece-7
     timeout: 10000
 - takeScreenshot: m4b-17c-tidy-bonus-run
-- extendedWaitUntil:
-    notVisible:
-      id: bonus-banner
-    timeout: 10000
+# The bin waits until "I'm ready" (24 Dec).
+- tapOn:
+    id: bin-ready
 - swipe:
     start: "50%, 82%"
     end: "50%, 54%"

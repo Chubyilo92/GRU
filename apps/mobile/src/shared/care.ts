@@ -46,6 +46,21 @@ export function cachedCare(groupId: string): CareView | null {
   return cache.get(groupId)?.view ?? null;
 }
 
+/** The day as this phone last heard it, kept up to date but never asked for (the tab bar's Shop dot). */
+export function useCachedCare(groupId: string | undefined): CareView | null {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!groupId) return undefined;
+    const set = listeners.get(groupId) ?? new Set();
+    const l = () => setTick((t) => t + 1);
+    set.add(l);
+    listeners.set(groupId, set);
+    l();
+    return () => void set.delete(l);
+  }, [groupId]);
+  return groupId ? cachedCare(groupId) : null;
+}
+
 export type JobResult = { ok: true; view: CareView } | { ok: false; offline: true } | { ok: false; offline: false; code: string; message: string };
 
 export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
