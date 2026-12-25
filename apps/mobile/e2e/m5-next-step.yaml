@@ -237,10 +237,9 @@ appId: app.grumani
     timeout: 20000
 - tapOn:
     id: tab-home
-# Everything done: what changes tomorrow.
+# Day 10: nothing is planned to change overnight, so the card stays with the chat (days 0 to 9 show "Tomorrow: ...").
 - extendedWaitUntil:
     visible:
       id: today-title
-      text: "Tomorrow: .*"
+      text: "See what the group's up to"
     timeout: 20000
-- takeScreenshot: next-07-home-tomorrow

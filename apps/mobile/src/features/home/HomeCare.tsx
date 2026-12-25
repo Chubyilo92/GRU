@@ -125,7 +125,10 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
     setHint(false);
     if (view.caress.doneByMe && !toldLoved.current) {
       toldLoved.current = true;
-      setNote(fill(messages.today.alreadyCounted, { name: view.name }));
+      const said = fill(messages.today.alreadyCounted, { name: view.name });
+      setNote(said);
+      // Said for a moment only: the line belongs to the next step.
+      setTimeout(() => setNote((n) => (n === said ? null : n)), 3000);
     }
     setCaressing(true);
   }, [view.caress.doneByMe, view.name]);

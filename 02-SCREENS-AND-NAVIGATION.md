@@ -114,7 +114,7 @@ One short row that shows only the thing that matters to **you** right now, with 
 | 2 | His shop is open (day 7) and you have not opened it today | Get Sam something new | New items every 24h | Go to shop |
 | 3 | Otherwise | See what the group's up to | 4 of 5 jobs done today (M6a: the unread count or the last message) | Open chat |
 | 3, alone in the group | instead of the chat | Sam needs more friends | Invite someone to look after him | Invite |
-| After the chat was opened today | | Tomorrow: acne half gone | 5 of 5 jobs done today, or "If all 5 jobs get done" | Open chat |
+| After the chat was opened today | Days 0 to 9, when something changes overnight (from day 10 the chat step stays) | Tomorrow: acne half gone | 5 of 5 jobs done today, or "If all 5 jobs get done" | Open chat |
 
 It shows in three places: on the points after a game (with a quiet "Home" under it), at the end of Day complete, and on this card. First come your other jobs, then after 9pm a rescue; then "Nice" on the points leads Home. The words are plain because they are read every day; the jokes are Sam's (speech bubble, chat). Each Grumani has its own steps.
 
