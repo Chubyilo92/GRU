@@ -49,7 +49,7 @@ function thought(x: number, y: number): string {
 }
 
 /** Returns [inner, defs]. name: idle, wave, eat, shower, quiz, gym, tidy, reveal, celebrate, slump. */
-export function pose(g: string, level: number, s: string, name: PoseName, kw: AvatarOpts = {}): [string, string] {
+export function pose(g: string, level: number, s: string, name: PoseName, kw: AvatarOpts = {}, at = 1): [string, string] {
   const hy = Math.max(0, -level) * 32 + 10; // head sits lower when he is a wreck
   let p: Pose = {};
   let lifted = 0;
@@ -59,7 +59,12 @@ export function pose(g: string, level: number, s: string, name: PoseName, kw: Av
   else if (name === 'eat') p = { R: [168, 214 + hy, true] };
   else if (name === 'shower') p = { L: [100, 104 + hy, true], R: [200, 104 + hy, true], head: [0, 2, 0] };
   else if (name === 'quiz') p = { R: [172, 238 + hy, true], head: [0, 0, -6] };
-  else if (name === 'gym') p = { L: [116, 298, true], R: [184, 298, true] };
+  else if (name === 'gym') {
+    // `at`: 0 the weights hang at his sides, 1 curled up (owner, 25 Dec: he always holds them). 1 is poses.py's drawing.
+    const x = 34 + (1 - at) * 48;
+    const y = 298 + (1 - at) * 78;
+    p = { L: [150 - x, y, true], R: [150 + x, y, true] };
+  }
   else if (name === 'tidy') p = { R: [232, 380, false] };
   else if (name === 'reveal') p = { L: [26, 270, true], R: [274, 270, true], head: [0, -2, 3] };
   else if (name === 'celebrate') {

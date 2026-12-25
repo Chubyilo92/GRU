@@ -55,3 +55,14 @@ describe('clothes that fit together', () => {
     }
   });
 });
+
+describe('the gym (owner, 25 Dec: he always holds the weights)', () => {
+  it('both dumbbells are in his hands with the arms down, halfway and up, on every kind of day', () => {
+    for (const base of ['m', 'f'] as const) for (const day of [0, 3, 6, 7, 10, 20, 30]) for (const armsAt of [0, 0.3, 0.6, 1]) {
+      const svg = renderSam({ base, day, pose: 'gym', armsAt, noFlies: true });
+      const bars = svg.split(day <= 6 ? 'width="44" height="6"' : 'width="44" height="8"').length - 1;
+      expect(bars, `${base} day ${day} at ${armsAt}`).toBe(2);
+      expect(svg).not.toContain('NaN');
+    }
+  });
+});
