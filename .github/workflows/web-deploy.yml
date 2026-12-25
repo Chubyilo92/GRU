@@ -31,7 +31,7 @@ jobs:
           f=infra/aws/outputs.json
           for k in region deployRoleArn bucket distributionId; do echo "$k=$(jq -r ".$k" $f)" >> "$GITHUB_OUTPUT"; done
           if [ -n "$(jq -r .deployRoleArn $f)" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "infra/aws/outputs.json is not filled in yet: nothing deployed" | tee -a "$GITHUB_STEP_SUMMARY"; fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.ids.outputs.ready == 'true'
         with:
           node-version: 22
