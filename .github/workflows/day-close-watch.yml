@@ -23,7 +23,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TITLE: 'The 4am day close needs attention'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Ask the server
         id: ask
         run: |
