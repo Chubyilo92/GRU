@@ -621,8 +621,12 @@ appId: app.grumani
     timeout: 2000
 - takeScreenshot: m4b-21-home-all-done
 # ---------------- The caress: stroke his head (anyone can, any time; it counts once a day) ----------------
+# Until the meter is full, as a person would: a slow test phone feels fewer movements in each stroke.
 - repeat:
-    times: 14
+    times: 40
+    while:
+      notVisible:
+        text: "See what the group's up to"
     commands:
       - swipe:
           from:

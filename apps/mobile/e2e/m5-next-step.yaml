@@ -196,8 +196,12 @@ appId: app.grumani
       id: stroke-hint
     timeout: 20000
 - takeScreenshot: next-03-home-caress
+# Until the meter is full, as a person would: a slow test phone feels fewer movements in each stroke.
 - repeat:
-    times: 14
+    times: 40
+    while:
+      notVisible:
+        text: "Get Sam something new"
     commands:
       - swipe:
           from:
