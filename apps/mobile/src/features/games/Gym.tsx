@@ -110,8 +110,8 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   useFrameCallback((f) => {
     'worklet';
     if (!moving.value) return;
-    // A picture that took long to draw moves it no further than two and a half ordinary ones: it never leaps.
-    const dt = Math.min(40, f.timeSincePreviousFrame ?? 0);
+    // A picture that took very long to draw moves it no further than a tenth of a second: it never leaps.
+    const dt = Math.min(100, f.timeSincePreviousFrame ?? 0);
     if (hold.value > 0) {
       hold.value -= dt;
       return;

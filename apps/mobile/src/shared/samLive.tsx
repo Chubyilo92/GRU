@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { flySvg, smellSvg, sparkleSvg, type PoseName, type SamState } from '@grumani/avatar';
-import { ArtSvg, SamBlinkCanvas, SAM_ASPECT, samSkSvg } from '@grumani/avatar/skia';
+import { systemClock } from '@grumani/core';
+import { ArtSvg, SamBlinkCanvas, SAM_ASPECT, holdSamPictures, paintSam } from '@grumani/avatar/skia';
 import { useStillMotion } from './stillMotion';
 
 /**
@@ -150,23 +151,26 @@ function useCurl(curl: number): number {
 const withWeights = (state: SamState, armsAt: number): SamState => ({ ...state, pose: 'gym', armsAt, noFlies: true });
 
 /**
- * Draws the whole curl ahead of time, a picture at a time (true once done). Drawing one takes a phone a good moment;
+ * Paints the whole curl ahead of time, a picture at a time (true once done). Drawing one takes a phone a good moment;
  * made only when the player tapped, the lift came late or not at all.
  */
 export function useCurlReady(sam: SamState, height: number, on = true): boolean {
   const [ready, setReady] = useState(false);
+  useEffect(() => (on ? holdSamPictures() : undefined), [on]);
   useEffect(() => {
     if (!on) return undefined;
     const happy: SamState = { ...sam, mood: 'happy' };
     const todo = [withWeights(sam, 0), { ...withWeights(sam, 0), blink: true }, ...[...new Set([0, ...CURL])].map((at) => withWeights(happy, at))];
+    const from = systemClock.now().getTime();
     let t: ReturnType<typeof setTimeout>;
     const next = () => {
       const s = todo.shift();
       if (!s) {
+        if (process.env.EXPO_PUBLIC_TEST_TOOLS === 'true') console.log(`GYM curl painted in ${systemClock.now().getTime() - from} ms`);
         setReady(true);
         return;
       }
-      samSkSvg(s, height);
+      paintSam(s, height);
       t = setTimeout(next, 0);
     };
     next();
