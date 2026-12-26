@@ -22,7 +22,7 @@ export function HowTo({ game, sam, width, height, room, ceiling, onPlay, onClose
   const samH = height * 0.5;
   // The gym: he already holds the weights here, and his curl is drawn while the card is read.
   const gym = game === 'gym';
-  useCurlReady(sam, samH, gym);
+  useCurlReady(sam, samH, gym, 60);
   const waiting = useMemo<SamState>(() => (gym ? { ...sam, pose: 'gym' } : sam), [sam, gym]);
   return (
     <GameFrame testID="game-howto" room={room} ceiling={ceiling} title={t.names[game]} onClose={onClose}>
