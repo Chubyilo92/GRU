@@ -126,17 +126,20 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
   const askLeave = useCallback(() => {
     if (!sending.current) setLeave(true);
   }, []);
+  // Someone else just did this job: the page only says so, and back closes it, as its OK does.
+  const job = view?.jobs.find((j) => j.kind === kind);
+  const nothingToLeave = start !== 'playing' || !view || (!reward && !!job && !job.canDo && !sending.current);
   // Android's back does what the close does: it asks first (02 section 8b).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       // Forward only once the game is over: while the job is being sent and during the reward, back does nothing.
       // Nothing has started on the how-to-play page, so there is nothing to ask.
-      if (start !== 'playing') goBack();
+      if (nothingToLeave && !sending.current) goBack();
       else if (!reward && !sending.current) setLeave(true);
       return true;
     });
     return () => sub.remove();
-  }, [reward, start, goBack]);
+  }, [reward, nothingToLeave, goBack]);
 
   const onScored = useCallback(() => {
     scored.current = true;

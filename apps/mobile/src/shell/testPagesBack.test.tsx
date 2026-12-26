@@ -7,7 +7,7 @@ import { fakeServer, renderApp } from './m3Fake';
  * does (02 section 8b). Before M4a it closed the whole app from these pages.
  */
 describe('Android back on the test pages', () => {
-  it('closes the page and stays in the app; pressed again with nothing open it leaves the app as usual', async () => {
+  it('closes the page and stays in the app; then Home; only from there it leaves the app', async () => {
     const listeners: Array<() => boolean | null | undefined> = [];
     type Listen = (name: 'hardwareBackPress', handler: () => boolean | null | undefined) => { remove: () => void };
     jest.spyOn(BackHandler as unknown as { addEventListener: Listen }, 'addEventListener').mockImplementation((_name, handler) => {
@@ -41,6 +41,9 @@ describe('Android back on the test pages', () => {
       expect(await pressBack()).toBe(true);
       expect(await screen.findByTestId('me-screen')).toBeTruthy();
     }
+    // Me came after Home: back goes there first, and only from there leaves the app (owner, 26 Dec).
+    expect(await pressBack()).toBe(true);
+    expect(screen.queryByTestId('me-screen')).toBeNull();
     expect(await pressBack()).toBe(false);
   });
 });

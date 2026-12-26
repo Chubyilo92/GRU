@@ -262,6 +262,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 ## 8b. Navigation rule (every screen follows it)
 
 - Every **full page** (Settings, an item page, an open chat, Wardrobe, edit-room) has **‹ back** top left, and swiping from the left edge also goes back.
+- **Android's back button or gesture** does the same as the screen's own way back, everywhere (owner, 26 Dec). On a tab it goes to the tab the person came from, also when a link inside the app took them there; from the Wardrobe to the Shop beside it; on Day complete and the good-morning moments on to Home. It leaves the app only from Home with nowhere left to go back to.
 - Every **information sheet** (Wallet, Leaderboard, Group, Switcher, Grumani+) has **×** top right; swiping down also closes it.
 - Every **decision sheet** (take a premium item, delete account, leave the game) has **Cancel** or **Not now**.
 - **Mini-games** have **×** top left. It asks "Leave the game?" ("Your go is not used up. You can play again today."; **Keep playing** / **Leave**). Leaving never uses up the go.
