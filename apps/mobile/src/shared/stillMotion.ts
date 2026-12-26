@@ -35,3 +35,8 @@ export function useStillMotion(): boolean {
 export function isStillLink(link: string): boolean {
   return /^grumani:\/\/test\/still(?:[/?#]|$)/.test(link);
 }
+
+/** The link the gym's play test opens to set everything moving again, as on a real phone (26 Dec). */
+export function isMovingLink(link: string): boolean {
+  return /^grumani:\/\/test\/moving(?:[/?#]|$)/.test(link);
+}

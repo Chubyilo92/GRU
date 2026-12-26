@@ -133,6 +133,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     if (over || banner || now < lockUntil.current) return;
     lockUntil.current = now + config.games.gymTapLockMs;
     const good = gymHit(phaseNow(), SWEEP_MS, ZONE, barW);
+    if (process.env.EXPO_PUBLIC_TEST_TOOLS === 'true') console.log(`GYM rep=${reps.length} judged=${gymMarker(phaseNow()).toFixed(3)} good=${good}`);
     onScored();
     device.buzz?.(good ? 'medium' : 'light');
     device.play?.(good ? 'correct' : 'rim');
