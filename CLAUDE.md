@@ -43,6 +43,8 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - **No goodbye after a game or a finished day** ("All done. See you tomorrow" is banned). There is always one next step: caress, then shop if it is open, then chat (alone: invite). Same plain words every day. (25 Dec; 02 section 3.1; `today.test.tsx`, `m4b.test.tsx`.)
 - **Every game explains itself before the first go**, and nothing moves or counts before the player taps. (24 Dec; `m4b.test.tsx`, `throws.test.tsx`.)
 - **In the gym he always holds the weights**, hanging at his sides between lifts, never appearing only when he lifts. (25 Dec; `packages/avatar/golden/fit.test.ts`.)
+- **In the gym, what you see is what counts, and every tap is a curl.** The tap and the marker run together on the drawing thread; the marker stops where the tap was judged and waits for its mark: touching the green is good, outside is a miss. Never judge a tap from the app's own clock. (26 Dec; `throws.test.tsx`.)
+- **Test games with everything moving.** The Phone check stands still, so it cannot see timing or movement faults: any change to the gym is also played and filmed by pushing a branch `gym-play-*` (`gym-play.yml`; film on branch `gym-play-film`), and the film is looked at. (26 Dec.)
 - **Clothes fit in every combination and arms bend like arms.** (24 Dec; `packages/avatar/golden/fit.test.ts`.)
 
 ## The one hard part: drawing Sam

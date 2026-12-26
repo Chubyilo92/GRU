@@ -128,6 +128,8 @@ Feed 30 seconds in three faster steps of 10; Gym faster and narrower each rep (e
 
 **Live 25 Dec (PR #93, all 9 Android journeys passed; iPhone simulator not passed):** the next step after a game, after Day complete and on Home's card (caress, shop, chat; `shared/nextStep.ts`; journey `m5-next-step.yaml`). **Decided for M6a, in its brief:** voice notes, chat points (30 a day), Sam starting conversations. What must never come back is in CLAUDE.md, "Never again".
 
+**Built 26 Dec, branch `gym-true`, waits for the owner's look:** the gym's marker and tap are one, every tap curls the weights; played and filmed moving on Android, day 0 and a later day: all 18 lifts agreed with the screen (run 51956679579). iPhone not tested.
+
 **Live 26 Dec (PR #94, after the owner's go):** in the gym he always holds the weights and curls them on each lift (drawing tests and the m4b-big-group journey passed on Android).
 
 **Defaults taken:** docs/DECISIONS.md, 22 Dec 2026 (M5).
