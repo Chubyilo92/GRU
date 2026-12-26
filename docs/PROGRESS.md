@@ -128,7 +128,7 @@ Feed 30 seconds in three faster steps of 10; Gym faster and narrower each rep (e
 
 **Live 25 Dec (PR #93, all 9 Android journeys passed; iPhone simulator not passed):** the next step after a game, after Day complete and on Home's card (caress, shop, chat; `shared/nextStep.ts`; journey `m5-next-step.yaml`). **Decided for M6a, in its brief:** voice notes, chat points (30 a day), Sam starting conversations. What must never come back is in CLAUDE.md, "Never again".
 
-**Built 25 Dec, branch `gym-weights`, waits for the owner's look:** in the gym he always holds the weights and curls them on each lift (drawing tests and the m4b-big-group journey passed on Android).
+**Live 26 Dec (PR #94, after the owner's go):** in the gym he always holds the weights and curls them on each lift (drawing tests and the m4b-big-group journey passed on Android).
 
 **Defaults taken:** docs/DECISIONS.md, 22 Dec 2026 (M5).
 **To put it on the owner's phones (after his go-ahead, no new build: the purchases module has been in the builds since 17 Dec):** merge PR #83, run "Deploy backend (Supabase)", then "EAS update" for testflight and preview. The "Deploy backend" workflow also runs by itself on the 2nd of each month from main, so do not merge before the go-ahead. Money: add the two public RevenueCat keys as `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in `eas.json` and `eas-update.yml`; the two secrets are GitHub secrets that the deploy passes on.
