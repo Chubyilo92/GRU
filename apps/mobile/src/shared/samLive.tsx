@@ -163,7 +163,7 @@ const withWeights = (state: SamState, armsAt: number): SamState => ({ ...state, 
  * Paints the whole curl ahead of time, a picture at a time (true once done). Drawing one takes a phone a good moment;
  * made only when the player tapped, the lift came late or not at all.
  */
-export function useCurlReady(sam: SamState, height: number, on = true, pause = 0): boolean {
+export function useCurlReady(sam: SamState, height: number, on = true, pause = 16): boolean {
   const [ready, setReady] = useState(false);
   useEffect(() => (on ? holdSamPictures() : undefined), [on]);
   useEffect(() => {
@@ -181,9 +181,9 @@ export function useCurlReady(sam: SamState, height: number, on = true, pause = 0
       paintSam(s, height);
       t = setTimeout(next, pause);
     };
-    // On the how-to-play card he comes first: the pictures are painted behind it, a breath between each, so nothing
-    // holds up his own first appearance.
-    t = setTimeout(next, pause ? 500 : 0);
+    // He comes first: the pictures are painted after, a breath between each, so nothing holds up his own appearance
+    // (on 26 Dec he was missing from the how-to-play card for a moment).
+    t = setTimeout(next, pause > 16 ? 500 : 120);
     return () => clearTimeout(t);
   }, [sam, height, on, pause]);
   return ready;
