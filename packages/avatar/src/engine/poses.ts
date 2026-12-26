@@ -4,7 +4,7 @@
  * (outfit.ts poseArms, ported from outfit.py pose_arms).
  */
 import { C, E, P, R, el } from './svg';
-import { avatar, HANDS, type AvatarOpts, type Pose } from './studio2';
+import { avatar, HANDS, REST, type AvatarOpts, type Pose } from './studio2';
 import { fx as f2, pyRound, range } from './py';
 import { pyf } from './extras';
 
@@ -49,7 +49,7 @@ function thought(x: number, y: number): string {
 }
 
 /** Returns [inner, defs]. name: idle, wave, eat, shower, quiz, gym, tidy, reveal, celebrate, slump. */
-export function pose(g: string, level: number, s: string, name: PoseName, kw: AvatarOpts = {}): [string, string] {
+export function pose(g: string, level: number, s: string, name: PoseName, kw: AvatarOpts = {}, at = 1): [string, string] {
   const hy = Math.max(0, -level) * 32 + 10; // head sits lower when he is a wreck
   let p: Pose = {};
   let lifted = 0;
@@ -59,7 +59,11 @@ export function pose(g: string, level: number, s: string, name: PoseName, kw: Av
   else if (name === 'eat') p = { R: [168, 214 + hy, true] };
   else if (name === 'shower') p = { L: [100, 104 + hy, true], R: [200, 104 + hy, true], head: [0, 2, 0] };
   else if (name === 'quiz') p = { R: [172, 238 + hy, true], head: [0, 0, -6] };
-  else if (name === 'gym') p = { L: [116, 298, true], R: [184, 298, true] };
+  else if (name === 'gym') {
+    // `at`: 0 the weights hang at his sides, 1 curled up (owner, 25 Dec: he always holds them). 1 is poses.py's drawing.
+    // Hanging: his own standing drawing, with the weights in his hands.
+    p = at <= 0 ? {} : { L: [116, 298, true, at], R: [184, 298, true, at] };
+  }
   else if (name === 'tidy') p = { R: [232, 380, false] };
   else if (name === 'reveal') p = { L: [26, 270, true], R: [274, 270, true], head: [0, -2, 3] };
   else if (name === 'celebrate') {
@@ -81,8 +85,9 @@ export function pose(g: string, level: number, s: string, name: PoseName, kw: Av
     for (const k of range(7)) extra += C(104 + k * 15, 58 + (k % 2) * 8, 7 + (k % 3) * 2, { fill: '#FFFFFF', opacity: '.9' }) + C(104 + k * 15 - 2, 56 + (k % 2) * 8, 2, { fill: '#CFEFFF' });
   }
   if (name === 'quiz') extra += thought(214, 48);
-  if (name === 'gym' && H.L) {
-    for (const [x, y] of [H.L, H.R!]) {
+  const holds = name !== 'gym' ? [] : H.L ? [H.L, H.R!] : [REST.L!, REST.R!];
+  if (holds.length) {
+    for (const [x, y] of holds) {
       extra += R(pyRound(x) - 22, pyRound(y) - 3, 44, 6, 3, { fill: '#55575F' });
       extra += R(pyRound(x) - 26, pyRound(y) - 12, 10, 24, 3, { fill: '#2A2B30' }) + R(pyRound(x) + 16, pyRound(y) - 12, 10, 24, 3, { fill: '#2A2B30' });
       extra += E(pyf(x), pyf(y), 8, 9, { fill: '#000000', opacity: '.0' });

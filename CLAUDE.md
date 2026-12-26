@@ -42,6 +42,7 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - **Dots sit on the tab they are about**: Home while your job is not done, Shop until today's items were looked at. Never next to Sam's name at the top. (24 Dec; `m4b.test.tsx`.)
 - **No goodbye after a game or a finished day** ("All done. See you tomorrow" is banned). There is always one next step: caress, then shop if it is open, then chat (alone: invite). Same plain words every day. (25 Dec; 02 section 3.1; `today.test.tsx`, `m4b.test.tsx`.)
 - **Every game explains itself before the first go**, and nothing moves or counts before the player taps. (24 Dec; `m4b.test.tsx`, `throws.test.tsx`.)
+- **In the gym he always holds the weights**, hanging at his sides between lifts, never appearing only when he lifts. (25 Dec; `packages/avatar/golden/fit.test.ts`.)
 - **Clothes fit in every combination and arms bend like arms.** (24 Dec; `packages/avatar/golden/fit.test.ts`.)
 
 ## The one hard part: drawing Sam

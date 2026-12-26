@@ -14,7 +14,8 @@ import type { GameProps } from './types';
 /**
  * Gym (GRUMANI 4, decided 13 Dec; Grumani-games.png 3): a marker slides back and forth along a bar with a green zone in
  * the middle; tap the big "Lift" button when the marker is in the green and Sam does one rep. 8 reps. Perfect: all 8
- * in the green. Movement follows animations/code/gym.py (the dumbbell curl).
+ * in the green. He holds the dumbbells the whole time, hanging at his sides
+ * between reps, and curls them up on each lift (owner, 25 Dec).
  */
 /**
  * Rep `rep` (0 for the first): how long one sweep takes and where the green zone is (owner, 20 Dec: faster and
@@ -125,6 +126,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   // A lift is judged the instant the finger touches Lift (not when it comes off), and the next can come a quarter of a
   // second later even while Sam is still mid-rep, so a fast marker's next pass through the green is never blocked.
   const lockUntil = useRef(0);
+  const lower = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lift = () => {
     // While "BONUS RUN" is up the bar waits (a tap there would be a rep nobody aimed).
     const now = systemClock.now().getTime();
@@ -137,13 +139,14 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     setReps((r) => [...r, good]);
     setLifting(true);
     setFlash(good ? 'perfect' : null);
-    setTimeout(() => {
+    if (lower.current) clearTimeout(lower.current);
+    lower.current = setTimeout(() => {
       setLifting(false);
       setFlash(null);
     }, 500);
   };
 
-  const state: SamState = useMemo(() => ({ ...sam, pose: lifting ? 'gym' : undefined, mood: lifting ? 'happy' : sam.mood }), [sam, lifting]);
+  const state: SamState = useMemo(() => ({ ...sam, pose: 'gym', armsAt: lifting ? 1 : 0, mood: lifting ? 'happy' : sam.mood }), [sam, lifting]);
   const samH = height * 0.5;
   return (
     <GameFrame

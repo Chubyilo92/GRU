@@ -117,7 +117,7 @@ export interface SamState {
   mood?: Mood;
   /** M4b: a pose for the animations (design/renderer/poses.py on days 0 to 6, outfit.py POSES from day 7) */
   pose?: PoseName;
-  /** day 7 on: how far the pose's arms have got, 0 hanging to 1 there (the phone draws him lifting them) */
+  /** how far the pose's arms have got, 0 hanging to 1 there (the phone draws him lifting them); before day 7 only for the gym */
   armsAt?: number;
   /** M4b: eyes closed (the blink in the idle animation) */
   blink?: boolean;
@@ -204,7 +204,7 @@ function draw(state: SamState): Drawn {
       face: { ey: look.ey, br: look.br, no: look.no, ecol: look.ecol },
       expr,
     };
-    const [inner, defs] = state.pose && state.pose !== 'idle' ? pose(base, -1, key, state.pose, opts) : avatar(base, -1, key, opts);
+    const [inner, defs] = state.pose && state.pose !== 'idle' ? pose(base, -1, key, state.pose, opts, state.armsAt) : avatar(base, -1, key, opts);
     return { inner, defs, viewBox: OLD_VIEWBOX, radius: '16px', transform: null };
   }
   const posed = state.pose ? PARTS_POSE[state.pose] : null;

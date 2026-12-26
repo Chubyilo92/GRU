@@ -116,6 +116,33 @@ const PUMP = [0.95, 0.9, 0.95, 1.02, 0.95, 0.9, 0.95, 1];
 const DOWN = [0.84, 0.64, 0.42, 0.2];
 const FRAME_MS = 45;
 
+/** One curl: the weights go up quickly and come down a little slower (owner, 25 Dec: he holds them all the time). */
+const CURL = [0.3, 0.62, 0.88, 1];
+const LOWER = [0.78, 0.5, 0.22, 0];
+
+/** The gym: the weights are always in his hands; `at` is where they should be, 0 hanging at his sides, 1 curled up. */
+function useCurl(on: boolean, at: number): number {
+  const still = useStillMotion();
+  const [now, setNow] = useState(at);
+  const was = useRef(at);
+  useEffect(() => {
+    if (!on || was.current === at) return undefined;
+    was.current = at;
+    if (still) {
+      setNow(at);
+      return undefined;
+    }
+    const frames = at > 0 ? CURL : LOWER;
+    let k = 0;
+    const tick = setInterval(() => {
+      setNow(frames[k]!);
+      if (++k >= frames.length) clearInterval(tick);
+    }, FRAME_MS);
+    return () => clearInterval(tick);
+  }, [on, at, still]);
+  return now;
+}
+
 /** He lifts his arms, cheers twice with them and lowers them again, instead of jumping between two pictures (day 7 on). */
 function useArms(pose: PoseName | undefined, day: number): { pose?: PoseName; armsAt?: number; moving: boolean } {
   const still = useStillMotion();
@@ -148,7 +175,10 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
   const width = height * SAM_ASPECT;
   const scale = height / 640;
   const oldEngine = state.day <= 6;
-  const { pose, armsAt, moving } = useArms(state.pose, state.day);
+  const arms = useArms(state.pose, state.day);
+  const gym = state.pose === 'gym';
+  const curl = useCurl(gym, state.armsAt ?? 1);
+  const { pose, armsAt, moving } = gym ? { pose: state.pose, armsAt: curl, moving: curl !== (state.armsAt ?? 1) } : arms;
   // Days 0 to 6 blush with the old engine's own blush; from day 7 two soft cheeks are laid over the face.
   const drawn = useMemo<SamState>(() => ({ ...state, pose, ...(armsAt === undefined ? {} : { armsAt }), noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, pose, armsAt, blush, oldEngine]);
   const closed = useMemo<SamState>(() => ({ ...state, noFlies: true, blink: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine]);

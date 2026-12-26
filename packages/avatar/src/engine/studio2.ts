@@ -130,8 +130,8 @@ export interface Face {
 }
 /** pose: L / R = [x, y, front] hand targets; head = [dx, dy, rot, turn?, hairLag?]. */
 export interface Pose {
-  L?: [number, number, boolean];
-  R?: [number, number, boolean];
+  L?: [number, number, boolean, number?];
+  R?: [number, number, boolean, number?];
   head?: number[];
 }
 export interface AvatarOpts {
@@ -351,7 +351,9 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     REST[side] = [X(ax - 1 + bS * 10), 406, X(ax - 6)];
     const target = side === 'L' ? pose.L : pose.R;
     if (target) {
-      const [tx, ty_, front] = target;
+      // The fourth number: how far the hand has got from hanging at his side (0) to the target (1, as poses.py draws it).
+      const [gx, gy, front, at = 1] = target;
+      const [tx, ty_] = at === 1 ? [gx, gy] : [X(ax + bS * 10) + (gx - X(ax + bS * 10)) * at, 406 + (gy - 406) * at];
       const m_ = !f ? u : u * 0.35;
       const [arm, hpos] = posedArm(sg, [X(ax - 9), 284], [tx, ty_], arm_w * 1.05 + 3, sk[1]!, sk[2]!, f || hide.has('top') ? null : '#1E1F24', m_, 9 + bS * 4);
       HANDS[side] = hpos;
