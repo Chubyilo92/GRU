@@ -3,6 +3,7 @@
 mkdir -p film
 play() {
 maestro test apps/mobile/e2e-play/$1.yaml || { adb exec-out screencap -p > film/$1-stopped.png; return 1; }
+find . "$HOME/.maestro" -name "$1-howto.png" -not -path "./film/*" -exec cp {} film/ \; 2>/dev/null
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml film/ui.xml >/dev/null
 read -r X Y < <(python3 - <<'PY'
 import re

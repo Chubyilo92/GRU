@@ -10,6 +10,7 @@ import { useAppServices } from '../../shared/services';
 import { SamLive, useCurlReady } from '../../shared/samLive';
 import { useStillMotion } from '../../shared/stillMotion';
 import { BeatChip, BonusBanner, Chip, CountPill, GameFrame, RUN_OVER_MS, RunOver, RunPill } from './Frame';
+import { standing } from './scene';
 import type { GameProps } from './types';
 
 /**
@@ -186,10 +187,15 @@ export function GymGame({ sam: latest, width, height, room, ceiling, paused, onS
 
   const state: SamState = useMemo(() => ({ ...sam, pose: 'gym' }), [sam]);
   const samH = height * 0.5;
+  // He stands on the floor, just above the bar's card, whatever the phone's height.
+  const [cardH, setCardH] = useState(181);
+  const { feet, roomScale } = standing(height, height - space.xl - cardH);
+  const samTop = feet - samH;
   return (
     <GameFrame
       testID="game-gym"
       room={room}
+      roomScale={roomScale}
       ceiling={ceiling}
       title={t.names.gym}
       onClose={onClose}
@@ -201,12 +207,12 @@ export function GymGame({ sam: latest, width, height, room, ceiling, paused, onS
         </>
       }
     >
-      <View pointerEvents="none" style={{ position: 'absolute', left: (width - samH * SAM_ASPECT) / 2, top: height * 0.12 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: (width - samH * SAM_ASPECT) / 2, top: samTop }}>
         <SamLive state={state} height={samH} curl={reps.length} />
       </View>
-      {banner && !over ? <BonusBanner width={width} y={height * 0.3} /> : null}
-      {over && !paused ? <RunOver width={width} y={height * 0.3} /> : null}
-      <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, backgroundColor: colour.white, borderRadius: radius.lg + 6, padding: space.lg, gap: space.md }}>
+      {banner && !over ? <BonusBanner width={width} y={samTop + height * 0.18} /> : null}
+      {over && !paused ? <RunOver width={width} y={samTop + height * 0.18} /> : null}
+      <View onLayout={(e) => setCardH(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, backgroundColor: colour.white, borderRadius: radius.lg + 6, padding: space.lg, gap: space.md }}>
         <View style={{ flexDirection: 'row', gap: 5 }}>
           {Array.from({ length: g.gymReps }, (_, i) => i + (bonus ? reps.length - g.gymReps + (over ? 0 : 1) : 0)).map((i) => (
             <View key={i} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i < reps.length ? (reps[i] ? colour.lime : colour.black) : colour.grey.chip }} />

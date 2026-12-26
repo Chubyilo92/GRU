@@ -26,7 +26,8 @@ export function HowTo({ game, sam, width, height, room, ceiling, onPlay, onClose
   const waiting = useMemo<SamState>(() => (gym ? { ...sam, pose: 'gym' } : sam), [sam, gym]);
   return (
     <GameFrame testID="game-howto" room={room} ceiling={ceiling} title={t.names[game]} onClose={onClose}>
-      <View pointerEvents="none" style={{ position: 'absolute', left: (width - samH * SAM_ASPECT) / 2, top: height * 0.09 }}>
+      {/* He stands on the floor behind the card: his feet never show against the wall (owner, 26 Dec). */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: (width - samH * SAM_ASPECT) / 2, top: height * 0.17 }}>
         <SamLive state={waiting} height={samH} />
       </View>
       <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, backgroundColor: colour.white, borderRadius: radius.lg + 6, padding: space.lg, gap: space.lg }}>

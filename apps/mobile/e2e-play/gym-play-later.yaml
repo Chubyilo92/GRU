@@ -163,6 +163,7 @@ appId: app.grumani
     visible:
       id: howto-play
     timeout: 20000
+- takeScreenshot: gym-play-later-howto
 - tapOn:
     id: howto-play
 - extendedWaitUntil:

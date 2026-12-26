@@ -3,6 +3,7 @@ import { binSweepMs, binTravel, shotOf } from './Tidy';
 import { contactOf, makeDrops } from './Feed';
 import { gymMarker, gymStep, gymTap, gymTouches } from './Gym';
 import { washRound } from './Wash';
+import { standing } from './scene';
 
 const H = 800;
 const start = { x: 200, y: H * 0.82 };
@@ -214,5 +215,17 @@ describe('gym at every speed: a tap aimed at the green counts, even with the scr
       if (gymTap(0.2, sweepMs, zone, barW, g.gymTapGraceMs).good) wrong.push(`rep ${rep}: an early tap counted`);
     }
     expect(wrong).toEqual([]);
+  });
+});
+
+describe('he stands on the floor, never against the wall (owner, 26 Dec)', () => {
+  it('gym: on every phone height his feet are on the floor and above the card', () => {
+    for (let h = 560; h <= 1000; h += 20) {
+      const covered = h - 24 - 181;
+      const { feet, floor, roomScale } = standing(h, covered);
+      expect(feet).toBeLessThan(covered);
+      expect(feet - floor).toBeGreaterThan(h * 0.075);
+      expect(roomScale).toBeLessThan(1.35);
+    }
   });
 });
