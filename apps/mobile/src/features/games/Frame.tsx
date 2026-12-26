@@ -16,6 +16,7 @@ export function GameFrame({
   chips,
   onClose,
   dim,
+  roomScale = 1,
   children,
   testID,
 }: {
@@ -26,12 +27,14 @@ export function GameFrame({
   chips?: ReactNode;
   onClose: () => void;
   dim?: boolean;
+  /** The room drawn larger, its floor kept at the bottom (scene.ts `standing`). */
+  roomScale?: number;
   children?: ReactNode;
   testID?: string;
 }) {
   return (
     <View testID={testID} style={{ flex: 1, backgroundColor: ceiling, overflow: 'hidden' }}>
-      <Image source={room} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%', opacity: dim ? 0.7 : 1 }} />
+      <Image source={room} resizeMode="cover" style={{ position: 'absolute', left: `${-50 * (roomScale - 1)}%`, bottom: 0, width: `${100 * roomScale}%`, height: `${100 * roomScale}%`, opacity: dim ? 0.7 : 1 }} />
       {children}
       <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Pressable testID="game-close" accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center' }}>

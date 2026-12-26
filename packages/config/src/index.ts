@@ -253,9 +253,11 @@ export const config = {
     confusedSeconds: 3,
     /** Gym: 8 reps (rules). */
     gymReps: 8,
-    /** Gym: a tap counts if the marker was in the green at any point in this many ms before it (the screen and the thumb both lag a little; owner, 21 Dec). */
-    gymTapGraceMs: 120,
-    /** Gym: after a lift, the next tap counts from this many ms later. */
+    /** Gym: a tap counts if the marker touched the green at any point in this many ms before it (the screen shows it a
+     * little late, and so does a thumb). The tap and the marker share one thread since 26 Dec, so this covers eyes and
+     * thumbs only, not the app being busy. */
+    gymTapGraceMs: 100,
+    /** Gym: after a lift the marker stands where it was judged for this many ms; then it moves on and taps count again. */
     gymTapLockMs: 250,
     /** Gym (owner, 22 Dec: the zone shrinking made it too hard; only the marker gets faster): the sweep goes from the
      * first rep's to the last rep's, a step each rep. The green zone is always the same width, in the middle. */

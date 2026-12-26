@@ -108,20 +108,21 @@ export function Reward({ sam, width, height, perfect: perfectRound, earned, wall
 
   const coins = note || capped || earned <= 0 ? 0 : Math.min(15, earned);
   const samH = Math.min(height * 0.5, width * 1.2);
+  const samTop = height * 0.72 - samH; // his feet on the floor, not on the edge of the wall (owner, 26 Dec)
   const t = messages.games;
   return (
     <Pressable testID="reward" accessible={false} onPress={() => skipTo(3)} style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: perfect ? 'rgba(17,17,17,0.55)' : 'rgba(17,17,17,0.25)' }}>
       {/* Gold rays turning behind him (lime and gold when perfect). */}
-      <Rays x={width / 2} y={height * 0.16 + samH * 0.45} size={width * 1.25} colours={perfect ? [colour.lime, GOLD_LIGHT] : [GOLD, GOLD_LIGHT]} />
+      <Rays x={width / 2} y={samTop + samH * 0.45} size={width * 1.25} colours={perfect ? [colour.lime, GOLD_LIGHT] : [GOLD, GOLD_LIGHT]} />
       {/* The lime spotlight behind him (perfect only). */}
       {perfect ? (
         <Animated.View style={{ position: 'absolute', left: width / 2 - width * 0.42, top: height * 0.2, width: width * 0.84, height: width * 0.84, borderRadius: width * 0.42, backgroundColor: colour.lime, opacity: 0.55, transform: [{ scale: stamp }] }} />
       ) : null}
-      <View style={{ position: 'absolute', left: (width - (samH * 420) / 640) / 2, top: height * 0.16 }}>
+      <View style={{ position: 'absolute', left: (width - (samH * 420) / 640) / 2, top: samTop }}>
         <SamLive state={{ ...sam, pose: 'celebrate', mood: 'happy' }} height={samH} sparkle={perfect} />
       </View>
       {beat !== 3 && !note && earned > 0 ? (
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: height * 0.16 + samH * 0.62, alignItems: 'center', opacity: big, transform: [{ scale: big.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] }}>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: samTop + samH * 0.62, alignItems: 'center', opacity: big, transform: [{ scale: big.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 6, borderWidth: 3, borderColor: GOLD }}>
             <ArtSvg svg={coinSvg()} width={34} height={34} />
             <Text style={{ fontFamily: font.display, fontSize: 40, color: GOLD_LIGHT }}>+{earned}</Text>
@@ -146,7 +147,7 @@ export function Reward({ sam, width, height, perfect: perfectRound, earned, wall
         <CoinBurst
           count={coins}
           x={width / 2}
-          y={height * 0.16 + samH * 0.62 + 24}
+          y={samTop + samH * 0.62 + 24}
           toX={width - 50}
           toY={space.md + 16}
           onCoin={(i) => {

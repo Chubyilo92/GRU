@@ -1,8 +1,9 @@
 import { config } from '@grumani/config';
 import { binSweepMs, binTravel, shotOf } from './Tidy';
 import { contactOf, makeDrops } from './Feed';
-import { gymHit, gymMarker, gymStep } from './Gym';
+import { gymMarker, gymStep, gymTap, gymTouches } from './Gym';
 import { washRound } from './Wash';
+import { standing } from './scene';
 
 const H = 800;
 const start = { x: 200, y: H * 0.82 };
@@ -168,18 +169,24 @@ describe('gym: the marker never jumps (owner, 21 Dec)', () => {
   });
 });
 
-describe('gym: a tap counts the moment the marker is seen in the green (owner, 21 Dec)', () => {
-  const zone = [0.45, 0.55] as const;
-  it('in the green now: yes; just left it (within the grace): yes; long gone: no', () => {
-    const sweep = 600;
-    // Moving right, the middle at 0.5 (phase 0.5): in.
-    expect(gymHit(0.5, sweep, zone, 1000)).toBe(true);
-    // Moving right, it left the green 40 ms ago: still counts.
-    expect(gymHit(0.56 + 40 / sweep, sweep, zone, 1000)).toBe(true);
-    // Moving right, it left 300 ms ago: a miss.
-    expect(gymHit(0.56 + 300 / sweep, sweep, zone, 1000)).toBe(false);
-    // Before reaching the green: a miss.
-    expect(gymHit(0.3, sweep, zone, 1000)).toBe(false);
+describe('gym: what you see is what counts (owner, 26 Dec: "it stopped inside and still tells me I lost")', () => {
+  const g = config.games;
+  it('ten thousand taps at every speed: stopped touching the green is always a good lift, stopped outside always a miss', () => {
+    const wrong: string[] = [];
+    let good = 0;
+    for (let k = 0; k < 10_000; k++) {
+      const { sweepMs, zone } = gymStep(k % 40);
+      const barW = 280 + (k % 7) * 20;
+      const phase = (k * 0.61803398875) % 2; // evenly all over the bar, both ways
+      const r = gymTap(phase, sweepMs, zone, barW, g.gymTapGraceMs);
+      if (r.good !== gymTouches(r.phase, zone, barW)) wrong.push(`${k}: ${phase}`);
+      // On the green when tapped: always good, and it stops exactly there.
+      if (gymTouches(phase, zone, barW) && (!r.good || Math.abs(r.phase - phase) > 1e-9)) wrong.push(`${k}: seen in the green, not counted`);
+      if (r.good) good++;
+    }
+    expect(wrong).toEqual([]);
+    expect(good).toBeGreaterThan(2000);
+    expect(good).toBeLessThan(7000);
   });
 });
 
@@ -194,19 +201,31 @@ describe('gym at every speed: a tap aimed at the green counts, even with the scr
     const wrong: string[] = [];
     for (let rep = 0; rep < 40; rep++) {
       const { sweepMs, zone } = gymStep(rep);
-      // The player taps when they SEE the marker's middle in the green. What the phone shows is up to 50 ms behind
-      // the clock, and the tap reaches the app up to 50 ms after the finger lands.
+      // The player taps when they SEE the marker's middle in the green. What the phone shows and the thumb
+      // together are up to 100 ms late.
       for (const seen of [zone[0] + 0.01, 0.5, zone[1] - 0.01]) {
         for (const lagMs of [0, 30, 60, 100]) {
           for (const goingRight of [true, false]) {
             const seenPhase = goingRight ? seen : 2 - seen;
-            if (!gymHit(seenPhase + lagMs / sweepMs, sweepMs, zone, barW)) wrong.push(`rep ${rep} seen ${seen} lag ${lagMs} ${goingRight ? 'right' : 'left'}`);
+            if (!gymTap(seenPhase + lagMs / sweepMs, sweepMs, zone, barW, g.gymTapGraceMs).good) wrong.push(`rep ${rep} seen ${seen} lag ${lagMs} ${goingRight ? 'right' : 'left'}`);
           }
         }
       }
       // Seen well before the green (a quarter of the bar away), it is a miss.
-      if (gymHit(0.2, sweepMs, zone, barW)) wrong.push(`rep ${rep}: an early tap counted`);
+      if (gymTap(0.2, sweepMs, zone, barW, g.gymTapGraceMs).good) wrong.push(`rep ${rep}: an early tap counted`);
     }
     expect(wrong).toEqual([]);
+  });
+});
+
+describe('he stands on the floor, never against the wall (owner, 26 Dec)', () => {
+  it('gym: on every phone height his feet are on the floor and above the card', () => {
+    for (let h = 560; h <= 1000; h += 20) {
+      const covered = h - 24 - 181;
+      const { feet, floor, roomScale } = standing(h, covered);
+      expect(feet).toBeLessThan(covered);
+      expect(feet - floor).toBeGreaterThan(h * 0.075);
+      expect(roomScale).toBeLessThan(1.35);
+    }
   });
 });

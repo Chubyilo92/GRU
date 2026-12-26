@@ -5,8 +5,8 @@
  * If Skia cannot draw it, the bundled flat picture for that base and day is shown instead (ARCHITECTURE-RULES 9.4).
  */
 import { useMemo, type ReactNode } from 'react';
-import { Image } from 'react-native';
-import { BlendColor, Canvas, Group, ImageSVG, Paint, Skia, type SkSVG } from '@shopify/react-native-skia';
+import { Image, PixelRatio } from 'react-native';
+import { BlendColor, Canvas, Group, Image as SkiaImage, ImageSVG, Paint, Skia, type SkImage, type SkSVG } from '@shopify/react-native-skia';
 import { renderSam, clampDay, GOLDEN_LOOKS, type Base, type SamLook, type SamState } from '../sam';
 import { toSkiaSvg } from '../skiaSvg';
 import { FALLBACKS } from './fallbacks';
@@ -40,6 +40,48 @@ export function samSkSvg(state: SamState, height: number): SkSVG | null {
   if (kept.size >= MAX_KEPT) kept.delete(kept.keys().next().value as string);
   kept.set(key, svg);
   return svg;
+}
+
+/**
+ * Finished pictures (26 Dec): a drawing painted once, at the screen's own sharpness, so showing it is a plain copy. For
+ * movement made of whole pictures (the gym's curl): painting a drawing afresh for each took a phone too long. Kept only
+ * while someone holds them (holdSamPictures), because each is a few megabytes.
+ */
+const painted = new Map<string, SkImage>();
+let holders = 0;
+let clearing: ReturnType<typeof setTimeout> | undefined;
+
+export function paintSam(state: SamState, height: number): void {
+  const key = keyOf(state, height);
+  if (painted.has(key)) return;
+  const svg = samSkSvg(state, height);
+  if (!svg) return;
+  try {
+    const r = PixelRatio.get();
+    const surface = Skia.Surface.MakeOffscreen(Math.ceil(height * SAM_ASPECT * r), Math.ceil(height * r));
+    if (!surface) return;
+    const canvas = surface.getCanvas();
+    canvas.scale(r, r);
+    canvas.drawSvg(svg, height * SAM_ASPECT, height);
+    surface.flush();
+    const picture = surface.makeImageSnapshot().makeNonTextureImage();
+    if (picture) painted.set(key, picture);
+  } catch {
+    // No finished picture: the drawing itself is shown, as everywhere else.
+  }
+}
+
+/** Keeps the finished pictures until the returned function is called (and a moment longer, for the next screen). */
+export function holdSamPictures(): () => void {
+  holders += 1;
+  clearTimeout(clearing);
+  return () => {
+    holders -= 1;
+    if (holders > 0) return;
+    clearing = setTimeout(() => {
+      if (holders === 0) painted.clear();
+    }, 2000);
+  };
 }
 
 /** Parses every day for a look ahead of time, a few per frame, so a day slider never waits. */
@@ -127,9 +169,10 @@ export function SamBlinkCanvas({ state, shut, eyesShut, height, testID }: SamBli
   const width = height * SAM_ASPECT;
   if (!open) return <SamFallback base={state.base} day={state.day} height={height} testID={testID ? `${testID}-fallback` : undefined} />;
   const pic = eyesShut && closed ? closed : open;
+  const ready = painted.size > 0 ? painted.get(keyOf(eyesShut && closed ? shut : state, height)) : undefined;
   return (
     <Canvas testID={testID} style={{ width, height }}>
-      <ImageSVG svg={pic} x={0} y={0} width={width} height={height} />
+      {ready ? <SkiaImage image={ready} x={0} y={0} width={width} height={height} fit="fill" /> : <ImageSVG svg={pic} x={0} y={0} width={width} height={height} />}
     </Canvas>
   );
 }
