@@ -14,7 +14,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { createApiClient, type ApiClient } from '@grumani/api';
 import { createSupabaseIdentity, type IdentityAdapter, type SupabaseAuthLike } from '@grumani/adapters';
 import type { DeviceServices, GameSound } from '../../shared/services';
-import { isStillLink, setStillMotion } from '../../shared/stillMotion';
+import { isMovingLink, isStillLink, setStillMotion } from '../../shared/stillMotion';
 
 import { oneAtATime } from './sqliteStore';
 
@@ -162,8 +162,8 @@ export const device: DeviceServices = {
   onInviteLink(handler) {
     const read = (link: string | null | undefined) => {
       // Test builds only: the phone check's "still pictures" link (see shared/stillMotion.ts).
-      if (link && process.env.EXPO_PUBLIC_TEST_TOOLS === 'true' && isStillLink(link)) {
-        setStillMotion(true);
+      if (link && process.env.EXPO_PUBLIC_TEST_TOOLS === 'true' && (isStillLink(link) || isMovingLink(link))) {
+        setStillMotion(isStillLink(link));
         return;
       }
       const code = link ? inviteCodeFromLink(link) : null;
