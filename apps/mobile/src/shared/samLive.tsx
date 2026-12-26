@@ -134,14 +134,16 @@ function useCurl(curl: number): number {
     // Still pictures (the phone test tools): up, then down, with nothing in between.
     const frames = still ? [1, 0] : CURL;
     const every = still ? 450 : FRAME_MS;
-    const from = systemClock.now().getTime();
+    let from = systemClock.now().getTime();
     let top = still;
     setNow(frames[0]!);
     const tick = setInterval(() => {
       // By the clock: a busy phone leaves pictures out rather than curling in slow motion, but never the top.
       const k = Math.min(frames.length - 1, Math.floor((systemClock.now().getTime() - from) / every));
       if (!top && k >= CURL.indexOf(1)) {
+        // The top starts now, however late: he is always seen getting there, then lowers them.
         top = true;
+        from = systemClock.now().getTime() - CURL.indexOf(1) * every;
         setNow(1);
         return;
       }
