@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { flySvg, smellSvg, sparkleSvg, type PoseName, type SamState } from '@grumani/avatar';
-import { ArtSvg, SamBlinkCanvas, SAM_ASPECT } from '@grumani/avatar/skia';
+import { ArtSvg, SamBlinkCanvas, SAM_ASPECT, samSkSvg } from '@grumani/avatar/skia';
 import { useStillMotion } from './stillMotion';
 
 /**
@@ -27,6 +27,8 @@ export interface SamLiveProps {
   lean?: number;
   /** Changes every time he should react (a tap): a small hop. */
   hop?: number;
+  /** The gym: changes every time he should do one curl (the reps so far). */
+  curl?: number;
   /** Breathing, blinking and the weight shift (off for still before/after pictures). */
   idle?: boolean;
   testID?: string;
@@ -116,31 +118,61 @@ const PUMP = [0.95, 0.9, 0.95, 1.02, 0.95, 0.9, 0.95, 1];
 const DOWN = [0.84, 0.64, 0.42, 0.2];
 const FRAME_MS = 45;
 
-/** One curl: the weights go up quickly and come down a little slower (owner, 25 Dec: he holds them all the time). */
-const CURL = [0.3, 0.62, 0.88, 1];
-const LOWER = [0.78, 0.5, 0.22, 0];
+/** One curl: up quickly, a moment at the top, down again (owner, 25 Dec: he holds the weights all the time). */
+const CURL = [0.3, 0.62, 0.88, 1, 1, 1, 1, 0.78, 0.5, 0.22, 0];
 
-/** The gym: the weights are always in his hands; `at` is where they should be, 0 hanging at his sides, 1 curled up. */
-function useCurl(on: boolean, at: number): number {
+/** The gym: the weights are always in his hands, hanging at his sides; every new `curl` number is one curl, from the
+ * start, also when the last one is not over yet (owner, 26 Dec: "should be curling them when I click"). */
+function useCurl(curl: number): number {
   const still = useStillMotion();
-  const [now, setNow] = useState(at);
-  const was = useRef(at);
+  const [now, setNow] = useState(0);
+  const last = useRef(curl);
   useEffect(() => {
-    if (!on || was.current === at) return undefined;
-    was.current = at;
-    if (still) {
-      setNow(at);
-      return undefined;
-    }
-    const frames = at > 0 ? CURL : LOWER;
+    if (last.current === curl) return undefined;
+    last.current = curl;
+    // Still pictures (the phone test tools): up, then down, with nothing in between.
+    const frames = still ? [1, 0] : CURL;
     let k = 0;
-    const tick = setInterval(() => {
-      setNow(frames[k]!);
-      if (++k >= frames.length) clearInterval(tick);
-    }, FRAME_MS);
+    setNow(frames[k++]!);
+    const tick = setInterval(
+      () => {
+        setNow(frames[k]!);
+        if (++k >= frames.length) clearInterval(tick);
+      },
+      still ? 450 : FRAME_MS,
+    );
     return () => clearInterval(tick);
-  }, [on, at, still]);
+  }, [curl, still]);
   return now;
+}
+
+/** The picture of him with the weights `armsAt` of the way up. One place, so a picture made ahead is the one shown. */
+const withWeights = (state: SamState, armsAt: number): SamState => ({ ...state, pose: 'gym', armsAt, noFlies: true });
+
+/**
+ * Draws the whole curl ahead of time, a picture at a time (true once done). Drawing one takes a phone a good moment;
+ * made only when the player tapped, the lift came late or not at all.
+ */
+export function useCurlReady(sam: SamState, height: number, on = true): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!on) return undefined;
+    const happy: SamState = { ...sam, mood: 'happy' };
+    const todo = [withWeights(sam, 0), { ...withWeights(sam, 0), blink: true }, ...[...new Set([0, ...CURL])].map((at) => withWeights(happy, at))];
+    let t: ReturnType<typeof setTimeout>;
+    const next = () => {
+      const s = todo.shift();
+      if (!s) {
+        setReady(true);
+        return;
+      }
+      samSkSvg(s, height);
+      t = setTimeout(next, 0);
+    };
+    next();
+    return () => clearTimeout(t);
+  }, [sam, height, on]);
+  return ready;
 }
 
 /** He lifts his arms, cheers twice with them and lowers them again, instead of jumping between two pictures (day 7 on). */
@@ -171,17 +203,17 @@ function useArms(pose: PoseName | undefined, day: number): { pose?: PoseName; ar
   return { pose: now.pose, ...(now.at !== 1 ? { armsAt: now.at } : {}), moving: now.at !== 1 };
 }
 
-export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, idle = true, testID }: SamLiveProps) {
+export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, curl = 0, idle = true, testID }: SamLiveProps) {
   const width = height * SAM_ASPECT;
   const scale = height / 640;
   const oldEngine = state.day <= 6;
   const arms = useArms(state.pose, state.day);
   const gym = state.pose === 'gym';
-  const curl = useCurl(gym, state.armsAt ?? 1);
-  const { pose, armsAt, moving } = gym ? { pose: state.pose, armsAt: curl, moving: curl !== (state.armsAt ?? 1) } : arms;
+  const up = useCurl(curl);
+  const { pose, armsAt, moving } = gym ? { pose: state.pose, armsAt: undefined, moving: up !== 0 } : arms;
   // Days 0 to 6 blush with the old engine's own blush; from day 7 two soft cheeks are laid over the face.
-  const drawn = useMemo<SamState>(() => ({ ...state, pose, ...(armsAt === undefined ? {} : { armsAt }), noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, pose, armsAt, blush, oldEngine]);
-  const closed = useMemo<SamState>(() => ({ ...state, noFlies: true, blink: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine]);
+  const drawn = useMemo<SamState>(() => (gym ? withWeights(state, up) : { ...state, pose, ...(armsAt === undefined ? {} : { armsAt }), noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, pose, armsAt, blush, oldEngine, gym, up]);
+  const closed = useMemo<SamState>(() => (gym ? (up === 0 && idle ? { ...withWeights(state, 0), blink: true } : drawn) : { ...state, noFlies: true, blink: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine, gym, up, idle, drawn]);
 
   // Blinking every 3 to 5 seconds.
   const [blinking, setBlinking] = useState(false);

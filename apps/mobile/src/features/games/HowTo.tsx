@@ -1,11 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
 import type { gameOf } from '@grumani/core';
 import { binSvg, dirtSvg, FOODS, foodSvg, RUBBISH, rubbishSvg, spongeSvg, sudsSvg, type SamState } from '@grumani/avatar';
 import { ArtSvg, SAM_ASPECT } from '@grumani/avatar/skia';
 import { Button, colour, font, radius, space } from '@grumani/ui';
-import { SamLive } from '../../shared/samLive';
+import { SamLive, useCurlReady } from '../../shared/samLive';
 import { useStillMotion } from '../../shared/stillMotion';
 import { GameFrame } from './Frame';
 
@@ -20,10 +20,14 @@ export function HowTo({ game, sam, width, height, room, ceiling, onPlay, onClose
   const words = t.howTo[game];
   const values = { n: 3, s: config.games.brainSeconds };
   const samH = height * 0.5;
+  // The gym: he already holds the weights here, and his curl is drawn while the card is read.
+  const gym = game === 'gym';
+  useCurlReady(sam, samH, gym);
+  const waiting = useMemo<SamState>(() => (gym ? { ...sam, pose: 'gym' } : sam), [sam, gym]);
   return (
     <GameFrame testID="game-howto" room={room} ceiling={ceiling} title={t.names[game]} onClose={onClose}>
       <View pointerEvents="none" style={{ position: 'absolute', left: (width - samH * SAM_ASPECT) / 2, top: height * 0.09 }}>
-        <SamLive state={sam} height={samH} />
+        <SamLive state={waiting} height={samH} />
       </View>
       <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, backgroundColor: colour.white, borderRadius: radius.lg + 6, padding: space.lg, gap: space.lg }}>
         <Demo game={game} sam={sam} width={width - space.lg * 4} />
