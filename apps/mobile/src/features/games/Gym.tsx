@@ -69,13 +69,15 @@ export function gymTap(phase: number, sweepMs: number, zone: readonly [number, n
   return { good: false, phase };
 }
 
-export function GymGame({ sam, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best }: GameProps) {
+export function GymGame({ sam: latest, width, height, room, ceiling, paused, onScored, onEnd, report, onClose, best }: GameProps) {
   const { device } = useAppServices();
+  // The day is read again every few seconds while playing: he is a new Sam only when something about him changed.
+  const looks = JSON.stringify(latest);
+  const sam = useMemo<SamState>(() => JSON.parse(looks) as SamState, [looks]);
   const g = config.games;
   const t = messages.games;
   const still = useStillMotion();
   const [reps, setReps] = useState<boolean[]>([]);
-  const [lifting, setLifting] = useState(false);
   const [flash, setFlash] = useState<'perfect' | null>(null);
   // The round is 8 reps; then the bonus run goes on until a rep misses the green (GRUMANI 4, decided 21 Dec).
   const bonus = reps.length >= g.gymReps;
@@ -99,6 +101,10 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   const moving = useSharedValue(false);
   const open = useSharedValue(false); // taps count
   const lifted = useSharedValue(0); // reps so far, known here before the app's code has caught up
+  const told = useSharedValue(0); // reps whose mark is on the screen: the marker waits for it, so the two always agree
+  useEffect(() => {
+    told.value = reps.length;
+  }, [reps.length, told]);
   // Sam's curl is drawn ahead of time, so nothing is being prepared while the player aims; the marker starts then.
   const ready = useCurlReady(sam, height * 0.5);
   const playing = ready && !(paused || over || banner);
@@ -109,7 +115,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   const sweeps = useMemo(() => Array.from({ length: g.gymReps + Math.ceil((g.gymSweepMs[1] - g.gymBonusSweepMin) / g.gymBonusSweepStep) + 1 }, (_, i) => gymStep(i).sweepMs), [g]);
   useFrameCallback((f) => {
     'worklet';
-    if (!moving.value) return;
+    if (!moving.value || told.value < lifted.value) return;
     // A picture that took very long to draw moves it no further than a tenth of a second: it never leaps.
     const dt = Math.min(100, f.timeSincePreviousFrame ?? 0);
     if (hold.value > 0) {
@@ -141,11 +147,9 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
       device.buzz?.(good ? 'medium' : 'light');
       device.play?.(good ? 'correct' : 'rim');
       setReps((r) => [...r, good]);
-      setLifting(true);
       setFlash(good ? 'perfect' : null);
       if (lower.current) clearTimeout(lower.current);
       lower.current = setTimeout(() => {
-        setLifting(false);
         setFlash(null);
       }, 550);
     },
@@ -160,7 +164,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
   // second where it was judged, then carries on the way it was going.
   const tap = () => {
     'worklet';
-    if (!open.value || hold.value > 0) return;
+    if (!open.value || hold.value > 0 || told.value < lifted.value) return;
     const r = gymTap(phase.value, sweeps[Math.min(lifted.value, sweeps.length - 1)]!, [zone0, zone1], barW, grace);
     phase.value = r.phase;
     if (moving.value) hold.value = stand;
@@ -180,7 +184,7 @@ export function GymGame({ sam, width, height, room, ceiling, paused, onScored, o
     },
   });
 
-  const state: SamState = useMemo(() => ({ ...sam, pose: 'gym', mood: lifting ? 'happy' : sam.mood }), [sam, lifting]);
+  const state: SamState = useMemo(() => ({ ...sam, pose: 'gym' }), [sam]);
   const samH = height * 0.5;
   return (
     <GameFrame

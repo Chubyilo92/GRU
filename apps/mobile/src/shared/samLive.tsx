@@ -133,22 +133,29 @@ function useCurl(curl: number): number {
     last.current = curl;
     // Still pictures (the phone test tools): up, then down, with nothing in between.
     const frames = still ? [1, 0] : CURL;
-    let k = 0;
-    setNow(frames[k++]!);
-    const tick = setInterval(
-      () => {
-        setNow(frames[k]!);
-        if (++k >= frames.length) clearInterval(tick);
-      },
-      still ? 450 : FRAME_MS,
-    );
+    const every = still ? 450 : FRAME_MS;
+    const from = systemClock.now().getTime();
+    let top = still;
+    setNow(frames[0]!);
+    const tick = setInterval(() => {
+      // By the clock: a busy phone leaves pictures out rather than curling in slow motion, but never the top.
+      const k = Math.min(frames.length - 1, Math.floor((systemClock.now().getTime() - from) / every));
+      if (!top && k >= CURL.indexOf(1)) {
+        top = true;
+        setNow(1);
+        return;
+      }
+      setNow(frames[k]!);
+      if (k >= frames.length - 1) clearInterval(tick);
+    }, every);
     return () => clearInterval(tick);
   }, [curl, still]);
   return now;
 }
 
-/** The picture of him with the weights `armsAt` of the way up. One place, so a picture made ahead is the one shown. */
-const withWeights = (state: SamState, armsAt: number): SamState => ({ ...state, pose: 'gym', armsAt, noFlies: true });
+/** The picture of him with the weights `armsAt` of the way up, pleased while he lifts. One place, so a picture made
+ * ahead is the one shown. */
+const withWeights = (state: SamState, armsAt: number): SamState => ({ ...state, pose: 'gym', armsAt, noFlies: true, mood: armsAt > 0 ? 'happy' : state.mood });
 
 /**
  * Paints the whole curl ahead of time, a picture at a time (true once done). Drawing one takes a phone a good moment;
@@ -159,8 +166,7 @@ export function useCurlReady(sam: SamState, height: number, on = true): boolean 
   useEffect(() => (on ? holdSamPictures() : undefined), [on]);
   useEffect(() => {
     if (!on) return undefined;
-    const happy: SamState = { ...sam, mood: 'happy' };
-    const todo = [withWeights(sam, 0), { ...withWeights(sam, 0), blink: true }, ...[...new Set([0, ...CURL])].map((at) => withWeights(happy, at))];
+    const todo = [withWeights(sam, 0), { ...withWeights(sam, 0), blink: true }, ...[...new Set(CURL)].filter((at) => at > 0).map((at) => withWeights(sam, at))];
     const from = systemClock.now().getTime();
     let t: ReturnType<typeof setTimeout>;
     const next = () => {
