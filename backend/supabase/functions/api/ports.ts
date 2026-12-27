@@ -75,6 +75,17 @@ export interface VoiceStore {
   remove(paths: string[]): Promise<void>;
 }
 
+/** Expo's push service (M6a). Failing never stops anything else: a push that cannot be sent is simply not sent. */
+export interface PushMessage {
+  to: string;
+  title: string;
+  body: string;
+  data: Record<string, string>;
+}
+export interface PushSender {
+  send(messages: PushMessage[]): Promise<void>;
+}
+
 export interface ServerDeps {
   db: Db;
   auth: AuthVerifier;
@@ -84,6 +95,7 @@ export interface ServerDeps {
   alerts: Alerts;
   store: StorePort;
   voices: VoiceStore;
+  push: PushSender;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
 }

@@ -480,6 +480,8 @@ export const chatsSchema = z.object({
   chats: z.array(z.object({ groupId: z.string().uuid(), unread: z.number().int(), voteWaiting: z.boolean(), lastAt: z.string().datetime(), last: z.string().nullable() })),
   dot: z.boolean(),
 });
+export const pushTokenRequestSchema = z.object({ token: z.string().min(10).max(300), platform: z.enum(['ios', 'android']) });
+export const pushTokenForgetRequestSchema = z.object({ token: z.string().min(10).max(300) });
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 export type ChatView = z.infer<typeof chatViewSchema>;
 export type ChatSend = z.infer<typeof chatSendRequestSchema>;
@@ -646,6 +648,9 @@ export const endpoints = {
   chatVoice: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/voice`, response: chatVoiceResponseSchema },
   blocks: { method: 'GET', path: `/${API_VERSION}/account/blocks`, response: blocksSchema },
   block: { method: 'POST', path: `/${API_VERSION}/account/blocks`, request: blockRequestSchema, response: blocksSchema },
+  // M6a: where to reach this phone with a push, and forgetting it.
+  pushToken: { method: 'POST', path: `/${API_VERSION}/account/push-token`, request: pushTokenRequestSchema, response: okResponseSchema },
+  pushTokenForget: { method: 'POST', path: `/${API_VERSION}/account/push-token/forget`, request: pushTokenForgetRequestSchema, response: okResponseSchema },
   /** Dev tools only (off before the store launch): a seeded test group, and skipping its clock. */
   devSeed: { method: 'POST', path: `/${API_VERSION}/dev/seed`, request: devSeedRequestSchema, response: careViewSchema },
   devSkip: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/skip`, request: devSkipRequestSchema, response: careViewSchema },
@@ -778,6 +783,8 @@ export function createApiClient(options: {
     chatVoice: (id: string) => call('chatVoice', { id }),
     blocks: () => call('blocks'),
     block: (userId: string, blocked: boolean) => call('block', { body: { userId, blocked } }),
+    pushToken: (token: string, platform: 'ios' | 'android') => call('pushToken', { body: { token, platform } }),
+    pushTokenForget: (token: string) => call('pushTokenForget', { body: { token } }),
     storeSync: () => call('storeSync'),
     jobsStatus: () => call('jobsStatus'),
   };

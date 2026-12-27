@@ -27,6 +27,7 @@ import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobs
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
 import { getBlocks, getChat, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
+import { forgetPushToken, runPushes, savePushToken } from './pushes.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
 import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
@@ -174,6 +175,8 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       await closeDueSpends(deps, now());
       // The chat's 24 hour wipe rides on the same knock; a failure here is logged and never stops the day close.
       await wipeChat(deps, now()).catch((e) => console.error('chat wipe failed', e instanceof Error ? e.message : e));
+      // So do the morning, 6pm, 9pm and away pushes (each person's own clock decides).
+      await runPushes(deps, now()).catch((e) => console.error('pushes failed', e instanceof Error ? e.message : e));
       return respond('closeDays', closed);
     }
     if (found.name === 'jobsStatus') return respond('jobsStatus', await jobsStatus(deps, now()));
@@ -324,6 +327,12 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         const body = await readBody(request, endpoints.block.request);
         return respond('block', await setBlock(deps, user.userId, body.userId, body.blocked, at));
       }
+      case 'pushToken': {
+        const body = await readBody(request, endpoints.pushToken.request);
+        return respond('pushToken', await savePushToken(deps, user.userId, body.token, body.platform, at));
+      }
+      case 'pushTokenForget':
+        return respond('pushTokenForget', await forgetPushToken(deps, user.userId, (await readBody(request, endpoints.pushTokenForget.request)).token));
       case 'storeSync':
         return respond('storeSync', await syncStore(deps, user.userId, at));
       case 'devShop':

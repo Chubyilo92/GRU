@@ -8,11 +8,11 @@ describe('GRUMANI 9 and 16.9: morning at 8am in your own time, your reminder at 
   it('the three hours', () => {
     expect([slotHour('morning'), slotHour('reminder'), slotHour('rescue')]).toEqual([8, 18, 21]);
   });
-  it('each slot is sent once a day, from its hour until the next one', () => {
-    expect([7, 8, 12, 17, 18].map((h) => slotDue('morning', h, false))).toEqual([false, true, true, true, false]);
-    expect([17, 18, 20, 21].map((h) => slotDue('reminder', h, false))).toEqual([false, true, true, false]);
+  it('each slot is sent once a day, in its own hour only: "Morning." never arrives in the afternoon', () => {
+    expect([7, 8, 9, 12, 18].map((h) => slotDue('morning', h, false))).toEqual([false, true, false, false, false]);
+    expect([17, 18, 19, 21].map((h) => slotDue('reminder', h, false))).toEqual([false, true, false, false]);
     expect([20, 21, 22].map((h) => slotDue('rescue', h, false))).toEqual([false, true, false]);
-    expect(slotDue('morning', 9, true)).toBe(false);
+    expect(slotDue('morning', 8, true)).toBe(false);
   });
 });
 

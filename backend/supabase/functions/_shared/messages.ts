@@ -649,6 +649,25 @@ export const messages = {
     caressDone: 'You have already caressed today.',
     notBorn: 'Your Grumani is not born yet.',
   },
+  /**
+   * Push wording (M6a; GRUMANI 9 and 16.17). One Grumani: the lines of design/screens/Grumani-notifications.png.
+   * Several Grumanis: the combined lines the owner approved on 27 Dec 2026. {name} is the Grumani's own name,
+   * {names} a list ("Sam, Gina and Rex"), {job} the job's name, {jobs} "Mark's brain and Sara's tidy".
+   */
+  push: {
+    morningJob: 'Morning. Your {job} is waiting. {name} is on Day {day}.',
+    morning: 'Morning. {name} is on Day {day}.',
+    morningMany: 'Morning. {names} are waiting for you.',
+    reminderShower: "Your {job} still isn't done. {He} can smell {himself}.",
+    reminder: "Your {job} still isn't done. {name} is waiting.",
+    reminderMany: "Your jobs for {names} still aren't done.",
+    rescue: 'Rescue {name}: {jobs} {are} still open until 4am.',
+    rescueMany: 'Rescue time: {names} still have jobs open.',
+    away: '{name} misses you. {HeIs} on Day {day}.',
+    chatGif: '{who} sent a GIF',
+    chatVoice: '{who} sent a voice note',
+    manyTitle: 'Grumani',
+  },
 } as const;
 
 export type Messages = typeof messages;

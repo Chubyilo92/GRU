@@ -21,6 +21,8 @@ export interface TestServer {
   store: FakeStore;
   /** M6a: the private storage for voice notes, pretend: the paths that hold a sound file right now. */
   sounds: Set<string>;
+  /** M6a: every push the server sent, pretend. */
+  pushes: { to: string; title: string; body: string; data: Record<string, string> }[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: each test reads the fields it checks
   call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string; headers?: Record<string, string> }): Promise<{ status: number; body: any }>;
   person(id: string): Promise<string>;
@@ -43,6 +45,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
   const alerts: { subject: string; body: string }[] = [];
   const store = createFakeStore(() => clock.now());
   const sounds = new Set<string>();
+  const pushes: TestServer['pushes'] = [];
   let seed = 7;
   const wrapped: Db = {
     ...asSql(db),
@@ -74,6 +77,11 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
       },
     },
     store: store.port,
+    push: {
+      async send(messages) {
+        pushes.push(...messages);
+      },
+    },
     voices: {
       async uploadUrl(path) {
         sounds.add(path);
@@ -117,6 +125,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
     alerts,
     store,
     sounds,
+    pushes,
     async call(method, path, opts = {}) {
       const headers: Record<string, string> = { 'content-type': 'application/json', ...(opts.headers ?? {}) };
       if (opts.token) headers.authorization = `Bearer ${opts.token}`;

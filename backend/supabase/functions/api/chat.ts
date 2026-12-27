@@ -4,6 +4,7 @@ import { chatListOrder, chatPotPoints, chatTabDot, countsForPot, potPointsForNex
 import { ApiFailure } from './groups.ts';
 import { iso, latestDay, mine, type CareGroup, type CareMember } from './care.ts';
 import { lockWallet, post } from './ledger.ts';
+import { pushChatMessage } from './pushes.ts';
 import type { ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -135,7 +136,7 @@ export async function samSays(tx: Sql, groupId: string, text: string, now: Date,
 }
 
 export async function sendMessage(deps: ServerDeps, userId: string, groupId: string, message: ChatSend, now: Date): Promise<ChatView> {
-  await deps.db.transaction(async (tx) => {
+  const sent = await deps.db.transaction(async (tx) => {
     const { group, members, me } = await mine(tx, groupId, userId, true);
     if (me.kind !== 'app') throw new ApiFailure(403, 'needs_app', 'Get the app to look after him.');
     const problem = sendProblem({
@@ -187,7 +188,10 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
       }
     }
     await tx.query(`insert into public.events (name, payload) values ('MessageSent', $1)`, [JSON.stringify({ groupId: group.id, by: userId, kind: message.kind, at: now.toISOString() })]);
+    return { group, nickname: me.nickname };
   });
+  // The push goes out after the message is safely stored; it failing never fails the message.
+  await pushChatMessage(deps, sent.group, { userId, nickname: sent.nickname }, { kind: message.kind, text: message.kind === 'text' ? message.text.trim() : undefined }, now);
   return getChat(deps, userId, groupId, now);
 }
 

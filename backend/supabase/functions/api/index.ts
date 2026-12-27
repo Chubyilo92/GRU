@@ -88,6 +88,18 @@ const deps: ServerDeps = {
       console.error(`ALERT: ${subject}\n${body}`);
     },
   },
+  // Expo's push service (M6a): at most 100 messages a request; nothing here ever throws into a route.
+  push: {
+    async send(messages) {
+      const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json' };
+      if (env('EXPO_ACCESS_TOKEN')) headers.authorization = `Bearer ${env('EXPO_ACCESS_TOKEN')}`;
+      for (let i = 0; i < messages.length; i += 100) {
+        const batch = messages.slice(i, i + 100).map((m) => ({ to: m.to, title: m.title, body: m.body, data: m.data, sound: 'default' }));
+        const res = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers, body: JSON.stringify(batch) });
+        if (!res.ok) throw new Error(`Expo push answered ${res.status}`);
+      }
+    },
+  },
   // Voice notes (M6a): a private bucket; only these signed, short-lived addresses ever reach a phone.
   voices: {
     async uploadUrl(path) {

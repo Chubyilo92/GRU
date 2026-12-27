@@ -77,13 +77,13 @@ export function slotPush(slot: Slot, grumanis: readonly GrumaniNow[]): SlotPush 
   return { slot, groups, pings: isGroupPing(slot) ? groups.map((g) => g.groupId) : [] };
 }
 
-/** A slot is sent to a person once a day: due from its hour until the next slot, never twice. */
+/**
+ * A slot is sent to a person once a day, during its own hour (the scheduler knocks every 15 minutes). Someone who
+ * could not be reached in that hour (no phone token yet, phone off) simply misses that one: "Morning." never
+ * arrives in the afternoon.
+ */
 export function slotDue(slot: Slot, localHour: number, alreadySentToday: boolean): boolean {
-  if (alreadySentToday) return false;
-  const order: Slot[] = ['morning', 'reminder', 'rescue'];
-  const next = order[order.indexOf(slot) + 1];
-  const until = next ? slotHour(next) : slotHour('rescue') + 1;
-  return localHour >= slotHour(slot) && localHour < until;
+  return !alreadySentToday && localHour === slotHour(slot);
 }
 
 /**
