@@ -10,6 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Crypto from 'expo-crypto';
 import * as Localization from 'expo-localization';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import Storage from 'expo-sqlite/kv-store';
 import { createApiClient, type ApiClient } from '@grumani/api';
 import { createSupabaseIdentity, type IdentityAdapter, type SupabaseAuthLike } from '@grumani/adapters';
@@ -58,8 +59,12 @@ const authStorage = {
     }),
 };
 
+/** Every call this app makes, sign-in included, so the test phone's "no connection" is a real one. */
+const connection: typeof fetch = (input, init) => (cutOff() ? Promise.reject(new TypeError('Network request failed')) : fetch(input, init));
+
 const supabase = createClient(url || 'https://not-configured.invalid', publishableKey || 'not-configured', {
   auth: { storage: authStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce' },
+  global: { fetch: connection },
 });
 
 // Supabase's advice for React Native: refresh tokens only while the app is in front.
@@ -98,11 +103,18 @@ export const identity: IdentityAdapter = createSupabaseIdentity({
 
 export const api: ApiClient = createApiClient({
   baseUrl: `${url}/functions/v1/api`,
-  fetch: (input, init) => (cutOff() ? Promise.reject(new TypeError('Network request failed')) : fetch(input, init)),
+  fetch: (input, init) => connection(input as Parameters<typeof fetch>[0], init),
   // The person's own time zone decides their day (the daily 100 points) and their Grumani+ week (M5).
   headers: () => ({ apikey: publishableKey, 'x-timezone': device.timezone() }),
   getToken: () => identity.accessToken(),
 });
+
+/** Test builds only: when the running update was made, so Settings says which version a phone is really on. */
+function updateStamp(): string {
+  if (process.env.EXPO_PUBLIC_TEST_TOOLS !== 'true') return '';
+  const made = Updates.createdAt;
+  return made ? ` · ${made.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${made.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : '';
+}
 
 export const device: DeviceServices = {
   timezone: () => Localization.getCalendars()[0]?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'Europe/London',
@@ -113,7 +125,7 @@ export const device: DeviceServices = {
       // The person closed the share sheet; nothing to do.
     }
   },
-  appVersion: Constants.expoConfig?.version ?? '0.0.0',
+  appVersion: `${Constants.expoConfig?.version ?? '0.0.0'}${updateStamp()}`,
   async copy(text) {
     try {
       await Clipboard.setStringAsync(text);

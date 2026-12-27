@@ -611,6 +611,50 @@ describe('no connection: a finished game is finished at once (owner, 27 Dec)', (
     expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', expect.any(String), expect.objectContaining({ quizId: expect.any(String) }));
   }, 40000);
 
+  it('the app closed while the game is still being sent: played, never offered again', async () => {
+    const care = brainDay();
+    const keep = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...TOLD });
+    await renderHome(care, { keep });
+    await screen.findByTestId('today-action');
+    // A connection that gives no answer at all, as with the internet truly off and the sign-in being renewed.
+    care.doJob.mockImplementation(() => new Promise(() => {}));
+    await playBrain(care);
+    await waitFor(() => expect(care.doJob).toHaveBeenCalled());
+    await screen.unmount();
+    care.care.mockImplementation(() => new Promise(() => {}));
+    await renderHome(care, { keep });
+    expect(await screen.findByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+    expect(screen.queryByText('Do it')).toBeNull();
+  }, 40000);
+
+  it('no answer at all: after ten seconds it is saved and the player goes on', async () => {
+    const care = brainDay();
+    await renderHome(care);
+    await screen.findByTestId('today-action');
+    care.doJob.mockImplementation(() => new Promise(() => {}));
+    await playBrain(care);
+    // Home, under the game, already knows it is played.
+    await waitFor(() => expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet'));
+    await fireEvent.press(await screen.findByTestId('reward-nice', {}, { timeout: 18000 }));
+    expect(await screen.findByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+  }, 40000);
+
+  it('an answer asked for before the game was finished never brings it back as still to do', async () => {
+    const care = brainDay();
+    const before = care.view;
+    await renderHome(care);
+    await screen.findByTestId('today-action');
+    const late: ((v: typeof before) => void)[] = [];
+    care.care.mockImplementation(() => new Promise((ok) => void late.push(ok)));
+    await waitFor(() => expect(late.length).toBeGreaterThan(0), { timeout: 6000 });
+    await playBrain(care);
+    await fireEvent.press(await screen.findByTestId('reward-nice', {}, { timeout: 8000 }));
+    expect(await screen.findByTestId('job-state-brain')).toHaveTextContent('Done ✓');
+    await act(async () => late[0]!(before));
+    expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Done ✓');
+    expect(screen.queryByText('Do it')).toBeNull();
+  }, 40000);
+
   it('the server in trouble (500) never loses it; "too late" is said once and the job is not shown as done', async () => {
     const care = brainDay();
     await renderHome(care);

@@ -103,6 +103,13 @@ describe('identity: invisible account and optional backup', () => {
     expect(log).toEqual(['idtoken:apple', 'oauth', 'exchange:z']);
   });
 
+  it('no connection while the sign-in is renewed: never a new, empty account in place of the person\'s own (27 Dec)', async () => {
+    const { auth, log } = fakeAuth({ getSession: async () => ({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } }) });
+    const id = createSupabaseIdentity({ ...base, auth, platform: 'ios', apple: null, openAuthSession: async () => null });
+    expect(await id.start()).toBeNull();
+    expect(log).toEqual([]);
+  });
+
   it('never throws: a broken auth library just reads as offline or failed', async () => {
     const broken = fakeAuth({
       getSession: async () => {

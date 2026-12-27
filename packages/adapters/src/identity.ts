@@ -31,7 +31,7 @@ export interface IdentityAdapter {
 
 /** The small part of supabase.auth this adapter uses (so a fake can stand in). */
 export interface SupabaseAuthLike {
-  getSession(): Promise<{ data: { session: { access_token: string; user: { id: string }; provider_refresh_token?: string | null } | null } }>;
+  getSession(): Promise<{ data: { session: { access_token: string; user: { id: string }; provider_refresh_token?: string | null } | null }; error?: { name?: string } | null }>;
   signInAnonymously(): Promise<{ data: { user: { id: string } | null }; error: unknown }>;
   linkIdentity(args: Record<string, unknown>): Promise<{ data: { url?: string | null } | null; error: { message?: string; code?: string } | null }>;
   signInWithIdToken(args: { provider: string; token: string; nonce?: string }): Promise<{ error: unknown }>;
@@ -88,8 +88,10 @@ export function createSupabaseIdentity(deps: IdentityDeps): IdentityAdapter {
 
     async start() {
       try {
-        const { data } = await auth.getSession();
+        const { data, error } = await auth.getSession();
         if (data.session) return data.session.user.id;
+        // This phone has an account whose sign-in could not be renewed just now (no connection): never a new, empty one.
+        if (error?.name === 'AuthRetryableFetchError') return null;
         const res = await auth.signInAnonymously();
         return res.error ? null : (res.data.user?.id ?? null);
       } catch {

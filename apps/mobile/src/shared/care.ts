@@ -4,7 +4,7 @@ import { ApiRequestError, careViewSchema, type CareView, type JOB_KINDS } from '
 import { systemClock } from '@grumani/core';
 import { SAVED_SCREEN_PREFIX } from './useScreenData';
 import { useAppServices } from './services';
-import { addWaiting, forgetWaiting, loadWaiting, removeWaiting, waitingJobs, withWaiting, type WaitingJob } from './waiting';
+import { addWaiting, forgetWaiting, isBeingSent, loadWaiting, removeWaiting, startSending, stopSending, waitingJobs, withWaiting, type WaitingJob } from './waiting';
 
 /**
  * A Grumani's day (the server's care view), shared by Home and the mini-games (M4b). The server owns the truth:
@@ -37,6 +37,9 @@ export function forgetCare(): void {
   cache.clear();
   shown.clear();
   refused.clear();
+  finishedAt.clear();
+  sending = null;
+  heard = true;
   forgetWaiting();
 }
 
@@ -66,12 +69,22 @@ const isRefusal = (e: unknown): e is ApiRequestError => e instanceof ApiRequestE
 
 /** Longer than this without an answer, and a finished game is saved on the phone instead of holding the player up. */
 const ANSWER_MS = 10_000;
-function inTime<T>(p: Promise<T>): Promise<T> {
+/** The same when the last thing asked already got no answer: nobody waits at the end of a game with the internet off. */
+const ANSWER_OFFLINE_MS = 2_000;
+let heard = true;
+function inTime<T>(p: Promise<T>, ms = ANSWER_MS): Promise<T> {
   let t: ReturnType<typeof setTimeout>;
-  return Promise.race([p, new Promise<never>((_ok, no) => (t = setTimeout(() => no(new Error('no answer')), ANSWER_MS)))]).finally(() => clearTimeout(t));
+  return Promise.race([p, new Promise<never>((_ok, no) => (t = setTimeout(() => no(new Error('no answer')), ms)))]).finally(() => clearTimeout(t));
 }
 
 let sending: Promise<void> | null = null;
+
+/**
+ * The day asked for before a job was finished, answered after it, is old news: it would show the job as still to do
+ * and let it be played again. Each finished job is a moment; an answer asked for before the last one is not used.
+ */
+let moment = 0;
+const finishedAt = new Map<string, number>();
 
 /** The day as this phone last heard it, kept up to date but never asked for (the tab bar's Shop dot). */
 export function useCachedCare(groupId: string | undefined): CareView | null {
@@ -136,8 +149,10 @@ export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
     sending ??= (async () => {
       await loadWaiting(store);
       for (const w of [...waitingJobs()]) {
+        if (isBeingSent(w)) continue;
         try {
-          const view = w.kind === 'caress' ? await api.caress(w.groupId, w.doneAt) : await api.doJob(w.groupId, w.kind, w.doneAt, { score: w.score, quizId: w.quizId, run: w.run });
+          const view = await inTime(w.kind === 'caress' ? api.caress(w.groupId, w.doneAt) : api.doJob(w.groupId, w.kind, w.doneAt, { score: w.score, quizId: w.quizId, run: w.run }));
+          finishedAt.set(w.groupId, ++moment);
           save(view);
         } catch (e) {
           if (!isRefusal(e)) return; // still no connection: the rest waits too
@@ -155,12 +170,16 @@ export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
   const refresh = useCallback(async () => {
     try {
       await flushPending();
-      save(await api.care(groupId));
+      const asked = ++moment;
+      const view = await inTime(api.care(groupId));
+      heard = true;
+      if ((finishedAt.get(groupId) ?? 0) < asked) save(view);
       if (alive.current) {
         setFailed(false);
         setOffline(false);
       }
     } catch (e) {
+      heard = e instanceof ApiRequestError;
       if (!alive.current) return;
       if (e instanceof ApiRequestError) setFailed(true);
       else setOffline(true);
@@ -190,18 +209,32 @@ export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
     async (what: { kind: Kind | 'caress'; score?: { got: number; of: number }; quizId?: string; run?: number }): Promise<JobResult> => {
       const doneAt = systemClock.now().toISOString();
       const day = cache.get(groupId)?.view.day.key;
+      // Saved on the phone before anything is sent (owner, 27 Dec: "it allows you to play as much as you want"): from
+      // this moment it is played, whatever happens to the connection or the app while it is being sent.
+      const job: WaitingJob = { groupId, kind: what.kind, ...(day ? { day } : {}), doneAt, score: what.score, quizId: what.quizId, run: what.run };
+      startSending(job);
+      finishedAt.set(groupId, ++moment);
+      await loadWaiting(store);
+      await addWaiting(store, job);
+      tell(groupId);
       try {
-        const view = await inTime(what.kind === 'caress' ? api.caress(groupId) : api.doJob(groupId, what.kind, undefined, { score: what.score, quizId: what.quizId, run: what.run }));
+        const view = await inTime(what.kind === 'caress' ? api.caress(groupId) : api.doJob(groupId, what.kind, undefined, { score: what.score, quizId: what.quizId, run: what.run }), heard ? ANSWER_MS : ANSWER_OFFLINE_MS);
+        finishedAt.set(groupId, ++moment);
+        publishCare(view);
+        await removeWaiting(store, job);
         save(view);
         return { ok: true, view };
       } catch (e) {
         if (isRefusal(e)) {
+          await removeWaiting(store, job);
+          tell(groupId);
           void refresh();
           return { ok: false, offline: false, code: e.code, message: e.message };
         }
-        await addWaiting(store, { groupId, kind: what.kind, ...(day ? { day } : {}), doneAt, score: what.score, quizId: what.quizId, run: what.run });
         tell(groupId);
         return { ok: false, offline: true };
+      } finally {
+        stopSending(job);
       }
     },
     [api, groupId, save, store, refresh],
