@@ -1,0 +1,283 @@
+# No connection (owner, 27 Dec): a game played offline shows as finished at once, cannot be played again, is still
+# finished after closing the app, and reaches the server when the connection is back. The test phone's connection is cut
+# with a link (apps/mobile/src/shell/vendors/testConnection.ts), because airplane mode does not cut its cable.
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+# The iPhone simulator can leave an "Open in Grumani?" prompt from the last journey over the start screen: clear it.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Cancel"
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard:
+    optional: true # the iPhone simulator sometimes shows no keyboard to hide
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- tapOn:
+    id: tab-shop
+- extendedWaitUntil:
+    visible:
+      id: shop-closed
+    timeout: 20000
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+# Run at night the test day would already be in its rescue hours (after 9pm) or not open yet: move it on to the morning.
+- runFlow:
+    when:
+      notVisible: ".*do your own job.*"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: care-test-skip-jobs
+          direction: DOWN
+          timeout: 30000
+      - tapOn:
+          id: care-test-skip-jobs
+      - waitForAnimationToEnd:
+          timeout: 3000
+- scrollUntilVisible:
+    element:
+      id: care-test-shop
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: care-test-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+# The morning's "So close" or "Slipped back", when the day was moved on above.
+- extendedWaitUntil:
+    visible:
+      id: moment-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: moment-ok
+    commands:
+      - tapOn:
+          id: moment-ok
+- waitForAnimationToEnd:
+    timeout: 2500
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: off-01-home-your-job
+# The connection goes, then the job is played.
+- openLink: "grumani://test/offline"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible:
+      id: offline-bar
+    timeout: 20000
+- tapOn:
+    id: today-action
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 240000
+- assertVisible: "Saved. Sends when you are back online."
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: off-02-reward-saved
+- tapOn:
+    id: reward-nice
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+# Finished on Home at once: no Do it any more, one job of five, the next step.
+- extendedWaitUntil:
+    visible:
+      id: job-state-meal
+      text: "Saved, not sent yet"
+    timeout: 10000
+- assertVisible:
+    id: today-count
+    text: "1 OF 5 DONE"
+- assertVisible: "Show Sam some love"
+- assertNotVisible: "Do it"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: off-03-home-saved
+# Closed and opened again, still with no connection: still finished.
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 45000
+- extendedWaitUntil:
+    visible:
+      id: job-state-meal
+      text: "Saved, not sent yet"
+    timeout: 10000
+- assertNotVisible: "Do it"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: off-04-reopened-still-saved
+# The connection is back: sent by itself, and now the server's own Done.
+- openLink: "grumani://test/online"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible:
+      id: job-state-meal
+      text: "Done.*"
+    timeout: 30000
+- assertNotVisible:
+    id: offline-bar
+- assertVisible:
+    id: today-count
+    text: "1 OF 5 DONE"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: off-05-back-online-done

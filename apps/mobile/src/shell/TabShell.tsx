@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigation } from '../shared/navigation';
 import { View } from 'react-native';
 import { TabBar } from '@grumani/ui';
 import { isIcon, LineIcon } from '../shared/icons';
 import { ScreenHost } from './ScreenHost';
 import { useCachedCare } from '../shared/care';
+import { usePhoneBack, visitTab } from '../shared/phoneBack';
 import { useShopNews } from '../shared/shopNews';
 import { needsMe } from '../shared/switcher';
 import { screens as defaultScreens, useShownGroup, type ScreenDefinition } from './screens';
@@ -14,20 +15,24 @@ const tabIcon = (key: string, tint: string) => (isIcon(key) ? <LineIcon testID={
 
 /** Tab bar always visible (it sits outside every screen's error boundary), one screen per tab. */
 export function TabShell({ screens = defaultScreens }: { screens?: readonly ScreenDefinition[] }) {
-  const [active, setActive] = useState(screens[0]?.key ?? 'home');
+  // The tabs visited: Android's back goes to the one before, and leaves the app only from Home (owner, 26 Dec).
+  const [visited, setVisited] = useState<string[]>([screens[0]?.key ?? 'home']);
+  const active = visited[visited.length - 1]!;
+  const setActive = useCallback((tab: string) => setVisited((v) => visitTab(v, tab)), []);
+  usePhoneBack(visited.length > 1, () => setVisited((v) => (v.length > 1 ? v.slice(0, -1) : v)));
   const current = screens.find((s) => s.key === active) ?? screens[0];
   // nav.home() (after the promise) shows the Home tab.
   const { homeSignal, shopSignal, chatSignal } = useNavigation();
   useEffect(() => {
     if (homeSignal) setActive(screens[0]?.key ?? 'home');
-  }, [homeSignal, screens]);
+  }, [homeSignal, screens, setActive]);
   // Decorate's "Get more" opens the Shop tab.
   useEffect(() => {
     if (shopSignal) setActive('shop');
-  }, [shopSignal]);
+  }, [shopSignal, setActive]);
   useEffect(() => {
     if (chatSignal) setActive('chat');
-  }, [chatSignal]);
+  }, [chatSignal, setActive]);
   // Dots sit on the tab they are about (owner, 24 Dec): Home while this person's job is not done, Shop while today's
   // new things have not been looked at. Both are about the Grumani being shown.
   const shown = useShownGroup()?.id;

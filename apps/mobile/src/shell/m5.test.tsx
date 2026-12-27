@@ -5,6 +5,7 @@ import { PLAIN_LOOK, shopItem, starterOutfit, shopItems } from '@grumani/config'
 import { addDays, todaysColours, todaysRail } from '@grumani/core';
 import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
+import { fakeAndroidBack } from '../shared/androidBackFake';
 import { careView, fakeCare } from '../shared/careFake';
 import { putOn } from '../shared/itemArt';
 import { roomArt } from '../shared/roomArt';
@@ -472,3 +473,27 @@ function BeforeBirth({ me: who }: { me: Me }) {
     </ServicesProvider>
   );
 }
+
+it("Android's back in the Shop: an item's page and the Wardrobe go to the shop, the shop to Home, Decorate to Home (owner, 26 Dec)", async () => {
+  const back = fakeAndroidBack();
+  try {
+    await app({ tab: 'shop' });
+    await screen.findByTestId('shop-grid');
+    await fireEvent.press((await screen.findAllByTestId(/^item-/))[0]!);
+    await screen.findByTestId('item-page');
+    expect(await back.press()).toBe(true);
+    expect(await screen.findByTestId('shop-grid')).toBeTruthy();
+    await press('segment-wardrobe');
+    expect(await screen.findByTestId('wardrobe')).toBeTruthy();
+    expect(await back.press()).toBe(true);
+    expect(await screen.findByTestId('shop-grid')).toBeTruthy();
+    expect(await back.press()).toBe(true);
+    await fireEvent.press(await screen.findByTestId('home-decorate'));
+    expect(await screen.findByTestId('decorate')).toBeTruthy();
+    expect(await back.press()).toBe(true);
+    expect(await screen.findByTestId('home-care')).toBeTruthy();
+    expect(await back.press()).toBe(false);
+  } finally {
+    back.restore();
+  }
+});

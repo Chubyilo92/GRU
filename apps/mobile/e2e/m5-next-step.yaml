@@ -141,6 +141,20 @@ appId: app.grumani
     visible:
       id: care-test-sam-day
     timeout: 30000
+# Run at night the test day would already be in its rescue hours (after 9pm) or not open yet: move it on to the morning.
+- runFlow:
+    when:
+      notVisible: ".*do your own job.*"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: care-test-skip-jobs
+          direction: DOWN
+          timeout: 30000
+      - tapOn:
+          id: care-test-skip-jobs
+      - waitForAnimationToEnd:
+          timeout: 3000
 - scrollUntilVisible:
     element:
       id: care-test-shop
@@ -167,6 +181,19 @@ appId: app.grumani
     visible:
       id: home-care
     timeout: 20000
+# The morning's "So close" or "Slipped back", when the day was moved on above.
+- extendedWaitUntil:
+    visible:
+      id: moment-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: moment-ok
+    commands:
+      - tapOn:
+          id: moment-ok
 - waitForAnimationToEnd:
     timeout: 2500
 - takeScreenshot: next-01-home-your-job

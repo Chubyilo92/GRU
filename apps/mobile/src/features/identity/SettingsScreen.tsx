@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { communityRules, config, fill, messages } from '@grumani/config';
 import { Button, colour, font, Notice, Page, Row, Sheet, space } from '@grumani/ui';
+import { forgetWaiting } from '../../shared/waiting';
 import { useAppServices } from '../../shared/services';
 import { useNavigation } from '../../shared/navigation';
 import { useMe } from '../../shared/me';
@@ -87,6 +88,7 @@ export function SettingsScreen() {
       await identity.signOut();
       const keys = await store.keys('');
       await Promise.all(keys.filter((k) => !k.startsWith('crash:')).map((k) => store.removeItem(k)));
+      forgetWaiting();
       setAskDelete(false);
       nav.signedOut();
     } catch {

@@ -262,6 +262,7 @@ At day 30 the path ends at the goal; the header switches to "Keep [name] at his 
 ## 8b. Navigation rule (every screen follows it)
 
 - Every **full page** (Settings, an item page, an open chat, Wardrobe, edit-room) has **‹ back** top left, and swiping from the left edge also goes back.
+- **Android's back button or gesture** does the same as the screen's own way back, everywhere (owner, 26 Dec). On a tab it goes to the tab the person came from, also when a link inside the app took them there; from the Wardrobe to the Shop beside it; on Day complete and the good-morning moments on to Home. It leaves the app only from Home with nowhere left to go back to.
 - Every **information sheet** (Wallet, Leaderboard, Group, Switcher, Grumani+) has **×** top right; swiping down also closes it.
 - Every **decision sheet** (take a premium item, delete account, leave the game) has **Cancel** or **Not now**.
 - **Mini-games** have **×** top left. It asks "Leave the game?" ("Your go is not used up. You can play again today."; **Keep playing** / **Leave**). Leaving never uses up the go.
@@ -358,7 +359,7 @@ Added 14 Dec, placed by urgency: our-side outage or maintenance first (above 1),
 | Opens a link to a group they're already in | Live board before birth; otherwise Home of that Grumani |
 | Reads a chat for a Grumani that isn't the current one | Opening it from the chat list makes it the current one |
 | Two people rescue the same job at once | First to finish wins; the second sees "Mark just did it" and earns nothing for it |
-| Finishes a job offline | Saved and sent when back online; if it arrives after 4:00am: "Too late, that day closed at 4am" |
+| Finishes a job offline | Finished on this phone at once: its row says "Saved, not sent yet", it cannot be played again (also after closing the app), and the card goes on to the next step with "Saved. Sends when you are back online." (owner, 27 Dec). Points, records and Day complete come when it is sent. Sent by itself when back online; if it arrives after 4:00am: "Too late, that day closed at 4am" |
 | Phone time zone differs from the group's | Deadlines shown in the person's local time; Group screen shows the group's own time |
 | Joins after birth | Today card: on the rota from tomorrow, caress today |
 | Group of 1 | No chat input, no vote, no creator bonus; jobs double up as the rules say |

@@ -17,6 +17,7 @@ import type { DeviceServices, GameSound } from '../../shared/services';
 import { isMovingLink, isStillLink, setStillMotion } from '../../shared/stillMotion';
 
 import { oneAtATime } from './sqliteStore';
+import { cutOff, readConnectionLink } from './testConnection';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const SOUNDS: Record<GameSound, number> = {
@@ -97,7 +98,7 @@ export const identity: IdentityAdapter = createSupabaseIdentity({
 
 export const api: ApiClient = createApiClient({
   baseUrl: `${url}/functions/v1/api`,
-  fetch: (input, init) => fetch(input, init),
+  fetch: (input, init) => (cutOff() ? Promise.reject(new TypeError('Network request failed')) : fetch(input, init)),
   // The person's own time zone decides their day (the daily 100 points) and their Grumani+ week (M5).
   headers: () => ({ apikey: publishableKey, 'x-timezone': device.timezone() }),
   getToken: () => identity.accessToken(),
@@ -166,6 +167,7 @@ export const device: DeviceServices = {
         setStillMotion(isStillLink(link));
         return;
       }
+      if (link && readConnectionLink(link)) return;
       const code = link ? inviteCodeFromLink(link) : null;
       if (code) handler(code);
     };

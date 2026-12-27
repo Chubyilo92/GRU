@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BackHandler, FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { config, fill, messages, nameOf, ROOM_SPOTS, shopItem, shopItems, type Outfit, type RoomSpot, type ShopSection, type Worn } from '@grumani/config';
 import { potAvailable, priceOf, pronouns, todaysRail } from '@grumani/core';
 import type { GroupSummary, ShopView } from '@grumani/api';
@@ -11,6 +11,7 @@ import { useNavigation } from '../../shared/navigation';
 import { WalletPill } from '../../shared/rewardFx';
 import { dressed } from '../../shared/scene';
 import { useShop } from '../../shared/shop';
+import { usePhoneBack } from '../../shared/phoneBack';
 import { useShopSeen } from '../../shared/shopNews';
 import { SwitcherPill, SwitcherSheet } from '../../shared/switcher';
 import { ItemPage } from './ItemPage';
@@ -50,15 +51,8 @@ export function ShopTab({ group }: { group: GroupSummary }) {
     setSpot(place.spot ?? 'all');
   }, [shopSignal, takeShopPlace]);
 
-  // Android's back on an item's page is its ‹ Shop (02 section 8b).
-  useEffect(() => {
-    if (!open) return undefined;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      setOpen(null);
-      return true;
-    });
-    return () => sub.remove();
-  }, [open]);
+  // Android's back on an item's page is its ‹ Shop (02 section 8b); from the Wardrobe it goes to the Shop beside it.
+  usePhoneBack(!!open || segment === 'wardrobe', () => (open ? setOpen(null) : setSegment('shop')));
 
   if (!view) return <ShopSkeleton failed={failed} onRetry={() => void refresh()} />;
   if (open) {

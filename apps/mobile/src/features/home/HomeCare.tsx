@@ -3,7 +3,8 @@ import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from
 import { config, fill, messages } from '@grumani/config';
 import type { CareView, Me } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
-import { useCare, usePlaying } from '../../shared/care';
+import { takeRefused, useCare, usePlaying } from '../../shared/care';
+import { anyWaiting, countedJobs } from '../../shared/waiting';
 import { useNextStep } from '../../shared/nextStep';
 import { LineIcon } from '../../shared/icons';
 import { useNavigation } from '../../shared/navigation';
@@ -69,6 +70,14 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
   const [switcher, setSwitcher] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
+  // A game played offline and sent after the day had closed: said once, on the card (02 section 13).
+  useEffect(() => {
+    const said = takeRefused(view.groupId);
+    if (!said) return;
+    setNote(said);
+    setTimeout(() => setNote((n) => (n === said ? null : n)), 8000);
+  }, [view]);
+
   // ---------------- the caress ----------------
   const [caressing, setCaressing] = useState(false);
   const [hint, setHint] = useState(false);
@@ -114,9 +123,7 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
         device.play?.('giggle');
         setTimeout(() => device.play?.('fanfare'), 450);
         device.buzz?.('heavy');
-        void submit({ kind: 'caress' }).then((r) => {
-          if (!r.ok && r.offline) setNote(messages.today.savedOffline);
-        });
+        void submit({ kind: 'caress' });
       }
     },
     [view.caress.doneByMe, device, submit],
@@ -150,9 +157,10 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
     const k = `screen:moment:${view.groupId}`;
     void (async () => {
       const seen = JSON.parse((await store.getItem(k).catch(() => null)) ?? '{}') as Record<string, boolean>;
-      // The last job of the day sets off Day complete (on every phone that is looking).
+      // The last job of the day sets off Day complete (on every phone that is looking), once the server has them all: a
+      // job saved offline counts when it is sent.
       const dk = `done:${view.day.key}`;
-      if (!seen[dk] && view.jobsTotal > 0 && view.jobsDone === view.jobsTotal && before && before.day.key === view.day.key && before.jobsDone < before.jobsTotal) {
+      if (!seen[dk] && view.jobsTotal > 0 && countedJobs(view) === view.jobsTotal && before && before.day.key === view.day.key && countedJobs(before) < before.jobsTotal) {
         seen[dk] = true;
         await store.setItem(k, JSON.stringify(seen)).catch(() => {});
         setDayDone(true);
@@ -254,7 +262,7 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
                 {card.title}
               </Text>
               <Text testID="today-sub" style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2, marginTop: 2 }}>
-                {note ?? card.sub}
+                {note ?? (card.situation === 'next' && anyWaiting(view) ? messages.today.savedOffline : card.sub)}
               </Text>
             </View>
             {card.action ? (

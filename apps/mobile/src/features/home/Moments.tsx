@@ -8,6 +8,7 @@ import { ArtSvg, SamCanvas } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
 import { useAppServices } from '../../shared/services';
 import { useCountUp } from '../../shared/rewardFx';
+import { usePhoneBack } from '../../shared/phoneBack';
 import type { NextStep } from '../../shared/nextStep';
 import { SamLive } from '../../shared/samLive';
 import { StepButtons } from '../../shared/StepButtons';
@@ -71,6 +72,7 @@ function useAppear(delay: number, run: boolean) {
 export function DayComplete({ view, step, width, height, onDone, onNext }: { view: CareView; step: NextStep; width: number; height: number; onDone: () => void; onNext: () => void }) {
   const { device } = useAppServices();
   const [beat, setBeat] = useState<1 | 2>(1);
+  usePhoneBack(true, onDone); // Android's back goes on to Home, as its own Home button does; never out of the app
   useEffect(() => {
     device.play?.('perfect');
     device.buzz?.('heavy');
@@ -178,6 +180,7 @@ export function MorningMoment({ view, moment, width, height, onDone }: { view: C
   const { device } = useAppServices();
   const c = view.lastClose!;
   const [end, setEnd] = useState(false);
+  usePhoneBack(true, onDone);
   const title = useAppear(0, true);
   const chip = useAppear(900, true);
   const line = useAppear(1700, true);

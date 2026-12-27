@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { BackHandler } from 'react-native';
 import { createFakeAgeSignals, createFakeAnalytics, createFakeCrash, createFakeIdentity, createMemoryStore } from '@grumani/adapters';
-import type { ApiClient, Me } from '@grumani/api';
+import { ApiRequestError, type ApiClient, type Me } from '@grumani/api';
 import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
 import { forgetShopNews } from '../shared/shopNews';
 import { ServicesProvider, type Services } from '../shared/services';
 import { AppFlow, AGE_CONFIRMED_KEY, backAction, LAST_GRUMANI_KEY } from './AppFlow';
 import { TabShell } from './TabShell';
+import { fakeAndroidBack } from '../shared/androidBackFake';
 import { careView, fakeCare } from '../shared/careFake';
 import { freshLine, nextLove } from '../features/home';
 import { samLines } from '@grumani/config';
@@ -488,4 +489,139 @@ describe('the next step takes you there (owner, 25 Dec)', () => {
     await renderHome(fakeCare(careView({ caress: loved, sam: { ...careView().sam, bestDay: 8 } }, mine)));
     await waitFor(() => expect(screen.getByTestId('today-title')).toHaveTextContent('Get Sam something new'));
   });
+});
+
+describe("Android's back never closes the app from anywhere but Home (owner, 26 Dec)", () => {
+  it('tabs: back to the tab before; after a Grumani tapped in Me, back to Me; from Home with nothing left it leaves', async () => {
+    const back = fakeAndroidBack();
+    try {
+      await renderHome();
+      await screen.findByTestId('home-care');
+      expect(await back.press()).toBe(false);
+      for (const tab of ['chat', 'journey', 'shop', 'me']) await fireEvent.press(screen.getByTestId(`tab-${tab}`));
+      expect(await screen.findByTestId('me-screen')).toBeTruthy();
+      const chosen = (tab: string) => screen.getByTestId(`tab-${tab}`).props.accessibilityState?.selected;
+      for (const tab of ['shop', 'journey', 'chat', 'home']) {
+        expect(await back.press()).toBe(true);
+        expect(chosen(tab)).toBe(true);
+      }
+      expect(await back.press()).toBe(false);
+
+      await fireEvent.press(screen.getByTestId('tab-me'));
+      await fireEvent.press((await screen.findAllByTestId(/^grumani-row-(?!title)/))[0]!);
+      expect(await screen.findByTestId('home-care')).toBeTruthy();
+      expect(await back.press()).toBe(true);
+      expect(await screen.findByTestId('me-screen')).toBeTruthy();
+      expect(await back.press()).toBe(true);
+      expect(await screen.findByTestId('home-care')).toBeTruthy();
+      expect(await back.press()).toBe(false);
+    } finally {
+      back.restore();
+    }
+  });
+
+  it('a game asks first; settings close onto Me', async () => {
+    const back = fakeAndroidBack();
+    try {
+      await renderHome();
+      await fireEvent.press(await screen.findByTestId('today-action'));
+      await screen.findByTestId('game-feed');
+      expect(await back.press()).toBe(true);
+      expect(await screen.findByTestId('leave-go')).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('leave-go'));
+      await screen.findByTestId('home-care');
+      await fireEvent.press(screen.getByTestId('tab-me'));
+      await fireEvent.press(await screen.findByTestId('me-settings'));
+      expect(await back.press()).toBe(true);
+      expect(await screen.findByTestId('me-screen')).toBeTruthy();
+    } finally {
+      back.restore();
+    }
+  });
+
+  it('the morning moment and Day complete: back goes on to Home', async () => {
+    const back = fakeAndroidBack();
+    try {
+      const care = fakeCare(careView({ lastClose: { day: '2026-12-18', outcome: 'so_close', step: 0, samDayBefore: 2, samDayAfter: 2, jobsDone: 4, jobsTotal: 5 } }, [{}, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }, { state: 'done', canDo: false, as: null }]));
+      await renderHome(care);
+      await screen.findByTestId('moment-title');
+      expect(await back.press()).toBe(true);
+      expect(screen.queryByTestId('moment-so_close')).toBeNull();
+      const done = { state: 'done', canDo: false, as: null } as const;
+      care.set(careView({}, [done, done, done, done, done]));
+      await screen.findByTestId('day-complete-title', {}, { timeout: 6000 });
+      expect(await back.press()).toBe(true);
+      expect(screen.queryByTestId('day-complete')).toBeNull();
+      expect(screen.getByTestId('home-care')).toBeTruthy();
+      expect(await back.press()).toBe(false);
+    } finally {
+      back.restore();
+    }
+  }, 15000);
+});
+
+describe('no connection: a finished game is finished at once (owner, 27 Dec)', () => {
+  /** Plays the brain quiz's first question, then leaves: the score so far is sent. */
+  const playBrain = async (care: ReturnType<typeof fakeCare>) => {
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    await fireEvent.press(await screen.findByTestId('brain-choice-1'));
+    await waitFor(() => expect(care.quizAnswer).toHaveBeenCalled());
+    await fireEvent.press(screen.getByTestId('game-close'));
+    await fireEvent.press(await screen.findByTestId('leave-go'));
+  };
+  const brainDay = () => fakeCare(careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]));
+  const toHome = async () => {
+    await screen.findByText('Saved. Sends when you are back online.');
+    await fireEvent.press(await screen.findByTestId('reward-nice', {}, { timeout: 8000 }));
+    await screen.findByTestId('home-care');
+  };
+  const cut = (care: ReturnType<typeof fakeCare>, e: Error = new TypeError('Network request failed')) => {
+    const was = { care: care.care.getMockImplementation()!, doJob: care.doJob.getMockImplementation()! };
+    care.care.mockRejectedValue(e);
+    care.doJob.mockRejectedValue(e);
+    return () => {
+      care.care.mockImplementation(was.care);
+      care.doJob.mockImplementation(was.doJob);
+    };
+  };
+
+  it('Home shows it saved, with nothing to play again; after closing the app too; back online it is sent once', async () => {
+    const care = brainDay();
+    const keep = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...TOLD });
+    const first = await renderHome(care, { keep });
+    await screen.findByTestId('today-action');
+    const back = cut(care);
+    await playBrain(care);
+    await toHome();
+    expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+    expect(screen.getByTestId('today-count')).toHaveTextContent('1 OF 5 DONE');
+    expect(screen.getByTestId('today-title')).toHaveTextContent('Show Sam some love');
+    expect(screen.queryByText('Do it')).toBeNull();
+    expect(first.api.doJob).toHaveBeenCalled();
+
+    await screen.unmount();
+    await renderHome(care, { keep });
+    expect(await screen.findByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+    expect(screen.queryByText('Do it')).toBeNull();
+
+    care.doJob.mockClear();
+    back();
+    await waitFor(() => expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Done ✓'), { timeout: 9000 });
+    expect(care.doJob).toHaveBeenCalledTimes(1);
+    expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', expect.any(String), expect.objectContaining({ quizId: expect.any(String) }));
+  }, 40000);
+
+  it('the server in trouble (500) never loses it; "too late" is said once and the job is not shown as done', async () => {
+    const care = brainDay();
+    await renderHome(care);
+    await screen.findByTestId('today-action');
+    const back = cut(care, new ApiRequestError('Something went wrong', 500, 'internal'));
+    await playBrain(care);
+    await toHome();
+    expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+    back();
+    care.doJob.mockRejectedValue(new ApiRequestError('Too late, that day closed at 4am.', 409, 'too_late'));
+    await waitFor(() => expect(screen.getByTestId('today-sub')).toHaveTextContent('Too late, that day closed at 4am.'), { timeout: 9000 });
+    expect(screen.getByTestId('job-state-brain')).toHaveTextContent('by 9pm');
+  }, 40000);
 });

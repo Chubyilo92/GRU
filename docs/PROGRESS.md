@@ -128,6 +128,10 @@ Feed 30 seconds in three faster steps of 10; Gym faster and narrower each rep (e
 
 **Live 25 Dec (PR #93, all 9 Android journeys passed; iPhone simulator not passed):** the next step after a game, after Day complete and on Home's card (caress, shop, chat; `shared/nextStep.ts`; journey `m5-next-step.yaml`). **Decided for M6a, in its brief:** voice notes, chat points (30 a day), Sam starting conversations. What must never come back is in CLAUDE.md, "Never again".
 
+**Built 26 Dec, branch `android-back`, waits for the owner's go:** Android's back button goes to the screen or tab before, and leaves the app only from Home with nothing left (260 app tests; journey `m5-back-button` passed on Android, run 52014253401).
+
+**Built 27 Dec, branch `android-back` too, waits for the owner's go:** a game played offline is finished on the phone at once and sent later (journey `m5-offline`); `m5-next-step` no longer depends on the hour it runs.
+
 **Live 26 Dec (PR #96, after the owner's go; all 9 Android journeys passed, run 51965395040; iPhone not confirmed):** the gym's marker and tap are one, every tap curls the weights; played and filmed moving on Android, day 0 and a later day: every lift in four filmed runs agreed with the screen (last: run 51964072369). He also stands on the floor now in the gym, on the how-to-play cards and on the reward. iPhone not tested.
 
 **Live 26 Dec (PR #94, after the owner's go):** in the gym he always holds the weights and curls them on each lift (drawing tests and the m4b-big-group journey passed on Android).

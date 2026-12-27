@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
-import { BackHandler, Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { fill, messages, nameOf, ROOM_SPOTS, shopItem, type RoomSpot, type Worn } from '@grumani/config';
 import type { CareView } from '@grumani/api';
 import { colour, font, Notice, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
 import { LineIcon } from '../../shared/icons';
 import { ItemPicture } from '../../shared/itemArt';
+import { usePhoneBack } from '../../shared/phoneBack';
 import { useNavigation } from '../../shared/navigation';
 import { roomArt } from '../../shared/roomArt';
 import { layerOf, RoomView, STARTER_LAYER, STARTER_MARK } from '../../shared/roomView';
@@ -42,13 +43,7 @@ export function Decorate({ groupId, onDone }: { groupId: string; onDone: () => v
   const { view } = useCare(groupId, { poll: true });
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState({ w: width, h: Math.round(height * 0.88) });
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      onDone();
-      return true;
-    });
-    return () => sub.remove();
-  }, [onDone]);
+  usePhoneBack(true, onDone);
   return (
     <View testID="decorate" style={{ flex: 1, backgroundColor: colour.grey.bg }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height || height })}>
       {view ? <DecorateBody view={view} width={size.w} height={size.h} onDone={onDone} /> : null}
