@@ -130,6 +130,8 @@ Feed 30 seconds in three faster steps of 10; Gym faster and narrower each rep (e
 
 **Live 27 Dec (PR #98):** Android's back button goes to the screen or tab before, and leaves the app only from Home with nothing left (260 app tests; journey `m5-back-button` passed on Android, run 52014253401).
 
+**Live 27 Dec (PR #100, after the owner's go; all 11 Android journeys passed, run 52090835292; iPhone not confirmed):** a finished game is saved on the phone before it is sent, late server answers never undo it, a sign-in that cannot be renewed offline never makes a new account, Settings shows the update's date in test builds.
+
 **Live 27 Dec (PR #98, after the owner's go; all 11 Android journeys passed, run 52076430098; iPhone not confirmed):** a game played offline is finished on the phone at once and sent later (journey `m5-offline`); `m5-next-step` no longer depends on the hour it runs.
 
 **Live 26 Dec (PR #96, after the owner's go; all 9 Android journeys passed, run 51965395040; iPhone not confirmed):** the gym's marker and tap are one, every tap curls the weights; played and filmed moving on Android, day 0 and a later day: every lift in four filmed runs agreed with the screen (last: run 51964072369). He also stands on the floor now in the gym, on the how-to-play cards and on the reward. iPhone not tested.
