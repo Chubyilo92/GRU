@@ -330,12 +330,28 @@ export const config = {
     quietFromHour: 21,
     quietToHour: 7,
     awayReminderMax: 4,
+    /** GRUMANI 9: the personal reminder at 6pm and the rescue ping at 9pm (M6a). */
+    reminderHour: 18,
+    rescuePingHour: 21,
+    /** "Every 3 to 4 days": days without opening the app on which an away reminder goes out (gaps of 3, 4, 3, 4). */
+    awayReminderDays: [3, 7, 10, 14] as readonly number[],
+    /** GRUMANI 16.7: one nudge per person per day, 7am to 9pm. */
+    nudgesPerPersonPerDay: 1,
+    nudgeFromHour: 7,
+    nudgeToHour: 21,
   },
 
   /** GRUMANI 12 and ARCHITECTURE-RULES 10. */
   chat: {
     wipeAfterHours: 24,
     gifRating: 'pg' as const,
+    /** GRUMANI 7 (owner, 25 Dec): 1 pot point for every 3 messages people send, at most 30 a day per group. */
+    messagesPerPotPoint: 3,
+    potPointsMaxPerDay: 30,
+    /** Doc 2 section 5 (default, DECISIONS 25 Dec): a voice note is at most 2 minutes. */
+    voiceNoteMaxSeconds: 120,
+    /** A text message's longest length (default, DECISIONS 27 Dec). */
+    textMaxLength: 1000,
     reportCopyKeepDays: 30,
     strikesWindowDays: 30,
     strikesForChatBan: 3,

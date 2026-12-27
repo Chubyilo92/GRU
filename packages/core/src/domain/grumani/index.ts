@@ -8,3 +8,5 @@ export * from './mood';
 export * from './games';
 export * from './vote';
 export * from './economy';
+export * from './chat';
+export * from './notifications';
