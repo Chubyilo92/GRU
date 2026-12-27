@@ -1,3 +1,4 @@
+import { config } from '../_shared/config.ts';
 import { fill, jobWords, messages } from '../_shared/messages.ts';
 import { DEFAULT_NAME, pronouns } from '../_shared/build.ts';
 import { isTimeZone, localTime } from '../_shared/day.ts';
@@ -183,6 +184,8 @@ export async function runPushes(deps: ServerDeps, now: Date): Promise<{ sent: nu
     if (!(await log(db, { userId: b.user_id, kind: 'birth', zone, groups: [b.group_id], pings: [], ...words }, now))) continue;
     for (const token of tokens.get(b.user_id) ?? []) out.push({ to: token, ...words, data: { kind: 'birth', groupId: b.group_id } });
   }
+  // The log is only needed for the last weeks (the caps, the away count): older rows go.
+  await db.query(`delete from public.notification_log where sent_at < $1`, [new Date(now.getTime() - config.notifications.logKeepDays * 86_400_000).toISOString()]);
   await deliver(deps, out);
   return { sent: out.length };
 }
@@ -216,7 +219,7 @@ export async function pushChatMessage(deps: ServerDeps, group: { id: string; nam
     const to = chatPushTo(sender.userId, members.map((m) => ({ userId: m.user_id, muted: m.muted, blocked: blocks.filter((b) => b.user_id === m.user_id).map((b) => b.blocked) })));
     const tokens = await tokensOf(db, to);
     const who = sender.nickname ?? 'Someone';
-    const body = message.kind === 'text' ? `${who}: ${(message.text ?? '').slice(0, 140)}` : fill(message.kind === 'gif' ? messages.push.chatGif : messages.push.chatVoice, { who });
+    const body = message.kind === 'text' ? `${who}: ${Array.from(message.text ?? '').slice(0, 140).join('')}` : fill(message.kind === 'gif' ? messages.push.chatGif : messages.push.chatVoice, { who });
     const title = group.name ?? messages.push.manyTitle;
     const out: PushMessage[] = [];
     for (const userId of to) {
@@ -278,6 +281,8 @@ export async function nudge(deps: ServerDeps, userId: string, groupId: string, t
     const text = { already_nudged: `${target.nickname ?? 'They'} already got a nudge today.`, too_early_or_late: 'Nudges work from 7am to 9pm.', own_job_not_done: 'Do your own job first.', their_job_done: 'That job is already done.', yourself: 'That is you.' }[problem];
     throw new ApiFailure(409, problem, text);
   }
+  // Someone who blocked you hears nothing from you, a nudge included; you are not told (a block is private).
+  if ((await db.query('select 1 from public.blocks where user_id = $1 and blocked = $2', [targetId, userId])).length) return { ok: true };
   const name = group.mascot_name ?? DEFAULT_NAME;
   const words = { title: name, body: fill(messages.push.nudge, { who: me.nickname ?? 'Someone', name }) };
   const targetZone = (await db.query<{ timezone: string | null }>('select timezone from public.users where id = $1', [targetId]))[0]?.timezone;

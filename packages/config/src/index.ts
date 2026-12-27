@@ -336,6 +336,8 @@ export const config = {
     awayReminderDays: [3, 7, 10, 14] as readonly number[],
     /** GRUMANI 16.7: one nudge per person per day, 7am to 9pm. */
     nudgesPerPersonPerDay: 1,
+    /** How long a sent push stays in the log (the caps and the away count need the last two weeks). */
+    logKeepDays: 35,
     nudgeFromHour: 7,
     nudgeToHour: 21,
   },
@@ -357,6 +359,8 @@ export const config = {
     potPointsMaxPerDay: 30,
     /** Doc 2 section 5 (default, DECISIONS 25 Dec): a voice note is at most 2 minutes. */
     voiceNoteMaxSeconds: 120,
+    /** The most a 2 minute recording can weigh; storage refuses anything bigger or that is not sound. */
+    voiceNoteMaxBytes: 3_000_000,
     /** A text message's longest length (default, DECISIONS 27 Dec). */
     textMaxLength: 1000,
     reportCopyKeepDays: 30,

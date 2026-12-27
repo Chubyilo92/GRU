@@ -42,6 +42,8 @@ describe('Doc 2 section 5: who can send what', () => {
   });
   it('an empty message is not sent; a voice note is at most 2 minutes', () => {
     expect(sendProblem({ ...ok, text: '   ' })).toBe('empty');
+    expect(sendProblem({ ...ok, text: '\u200b \u200d\ufeff' })).toBe('empty');
+    expect(sendProblem({ ...ok, text: '👨\u200d👩\u200d👧' })).toBeNull();
     expect(sendProblem({ ...ok, kind: 'voice', voiceSeconds: 120 })).toBeNull();
     expect(sendProblem({ ...ok, kind: 'voice', voiceSeconds: 121 })).toBe('voice_too_long');
     expect(sendProblem({ ...ok, kind: 'voice', voiceSeconds: 0 })).toBe('empty');

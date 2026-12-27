@@ -132,6 +132,9 @@ export async function startVoice(deps: ServerDeps, userId: string, groupId: stri
   if (me.kind !== 'app') throw new ApiFailure(403, 'needs_app', 'Get the app to look after him.');
   const problem = sendProblem({ kind: 'voice', voiceSeconds: 1, members: people(members).length, bannedUntil: await bannedUntil(deps.db, userId, now), now: now.toISOString() });
   if (problem) throw new ApiFailure(409, problem, 'You cannot send messages here right now.');
+  // Error message 8: recordings count like messages, so nobody can fill the storage with places never used.
+  if ((await countRecent(deps.db, userId, 'voice_start', new Date(now.getTime() - 60_000), null)) >= config.chat.sendsPerMinute) throw new ApiFailure(429, 'slow_down', 'Slow down a little. Try again in a minute.');
+  await recordEvent(deps.db, userId, 'voice_start', true, now);
   const path = `${voicePrefix(group.id, userId)}${crypto.randomUUID()}.m4a`;
   const uploadUrl = await deps.voices.uploadUrl(path).catch(() => null);
   if (!uploadUrl) throw new ApiFailure(503, 'unavailable', "That's on us. Try again in a moment.");

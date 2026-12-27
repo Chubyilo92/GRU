@@ -145,7 +145,9 @@ async function settings() {
   await sql(`insert into public.server_settings (key, value) values ('function_url', '${url.replace(/'/g, "''")}')
              on conflict (key) do update set value = excluded.value`);
   // M6a: the private place for voice notes (only the server hands out short-lived addresses to it).
-  await sql(`insert into storage.buckets (id, name, public) values ('voice-notes', 'voice-notes', false) on conflict (id) do update set public = false`);
+  // Storage itself refuses anything over 3 MB (config.chat.voiceNoteMaxBytes) or that is not sound.
+  await sql(`insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('voice-notes', 'voice-notes', false, 3000000, array['audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/aac', 'audio/mpeg'])
+             on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types`);
   const jobs = await sql(`select jobname, schedule from cron.job where jobname like 'grumani-%' order by jobname`);
   console.log('server settings set: function_url. Scheduled jobs:', JSON.stringify(jobs));
 }

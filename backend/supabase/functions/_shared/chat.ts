@@ -62,7 +62,9 @@ export function sendProblem(c: SendCheck): SendProblem | null {
   if (c.bannedUntil && new Date(c.bannedUntil).getTime() > new Date(c.now).getTime()) return 'muted';
   if (c.kind === 'text') {
     const text = (c.text ?? '').trim();
-    if (!text) return 'empty';
+    // Nothing to read: only spaces, line breaks or invisible characters (zero-width ones are kept inside real text,
+    // where emoji need them).
+    if (!text.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, '')) return 'empty';
     if (text.length > config.chat.textMaxLength) return 'too_long';
   }
   if (c.kind === 'voice') {
