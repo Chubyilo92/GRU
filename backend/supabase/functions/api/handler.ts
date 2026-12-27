@@ -26,8 +26,8 @@ import {
 import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobsStatus, playStart } from './care.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
-import { getBlocks, getChat, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
-import { forgetPushToken, runPushes, savePushToken } from './pushes.ts';
+import { getBlocks, searchGifs, getChat, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
+import { forgetPushToken, pushSamNews, runPushes, savePushToken } from './pushes.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
 import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
@@ -255,7 +255,10 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('care', await getCare(deps, user.userId, id, at));
       case 'doJob': {
         const body = await readBody(request, endpoints.doJob.request);
-        return respond('doJob', await doJob(deps, user.userId, id, body.kind, body.doneAt, at, { score: body.score, quizId: body.quizId, run: body.run }));
+        const done = await doJob(deps, user.userId, id, body.kind, body.doneAt, at, { score: body.score, quizId: body.quizId, run: body.run });
+        // If that broke someone's record, Sam has just told the chat: the person who lost it gets the one push.
+        await pushSamNews(deps, id, at);
+        return respond('doJob', done);
       }
       case 'quizStart':
         return respond('quizStart', await quizStart(deps, user.userId, id, (await readBody(request, endpoints.quizStart.request)).kind, at));
@@ -327,6 +330,8 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         const body = await readBody(request, endpoints.block.request);
         return respond('block', await setBlock(deps, user.userId, body.userId, body.blocked, at));
       }
+      case 'gifSearch':
+        return respond('gifSearch', await searchGifs(deps, user.userId, (await readBody(request, endpoints.gifSearch.request)).q));
       case 'pushToken': {
         const body = await readBody(request, endpoints.pushToken.request);
         return respond('pushToken', await savePushToken(deps, user.userId, body.token, body.platform, at));

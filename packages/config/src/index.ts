@@ -344,6 +344,11 @@ export const config = {
   chat: {
     wipeAfterHours: 24,
     gifRating: 'pg' as const,
+    /** Klipy's own name for that level: its strictest content filter (its docs: off, low, medium, high). */
+    gifContentFilter: 'high' as const,
+    /** A GIF's picture address must be on Klipy's own hosts. */
+    gifHosts: ['klipy.com', 'klipy.co'] as readonly string[],
+    gifsPerSearch: 24,
     /** GRUMANI 7 (owner, 25 Dec): 1 pot point for every 3 messages people send, at most 30 a day per group. */
     messagesPerPotPoint: 3,
     potPointsMaxPerDay: 30,

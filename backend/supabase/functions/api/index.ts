@@ -40,6 +40,17 @@ const admin = adminKey ? createClient(supabaseUrl, adminKey, { auth: { persistSe
 
 const VOICE_BUCKET = 'voice-notes';
 
+interface KlipyFile {
+  url?: string;
+  width?: number;
+  height?: number;
+}
+interface KlipyItem {
+  id?: number | string;
+  slug?: string;
+  file?: Record<string, { webp?: KlipyFile; gif?: KlipyFile } | undefined>;
+}
+
 function randomInt(n: number): number {
   // Unbiased: reject values that would make some results more likely.
   const limit = Math.floor(0x100000000 / n) * n;
@@ -86,6 +97,24 @@ const deps: ServerDeps = {
     // owner) when /v1/jobs/status is not ok. Direct email through SES joins here when sending is set up (M6a).
     async send(subject, body) {
       console.error(`ALERT: ${subject}\n${body}`);
+    },
+  },
+  // Klipy (M6a). Version and last checked: docs.klipy.com "GIFs search API", 27 Dec 2026 (content_filter off, low,
+  // medium, high; per_page 8 to 50). An empty search shows what is trending. Anything unexpected throws: fail open.
+  gifs: {
+    async search(query, options) {
+      const key = env('KLIPY_API_KEY');
+      if (!key) throw new Error('no Klipy key');
+      const params = new URLSearchParams({ per_page: String(options.perPage), content_filter: options.contentFilter, customer_id: options.customerId, format_filter: 'webp,gif' });
+      if (query) params.set('q', query);
+      const res = await fetch(`https://api.klipy.com/api/v1/${key}/gifs/${query ? 'search' : 'trending'}?${params}`, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) throw new Error(`Klipy answered ${res.status}`);
+      const body = (await res.json()) as { result?: boolean; data?: { data?: KlipyItem[] } };
+      if (!body.result || !Array.isArray(body.data?.data)) throw new Error('Klipy answered in a shape we do not know');
+      return body.data.data.map((item) => {
+        const small = item.file?.sm?.webp ?? item.file?.sm?.gif ?? item.file?.md?.webp ?? item.file?.md?.gif ?? item.file?.xs?.webp ?? item.file?.xs?.gif;
+        return { id: String(item.slug ?? item.id ?? ''), preview: small?.url ?? '', width: small?.width ?? null, height: small?.height ?? null };
+      });
     },
   },
   // Expo's push service (M6a): at most 100 messages a request; nothing here ever throws into a route.

@@ -110,7 +110,8 @@ async function auth() {
   if (Object.values(check).some((v) => v !== true)) throw new Error('An auth setting did not stick');
 }
 
-const REVENUECAT = ['REVENUECAT_SECRET_KEY', 'REVENUECAT_WEBHOOK_SECRET'].filter((name) => process.env[name]);
+// Optional secrets, sent once the owner has added them on GitHub: RevenueCat (M5) and Klipy (M6a, GIF search).
+const REVENUECAT = ['REVENUECAT_SECRET_KEY', 'REVENUECAT_WEBHOOK_SECRET', 'KLIPY_API_KEY'].filter((name) => process.env[name]);
 
 async function secrets() {
   await call('POST', '/secrets', [
@@ -143,11 +144,32 @@ async function settings() {
   const url = `${project.supabase.url}/functions/v1/api`;
   await sql(`insert into public.server_settings (key, value) values ('function_url', '${url.replace(/'/g, "''")}')
              on conflict (key) do update set value = excluded.value`);
+  // M6a: the private place for voice notes (only the server hands out short-lived addresses to it).
+  await sql(`insert into storage.buckets (id, name, public) values ('voice-notes', 'voice-notes', false) on conflict (id) do update set public = false`);
   const jobs = await sql(`select jobname, schedule from cron.job where jobname like 'grumani-%' order by jobname`);
   console.log('server settings set: function_url. Scheduled jobs:', JSON.stringify(jobs));
 }
 
-const steps = { migrations, 'google-check': () => checkGoogle(process.env.GOOGLE_CLIENT_SECRET ?? ''), auth, secrets, settings, 'publishable-key': publishableKey };
+/**
+ * M6a: asks Klipy one search with the key, the way the server does, and says only whether the answer has the shape
+ * the server reads (never the key). It never fails the deploy: GIF search fails open in the app anyway.
+ */
+async function klipyCheck() {
+  const key = process.env.KLIPY_API_KEY;
+  if (!key) return console.log('Klipy: no KLIPY_API_KEY secret yet, GIF search stays off.');
+  try {
+    const res = await fetch(`https://api.klipy.com/api/v1/${key}/gifs/search?q=hello&per_page=8&content_filter=high&customer_id=deploy-check&format_filter=webp,gif`);
+    const body = await res.json().catch(() => null);
+    const items = body?.data?.data;
+    const first = Array.isArray(items) ? items[0] : null;
+    const small = first?.file?.sm?.webp ?? first?.file?.sm?.gif ?? first?.file?.md?.webp ?? first?.file?.md?.gif;
+    console.log(`Klipy: status ${res.status}, result ${body?.result}, items ${Array.isArray(items) ? items.length : 'none'}, id ${first?.slug || first?.id ? 'yes' : 'NO'}, small picture ${small?.url ? new URL(small.url).hostname : 'NOT FOUND'}; item keys: ${first ? Object.keys(first).join(',') : '-'}; file keys: ${first?.file ? Object.keys(first.file).join(',') : '-'}`);
+  } catch (e) {
+    console.log(`Klipy: could not be asked (${e instanceof Error ? e.message : e})`);
+  }
+}
+
+const steps = { migrations, 'google-check': () => checkGoogle(process.env.GOOGLE_CLIENT_SECRET ?? ''), auth, secrets, settings, 'publishable-key': publishableKey, 'klipy-check': klipyCheck };
 const step = steps[process.argv[2]];
 if (!step) throw new Error(`Unknown step. Use one of: ${Object.keys(steps).join(', ')}`);
 await step();

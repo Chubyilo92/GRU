@@ -21,6 +21,7 @@ jobs:
       TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
       REVENUECAT_SECRET_KEY: ${{ secrets.REVENUECAT_SECRET_KEY }}
       REVENUECAT_WEBHOOK_SECRET: ${{ secrets.REVENUECAT_WEBHOOK_SECRET }}
+      KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,5 +49,7 @@ jobs:
           url="$(node -p "require('./backend/project.json').supabase.url")/functions/v1/api/v1/health"
           curl -fsS "$url" | tee -a "$GITHUB_STEP_SUMMARY"
           curl -fsS "${url%/health}/jobs/status" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Klipy answers the way the server reads it (M6a; never fails the deploy)
+        run: node scripts/supabase-deploy.mjs klipy-check | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Public key for the app
         run: node scripts/supabase-deploy.mjs publishable-key | tee -a "$GITHUB_STEP_SUMMARY"

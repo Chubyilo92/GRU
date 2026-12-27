@@ -482,6 +482,9 @@ export const chatsSchema = z.object({
 });
 export const pushTokenRequestSchema = z.object({ token: z.string().min(10).max(300), platform: z.enum(['ios', 'android']) });
 export const pushTokenForgetRequestSchema = z.object({ token: z.string().min(10).max(300) });
+export const gifSearchRequestSchema = z.object({ q: z.string().max(80) });
+/** `ok` is false when GIFs cannot be loaded right now (Klipy down, the limit, or switched off): the chat carries on. */
+export const gifSearchResponseSchema = z.object({ ok: z.boolean(), gifs: z.array(z.object({ id: z.string(), preview: z.string(), width: z.number().nullable(), height: z.number().nullable() })) });
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 export type ChatView = z.infer<typeof chatViewSchema>;
 export type ChatSend = z.infer<typeof chatSendRequestSchema>;
@@ -648,6 +651,7 @@ export const endpoints = {
   chatVoice: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/voice`, response: chatVoiceResponseSchema },
   blocks: { method: 'GET', path: `/${API_VERSION}/account/blocks`, response: blocksSchema },
   block: { method: 'POST', path: `/${API_VERSION}/account/blocks`, request: blockRequestSchema, response: blocksSchema },
+  gifSearch: { method: 'POST', path: `/${API_VERSION}/gifs/search`, request: gifSearchRequestSchema, response: gifSearchResponseSchema },
   // M6a: where to reach this phone with a push, and forgetting it.
   pushToken: { method: 'POST', path: `/${API_VERSION}/account/push-token`, request: pushTokenRequestSchema, response: okResponseSchema },
   pushTokenForget: { method: 'POST', path: `/${API_VERSION}/account/push-token/forget`, request: pushTokenForgetRequestSchema, response: okResponseSchema },
@@ -785,6 +789,7 @@ export function createApiClient(options: {
     block: (userId: string, blocked: boolean) => call('block', { body: { userId, blocked } }),
     pushToken: (token: string, platform: 'ios' | 'android') => call('pushToken', { body: { token, platform } }),
     pushTokenForget: (token: string) => call('pushTokenForget', { body: { token } }),
+    gifSearch: (q: string) => call('gifSearch', { body: { q } }),
     storeSync: () => call('storeSync'),
     jobsStatus: () => call('jobsStatus'),
   };

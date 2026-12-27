@@ -299,3 +299,91 @@ describe('phones cannot touch the chat\'s tables', () => {
     }
   });
 });
+
+describe('GIF search: through Klipy, strictest filter, and it fails open', () => {
+  it('returns Klipy\'s GIFs (only pictures on Klipy\'s own hosts) with the strictest content filter', async () => {
+    const g = await bornGroup(2);
+    const found = await s.call('POST', '/v1/gifs/search', { token: g.tokens[0], body: { q: ' well done ' } });
+    expect(found.body).toEqual({ ok: true, gifs: [{ id: 'well-done-1', preview: 'https://static.klipy.com/ii/a/sm.webp', width: 200, height: 150 }] });
+    expect(s.klipy.asked).toEqual([{ query: 'well done', contentFilter: 'high' }]);
+  });
+
+  it('Done when: GIF search fails open if Klipy is down, and text still sends', async () => {
+    const g = await bornGroup(2);
+    s.klipy.down = true;
+    const found = await s.call('POST', '/v1/gifs/search', { token: g.tokens[0], body: { q: 'cat' } });
+    expect(found.status).toBe(200);
+    expect(found.body).toEqual({ ok: false, gifs: [] });
+    expect((await say(g, 0, 'no gifs today then')).status).toBe(200);
+  });
+
+  it('the gifs_enabled switch turns GIFs off for everyone without an update: no search, no sending, the button hidden', async () => {
+    const g = await bornGroup(2);
+    await s.db.query(`insert into public.app_config (key, value) values ('gifs_enabled', 'false'::jsonb) on conflict (key) do update set value = excluded.value`);
+    expect((await s.call('POST', '/v1/gifs/search', { token: g.tokens[0], body: { q: 'cat' } })).body.ok).toBe(false);
+    expect(s.klipy.asked).toHaveLength(0);
+    expect((await chat(g)).gifsEnabled).toBe(false);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[0], body: { kind: 'gif', gifId: 'k', preview: 'https://static.klipy.com/a.webp' } })).body.error.code).toBe('gifs_off');
+  });
+
+  it('a "GIF" whose picture is not on Klipy cannot be sent (never photos or links)', async () => {
+    const g = await bornGroup(2);
+    for (const preview of ['https://evil.example/photo.jpg', 'https://klipy.com.evil.example/a.gif', 'http://static.klipy.com/a.gif']) {
+      expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[0], body: { kind: 'gif', gifId: 'k', preview } })).status).toBe(400);
+    }
+    expect((await chat(g, 1)).messages).toHaveLength(0);
+  });
+});
+
+describe('GRUMANI 8: Sam starts the conversation when a record is broken', () => {
+  const play = (g: Group, who: number, kind: string) => s.call('POST', `/v1/groups/${g.id}/care/play`, { token: g.tokens[who], body: { kind } });
+  const doJob = (g: Group, who: number, body: Record<string, unknown>) => s.call('POST', `/v1/groups/${g.id}/care/job`, { token: g.tokens[who], body });
+  const whoHas = async (g: Group, kind: string): Promise<number> => {
+    const job = (await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] })).body.jobs.find((j: { kind: string }) => j.kind === kind);
+    return g.people.indexOf(job.assignedTo);
+  };
+  const sam = (v: ChatView) => v.messages.filter((m) => m.kind === 'sam').map((m) => m.text);
+
+  it('the first record, then someone else beats it: he speaks to whoever lost it, and only they get a push', async () => {
+    const g = await bornGroup(5);
+    for (let i = 0; i < 5; i++) await s.call('POST', '/v1/account/push-token', { token: g.tokens[i], headers: { 'x-timezone': 'Europe/London' }, body: { token: `ExponentPushToken[p${i}xxxxxx]`, platform: 'android' } });
+    const first = await whoHas(g, 'meal');
+    await play(g, first, 'meal');
+    s.clock.advance(40_000);
+    expect((await doJob(g, first, { kind: 'meal', score: { got: 20, of: 25 }, run: 31 })).status).toBe(200);
+    expect(sam(await chat(g, 0))).toEqual([`First Feed record: ${NAMES[first]}, 31. Beat that.`]);
+    expect(s.pushes.filter((p) => p.data.kind === 'record')).toHaveLength(0);
+
+    // The next evening, after 9pm, someone else rescues the meal and beats it. His versions take turns, so this is
+    // the second approved line, not the first again.
+    s.clock.advanceHours(29);
+    await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] });
+    const second = (first + 1) % 5;
+    await play(g, second, 'meal');
+    s.clock.advance(40_000);
+    s.pushes.length = 0;
+    const done = await doJob(g, second, { kind: 'meal', score: { got: 22, of: 25 }, run: 47 });
+    expect(done.status, JSON.stringify(done.body)).toBe(200);
+    expect(sam(await chat(g, 0))).toEqual([`${NAMES[first]}, bad news. ${NAMES[second]} did 47 in the Feed. Your record is gone.`]);
+    const record = s.pushes.filter((p) => p.data.kind === 'record');
+    expect(record).toEqual([{ to: `ExponentPushToken[p${first}xxxxxx]`, title: 'Sam', body: `${NAMES[first]}, bad news. ${NAMES[second]} did 47 in the Feed. Your record is gone.`, data: { kind: 'record', groupId: g.id } }]);
+    // His messages earn no pot points and count as unread for the others.
+    expect((await chat(g, 0)).potToday).toBe(0);
+    expect((await chat(g, 2)).unread).toBe(1);
+  });
+
+  it('a score that does not beat the record says nothing', async () => {
+    const g = await bornGroup(5);
+    const first = await whoHas(g, 'meal');
+    await play(g, first, 'meal');
+    s.clock.advance(40_000);
+    await doJob(g, first, { kind: 'meal', score: { got: 20, of: 25 }, run: 31 });
+    s.clock.advanceHours(29);
+    await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] });
+    const second = (first + 1) % 5;
+    await play(g, second, 'meal');
+    s.clock.advance(40_000);
+    await doJob(g, second, { kind: 'meal', score: { got: 22, of: 25 }, run: 31 });
+    expect(sam(await chat(g, 0))).toHaveLength(0);
+  });
+});

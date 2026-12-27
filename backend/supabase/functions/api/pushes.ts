@@ -215,3 +215,29 @@ export async function pushChatMessage(deps: ServerDeps, group: { id: string; nam
     console.error('chat push failed', e instanceof Error ? e.message : e);
   }
 }
+
+/**
+ * Sam just spoke to someone in the chat (their record was broken): that one person gets a push, nobody else (the
+ * others see it as unread). Not a group ping. Sent once: the log remembers.
+ */
+export async function pushSamNews(deps: ServerDeps, groupId: string, now: Date): Promise<void> {
+  try {
+    const db = deps.db;
+    const rows = await db.query<{ about: string; body: string; name: string | null; timezone: string | null }>(
+      `select m.about, m.body, g.mascot_name as name, u.timezone from public.messages m join public.groups g on g.id = m.group_id join public.users u on u.id = m.about
+       where m.group_id = $1 and m.kind = 'sam' and m.about is not null and m.sent_at >= $2
+         and not exists (select 1 from public.notification_log l where l.user_id = m.about and l.kind = 'record' and l.body = m.body and l.sent_at >= m.sent_at)`,
+      [groupId, new Date(now.getTime() - 60_000).toISOString()],
+    );
+    const tokens = await tokensOf(db, rows.map((r) => r.about));
+    const out: PushMessage[] = [];
+    for (const r of rows) {
+      const title = r.name ?? DEFAULT_NAME;
+      if (!(await log(db, { userId: r.about, kind: 'record', zone: r.timezone && isTimeZone(r.timezone) ? r.timezone : 'UTC', groups: [groupId], pings: [], title, body: r.body }, now))) continue;
+      for (const token of tokens.get(r.about) ?? []) out.push({ to: token, title, body: r.body, data: { kind: 'record', groupId } });
+    }
+    await deliver(deps, out);
+  } catch (e) {
+    console.error('record push failed', e instanceof Error ? e.message : e);
+  }
+}

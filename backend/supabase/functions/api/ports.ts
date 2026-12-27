@@ -86,6 +86,11 @@ export interface PushSender {
   send(messages: PushMessage[]): Promise<void>;
 }
 
+/** Klipy's GIF search (M6a). The key lives only on the server. Throws when Klipy cannot be asked: the route fails open. */
+export interface GifSearch {
+  search(query: string, options: { contentFilter: string; perPage: number; customerId: string }): Promise<{ id: string; preview: string; width: number | null; height: number | null }[]>;
+}
+
 export interface ServerDeps {
   db: Db;
   auth: AuthVerifier;
@@ -96,6 +101,7 @@ export interface ServerDeps {
   store: StorePort;
   voices: VoiceStore;
   push: PushSender;
+  gifs: GifSearch;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
 }

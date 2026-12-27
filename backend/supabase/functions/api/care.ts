@@ -1,5 +1,5 @@
 import { config, messages, samLines, PLAIN_LOOK, type BuildBase, type BuiltLook } from '../_shared/config.ts';
-import type { CareView, JobsStatus } from '../_shared/api.ts';
+import { JOB_KINDS, type CareView, type JobsStatus } from '../_shared/api.ts';
 import { addDays, dayKeyAt, dayPhase, daysBetween, dayWindow, isTimeZone, offlineArrival, type DayKey, type DayWindow } from '../_shared/day.ts';
 import { decideJob, goesAway, jobCounts, jobIsDone, needLevels, needOf, nextStreak, pathStep, scoreDay, type DayJob, type DayOutcome, type JobKind, type Need, type SamProgress } from '../_shared/care.ts';
 import { gameOf, isPerfect, runFits, scoreFits, type Score } from '../_shared/games.ts';
@@ -9,6 +9,7 @@ import { generateCode, isInGroup, nextGroupState, type GroupState, type MemberSt
 import { ApiFailure } from './groups.ts';
 import { award, earnedInGroup, leaderOf, potOf, walletOf } from './ledger.ts';
 import { undressLocked, wardrobeOf } from './wardrobe.ts';
+import { sayIfRecord } from './sam.ts';
 import type { ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -480,6 +481,21 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
     }
     // The score: the brain quiz is scored here from its answers; the other games send theirs, which must fit the game.
     const { score, run } = await scoreOf(tx, group.id, day.day, userId, kind, played, at);
+    // A new group record: Sam tells the group himself, in the same step (owner, 25 Dec).
+    if (run !== null && run > 0) {
+      const all = await loadMembers(tx, group.id);
+      const game = gameOf(kind);
+      await sayIfRecord(tx, {
+        groupId: group.id,
+        game,
+        kinds: JOB_KINDS.filter((k) => gameOf(k) === game),
+        by: userId,
+        score: run,
+        nick: (id) => all.find((m) => m.user_id === id)?.nickname ?? messages.care.someone,
+        memberStates: new Map(all.map((m) => [m.user_id, m.state])),
+        now,
+      });
+    }
     await tx.query(`update public.jobs set state = $2, done_by = $3, done_at = $4, received_at = $5, perfect = $6, score_got = $7, score_of = $8, run_score = $9 where id = $1 and state = 'assigned'`, [
       job.id,
       decision.as,

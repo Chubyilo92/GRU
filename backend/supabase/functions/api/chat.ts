@@ -30,6 +30,15 @@ const HOUR_MS = 3_600_000;
 const wipeFrom = (now: Date): string => new Date(now.getTime() - config.chat.wipeAfterHours * HOUR_MS).toISOString();
 const people = (members: readonly CareMember[]): CareMember[] => members.filter((m) => ['guest', 'installed', 'active', 'away'].includes(m.state));
 
+export function isKlipyAddress(address: string): boolean {
+  try {
+    const u = new URL(address);
+    return u.protocol === 'https:' && config.chat.gifHosts.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
+
 async function gifsOn(db: Sql): Promise<boolean> {
   const value = (await db.query<{ value: unknown }>(`select value from public.app_config where key = 'gifs_enabled'`))[0]?.value;
   return value === undefined ? config.flags.gifsEnabled : !(value === false || value === 'false');
@@ -130,11 +139,6 @@ export async function startVoice(deps: ServerDeps, userId: string, groupId: stri
   return { path, uploadUrl };
 }
 
-/** Sam writes in the chat (his lines, a record, a purchase): no sender, no pot points, wiped like everything else. */
-export async function samSays(tx: Sql, groupId: string, text: string, now: Date, about: string | null = null): Promise<string> {
-  return (await tx.query<{ id: string }>(`insert into public.messages (group_id, sender, kind, body, about, sent_at) values ($1, null, 'sam', $2, $3, $4) returning id`, [groupId, text, about, now.toISOString()]))[0]!.id;
-}
-
 export async function sendMessage(deps: ServerDeps, userId: string, groupId: string, message: ChatSend, now: Date): Promise<ChatView> {
   const sent = await deps.db.transaction(async (tx) => {
     const { group, members, me } = await mine(tx, groupId, userId, true);
@@ -152,6 +156,8 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
       const text = { solo: 'Invite someone to chat.', muted: "You can't send messages right now. You can still look after him.", empty: 'Nothing to send.', too_long: 'That message is too long.', voice_too_long: 'That voice note is too long.', gifs_off: "GIFs aren't loading right now. Text and emoji still work." }[problem];
       throw new ApiFailure(409, problem, text);
     }
+    // A GIF is only ever one picked from Klipy: no other address can be sent as a picture (never photos or links).
+    if (message.kind === 'gif' && !isKlipyAddress(message.preview)) throw new ApiFailure(400, 'bad_request', 'The request could not be read.');
     if (message.kind === 'voice') {
       // Only a recording this person just made for this group, never a path of their own choosing, and only once.
       const file = (await tx.query<{ owner: string | null }>('select owner from public.voice_files where path = $1 and group_id = $2 for update', [message.path, group.id]))[0];
@@ -282,4 +288,19 @@ export async function wipeChat(deps: ServerDeps, now: Date): Promise<{ messages:
     await deps.db.query(`delete from public.voice_files where path = any ($1)`, [due]);
   }
   return { messages: gone.length, sounds: due.length };
+}
+
+/**
+ * GIF search through Klipy, strictest content filter, by our own server (the key never ships in the app). It fails
+ * open: Klipy down, over its limit, no key yet or GIFs switched off all answer `ok: false` and the chat carries on.
+ */
+export async function searchGifs(deps: ServerDeps, userId: string, q: string): Promise<{ ok: boolean; gifs: { id: string; preview: string; width: number | null; height: number | null }[] }> {
+  if (!(await gifsOn(deps.db))) return { ok: false, gifs: [] };
+  try {
+    const found = await deps.gifs.search(q.trim(), { contentFilter: config.chat.gifContentFilter, perPage: config.chat.gifsPerSearch, customerId: userId });
+    return { ok: true, gifs: found.filter((g) => g.id && isKlipyAddress(g.preview)) };
+  } catch (e) {
+    console.error('gif search failed', e instanceof Error ? e.message : e);
+    return { ok: false, gifs: [] };
+  }
 }
