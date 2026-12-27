@@ -19,6 +19,8 @@ export interface TestServer {
   alerts: { subject: string; body: string }[];
   /** M5: the App Store, Google Play and RevenueCat, pretend. */
   store: FakeStore;
+  /** M6a: the private storage for voice notes, pretend: the paths that hold a sound file right now. */
+  sounds: Set<string>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: each test reads the fields it checks
   call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string; headers?: Record<string, string> }): Promise<{ status: number; body: any }>;
   person(id: string): Promise<string>;
@@ -40,6 +42,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
   const deletedUsers: string[] = [];
   const alerts: { subject: string; body: string }[] = [];
   const store = createFakeStore(() => clock.now());
+  const sounds = new Set<string>();
   let seed = 7;
   const wrapped: Db = {
     ...asSql(db),
@@ -71,6 +74,18 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
       },
     },
     store: store.port,
+    voices: {
+      async uploadUrl(path) {
+        sounds.add(path);
+        return `https://storage.test/upload/${path}`;
+      },
+      async playUrl(path) {
+        return sounds.has(path) ? `https://storage.test/play/${path}` : null;
+      },
+      async remove(paths) {
+        for (const p of paths) sounds.delete(p);
+      },
+    },
     apple: {
       webClientId: 'app.grumani.signin',
       async exchangeCode(code) {
@@ -101,6 +116,7 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
     deletedUsers,
     alerts,
     store,
+    sounds,
     async call(method, path, opts = {}) {
       const headers: Record<string, string> = { 'content-type': 'application/json', ...(opts.headers ?? {}) };
       if (opts.token) headers.authorization = `Bearer ${opts.token}`;

@@ -26,6 +26,7 @@ import {
 import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobsStatus, playStart } from './care.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
+import { getBlocks, getChat, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
 import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
@@ -171,6 +172,8 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
     if (found.name === 'closeDays') {
       const closed = await closeDueDays(deps, request.headers.get('x-cron-secret'), now());
       await closeDueSpends(deps, now());
+      // The chat's 24 hour wipe rides on the same knock; a failure here is logged and never stops the day close.
+      await wipeChat(deps, now()).catch((e) => console.error('chat wipe failed', e instanceof Error ? e.message : e));
       return respond('closeDays', closed);
     }
     if (found.name === 'jobsStatus') return respond('jobsStatus', await jobsStatus(deps, now()));
@@ -301,6 +304,26 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('wallet', await getWallet(deps.db, user.userId, id, at));
       case 'leaderboard':
         return respond('leaderboard', await openLeaderboard(deps.db, user.userId, id));
+      case 'chats':
+        return respond('chats', await getChats(deps, user.userId, at));
+      case 'chat':
+        return respond('chat', await getChat(deps, user.userId, id, at));
+      case 'chatSend':
+        return respond('chatSend', await sendMessage(deps, user.userId, id, await readBody(request, endpoints.chatSend.request), at));
+      case 'chatRead':
+        return respond('chatRead', await readChat(deps, user.userId, id, at));
+      case 'chatMute':
+        return respond('chatMute', await muteChat(deps, user.userId, id, (await readBody(request, endpoints.chatMute.request)).muted, at));
+      case 'chatReport':
+        return respond('chatReport', await reportMessage(deps, user.userId, id, (await readBody(request, endpoints.chatReport.request)).messageId, at));
+      case 'chatVoice':
+        return respond('chatVoice', await startVoice(deps, user.userId, id, at));
+      case 'blocks':
+        return respond('blocks', await getBlocks(deps, user.userId));
+      case 'block': {
+        const body = await readBody(request, endpoints.block.request);
+        return respond('block', await setBlock(deps, user.userId, body.userId, body.blocked, at));
+      }
       case 'storeSync':
         return respond('storeSync', await syncStore(deps, user.userId, at));
       case 'devShop':

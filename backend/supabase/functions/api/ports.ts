@@ -66,6 +66,15 @@ export interface StorePort {
   subscriber(userId: string): Promise<Subscriber | null>;
 }
 
+/** Private storage for voice notes (M6a): only the server hands out addresses, and only to the group's members. */
+export interface VoiceStore {
+  /** A one-time address the phone uploads the recording to. Null when storage cannot be reached. */
+  uploadUrl(path: string): Promise<string | null>;
+  /** A short-lived address to play it from. Null when it is gone or storage cannot be reached. */
+  playUrl(path: string): Promise<string | null>;
+  remove(paths: string[]): Promise<void>;
+}
+
 export interface ServerDeps {
   db: Db;
   auth: AuthVerifier;
@@ -74,6 +83,7 @@ export interface ServerDeps {
   botCheck: BotCheck;
   alerts: Alerts;
   store: StorePort;
+  voices: VoiceStore;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
 }

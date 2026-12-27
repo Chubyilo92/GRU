@@ -1,0 +1,301 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { chatViewSchema, chatsSchema, type ChatView } from '@grumani/api';
+import { config } from '@grumani/config';
+import { createTestServer, type TestServer } from './server';
+
+/**
+ * M6a "Done when" on the server, for the chat: a message, a GIF and a voice note (with its sound file) disappear
+ * 24 hours after sending, on the mocked clock; chatting fills the pot (1 for every 3, at most 30 a day); report,
+ * block, mute, the unread count and the Chat tab's dot. Real server code against the real migrations.
+ */
+const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const NAMES = ['Mark', 'Sara', 'Jon', 'Luke', 'Ana'];
+
+let s: TestServer;
+let nextPerson = 1;
+beforeEach(async () => {
+  s = await createTestServer('2026-12-27T08:00:00.000Z');
+  nextPerson = 1;
+});
+afterEach(async () => {
+  await s.db.close();
+});
+
+interface Group {
+  id: string;
+  tokens: string[];
+  people: string[];
+}
+
+async function bornGroup(size: number): Promise<Group> {
+  const tokens: string[] = [];
+  const people: string[] = [];
+  for (let i = 0; i < size; i++) {
+    people.push(id(nextPerson));
+    tokens.push(await s.person(id(nextPerson++)));
+  }
+  const created = await s.call('POST', '/v1/groups', { token: tokens[0], body: { nickname: NAMES[0], groupName: 'The Lads', groupSize: Math.max(size, 2), timezone: 'Europe/London' } });
+  expect(created.status, JSON.stringify(created.body)).toBe(200);
+  for (let i = 1; i < size; i++) {
+    s.clock.advance(1000);
+    expect((await s.call('POST', '/v1/codes/redeem', { token: tokens[i], body: { code: created.body.inviteCode, nickname: NAMES[i] } })).body).toMatchObject({ result: 'joined' });
+  }
+  s.clock.advanceHours(8);
+  s.clock.advance(60_000);
+  expect((await s.call('GET', '/v1/me', { token: tokens[0] })).status).toBe(200);
+  // Opening Home starts the first day (the pot's points belong to a day).
+  expect((await s.call('GET', `/v1/groups/${created.body.id}/care`, { token: tokens[0] })).status).toBe(200);
+  return { id: created.body.id, tokens, people };
+}
+
+const chat = async (g: Group, who = 0): Promise<ChatView> => {
+  const res = await s.call('GET', `/v1/groups/${g.id}/chat`, { token: g.tokens[who] });
+  expect(res.status, JSON.stringify(res.body)).toBe(200);
+  return chatViewSchema.parse(res.body);
+};
+const say = (g: Group, who: number, text: string) => s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[who], body: { kind: 'text', text } });
+const knock = async () => {
+  const secret = (await s.db.query<{ value: string }>(`select value from public.server_settings where key = 'cron_secret'`)).rows[0]?.value;
+  return s.call('POST', '/v1/jobs/close-days', { headers: { 'x-cron-secret': String(secret ?? '') } });
+};
+const pot = async (g: Group) => Number((await s.db.query<{ points: number }>('select points from public.wallets where group_id = $1', [g.id])).rows[0]?.points ?? 0);
+const texts = (v: ChatView) => v.messages.map((m) => m.text ?? m.kind);
+
+describe('sending and reading', () => {
+  it('a message reaches everyone in the group with the sender\'s nickname, and is "mine" only for the sender', async () => {
+    const g = await bornGroup(3);
+    expect((await say(g, 0, '  done my gym  ')).status).toBe(200);
+    const forSara = await chat(g, 1);
+    expect(forSara.messages).toMatchObject([{ kind: 'text', text: 'done my gym', nickname: 'Mark', mine: false }]);
+    expect((await chat(g, 0)).messages[0]!.mine).toBe(true);
+  });
+
+  it('someone outside the group cannot read or send', async () => {
+    const g = await bornGroup(2);
+    const stranger = await s.person(id(99));
+    expect((await s.call('GET', `/v1/groups/${g.id}/chat`, { token: stranger })).status).toBe(404);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: stranger, body: { kind: 'text', text: 'hi' } })).status).toBe(404);
+  });
+
+  it('a group of one has no input', async () => {
+    const g = await bornGroup(1);
+    expect((await chat(g)).cannotSend).toBe('solo');
+    expect((await say(g, 0, 'hello?')).body.error.code).toBe('solo');
+  });
+
+  it('an empty message is refused; photos, links as attachments and unknown kinds do not exist', async () => {
+    const g = await bornGroup(2);
+    expect((await say(g, 0, '   ')).status).toBe(409);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[0], body: { kind: 'photo', url: 'https://x.test/a.jpg' } })).status).toBe(400);
+  });
+
+  it('unread counts what others sent since you last opened the chat; your own never count', async () => {
+    const g = await bornGroup(3);
+    await say(g, 0, 'one');
+    s.clock.advance(1000);
+    await say(g, 1, 'two');
+    expect((await chat(g, 2)).unread).toBe(2);
+    expect((await chat(g, 0)).unread).toBe(1);
+    s.clock.advance(1000);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat/read`, { token: g.tokens[2] })).body.unread).toBe(0);
+    s.clock.advance(1000);
+    await say(g, 0, 'three');
+    expect((await chat(g, 2)).unread).toBe(1);
+  });
+
+  it('the chat list: unread and the last message per Grumani, and the Chat tab\'s dot goes out once read', async () => {
+    const g = await bornGroup(2);
+    await say(g, 0, 'anyone there');
+    let list = chatsSchema.parse((await s.call('GET', '/v1/chats', { token: g.tokens[1] })).body);
+    expect(list).toMatchObject({ dot: true, chats: [{ groupId: g.id, unread: 1, last: 'anyone there' }] });
+    await s.call('POST', `/v1/groups/${g.id}/chat/read`, { token: g.tokens[1] });
+    list = chatsSchema.parse((await s.call('GET', '/v1/chats', { token: g.tokens[1] })).body);
+    expect(list).toMatchObject({ dot: false, chats: [{ unread: 0 }] });
+  });
+
+  it('the mute switch is per person and per group', async () => {
+    const g = await bornGroup(2);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat/mute`, { token: g.tokens[1], body: { muted: true } })).body.muted).toBe(true);
+    expect((await chat(g, 0)).muted).toBe(false);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat/mute`, { token: g.tokens[1], body: { muted: false } })).body.muted).toBe(false);
+  });
+});
+
+describe('Done when: a message, a GIF and a voice note (with its sound file) disappear 24 hours after sending', () => {
+  it('all three are there at 23 hours 59 minutes and gone at 24 hours, the sound file too', async () => {
+    const g = await bornGroup(2);
+    await say(g, 0, 'hello');
+    await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[0], body: { kind: 'gif', gifId: 'klipy-123', preview: 'https://static.klipy.com/abc/sm.webp' } });
+    const place = await s.call('POST', `/v1/groups/${g.id}/chat/voice`, { token: g.tokens[0] });
+    expect(place.status).toBe(200);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[0], body: { kind: 'voice', path: place.body.path, seconds: 12 } })).status).toBe(200);
+
+    const seen = await chat(g, 1);
+    expect(seen.messages.map((m) => m.kind)).toEqual(['text', 'gif', 'voice']);
+    expect(seen.messages[1]!.gif).toEqual({ id: 'klipy-123', preview: 'https://static.klipy.com/abc/sm.webp' });
+    expect(seen.messages[2]!.voice).toEqual({ seconds: 12, url: `https://storage.test/play/${place.body.path}` });
+    expect(s.sounds.has(place.body.path)).toBe(true);
+
+    s.clock.advanceHours(23);
+    s.clock.advance(59 * 60_000);
+    expect((await knock()).status).toBe(200);
+    expect((await chat(g, 1)).messages).toHaveLength(3);
+    expect(s.sounds.has(place.body.path)).toBe(true);
+
+    s.clock.advance(60_000);
+    // Gone from view on the minute, even before the job has run.
+    expect((await chat(g, 1)).messages).toHaveLength(0);
+    expect((await knock()).status).toBe(200);
+    expect((await s.db.query('select 1 from public.messages')).rows).toHaveLength(0);
+    expect((await s.db.query('select 1 from public.voice_files')).rows).toHaveLength(0);
+    expect(s.sounds.size).toBe(0);
+    // Running it again changes nothing.
+    expect((await knock()).status).toBe(200);
+  });
+
+  it('a recording that was never sent is deleted after 24 hours as well', async () => {
+    const g = await bornGroup(2);
+    const place = await s.call('POST', `/v1/groups/${g.id}/chat/voice`, { token: g.tokens[0] });
+    s.clock.advanceHours(24);
+    await knock();
+    expect(s.sounds.has(place.body.path)).toBe(false);
+  });
+
+  it('a voice note can only be a recording this person just made for this group, once, and at most 2 minutes', async () => {
+    const g = await bornGroup(2);
+    const place = await s.call('POST', `/v1/groups/${g.id}/chat/voice`, { token: g.tokens[0] });
+    const send = (who: number, path: string, seconds: number) => s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[who], body: { kind: 'voice', path, seconds } });
+    expect((await send(1, place.body.path, 5)).body.error.code).toBe('no_recording');
+    expect((await send(0, 'somewhere/else.m4a', 5)).body.error.code).toBe('no_recording');
+    expect((await send(0, place.body.path, config.chat.voiceNoteMaxSeconds + 1)).body.error.code).toBe('voice_too_long');
+    expect((await send(0, place.body.path, 5)).status).toBe(200);
+    expect((await send(0, place.body.path, 5)).body.error.code).toBe('no_recording');
+  });
+});
+
+describe('GRUMANI 7: chatting fills the pot, 1 point for every 3 messages, at most 30 a day per group', () => {
+  it('the 3rd, 6th and 9th message each put 1 point in the pot, whoever sent them', async () => {
+    const g = await bornGroup(3);
+    const before = await pot(g);
+    for (let n = 1; n <= 9; n++) {
+      await say(g, n % 3, `message ${n}`);
+      expect(await pot(g)).toBe(before + Math.floor(n / 3));
+    }
+    expect((await chat(g)).potToday).toBe(3);
+    const lines = (await s.db.query<{ kind: string; points: number }>(`select kind, points from public.ledger where group_id = $1 and kind = 'chat'`, [g.id])).rows;
+    expect(lines).toEqual([{ kind: 'chat', points: 1 }, { kind: 'chat', points: 1 }, { kind: 'chat', points: 1 }]);
+  });
+
+  it('at most 30 a day: 100 messages put 30 in the pot, and nobody\'s own wallet or daily cap is touched', async () => {
+    const g = await bornGroup(2);
+    const before = await pot(g);
+    for (let n = 0; n < 100; n++) await say(g, n % 2, `m${n}`);
+    expect(await pot(g)).toBe(before + config.chat.potPointsMaxPerDay);
+    expect((await chat(g)).potToday).toBe(30);
+    expect((await s.db.query(`select 1 from public.wallets where user_id is not null and points > 0`)).rows).toHaveLength(0);
+  }, 120_000);
+});
+
+describe('report and block', () => {
+  it('Report: gone for the reporter at once, still there for everyone else, and a copy is kept', async () => {
+    const g = await bornGroup(3);
+    await say(g, 0, 'rude thing');
+    const m = (await chat(g, 1)).messages[0]!;
+    const after = await s.call('POST', `/v1/groups/${g.id}/chat/report`, { token: g.tokens[1], body: { messageId: m.id } });
+    expect(after.body.messages).toHaveLength(0);
+    expect(texts(await chat(g, 2))).toEqual(['rude thing']);
+    expect((await s.db.query<{ body: string; sender: string }>('select body, sender from public.reports')).rows).toEqual([{ body: 'rude thing', sender: g.people[0] }]);
+    // Reporting twice keeps one copy; the copy outlives the chat and goes after 30 days.
+    await s.call('POST', `/v1/groups/${g.id}/chat/report`, { token: g.tokens[1], body: { messageId: m.id } });
+    s.clock.advanceHours(25);
+    await knock();
+    expect((await s.db.query('select 1 from public.reports')).rows).toHaveLength(1);
+    s.clock.advanceHours(24 * config.chat.reportCopyKeepDays);
+    await knock();
+    expect((await s.db.query('select 1 from public.reports')).rows).toHaveLength(0);
+  });
+
+  it('a reported voice note keeps its sound for the review after the chat is wiped, and loses it with the copy', async () => {
+    const g = await bornGroup(2);
+    const place = await s.call('POST', `/v1/groups/${g.id}/chat/voice`, { token: g.tokens[0] });
+    await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[0], body: { kind: 'voice', path: place.body.path, seconds: 8 } });
+    const m = (await chat(g, 1)).messages[0]!;
+    await s.call('POST', `/v1/groups/${g.id}/chat/report`, { token: g.tokens[1], body: { messageId: m.id } });
+    s.clock.advanceHours(25);
+    await knock();
+    expect((await s.db.query('select 1 from public.messages')).rows).toHaveLength(0);
+    expect(s.sounds.has(place.body.path)).toBe(true);
+    s.clock.advanceHours(24 * config.chat.reportCopyKeepDays);
+    await knock();
+    expect(s.sounds.has(place.body.path)).toBe(false);
+  });
+
+  it('you cannot report your own message, or one from another group', async () => {
+    const g = await bornGroup(2);
+    const other = await bornGroup(2);
+    await say(g, 0, 'mine');
+    const m = (await chat(g, 0)).messages[0]!;
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat/report`, { token: g.tokens[0], body: { messageId: m.id } })).body.error.code).toBe('own_message');
+    await s.call('POST', `/v1/groups/${other.id}/chat/report`, { token: other.tokens[0], body: { messageId: m.id } });
+    expect((await s.db.query('select 1 from public.reports')).rows).toHaveLength(0);
+  });
+
+  it('Block hides that person\'s messages for you only, old and new, and Unblock brings them back', async () => {
+    const g = await bornGroup(3);
+    await say(g, 0, 'before');
+    const blocked = await s.call('POST', '/v1/account/blocks', { token: g.tokens[1], body: { userId: g.people[0], blocked: true } });
+    expect(blocked.body.blocked).toEqual([{ userId: g.people[0], nickname: 'Mark' }]);
+    s.clock.advance(1000);
+    await say(g, 0, 'after');
+    expect((await chat(g, 1)).messages).toHaveLength(0);
+    expect((await chat(g, 1)).unread).toBe(0);
+    expect(texts(await chat(g, 2))).toEqual(['before', 'after']);
+    await s.call('POST', '/v1/account/blocks', { token: g.tokens[1], body: { userId: g.people[0], blocked: false } });
+    expect(texts(await chat(g, 1))).toEqual(['before', 'after']);
+  });
+
+  it('you can only block someone you share a group with, and never yourself', async () => {
+    const g = await bornGroup(2);
+    const stranger = id(77);
+    await s.person(stranger);
+    expect((await s.call('POST', '/v1/account/blocks', { token: g.tokens[0], body: { userId: stranger, blocked: true } })).status).toBe(404);
+    expect((await s.call('POST', '/v1/account/blocks', { token: g.tokens[0], body: { userId: g.people[0], blocked: true } })).status).toBe(409);
+  });
+
+  it('three strikes: no sending until the date, reading and Sam still work', async () => {
+    const g = await bornGroup(2);
+    await s.db.query('update public.users set chat_banned_until = $2 where id = $1', [g.people[0], '2027-01-03T08:00:00.000Z']);
+    expect((await chat(g, 0)).cannotSend).toBe('muted');
+    expect((await chat(g, 0)).bannedUntil).toBe('2027-01-03T08:00:00.000Z');
+    expect((await say(g, 0, 'let me in')).body.error.code).toBe('muted');
+    expect((await say(g, 1, 'fine here')).status).toBe(200);
+    s.clock.advanceHours(24 * 8);
+    expect((await chat(g, 0)).cannotSend).toBeNull();
+  });
+});
+
+describe('a person who deletes their account disappears from the chat', () => {
+  it('their messages go with them; the others stay', async () => {
+    const g = await bornGroup(3);
+    await say(g, 1, 'bye');
+    await say(g, 2, 'still here');
+    expect((await s.call('POST', '/v1/account/delete', { token: g.tokens[1] })).status).toBe(200);
+    expect(texts(await chat(g, 0))).toEqual(['still here']);
+  });
+});
+
+describe('phones cannot touch the chat\'s tables', () => {
+  it('a signed-in person reads nothing from messages, reports or blocks directly', async () => {
+    const g = await bornGroup(2);
+    await say(g, 0, 'private');
+    await s.db.exec('set role authenticated');
+    await s.db.query("select set_config('request.jwt.claim.sub', $1, false)", [g.people[1]]);
+    try {
+      for (const table of ['messages', 'reports', 'blocks', 'chat_reads', 'chat_mutes', 'chat_counts', 'voice_files']) {
+        expect((await s.db.query(`select 1 from public.${table}`)).rows, table).toHaveLength(0);
+      }
+    } finally {
+      await s.db.exec('reset role');
+    }
+  });
+});

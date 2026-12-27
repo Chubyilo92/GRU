@@ -38,6 +38,8 @@ const authClient = createClient(supabaseUrl, env('SUPABASE_ANON_KEY'), { auth: {
 const adminKey = env('SUPABASE_SERVICE_ROLE_KEY');
 const admin = adminKey ? createClient(supabaseUrl, adminKey, { auth: { persistSession: false } }) : null;
 
+const VOICE_BUCKET = 'voice-notes';
+
 function randomInt(n: number): number {
   // Unbiased: reject values that would make some results more likely.
   const limit = Math.floor(0x100000000 / n) * n;
@@ -84,6 +86,24 @@ const deps: ServerDeps = {
     // owner) when /v1/jobs/status is not ok. Direct email through SES joins here when sending is set up (M6a).
     async send(subject, body) {
       console.error(`ALERT: ${subject}\n${body}`);
+    },
+  },
+  // Voice notes (M6a): a private bucket; only these signed, short-lived addresses ever reach a phone.
+  voices: {
+    async uploadUrl(path) {
+      if (!admin) return null;
+      const { data, error } = await admin.storage.from(VOICE_BUCKET).createSignedUploadUrl(path);
+      return error || !data ? null : data.signedUrl;
+    },
+    async playUrl(path) {
+      if (!admin) return null;
+      const { data, error } = await admin.storage.from(VOICE_BUCKET).createSignedUrl(path, 3600);
+      return error || !data ? null : data.signedUrl;
+    },
+    async remove(paths) {
+      if (!admin) throw new Error('no admin key: cannot delete voice notes');
+      const { error } = await admin.storage.from(VOICE_BUCKET).remove(paths);
+      if (error) throw new Error(`could not delete voice notes: ${error.message}`);
     },
   },
   store: createRevenueCat({ secretKey: env('REVENUECAT_SECRET_KEY'), webhookSecret: env('REVENUECAT_WEBHOOK_SECRET') }),

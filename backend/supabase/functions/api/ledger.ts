@@ -14,7 +14,7 @@ export interface Wallet {
   lifetime: number;
 }
 
-type Kind = PointsFor | 'creator_bonus' | 'pot_bonus' | 'purchase' | 'chip_in' | 'chip_in_back' | 'merge' | 'dev_gift';
+type Kind = PointsFor | 'creator_bonus' | 'pot_bonus' | 'purchase' | 'chip_in' | 'chip_in_back' | 'merge' | 'dev_gift' | 'chat';
 interface Entry {
   kind: Kind;
   points: number;
