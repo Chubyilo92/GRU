@@ -56,6 +56,12 @@ export function loadWaiting(store: KeyValueStore): Promise<void> {
 
 const same = (a: WaitingJob, b: WaitingJob) => a.groupId === b.groupId && a.kind === b.kind && (a.day ?? a.doneAt.slice(0, 10)) === (b.day ?? b.doneAt.slice(0, 10));
 
+/** Being sent by the game's own screen right now: the sender in the background leaves it alone. */
+const beingSent = new Set<WaitingJob>();
+export const startSending = (job: WaitingJob): void => void beingSent.add(job);
+export const stopSending = (job: WaitingJob): void => void beingSent.delete(job);
+export const isBeingSent = (job: WaitingJob): boolean => beingSent.has(job);
+
 export const waitingJobs = (): readonly WaitingJob[] => list;
 
 export async function addWaiting(store: KeyValueStore, job: WaitingJob): Promise<void> {
@@ -72,6 +78,7 @@ export async function removeWaiting(store: KeyValueStore, job: WaitingJob): Prom
 export function forgetWaiting(): void {
   list = [];
   loading = null;
+  beingSent.clear();
 }
 
 type Marked<T> = T & { waiting?: boolean };
