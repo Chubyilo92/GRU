@@ -27,7 +27,7 @@ import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobs
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
 import { getBlocks, searchGifs, getChat, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
-import { forgetPushToken, pushSamNews, runPushes, savePushToken } from './pushes.ts';
+import { forgetPushToken, nudge, pushSamNews, runPushes, savePushToken } from './pushes.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
 import { buildDone, finishEarly, getBuild, invitePreview, pick, promise, revealSeen, setBase, setGroupType, settleMine, suggestName, voteName } from './build.ts';
 
@@ -330,8 +330,10 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         const body = await readBody(request, endpoints.block.request);
         return respond('block', await setBlock(deps, user.userId, body.userId, body.blocked, at));
       }
+      case 'nudge':
+        return respond('nudge', await nudge(deps, user.userId, id, (await readBody(request, endpoints.nudge.request)).userId, at));
       case 'gifSearch':
-        return respond('gifSearch', await searchGifs(deps, user.userId, (await readBody(request, endpoints.gifSearch.request)).q));
+        return respond('gifSearch', await searchGifs(deps, user.userId, (await readBody(request, endpoints.gifSearch.request)).q, at));
       case 'pushToken': {
         const body = await readBody(request, endpoints.pushToken.request);
         return respond('pushToken', await savePushToken(deps, user.userId, body.token, body.platform, at));

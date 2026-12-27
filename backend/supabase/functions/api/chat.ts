@@ -1,7 +1,7 @@
 import type { ChatMessage, ChatSend, ChatView, Chats } from '../_shared/api.ts';
 import { config } from '../_shared/config.ts';
 import { chatListOrder, chatPotPoints, chatTabDot, countsForPot, potPointsForNextMessage, sendProblem, type MessageKind } from '../_shared/chat.ts';
-import { ApiFailure } from './groups.ts';
+import { ApiFailure, countRecent, recordEvent } from './groups.ts';
 import { iso, latestDay, mine, type CareGroup, type CareMember } from './care.ts';
 import { lockWallet, post } from './ledger.ts';
 import { pushChatMessage } from './pushes.ts';
@@ -143,6 +143,8 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
   const sent = await deps.db.transaction(async (tx) => {
     const { group, members, me } = await mine(tx, groupId, userId, true);
     if (me.kind !== 'app') throw new ApiFailure(403, 'needs_app', 'Get the app to look after him.');
+    // Error message 8: one person cannot flood a chat.
+    if ((await countRecent(tx, userId, 'chat_send', new Date(now.getTime() - 60_000), null)) >= config.chat.sendsPerMinute) throw new ApiFailure(429, 'slow_down', 'Slow down a little. Try again in a minute.');
     const problem = sendProblem({
       kind: message.kind,
       members: people(members).length,
@@ -193,6 +195,7 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
         await post(tx, pot.id, { kind: 'chat', points, ref: `chat:${day.day}:${chatPotPoints(n)}`, groupId: group.id, groupDay: day.day, at: now });
       }
     }
+    await recordEvent(tx, userId, 'chat_send', true, now);
     await tx.query(`insert into public.events (name, payload) values ('MessageSent', $1)`, [JSON.stringify({ groupId: group.id, by: userId, kind: message.kind, at: now.toISOString() })]);
     return { group, nickname: me.nickname };
   });
@@ -294,8 +297,10 @@ export async function wipeChat(deps: ServerDeps, now: Date): Promise<{ messages:
  * GIF search through Klipy, strictest content filter, by our own server (the key never ships in the app). It fails
  * open: Klipy down, over its limit, no key yet or GIFs switched off all answer `ok: false` and the chat carries on.
  */
-export async function searchGifs(deps: ServerDeps, userId: string, q: string): Promise<{ ok: boolean; gifs: { id: string; preview: string; width: number | null; height: number | null }[] }> {
+export async function searchGifs(deps: ServerDeps, userId: string, q: string, now: Date): Promise<{ ok: boolean; gifs: { id: string; preview: string; width: number | null; height: number | null }[] }> {
   if (!(await gifsOn(deps.db))) return { ok: false, gifs: [] };
+  if ((await countRecent(deps.db, userId, 'gif_search', new Date(now.getTime() - 60_000), null)) >= config.chat.gifSearchesPerMinute) throw new ApiFailure(429, 'slow_down', 'Slow down a little. Try again in a minute.');
+  await recordEvent(deps.db, userId, 'gif_search', true, now);
   try {
     const found = await deps.gifs.search(q.trim(), { contentFilter: config.chat.gifContentFilter, perPage: config.chat.gifsPerSearch, customerId: userId });
     return { ok: true, gifs: found.filter((g) => g.id && isKlipyAddress(g.preview)) };

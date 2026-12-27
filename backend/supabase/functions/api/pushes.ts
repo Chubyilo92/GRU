@@ -1,8 +1,9 @@
 import { fill, jobWords, messages } from '../_shared/messages.ts';
 import { DEFAULT_NAME, pronouns } from '../_shared/build.ts';
 import { isTimeZone, localTime } from '../_shared/day.ts';
-import { awayReminderDue, chatPushTo, quietNow, slotDue, slotPush, type GrumaniNow, type Slot, type SlotPush } from '../_shared/notifications.ts';
-import { iso, latestDay, loadJobs, loadMembers, type CareGroup } from './care.ts';
+import { awayReminderDue, chatPushTo, nudgeProblem, quietNow, slotDue, slotPush, type GrumaniNow, type Slot, type SlotPush } from '../_shared/notifications.ts';
+import { groupNow, iso, latestDay, loadJobs, loadMembers, mine, type CareGroup } from './care.ts';
+import { ApiFailure } from './groups.ts';
 import type { PushMessage, ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -167,6 +168,21 @@ export async function runPushes(deps: ServerDeps, now: Date): Promise<{ sent: nu
       }
     }
   }
+  // Born: everyone in the group with the app is told once, the first time the knock finds it (never at night).
+  const born = await db.query<{ user_id: string; group_id: string; name: string | null; base: CareGroup['base']; timezone: string | null }>(
+    `select m.user_id, g.id as group_id, g.mascot_name as name, g.base, u.timezone from public.groups g join public.members m on m.group_id = g.id join public.users u on u.id = m.user_id
+     where g.born_at > $1 and g.state <> 'archived' and m.state in ('installed', 'active', 'away') and exists (select 1 from public.push_tokens t where t.user_id = m.user_id)
+       and not exists (select 1 from public.notification_log l where l.user_id = m.user_id and l.kind = 'birth' and g.id = any (l.groups))`,
+    [new Date(now.getTime() - 2 * 86_400_000).toISOString()],
+  );
+  for (const b of born) {
+    const zone = b.timezone && isTimeZone(b.timezone) ? b.timezone : null;
+    if (!zone || quietNow(localTime(now, zone).hour, 'other')) continue;
+    const name = b.name ?? DEFAULT_NAME;
+    const words = { title: name, body: fill(messages.push.born, { name, him: pronouns(b.base).him }) };
+    if (!(await log(db, { userId: b.user_id, kind: 'birth', zone, groups: [b.group_id], pings: [], ...words }, now))) continue;
+    for (const token of tokens.get(b.user_id) ?? []) out.push({ to: token, ...words, data: { kind: 'birth', groupId: b.group_id } });
+  }
   await deliver(deps, out);
   return { sent: out.length };
 }
@@ -240,4 +256,33 @@ export async function pushSamNews(deps: ServerDeps, groupId: string, now: Date):
   } catch (e) {
     console.error('record push failed', e instanceof Error ? e.message : e);
   }
+}
+
+/**
+ * A nudge (GRUMANI 16.7): once your own jobs are done you can knock for someone whose job is not, one per person
+ * per day, 7am to 9pm in the group's time. A personal push, never a group ping. The push opens Home with Sam
+ * knocking on the glass.
+ */
+export async function nudge(deps: ServerDeps, userId: string, groupId: string, targetId: string, now: Date): Promise<{ ok: true }> {
+  const db = deps.db;
+  const { group, members, me } = await mine(db, groupId, userId, false);
+  const target = members.find((m) => m.user_id === targetId && ['installed', 'active'].includes(m.state));
+  const day = await latestDay(db, group.id);
+  if (!target || !day || day.state !== 'open') throw new ApiFailure(404, 'not_found', 'Person not found.');
+  const jobs = (await loadJobs(db, group.id, day.day)).filter((j) => j.state === 'assigned');
+  const nudgesToThemToday = Number((await db.query<{ n: number | string }>(`select count(*)::int as n from public.notification_log where user_id = $1 and kind = 'nudge' and $2 = any (groups) and sent_at >= $3`, [targetId, group.id, iso(day.opens_at)]))[0]!.n);
+  const at = groupNow(group, now);
+  const zone = isTimeZone(group.timezone) ? group.timezone : 'UTC';
+  const problem = nudgeProblem({ fromId: userId, toId: targetId, myJobsDone: !jobs.some((j) => j.assigned_to === userId), theirJobDone: !jobs.some((j) => j.assigned_to === targetId), nudgesToThemToday, groupHour: localTime(at, zone).hour });
+  if (problem) {
+    const text = { already_nudged: `${target.nickname ?? 'They'} already got a nudge today.`, too_early_or_late: 'Nudges work from 7am to 9pm.', own_job_not_done: 'Do your own job first.', their_job_done: 'That job is already done.', yourself: 'That is you.' }[problem];
+    throw new ApiFailure(409, problem, text);
+  }
+  const name = group.mascot_name ?? DEFAULT_NAME;
+  const words = { title: name, body: fill(messages.push.nudge, { who: me.nickname ?? 'Someone', name }) };
+  const targetZone = (await db.query<{ timezone: string | null }>('select timezone from public.users where id = $1', [targetId]))[0]?.timezone;
+  await log(db, { userId: targetId, kind: 'nudge', zone: targetZone && isTimeZone(targetZone) ? targetZone : zone, groups: [group.id], pings: [], ...words }, now);
+  const tokens = await tokensOf(db, [targetId]);
+  await deliver(deps, (tokens.get(targetId) ?? []).map((to) => ({ to, ...words, data: { kind: 'nudge', groupId: group.id } })));
+  return { ok: true };
 }

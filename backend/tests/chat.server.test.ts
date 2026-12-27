@@ -189,7 +189,10 @@ describe('GRUMANI 7: chatting fills the pot, 1 point for every 3 messages, at mo
   it('at most 30 a day: 100 messages put 30 in the pot, and nobody\'s own wallet or daily cap is touched', async () => {
     const g = await bornGroup(2);
     const before = await pot(g);
-    for (let n = 0; n < 100; n++) await say(g, n % 2, `m${n}`);
+    for (let n = 0; n < 100; n++) {
+      s.clock.advance(3000);
+      expect((await say(g, n % 2, `m${n}`)).status).toBe(200);
+    }
     expect(await pot(g)).toBe(before + config.chat.potPointsMaxPerDay);
     expect((await chat(g)).potToday).toBe(30);
     expect((await s.db.query(`select 1 from public.wallets where user_id is not null and points > 0`)).rows).toHaveLength(0);
@@ -385,5 +388,18 @@ describe('GRUMANI 8: Sam starts the conversation when a record is broken', () =>
     s.clock.advance(40_000);
     await doJob(g, second, { kind: 'meal', score: { got: 22, of: 25 }, run: 31 });
     expect(sam(await chat(g, 0))).toHaveLength(0);
+  });
+});
+
+describe('error message 8: one person cannot flood a chat', () => {
+  it('after 30 messages in a minute the next is refused with "Slow down a little", and a minute later it works again', async () => {
+    const g = await bornGroup(2);
+    for (let n = 0; n < config.chat.sendsPerMinute; n++) expect((await say(g, 0, `m${n}`)).status).toBe(200);
+    const refused = await say(g, 0, 'one more');
+    expect(refused.status).toBe(429);
+    expect(refused.body.error.message).toBe('Slow down a little. Try again in a minute.');
+    expect((await say(g, 1, 'the other person is fine')).status).toBe(200);
+    s.clock.advance(61_000);
+    expect((await say(g, 0, 'better')).status).toBe(200);
   });
 });

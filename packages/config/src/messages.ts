@@ -665,6 +665,8 @@ export const messages = {
     away: '{name} misses you. {HeIs} on Day {day}.',
     chatGif: '{who} sent a GIF',
     chatVoice: '{who} sent a voice note',
+    born: '{name} is born. Come and meet {him}.',
+    nudge: '{who} nudged you. {name} is knocking on the glass.',
     manyTitle: 'Grumani',
   },
 } as const;

@@ -350,6 +350,9 @@ export const config = {
     /** A GIF's picture address must be on Klipy's own hosts. */
     gifHosts: ['klipy.com', 'klipy.co'] as readonly string[],
     gifsPerSearch: 24,
+    /** Error message 8 ("Slow down a little"): the most messages and GIF searches one person can send in a minute (default, DECISIONS 27 Dec). */
+    sendsPerMinute: 30,
+    gifSearchesPerMinute: 20,
     /** GRUMANI 7 (owner, 25 Dec): 1 pot point for every 3 messages people send, at most 30 a day per group. */
     messagesPerPotPoint: 3,
     potPointsMaxPerDay: 30,

@@ -216,3 +216,41 @@ describe('GRUMANI 16.8: chat messages push like WhatsApp, with mute per group', 
     expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: members[0]!.token, headers, body: { kind: 'text', text: 'still works' } })).status).toBe(200);
   });
 });
+
+describe('the birth push and the nudge', () => {
+  it('everyone with the app is told once that he is born, and never again', async () => {
+    const members = [await person(), await person()];
+    const g = await bornGroup(members);
+    for (const m of members) await phone(m);
+    await live(1);
+    const birth = await logRows(`kind = 'birth'`);
+    expect(birth.map((r) => r.body)).toEqual(['Sam is born. Come and meet him.', 'Sam is born. Come and meet him.']);
+    expect(birth.every((r) => r.pings.length === 0 && r.groups[0] === g.id)).toBe(true);
+    await live(30);
+    expect(await logRows(`kind = 'birth'`)).toHaveLength(2);
+  }, 120_000);
+
+  it('GRUMANI 16.7: a nudge only once your own jobs are done, to someone whose job is not, one per person per day', async () => {
+    const members = [await person(), await person(), await person()];
+    const g = await bornGroup(members);
+    for (const m of members) await phone(m);
+    const nudge = (from: number, to: number) => s.call('POST', `/v1/groups/${g.id}/nudge`, { token: members[from]!.token, headers, body: { userId: members[to]!.userId } });
+    const open = async (userId: string) => (await s.db.query(`select 1 from public.jobs where group_id = $1 and assigned_to = $2 and state = 'assigned'`, [g.id, userId])).rows.length;
+    // Find someone with a job still open to be nudged, and finish the nudger's own jobs.
+    const target = (await open(members[1]!.userId)) > 0 ? 1 : 2;
+    expect((await nudge(0, target)).body.error.code).toBe((await open(members[0]!.userId)) > 0 ? 'own_job_not_done' : undefined);
+    await s.db.query(`update public.jobs set state = 'done', done_by = assigned_to where group_id = $1 and assigned_to = $2`, [g.id, members[0]!.userId]);
+    s.pushes.length = 0;
+    expect((await nudge(0, target)).status).toBe(200);
+    expect(s.pushes).toEqual([{ to: `ExponentPushToken[${members[target]!.userId.slice(-4)}]`, title: 'Sam', body: 'Mark nudged you. Sam is knocking on the glass.', data: { kind: 'nudge', groupId: g.id } }]);
+    expect((await nudge(0, target)).body.error.code).toBe('already_nudged');
+    expect((await nudge(0, 0)).status).toBe(409);
+    // Not after 9pm.
+    const other = target === 1 ? 2 : 1;
+    if ((await open(members[other]!.userId)) > 0) {
+      s.clock.advanceHours(5);
+      expect((await nudge(0, other)).body.error.code).toBe('too_early_or_late');
+    }
+    expect((await logRows(`kind = 'nudge'`)).every((r) => r.pings.length === 0)).toBe(true);
+  });
+});
