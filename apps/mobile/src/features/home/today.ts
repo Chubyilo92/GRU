@@ -1,6 +1,7 @@
 import { config, fill, jobWords, messages } from '@grumani/config';
 import { gameOf, pronouns } from '@grumani/core';
 import type { CareJob, CareView } from '@grumani/api';
+import { isWaiting } from '../../shared/waiting';
 import { nextStep, type NextStep } from '../../shared/nextStep';
 
 /**
@@ -89,7 +90,8 @@ export function jobRows(view: CareView): JobRow[] {
     const who = j.isMine ? t.you : (j.nickname ?? '');
     const points = j.perfect ? fill(t.perfect, { points: 15 }) : '+10';
     let state: JobRow['state'];
-    if (done) state = j.state === 'rescued' && j.doneBy ? { text: fill(t.rescuedBy, { who: j.doneBy }), tone: 'green' } : { text: t.done, tone: 'green' };
+    if (isWaiting(j)) state = { text: t.savedRow, tone: 'grey' };
+    else if (done) state = j.state === 'rescued' && j.doneBy ? { text: fill(t.rescuedBy, { who: j.doneBy }), tone: 'green' } : { text: t.done, tone: 'green' };
     else if (view.day.phase === 'early') state = { text: t.opensSeven, tone: 'grey' };
     else if (view.day.phase === 'rescue' && j.canDo) state = { button: 'rescue', kind: j.kind };
     else if (j.isMine) state = { text: t.byNineRow, tone: 'red' };
@@ -100,7 +102,7 @@ export function jobRows(view: CareView): JobRow[] {
     const firstOfGame = !shown.has(game);
     shown.add(game);
     const bestToday = firstOfGame && rec && rec.today !== null && rec.today > 0 ? `${fill(messages.games.bestToday, { n: rec.today })}${rec.todayByMe ? ` · ${t.you}` : rec.todayBy ? ` · ${rec.todayBy}` : ''}` : null;
-    return { key: j.kind, initials: j.isMine ? t.you : initialsOf(j.nickname ?? '?'), what: jobWords[j.kind], who, mine: j.isMine, points, pointsTone: done ? (j.perfect ? 'lime' : 'green') : 'grey', state, crown, bestToday };
+    return { key: j.kind, initials: j.isMine ? t.you : initialsOf(j.nickname ?? '?'), what: jobWords[j.kind], who, mine: j.isMine, points, pointsTone: done && !isWaiting(j) ? (j.perfect ? 'lime' : 'green') : 'grey', state, crown, bestToday };
   });
   for (const c of view.caress.people) {
     rows.push({
@@ -110,8 +112,8 @@ export function jobRows(view: CareView): JobRow[] {
       who: c.isMe ? t.you : c.nickname,
       mine: c.isMe,
       points: '+5',
-      pointsTone: c.done ? 'green' : 'grey',
-      state: c.done ? { text: t.done, tone: 'green' } : c.isMe ? { text: t.today, tone: 'grey' } : { text: t.toDo, tone: 'grey' },
+      pointsTone: c.done && !isWaiting(c) ? 'green' : 'grey',
+      state: isWaiting(c) ? { text: t.savedRow, tone: 'grey' } : c.done ? { text: t.done, tone: 'green' } : c.isMe ? { text: t.today, tone: 'grey' } : { text: t.toDo, tone: 'grey' },
     });
   }
   return rows;

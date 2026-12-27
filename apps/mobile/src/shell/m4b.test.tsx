@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { BackHandler } from 'react-native';
 import { createFakeAgeSignals, createFakeAnalytics, createFakeCrash, createFakeIdentity, createMemoryStore } from '@grumani/adapters';
-import type { ApiClient, Me } from '@grumani/api';
+import { ApiRequestError, type ApiClient, type Me } from '@grumani/api';
 import { forgetBuilds } from '../features/build';
 import { forgetCare } from '../shared/care';
 import { forgetShopNews } from '../shared/shopNews';
@@ -558,4 +558,70 @@ describe("Android's back never closes the app from anywhere but Home (owner, 26 
       back.restore();
     }
   }, 15000);
+});
+
+describe('no connection: a finished game is finished at once (owner, 27 Dec)', () => {
+  /** Plays the brain quiz's first question, then leaves: the score so far is sent. */
+  const playBrain = async (care: ReturnType<typeof fakeCare>) => {
+    await fireEvent.press(await screen.findByTestId('today-action'));
+    await fireEvent.press(await screen.findByTestId('brain-choice-1'));
+    await waitFor(() => expect(care.quizAnswer).toHaveBeenCalled());
+    await fireEvent.press(screen.getByTestId('game-close'));
+    await fireEvent.press(await screen.findByTestId('leave-go'));
+  };
+  const brainDay = () => fakeCare(careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]));
+  const toHome = async () => {
+    await screen.findByText('Saved. Sends when you are back online.');
+    await fireEvent.press(await screen.findByTestId('reward-nice', {}, { timeout: 8000 }));
+    await screen.findByTestId('home-care');
+  };
+  const cut = (care: ReturnType<typeof fakeCare>, e: Error = new TypeError('Network request failed')) => {
+    const was = { care: care.care.getMockImplementation()!, doJob: care.doJob.getMockImplementation()! };
+    care.care.mockRejectedValue(e);
+    care.doJob.mockRejectedValue(e);
+    return () => {
+      care.care.mockImplementation(was.care);
+      care.doJob.mockImplementation(was.doJob);
+    };
+  };
+
+  it('Home shows it saved, with nothing to play again; after closing the app too; back online it is sent once', async () => {
+    const care = brainDay();
+    const keep = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...TOLD });
+    const first = await renderHome(care, { keep });
+    await screen.findByTestId('today-action');
+    const back = cut(care);
+    await playBrain(care);
+    await toHome();
+    expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+    expect(screen.getByTestId('today-count')).toHaveTextContent('1 OF 5 DONE');
+    expect(screen.getByTestId('today-title')).toHaveTextContent('Show Sam some love');
+    expect(screen.queryByText('Do it')).toBeNull();
+    expect(first.api.doJob).toHaveBeenCalled();
+
+    await screen.unmount();
+    await renderHome(care, { keep });
+    expect(await screen.findByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+    expect(screen.queryByText('Do it')).toBeNull();
+
+    care.doJob.mockClear();
+    back();
+    await waitFor(() => expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Done ✓'), { timeout: 9000 });
+    expect(care.doJob).toHaveBeenCalledTimes(1);
+    expect(care.doJob).toHaveBeenCalledWith('g1', 'brain', expect.any(String), expect.objectContaining({ quizId: expect.any(String) }));
+  }, 40000);
+
+  it('the server in trouble (500) never loses it; "too late" is said once and the job is not shown as done', async () => {
+    const care = brainDay();
+    await renderHome(care);
+    await screen.findByTestId('today-action');
+    const back = cut(care, new ApiRequestError('Something went wrong', 500, 'internal'));
+    await playBrain(care);
+    await toHome();
+    expect(screen.getByTestId('job-state-brain')).toHaveTextContent('Saved, not sent yet');
+    back();
+    care.doJob.mockRejectedValue(new ApiRequestError('Too late, that day closed at 4am.', 409, 'too_late'));
+    await waitFor(() => expect(screen.getByTestId('today-sub')).toHaveTextContent('Too late, that day closed at 4am.'), { timeout: 9000 });
+    expect(screen.getByTestId('job-state-brain')).toHaveTextContent('by 9pm');
+  }, 40000);
 });

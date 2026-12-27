@@ -378,6 +378,8 @@ export const messages = {
     alreadyCounted: '{name} loves it (already counted today)',
     // Offline (ARCHITECTURE-RULES 10).
     savedOffline: 'Saved. Sends when you are back online.',
+    // The same, on the job's row: played, not with the server yet (owner, 27 Dec).
+    savedRow: 'Saved, not sent yet',
   },
   /** M4b: the mini-games (GRUMANI 4 "Mini-games and scores"; Grumani-games.png, Grumani-reward.png). */
   games: {
