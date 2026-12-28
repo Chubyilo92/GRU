@@ -103,7 +103,7 @@ One short row that shows only the thing that matters to **you** right now, with 
 | No job today, or the whole group is done | The next step (below) | the step's button |
 | After 9pm, jobs left | "Rescue Sam: 2 jobs left until 4am" | Rescue |
 | You joined after birth | "You're on the rota from tomorrow. Caress today?" | Caress |
-| You're marked away | "Welcome back! Do one job to wake up" | Do it |
+| You're marked away | "Welcome back!" / "You were away, so your jobs went to the others. Stroke [name] to rejoin. Your next job comes tomorrow." (owner, 28 Dec; after 9pm with jobs open the rescue card shows instead, and a rescue brings them back too) | Caress |
 | Everyone away | "Sam fell asleep 💤. Do any job to wake him." | Do it |
 
 **The next step (owner, 25 Dec: never "All done. See you tomorrow", never a goodbye).** When nothing is left for you to do, one step shows at a time, in this order; what you already did today is skipped:

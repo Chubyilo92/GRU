@@ -125,53 +125,74 @@ describe('going away', () => {
   });
 });
 
-describe('coming back', () => {
-  it('opening the Grumani is enough: active at once, the card says "You\'re on the rota from tomorrow / Caress today? +5", and a job is his the next day', async () => {
+describe('coming back (owner, 28 Dec: only a caress or a rescue brings you back)', () => {
+  it('opening the app is not enough: he stays away, sees that he is away, and is not handed a job the next day', async () => {
     const g = await bornGroup(3);
     await jonGoesAway(g);
-    const back = await care(g, 2);
-    expect((await states(g)).Jon).toBe('active');
-    expect(back.me.onRota).toBe(false);
-    expect(back.jobs.every((j) => !j.isMine)).toBe(true);
-    // Off the rota with the caress as his task: the app's Today card for this is "You're on the rota from tomorrow".
-    expect(back.caress).toMatchObject({ isMyTask: true, doneByMe: false });
-    expect(back.sam.frozen).toBe(false);
+    const opened = await care(g, 2);
+    expect((await states(g)).Jon).toBe('away');
+    expect(opened.me).toMatchObject({ away: true, onRota: false });
+    expect(opened.jobs.every((j) => !j.isMine)).toBe(true);
+    // He looks around for days and does nothing: never active, never named, never given a job.
+    for (const day of ['20', '21', '22']) {
+      await othersCare(g, 2);
+      goTo(`2026-12-${day}`, '12:00');
+      const v = await care(g, 2);
+      expect(v.me.away).toBe(true);
+      expect(v.jobs.every((j) => j.nickname !== 'Jon')).toBe(true);
+      goTo(`2026-12-${day}`, '21:30');
+      expect((await care(g, 0)).line).not.toContain('Jon');
+      goTo(`2026-12-${day}`, '12:00');
+    }
+  });
+
+  it('a caress brings him back: active at once, nobody loses their job to him today, and a job is his the next day', async () => {
+    const g = await bornGroup(3);
+    await jonGoesAway(g);
+    const before = (await care(g, 0)).jobs.map((j) => [j.kind, j.nickname]);
+    expect((await care(g, 2)).caress).toMatchObject({ isMyTask: true, doneByMe: false });
     expect((await caress(g, 2)).status).toBe(200);
+    expect((await states(g)).Jon).toBe('active');
+    const back = await care(g, 2);
+    expect(back.me).toMatchObject({ away: false, onRota: false });
+    expect((await care(g, 0)).jobs.map((j) => [j.kind, j.nickname])).toEqual(before);
+    // A second caress the same day changes nothing.
+    await caress(g, 2);
     goTo('2026-12-20', '12:00');
     const next = await care(g, 2);
     expect(next.jobs.some((j) => j.isMine)).toBe(true);
-    expect(next.me.onRota).toBe(true);
+    expect(next.me).toMatchObject({ away: false, onRota: true });
   });
 
-  it('he cannot take a job back from the person it went to before 9pm, and it is not "his" job that day', async () => {
+  it('before 9pm he cannot take a job from the person it went to, and trying does not bring him back', async () => {
     const g = await bornGroup(3);
     await jonGoesAway(g);
     const v = await care(g, 2);
     const someoneElses = v.jobs.find((j) => j.state === 'assigned')!;
     expect(someoneElses.canDo).toBe(false);
     expect((await doJob(g, 2, someoneElses.kind)).status).toBe(409);
+    expect((await states(g)).Jon).toBe('away');
   });
 
-  it('coming back after 9pm he can rescue an open job like anyone else, and that also counts as his care for the day', async () => {
+  it('after 9pm a rescued job brings him back too, and counts as his care for the day', async () => {
     const g = await bornGroup(3);
     await jonGoesAway(g);
     goTo('2026-12-19', '21:30');
     const v = await care(g, 2);
     expect(v.day.phase).toBe('rescue');
+    expect((await states(g)).Jon).toBe('away');
     const open = v.jobs.find((j) => j.canDo)!;
     expect((await doJob(g, 2, open.kind)).status).toBe(200);
-    expect((await care(g, 0)).jobs.find((j) => j.kind === open.kind)).toMatchObject({ state: 'rescued' });
-    // He cared today, so he does not slide back towards away.
-    goTo('2026-12-20', '12:00');
-    await care(g, 0);
     expect((await states(g)).Jon).toBe('active');
+    expect((await care(g, 0)).jobs.find((j) => j.kind === open.kind)).toMatchObject({ state: 'rescued' });
+    goTo('2026-12-20', '12:00');
+    expect((await care(g, 2)).jobs.some((j) => j.isMine)).toBe(true);
   });
 
-  it('he comes back but does nothing again: the day he opened the app counts, then two missed days (named on both evenings) and he is away again', async () => {
+  it('he comes back with a caress, then ghosts again: two missed days (named on both evenings) and he is away again', async () => {
     const g = await bornGroup(3);
     await jonGoesAway(g);
-    await care(g, 2); // the 19th: opens the app, does not even caress
-    expect((await states(g)).Jon).toBe('active');
+    await caress(g, 2); // the 19th
     await othersCare(g, 2);
     for (const day of ['20', '21']) {
       goTo(`2026-12-${day}`, '12:00');
@@ -179,12 +200,19 @@ describe('coming back', () => {
       await othersCare(g, 2);
       goTo(`2026-12-${day}`, '21:30');
       expect((await care(g, 0)).line).toContain('Jon');
-      expect((await states(g)).Jon).toBe('active');
     }
     goTo('2026-12-22', '12:00');
-    const v = await care(g, 0);
+    await care(g, 0);
     expect((await states(g)).Jon).toBe('away');
-    expect(v.jobs.every((j) => j.nickname !== 'Jon')).toBe(true);
+  });
+
+  it('buying in the shop, chatting or voting while away does not bring him back', async () => {
+    const g = await bornGroup(3);
+    await jonGoesAway(g);
+    await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[2], headers, body: { kind: 'text', text: 'hello' } });
+    await s.call('GET', `/v1/groups/${g.id}/shop`, { token: g.tokens[2], headers });
+    await s.call('GET', `/v1/groups/${g.id}/vote`, { token: g.tokens[2], headers });
+    expect((await states(g)).Jon).toBe('away');
   });
 
   it('while away he earns nothing, cannot be nudged, is left out of the scheduled pushes, and still reads and writes in the chat', async () => {
@@ -221,6 +249,7 @@ describe('everyone away', () => {
     const back = await care(g, 0);
     expect(back.sam.frozen).toBe(true);
     expect(back.caress.doneByMe).toBe(false);
+    expect(back.me.away).toBe(true);
     expect((await caress(g, 0)).status).toBe(200);
     expect((await states(g)).Mark).toBe('active');
     expect((await s.db.query<{ sam_day: number }>('select sam_day from public.groups where id = $1', [g.id])).rows[0]!.sam_day).toBe(day);

@@ -351,7 +351,8 @@ export const messages = {
     lateJoiner: "You're on the rota from tomorrow",
     lateJoinerSub: 'Caress today? +5',
     welcomeBack: 'Welcome back!',
-    welcomeBackSub: 'Do one job to wake up',
+    // Owner, 28 Dec: only a caress or a rescue brings an away person back, and the card must say why and what next.
+    welcomeBackSub: 'You were away, so your jobs went to the others. Stroke {name} to rejoin. Your next job comes tomorrow.',
     fellAsleep: '{name} fell asleep',
     fellAsleepSub: 'Do any job to wake {him}',
     listTitle: "Today's jobs",

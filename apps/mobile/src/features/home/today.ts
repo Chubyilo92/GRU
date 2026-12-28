@@ -16,7 +16,7 @@ export interface TodayCard {
   sub: string;
   action: CardAction;
   /** Which situation of the table it is (for tests and the journey). */
-  situation: 'asleep' | 'job' | 'jobs' | 'next' | 'rescue' | 'late_joiner' | 'frozen';
+  situation: 'asleep' | 'job' | 'jobs' | 'next' | 'rescue' | 'late_joiner' | 'frozen' | 'welcome_back';
 }
 
 const isDone = (j: CareJob) => j.state === 'done' || j.state === 'rescued';
@@ -43,6 +43,9 @@ export function todayCard(view: CareView, step: NextStep = nextStep(view)): Toda
       action: open ? { type: 'job', kind: open.kind, label: t.rescue } : null,
     };
   }
+  // Marked away and back in the app (owner, 28 Dec): the card says what happened and what to do. After 9pm the
+  // rescue card above comes first, because rescuing a job brings them back too.
+  if (view.me.away) return { situation: 'welcome_back', title: t.welcomeBack, sub: fill(t.welcomeBackSub, { name }), action: { type: 'caress', label: t.caress } };
   if (!view.me.onRota && !view.caress.doneByMe) {
     return { situation: 'late_joiner', title: t.lateJoiner, sub: t.lateJoinerSub, action: { type: 'caress', label: t.caress } };
   }

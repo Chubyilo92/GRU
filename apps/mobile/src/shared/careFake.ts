@@ -40,7 +40,7 @@ export function careView(over: Partial<CareView> = {}, jobs?: Partial<CareJob>[]
     jobsDone: 0,
     jobsTotal: 5,
     caress: { isMyTask: false, doneByMe: false, people: [] },
-    me: { onRota: true, streak: 2, bestStreak: 2, earnedToday: 0 },
+    me: { away: false, onRota: true, streak: 2, bestStreak: 2, earnedToday: 0 },
     lastClose: null,
     devSeed: false,
     sparkle: false,

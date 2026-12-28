@@ -342,6 +342,8 @@ export const careViewSchema = z.object({
   }),
   me: z.object({
     /** False for someone who joined after today's 4am: on the rota from tomorrow. */
+    /** Marked away in this group (2 days with no job and no caress). A caress or a rescue brings them back. Older servers do not send it. */
+    away: z.boolean().default(false),
     onRota: z.boolean(),
     streak: z.number().int(),
     bestStreak: z.number().int(),
