@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
-import { messages } from '@grumani/config';
+import { config, messages } from '@grumani/config';
+import { systemClock } from '@grumani/core';
 import { Button, colour, font, radius, Sheet, space } from '@grumani/ui';
 import { LineIcon } from '../../shared/icons';
 import { useAppServices } from '../../shared/services';
@@ -16,6 +17,13 @@ export interface Gif {
  * empty search shows what is trending; tapping a GIF sends it. Klipy's mark sits inside the sheet only, and the field
  * reads "Search KLIPY" (its own rule). When GIFs cannot be loaded the sheet says so and the chat carries on.
  */
+/** The trending list this phone was last shown, kept a few minutes (config.chat.gifTrendingKeepSeconds). */
+let trending: { at: number; gifs: Gif[] } | null = null;
+/** Only for tests. */
+export function forgetGifs(): void {
+  trending = null;
+}
+
 export function GifSheet({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (gif: Gif) => void }) {
   const { api } = useAppServices();
   const t = messages.chat;
@@ -27,8 +35,16 @@ export function GifSheet({ visible, onClose, onPick }: { visible: boolean; onClo
   const search = useCallback(
     async (text: string) => {
       const mine = ++asked.current;
+      const q0 = text.trim();
+      const now = systemClock.now().getTime();
+      if (!q0 && trending && now - trending.at < config.chat.gifTrendingKeepSeconds * 1000) {
+        setDown(false);
+        setGifs(trending.gifs);
+        return;
+      }
       try {
-        const r = await api.gifSearch(text.trim());
+        const r = await api.gifSearch(q0);
+        if (!q0 && r.ok && r.gifs.length > 0) trending = { at: now, gifs: r.gifs };
         if (mine !== asked.current) return;
         setDown(!r.ok);
         setGifs(r.ok ? r.gifs : []);

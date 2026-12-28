@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
-import { fill, messages } from '@grumani/config';
+import { useCallback, useEffect, useState } from 'react';
+import { config, fill, messages } from '@grumani/config';
 import { systemClock } from '@grumani/core';
 import type { Chats } from '@grumani/api';
+import { usePaced } from './poll';
 import { useServices } from './services';
 
 /**
@@ -10,7 +10,7 @@ import { useServices } from './services';
  * One asker for the whole app, however many screens listen: the tab bar (the dot), the chat list, and Home's next step.
  * Asked every few seconds while the app is in front, never in the background. A failed ask keeps what was known.
  */
-export const CHATS_POLL_MS = 5000;
+export const CHATS_POLL_MS = config.polling.chats.fastMs;
 type Row = Chats['chats'][number];
 
 let known: Chats | null = null;
@@ -58,22 +58,13 @@ function ask(api: { chats: () => Promise<Chats> }): Promise<void> {
 /** Keeps the chats up to date while this is on screen (the tab bar holds it, so: always). */
 export function useChatsPoll(): void {
   const { api } = useServices();
-  useEffect(() => {
+  const run = useCallback(async () => {
     if (!api?.chats) return undefined;
-    void ask(api);
-    let t = setInterval(() => void ask(api), CHATS_POLL_MS);
-    const sub = AppState.addEventListener?.('change', (s) => {
-      clearInterval(t);
-      if (s === 'active') {
-        void ask(api);
-        t = setInterval(() => void ask(api), CHATS_POLL_MS);
-      }
-    });
-    return () => {
-      clearInterval(t);
-      sub?.remove();
-    };
+    await ask(api);
+    // Nothing came back (no connection): not "nothing new".
+    return known ? JSON.stringify(known) : undefined;
   }, [api]);
+  usePaced(run, config.polling.chats, !!api?.chats);
 }
 
 /** What is known now, redrawn when it changes. `refresh` asks at once. */

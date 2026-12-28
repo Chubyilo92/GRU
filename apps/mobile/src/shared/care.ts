@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
 import { ApiRequestError, careViewSchema, type CareView, type JOB_KINDS } from '@grumani/api';
+import { config } from '@grumani/config';
 import { systemClock } from '@grumani/core';
+import { usePaced } from './poll';
 import { SAVED_SCREEN_PREFIX } from './useScreenData';
 import { useAppServices } from './services';
 import { addWaiting, forgetWaiting, isBeingSent, loadWaiting, removeWaiting, startSending, stopSending, waitingJobs, withWaiting, type WaitingJob } from './waiting';
@@ -16,7 +17,7 @@ import { addWaiting, forgetWaiting, isBeingSent, loadWaiting, removeWaiting, sta
  */
 type Kind = (typeof JOB_KINDS)[number];
 
-export const CARE_POLL_MS = 4000;
+export const CARE_POLL_MS = config.polling.care.fastMs;
 const key = (groupId: string) => `${SAVED_SCREEN_PREFIX}care:${groupId}`;
 const cache = new Map<string, { view: CareView; seq: number }>();
 const listeners = new Map<string, Set<() => void>>();
@@ -186,22 +187,16 @@ export function useCare(groupId: string, opts: { poll?: boolean } = {}) {
     }
   }, [api, groupId, save, flushPending]);
 
+  // Asked at once and then on a timer that slows down while nothing changes (config.polling); with `poll` off, once.
+  const paced = useCallback(async () => {
+    await refresh();
+    const v = cache.get(groupId)?.view;
+    // The server's clock moves in every answer; everything else is the news.
+    return heard && v ? JSON.stringify({ ...v, now: undefined }) : undefined;
+  }, [refresh, groupId]);
+  usePaced(paced, config.polling.care, !!opts.poll);
   useEffect(() => {
-    void refresh();
-    if (!opts.poll) return undefined;
-    let t = setInterval(() => void refresh(), CARE_POLL_MS);
-    // Coming back to the app refreshes at once; in the background nothing is asked.
-    const sub = AppState.addEventListener?.('change', (s) => {
-      clearInterval(t);
-      if (s === 'active') {
-        void refresh();
-        t = setInterval(() => void refresh(), CARE_POLL_MS);
-      }
-    });
-    return () => {
-      clearInterval(t);
-      sub?.remove();
-    };
+    if (!opts.poll) void refresh();
   }, [refresh, opts.poll]);
 
   /** "I did the job" (or the caress). With no connection it is saved and sent later at the phone's time. */

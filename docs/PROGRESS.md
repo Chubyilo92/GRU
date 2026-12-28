@@ -218,3 +218,10 @@ All 1,650 node tests, lint, typecheck, boundary pass. Nothing deployed.
 **`app.json` changed, so:** the Phone check builds the app from scratch once (slow) and the next Expo build carries the microphone. No Expo build was started.
 **Left for M6a:** the full Phone check on a fresh build (started), the iPhone run when GitHub has a Mac, the paperwork (Community rules, privacy policy, store privacy answers, the lawyer's notes), then on the owner's go: backend deploy, one Expo build, his phone check.
 
+### M6a, thirteenth sitting (28 Dec 2026, late, same chat): asking the server less often
+**Owner:** asked how many people the app holds at once and said yes to fixing the cheap bottlenecks now.
+**Built:** `apps/mobile/src/shared/poll.ts` (`usePaced`): one timer for every screen that asks on a clock; fast while there is news, slower while the same answer keeps coming back, fast again on news, on the person doing something, and on coming back to the app; nothing in the background. Care, chat, chat list, vote and shop use it with the numbers in `config.polling`. A vote that just opened is fetched at once (the chat list's "vote waiting"). The GIF sheet keeps the trending list for 5 minutes on the phone.
+**Counted, not measured:** an idle open chat goes from about 51 requests a minute to about 10; a busy one to about 25.
+**Not done:** a shared GIF cache on the server (Klipy's terms unknown, see DECISIONS); the load test (needs the live server); the real long-term fix, the server telling the phone instead of the phone asking (Supabase Realtime), is for before a big marketing push.
+**Checked here:** lint, typecheck, shared copies, boundary, 309 app tests (3 new: `shared/poll.test.tsx`), the node tests.
+

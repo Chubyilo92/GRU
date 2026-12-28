@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
 import { ApiRequestError, chatViewSchema, type ChatMessage, type ChatSend, type ChatView } from '@grumani/api';
 import type { KeyValueStore } from '@grumani/adapters';
+import { config } from '@grumani/config';
 import { systemClock } from '@grumani/core';
 import { chatWasRead } from '../../shared/chats';
+import { usePaced } from '../../shared/poll';
 import { useAppServices } from '../../shared/services';
 import { SAVED_SCREEN_PREFIX } from '../../shared/useScreenData';
 
@@ -14,7 +15,7 @@ import { SAVED_SCREEN_PREFIX } from '../../shared/useScreenData';
  * after the app was closed ("You're offline. Messages send when you're back."). Each has its own id, so one sent
  * twice is stored once (28 Dec).
  */
-export const CHAT_POLL_MS = 4000;
+export const CHAT_POLL_MS = config.polling.chat.fastMs;
 
 export interface Waiting {
   clientId: string;
@@ -137,10 +138,12 @@ export function useChat(groupId: string) {
         setFailed(false);
         setOffline(false);
       }
+      return true;
     } catch (e) {
-      if (!alive.current) return;
+      if (!alive.current) return false;
       if (e instanceof ApiRequestError) setFailed(true);
       else setOffline(true);
+      return false;
     }
   }, [api, groupId, flush, take]);
 
@@ -164,21 +167,20 @@ export function useChat(groupId: string) {
         .catch(() => {});
     }
     void loadOutbox(store).then(() => alive.current && redraw());
-    void refresh();
-    let t = setInterval(() => void refresh(), CHAT_POLL_MS);
-    const sub = AppState.addEventListener?.('change', (s) => {
-      clearInterval(t);
-      if (s === 'active') {
-        void refresh();
-        t = setInterval(() => void refresh(), CHAT_POLL_MS);
-      }
-    });
     return () => {
       alive.current = false;
-      clearInterval(t);
-      sub?.remove();
     };
-  }, [groupId, store, refresh, redraw]);
+  }, [groupId, store, redraw]);
+
+  // Asked at once, then on a timer that slows down while the chat is quiet (config.polling) and is fast again the
+  // moment something arrives or this person sends.
+  const paced = useCallback(async () => {
+    const ok = await refresh();
+    const v = views.get(groupId);
+    const last = v?.messages[v.messages.length - 1];
+    return ok && v ? `${v.messages.length}:${last?.id ?? ''}:${v.cannotSend ?? ''}:${v.muted}:${v.gifsEnabled}` : undefined;
+  }, [refresh, groupId]);
+  const { kick } = usePaced(paced, config.polling.chat);
 
   /** Shows it at once, saves it on the phone, then sends it. */
   const send = useCallback(
@@ -188,10 +190,11 @@ export function useChat(groupId: string) {
       outbox = [...outbox, { clientId, groupId, at: systemClock.now().toISOString(), send: { ...message, clientId } }];
       setSaid(null);
       redraw();
+      kick();
       await saveOutbox(store);
       await flush();
     },
-    [groupId, store, flush, redraw],
+    [groupId, store, flush, redraw, kick],
   );
 
   const view = views.get(groupId) ?? null;

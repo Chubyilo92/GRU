@@ -4,6 +4,7 @@ import { config, fill, messages } from '@grumani/config';
 import { timeLeft, systemClock } from '@grumani/core';
 import type { VoteCard } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
+import { usePaced } from '../../shared/poll';
 import { useAppServices } from '../../shared/services';
 import { CoinBurst, PointsPop } from '../../shared/rewardFx';
 
@@ -13,7 +14,9 @@ import { CoinBurst, PointsPop } from '../../shared/rewardFx';
  * results are hidden until you vote; then a celebration plays (points fly to the wallet) and the live tally appears
  * at once ("Mark 4, Jon 4, Luke 2"). Votes are anonymous: only the counts are shown. It closes after 8 hours.
  */
-export function VoteTab({ groupId, name, above, bare }: { /** In the chat (M6a): only the card, and nothing at all while there is no vote. */ bare?: boolean; groupId: string; name: string; /** The spending vote card (M5). */ above?: ReactNode }) {
+const VOTE_PACE = { fastMs: config.polling.voteMs, slowMs: config.polling.voteMs };
+
+export function VoteTab({ groupId, name, above, bare, wake }: { /** A vote is waiting for this person: ask for it now. */ wake?: boolean; /** In the chat (M6a): only the card, and nothing at all while there is no vote. */ bare?: boolean; groupId: string; name: string; /** The spending vote card (M5). */ above?: ReactNode }) {
   const { api, device } = useAppServices();
   const [vote, setVote] = useState<VoteCard | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -28,11 +31,11 @@ export function VoteTab({ groupId, name, above, bare }: { /** In the chat (M6a):
       setFailed(true);
     }
   }, [api, groupId]);
+  // A vote lasts hours and casting one answers at once, so it is asked for rarely (config.polling.voteMs).
+  usePaced(load, VOTE_PACE);
   useEffect(() => {
-    void load();
-    const t = setInterval(() => void load(), 5000);
-    return () => clearInterval(t);
-  }, [load]);
+    if (wake) void load();
+  }, [wake, load]);
 
   const cast = async (choice: string) => {
     if (!vote || busy) return;

@@ -13,7 +13,8 @@ import { useMe } from '../shared/me';
 import { useNavigation } from '../shared/navigation';
 import { useServices } from '../shared/services';
 import { ChatBeforeBirth, ChatList, ChatScreen } from '../features/chat';
-import { useChats } from '../shared/chats';
+import { chatRow, useChats } from '../shared/chats';
+import { refreshShops } from '../shared/shop';
 
 /**
  * The screen registry. Every tab is one entry, and every entry is drawn inside the ScreenFrame (four states,
@@ -115,6 +116,12 @@ function ChatTab({ data }: { data: StarterData }) {
   const nav = useNavigation();
   const shown = useShownGroup();
   const { chats } = useChats();
+  // A vote just opened in this chat (the chat list says so within seconds): its card is fetched at once, not at the
+  // shop's and the vote's own slow pace.
+  const voteWaiting = chatRow(chats, shown?.id)?.voteWaiting === true;
+  useEffect(() => {
+    if (voteWaiting) refreshShops();
+  }, [voteWaiting]);
   const signal = nav.chatSignal ?? 0;
   const [list, setList] = useState(signal === chatSignalUsed);
   useEffect(() => {
@@ -145,7 +152,7 @@ function ChatTab({ data }: { data: StarterData }) {
       cards={
         <>
           <SpendCard key={shown.id} groupId={shown.id} />
-          <VoteTab bare groupId={shown.id} name={shown.mascotName ?? messages.me.defaultName} />
+          <VoteTab bare wake={voteWaiting} groupId={shown.id} name={shown.mascotName ?? messages.me.defaultName} />
         </>
       }
     />

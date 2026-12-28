@@ -361,6 +361,8 @@ export const config = {
     pageSize: 200,
     sendsPerMinute: 30,
     gifSearchesPerMinute: 20,
+    /** A phone remembers the trending GIFs it was last shown this long, so reopening the sheet asks nothing (28 Dec). */
+    gifTrendingKeepSeconds: 300,
     /** GRUMANI 7 (owner, 25 Dec): 1 pot point for every 3 messages people send, at most 30 a day per group. */
     messagesPerPotPoint: 3,
     potPointsMaxPerDay: 30,
@@ -378,6 +380,23 @@ export const config = {
   },
 
   /** ARCHITECTURE-RULES 9 (no blank screens, ever). */
+  /**
+   * How often an open app asks the server for news (28 Dec, the owner's go to cut the load before launch). A screen
+   * asks at `fastMs`; after `calmAfter` answers in a row with nothing new, each wait grows by `grow` up to `slowMs`;
+   * anything new, or the person doing something, brings it straight back to fast. Nothing is asked in the background.
+   */
+  polling: {
+    calmAfter: 5,
+    grow: 1.5,
+    chat: { fastMs: 4000, slowMs: 15000 },
+    care: { fastMs: 4000, slowMs: 15000 },
+    /** Every chat's unread count and the Chat tab's dot; the open chat has its own, faster ask. */
+    chats: { fastMs: 10000, slowMs: 30000 },
+    /** The vote cards in the chat: a vote lasts hours, and voting itself answers at once. */
+    voteMs: 20000,
+    /** The shop: it changes once a day, and buying or voting refreshes it at once. */
+    shopMs: 60000,
+  },
   resilience: {
     /** 9.5: if the server has not answered after this long, show the last known Home. */
     startupServerWaitMs: 8_000,
