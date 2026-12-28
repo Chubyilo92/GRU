@@ -4,6 +4,7 @@ import { communityRules, config, fill, messages } from '@grumani/config';
 import { Button, colour, font, Notice, Page, Row, Sheet, space } from '@grumani/ui';
 import { forgetWaiting } from '../../shared/waiting';
 import { useAppServices } from '../../shared/services';
+import { useNotify } from '../../shared/notify';
 import { useNavigation } from '../../shared/navigation';
 import { useMe } from '../../shared/me';
 import { storeLinks, StoreSheet, useStore, type StoreProblem } from '../../shared/store';
@@ -19,6 +20,8 @@ export function SettingsScreen() {
   const nav = useNavigation();
   const { me, refresh } = useMe();
   const t = messages.settings;
+  // Notifications (02 section 8): on or off; the phone's own settings are the only place to change a no.
+  const notify = useNotify();
   const [busy, setBusy] = useState(false);
   const [backupFailed, setBackupFailed] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
@@ -107,6 +110,7 @@ export function SettingsScreen() {
         <Row testID="settings-terms" label={t.terms} onPress={() => void device.openPage?.(storeLinks.terms)} />
         <Row testID="settings-privacy" label={messages.plus.privacy} onPress={() => void device.openPage?.(config.links.privacy)} />
         <Row testID="settings-community" label={t.communityRules} onPress={() => nav.open({ name: 'communityRules' })} />
+        {notify.status ? <Row testID="settings-notifications" label={messages.notify.row} value={notify.status === 'granted' ? messages.notify.on : messages.notify.off} onPress={notify.status === 'granted' ? () => void device.notify?.openSettings() : () => void notify.turnOn()} /> : null}
         <Row testID="settings-blocked" label={messages.chat.blockedTitle} onPress={() => nav.open({ name: 'blocked' })} />
         <Row testID="settings-delete" label={t.deleteAccount} onPress={() => setAskDelete(true)} chevron={false} />
       </View>

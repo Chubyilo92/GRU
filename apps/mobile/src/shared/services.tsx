@@ -6,6 +6,24 @@ import type { ApiClient } from '@grumani/api';
 /** The game sounds in apps/mobile/assets/sounds (two drafts from design/sounds, the rest made by scripts/make-sounds.py). */
 export type GameSound = 'reward' | 'perfect' | 'coin' | 'pop' | 'whoosh' | 'correct' | 'wrong' | 'swish' | 'rim' | 'chomp' | 'squeak' | 'tick' | 'fanfare' | 'giggle';
 
+/** Pushes on this phone (M6a; expo-notifications behind it). Every failure ends quietly: no push is never a broken screen. */
+export type NotifyStatus = 'granted' | 'denied' | 'undetermined';
+export interface PushOpened {
+  kind?: string;
+  groupId?: string;
+}
+export interface NotifyService {
+  status(): Promise<NotifyStatus>;
+  /** The phone's own permission box (only the first time); the answer. */
+  ask(): Promise<NotifyStatus>;
+  /** Where to reach this phone, once allowed. Null when there is none (refused, an emulator, no connection). */
+  token(): Promise<{ token: string; platform: 'ios' | 'android' } | null>;
+  /** The phone's settings page for this app. */
+  openSettings(): Promise<void>;
+  /** A push was tapped, also the one that opened the app. Returns a stop function. */
+  onOpened(handler: (push: PushOpened) => void): () => void;
+}
+
 /** Recording and playing a voice note. Every failure ends quietly: sound is never a broken screen. */
 export interface VoiceService {
   /** Starts recording. The phone asks for the microphone the first time. False when it was refused or cannot record. */
@@ -39,6 +57,8 @@ export interface DeviceServices {
   openPage?(url: string): Promise<void>;
   /** M5: leaves the app for a page of the phone's own store (Manage Grumani+). */
   openLink?(url: string): Promise<void>;
+  /** M6a: pushes. Missing where the phone has none (old tests, Expo Go): nothing is asked or shown. */
+  notify?: NotifyService;
   /** M6a: voice notes in the chat (expo-audio behind it). Missing on a phone that cannot record: the microphone button is not shown. */
   voice?: VoiceService;
   /** M3: an incoming grumani.app/i/CODE link: the code, now and every time one arrives. Returns a stop function. */

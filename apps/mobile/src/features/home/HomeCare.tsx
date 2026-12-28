@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
-import type { CareView, Me } from '@grumani/api';
+import { ApiRequestError, type CareView, type Me } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
 import { takeRefused, useCare, usePlaying } from '../../shared/care';
 import { anyWaiting, countedJobs } from '../../shared/waiting';
@@ -9,6 +9,7 @@ import { useNextStep } from '../../shared/nextStep';
 import { LineIcon } from '../../shared/icons';
 import { useNavigation } from '../../shared/navigation';
 import { useAppServices } from '../../shared/services';
+import { useNotify } from '../../shared/notify';
 import { CoinBurst, PointsPop, WalletPill, useSquash } from '../../shared/rewardFx';
 import { LoveMeter, Room, roomHeightFor } from './Room';
 import { jobRows, nextLove, todayCard, type JobRow } from './today';
@@ -36,6 +37,19 @@ export function HomeCare({ group, onDecorate }: { group: Me['groups'][number]; o
   );
 }
 
+/** Who this phone nudged, per Grumani and day: kept while the app is open, so leaving Home does not bring the button back. */
+const nudges = new Map<string, Set<string>>();
+function nudgedOn(groupId: string, day: string): Set<string> {
+  const key = `${groupId}:${day}`;
+  let set = nudges.get(key);
+  if (!set) {
+    nudges.clear(); // only today's is ever needed
+    set = new Set();
+    nudges.set(key, set);
+  }
+  return set;
+}
+
 function HomeSkeleton({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
   // ARCHITECTURE-RULES 9.1: the first ever open shows grey shapes in the layout, never a blank or a lone spinner.
   return (
@@ -60,13 +74,32 @@ function HomeSkeleton({ failed, onRetry }: { failed: boolean; onRetry: () => voi
 
 function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: CareView; width: number; height: number; offline: boolean; submit: ReturnType<typeof useCare>['submit']; onDecorate?: () => void }) {
   const nav = useNavigation();
-  const { device, store } = useAppServices();
+  const { api, device, store } = useAppServices();
+  const notify = useNotify();
   // The room fills the top half (CLAUDE.md "Home layout"); the panel slides over its bottom edge.
   const roomH = roomHeightFor(width, height);
   const panelTop = roomH - 20;
   const next = useNextStep(view)!;
   const card = todayCard(view, next.step);
-  const rows = jobRows(view);
+  // Nudges sent from this phone today (one per person per day; the server keeps the real count).
+  const [, setNudgeTick] = useState(0);
+  const nudgedToday = nudgedOn(view.groupId, view.day.key);
+  const rows = jobRows(view, nudgedToday);
+  const nudge = (userId: string) => {
+    if (nudgedToday.has(userId)) return;
+    // Shown at once, so a double tap sends one nudge.
+    nudgedToday.add(userId);
+    setNudgeTick((n) => n + 1);
+    device.buzz?.('light');
+    void Promise.resolve()
+      .then(() => api.nudge(view.groupId, userId))
+      .catch((e: unknown) => {
+        // "Already got a nudge today" stays as Nudged; anything else (no connection, too late) gives the button back.
+        if (e instanceof ApiRequestError && e.code === 'already_nudged') return;
+        nudgedToday.delete(userId);
+        setNudgeTick((n) => n + 1);
+      });
+  };
   const [switcher, setSwitcher] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -235,6 +268,21 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
           {'  ›'}
         </Text>
       </Pressable>
+      {notify.banner ? (
+        // 02 section 9 (Grumani-notifications.png 4): over the same Home, under the pills and the group line (which must stay
+        // tappable); the cross hides it for 7 days.
+        <View testID="notify-banner" style={{ position: 'absolute', left: space.md, right: space.md, top: space.sm + 74, flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colour.white, borderRadius: radius.lg, paddingVertical: space.sm, paddingLeft: space.md, paddingRight: space.sm }}>
+          <Text testID="notify-banner-text" style={{ flex: 1, fontFamily: font.semibold, fontSize: 13, lineHeight: 17, color: colour.black }}>
+            {notify.refusedNow ? messages.notify.refused : fill(messages.notify.banner, { name: view.name })}
+          </Text>
+          <Pressable testID="notify-banner-on" accessibilityRole="button" onPress={() => void notify.turnOn()} style={{ backgroundColor: colour.black, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 }}>
+            <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.white }}>{notify.refusedNow || notify.status === 'denied' ? messages.notify.openSettings : messages.notify.turnOn}</Text>
+          </Pressable>
+          <Pressable testID="notify-banner-close" accessibilityRole="button" accessibilityLabel="Close" onPress={notify.hide} hitSlop={8} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colour.grey.chip, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: font.semibold, fontSize: 14, color: colour.black }}>×</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {offline ? (
         <View testID="offline-bar" style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colour.grey.chip, paddingVertical: 4 }}>
           <Text style={{ textAlign: 'center', fontFamily: font.medium, fontSize: 12, color: colour.black }}>{config.resilience.offlineBar}</Text>
@@ -281,7 +329,7 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
         <ProgressBar done={view.jobsDone} total={view.jobsTotal} />
         <ScrollView testID="today-list" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: space.xl }}>
           {rows.map((r, i) => (
-            <JobRowView key={r.key} row={r} first={i === 0} onRescue={(kind) => openGame(kind as CareView['jobs'][number]['kind'])} />
+            <JobRowView key={r.key} row={r} first={i === 0} onRescue={(kind) => openGame(kind as CareView['jobs'][number]['kind'])} onNudge={nudge} />
           ))}
         </ScrollView>
       </View>
@@ -335,7 +383,7 @@ function ProgressBar({ done, total }: { done: number; total: number }) {
   );
 }
 
-function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onRescue: (kind: string) => void }) {
+function JobRowView({ row, first, onRescue, onNudge }: { row: JobRow; first: boolean; onRescue: (kind: string) => void; onNudge: (userId: string) => void }) {
   const pointsStyle =
     row.pointsTone === 'green' ? { color: colour.doneGreen, backgroundColor: colour.doneGreenTint } : row.pointsTone === 'lime' ? { color: colour.black, backgroundColor: colour.limeTint } : { color: colour.grey.text2, backgroundColor: colour.grey.chip };
   return (
@@ -371,7 +419,11 @@ function JobRowView({ row, first, onRescue }: { row: JobRow; first: boolean; onR
         ) : null}
       </View>
       <Text style={{ fontFamily: font.bold, fontSize: 12, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3, overflow: 'hidden', ...pointsStyle }}>{row.points}</Text>
-      {'button' in row.state ? (
+      {'button' in row.state && row.state.button === 'nudge' ? (
+        <Pressable testID={`job-nudge-${row.key}`} accessibilityRole="button" onPress={() => onNudge((row.state as { userId: string }).userId)} style={{ backgroundColor: colour.black, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 5, minWidth: 64, alignItems: 'center' }}>
+          <Text style={{ fontFamily: font.bold, fontSize: 12, color: colour.white }}>{messages.notify.nudge}</Text>
+        </Pressable>
+      ) : 'button' in row.state ? (
         <Pressable testID={`job-rescue-${row.key}`} accessibilityRole="button" onPress={() => onRescue((row.state as { kind: string }).kind)} style={{ borderWidth: 1.5, borderColor: colour.red, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 4, minWidth: 64, alignItems: 'center' }}>
           <Text style={{ fontFamily: font.bold, fontSize: 12, color: colour.red }}>{messages.today.rescue}</Text>
         </Pressable>

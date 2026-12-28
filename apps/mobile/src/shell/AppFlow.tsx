@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { ageVerdict, systemClock } from '@grumani/core';
 import type { Me } from '@grumani/api';
 import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
@@ -189,6 +189,62 @@ function SignedIn({ tabs, stack, setStack, onSignedOut }: { tabs: ReactNode; sta
     });
     return () => sub.remove();
   }, [top, nav]);
+
+  // M6a: this phone's push address goes to the server once pushes are allowed (again when it changes, and each time
+  // the app comes back to the front, in case they were just switched on in the phone's settings).
+  const { device: phone } = useAppServices();
+  useEffect(() => {
+    if (!phone.notify || !userId) return undefined;
+    let sent: string | null = null;
+    const register = async () => {
+      const t = await phone.notify!.token().catch(() => null);
+      if (!t || t.token === sent) return;
+      await Promise.resolve()
+        .then(() => api.pushToken(t.token, t.platform))
+        .then(() => (sent = t.token))
+        .catch(() => {});
+    };
+    void register();
+    const sub = AppState.addEventListener?.('change', (s) => s === 'active' && void register());
+    return () => sub?.remove();
+  }, [phone, api, userId]);
+
+  // M6a: a push was tapped (02 section 10). A chat message or Sam's record line opens that chat; everything else
+  // (morning, 6pm, rescue, birth, nudge, away) opens Home of that Grumani; the reveal and the promise still come
+  // first when they are due. A push about a group this person is no longer in opens the app as usual.
+  const groupsRef = useRef<Me['groups']>([]);
+  groupsRef.current = me.data?.groups ?? [];
+  const pushed = useRef<{ kind?: string; groupId?: string } | null>(null);
+  const followPush = useCallback(() => {
+    const p = pushed.current;
+    if (!p || groupsRef.current.length === 0) return;
+    pushed.current = null;
+    const group = groupsRef.current.find((g) => g.id === p.groupId);
+    if (!group) return;
+    refresh();
+    if ((p.kind === 'chat' || p.kind === 'record') && group.state !== 'building' && !group.pendingReveal) {
+      setHomeGroupId(group.id);
+      setStack(() => []);
+      setChatSignal((n) => n + 1);
+    } else {
+      setStack(() => []);
+      setHomeGroupId(group.id);
+      setHomeSignal((n) => n + 1);
+    }
+  }, [refresh, setHomeGroupId, setStack]);
+  useEffect(
+    () =>
+      phone.notify?.onOpened((p) => {
+        pushed.current = p;
+        followPush();
+      }),
+    [phone, followPush],
+  );
+  // The app was opened by the push before the groups were known: follow it as soon as they are.
+  const groupCount = me.data?.groups.length ?? 0;
+  useEffect(() => {
+    if (groupCount > 0 && homeGroupId !== undefined) followPush();
+  }, [groupCount, homeGroupId, followPush]);
 
   // A link opened while the app is in use (01 Flow 4): the invite page on top of whatever is open.
   const { device } = useAppServices();

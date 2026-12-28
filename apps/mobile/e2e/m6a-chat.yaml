@@ -1,6 +1,7 @@
 # M6a on a phone against the test backend: the Chat tab's dot, the chat list, the first-time sheet, the chat with Sam's
 # line, other people's messages and a voice note (Me > Care test > "The others talk in the chat"), sending a message,
-# the GIF sheet, long-press Report, Mute chat in the group sheet, and Blocked people under Settings.
+# the GIF sheet, long-press Report, Mute chat in the group sheet, Blocked people under Settings, and the Home banner
+# when the phone has notifications off.
 appId: app.grumani
 ---
 - launchApp:
@@ -129,6 +130,21 @@ appId: app.grumani
     commands:
       - tapOn:
           id: moment-ok
+# ---------------- Notifications are off on this phone: the banner over Home, its cross hides it ----------------
+- runFlow:
+    when:
+      visible:
+        id: notify-banner
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 2500
+      - takeScreenshot: m6a-00-notifications-banner
+      - tapOn:
+          id: notify-banner-close
+      - extendedWaitUntil:
+          notVisible:
+            id: notify-banner
+          timeout: 10000
 # ---------------- The dot on the Chat tab: unread messages ----------------
 - extendedWaitUntil:
     visible:

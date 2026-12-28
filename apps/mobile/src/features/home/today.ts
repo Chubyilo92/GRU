@@ -73,7 +73,7 @@ export interface JobRow {
   mine: boolean;
   points: string;
   pointsTone: 'grey' | 'green' | 'lime';
-  state: { text: string; tone: 'grey' | 'red' | 'green' } | { button: 'rescue'; kind: CareJob['kind'] };
+  state: { text: string; tone: 'grey' | 'red' | 'green' } | { button: 'rescue'; kind: CareJob['kind'] } | { button: 'nudge'; userId: string };
   /** The person on this job holds the group's record for its game (a small crown; GRUMANI 4, decided 21 Dec). */
   crown?: boolean;
   /** Today's best for this game, on the first job of that game: "Today 23 · Jon". */
@@ -85,8 +85,14 @@ export function initialsOf(nickname: string): string {
   return ([...nickname.trim()][0] ?? '?').toLocaleUpperCase();
 }
 
-export function jobRows(view: CareView): JobRow[] {
+/**
+ * Nudge (02 section 3.1; GRUMANI 16.7): once your own jobs are done, every undone job of someone else shows a Nudge
+ * button, from 7am to 9pm (after 9pm it is Rescue). One nudge per person per day: `nudged` are the people this phone
+ * already nudged today (or the server said had one).
+ */
+export function jobRows(view: CareView, nudged: ReadonlySet<string> = new Set()): JobRow[] {
   const t = messages.today;
+  const mineDone = !view.me.away && !view.jobs.some((j) => j.isMine && !isDone(j));
   const shown = new Set<string>();
   const rows: JobRow[] = view.jobs.map((j) => {
     const done = isDone(j);
@@ -98,6 +104,8 @@ export function jobRows(view: CareView): JobRow[] {
     else if (view.day.phase === 'early') state = { text: t.opensSeven, tone: 'grey' };
     else if (view.day.phase === 'rescue' && j.canDo) state = { button: 'rescue', kind: j.kind };
     else if (j.isMine) state = { text: t.byNineRow, tone: 'red' };
+    else if (view.day.phase === 'jobs' && mineDone && j.assignedTo && nudged.has(j.assignedTo)) state = { text: messages.notify.nudged, tone: 'grey' };
+    else if (view.day.phase === 'jobs' && mineDone && j.assignedTo) state = { button: 'nudge', userId: j.assignedTo };
     else state = { text: t.toDo, tone: 'grey' };
     const game = gameOf(j.kind);
     const rec = (view.records ?? []).find((r) => r.game === game);

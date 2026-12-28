@@ -337,6 +337,8 @@ export const config = {
     awayReminderDays: [3, 7, 10, 14] as readonly number[],
     /** GRUMANI 16.7: one nudge per person per day, 7am to 9pm. */
     nudgesPerPersonPerDay: 1,
+    /** 02 section 9: the Home banner's cross hides it for 7 days. */
+    bannerHideDays: 7,
     /** How long a sent push stays in the log (the caps and the away count need the last two weeks). */
     logKeepDays: 35,
     /** Away reminders go out at midday on the person's own clock (default, DECISIONS 28 Dec). */

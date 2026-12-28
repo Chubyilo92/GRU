@@ -9,6 +9,8 @@ import { forgetCare } from '../shared/care';
 import { careView, fakeCare } from '../shared/careFake';
 import { chatMessage, fakeChat, fakeVoice, samSays } from '../shared/chatFake';
 import { chatLine, forgetChats } from '../shared/chats';
+import { forgetNotify, HIDDEN_KEY } from '../shared/notify';
+import type { NotifyStatus, PushOpened } from '../shared/services';
 import { nextStep } from '../shared/nextStep';
 import { ServicesProvider, type Services } from '../shared/services';
 import { forgetShopNews } from '../shared/shopNews';
@@ -28,7 +30,7 @@ const football = { id: 'g3', name: 'Sunday football', state: 'building' as const
 const me = (groups: Me['groups'] = [lads]): Me => ({ userId: 'u1', nickname: 'Mark', backupProvider: null, groups, notices: [], maxGroups: 10, wallet: { points: 620, lifetime: 2710, bestStreak: 12 }, plus: { active: false, until: null, willRenew: false } });
 const detail = (): GroupDetail => ({ ...lads, inviteCode: 'ABCD2345', inviteLink: 'https://grumani.app/i/ABCD2345', timezone: 'Europe/London', timezoneChanged: false, groupSize: 5, members: [{ userId: 'u1', nickname: 'Mark', initial: 'M', role: 'creator', state: 'active', isMe: true }] });
 
-async function app(opts: { chat?: ReturnType<typeof fakeChat>; groups?: Me['groups']; seen?: boolean; voice?: ReturnType<typeof fakeVoice> | null; tab?: string | null } = {}) {
+async function app(opts: { chat?: ReturnType<typeof fakeChat>; groups?: Me['groups']; seen?: boolean; voice?: ReturnType<typeof fakeVoice> | null; tab?: string | null; notify?: ReturnType<typeof fakeNotify>; care?: ReturnType<typeof fakeCare>; store?: Record<string, string> } = {}) {
   forgetBuilds();
   forgetCare();
   forgetShop();
@@ -36,11 +38,14 @@ async function app(opts: { chat?: ReturnType<typeof fakeChat>; groups?: Me['grou
   forgetChat();
   forgetChats();
   const chat = opts.chat ?? fakeChat({ g1: [samSays("Morning. Jon, I can still smell yesterday. That's on you."), chatMessage()] });
-  const care = fakeCare(careView());
+  forgetNotify();
+  const care = opts.care ?? fakeCare(careView());
   const shared: string[] = [];
   const voice = opts.voice === null ? undefined : (opts.voice ?? fakeVoice());
-  const api = { me: jest.fn(async () => me(opts.groups)), group: jest.fn(async () => detail()), noticeSeen: jest.fn(async () => ({ ok: true })), castVote: jest.fn(), ...care, ...fakeShop().api, ...chat.api };
-  const store = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.seen === false ? {} : { [PRIVACY_SEEN_KEY]: '1' }) });
+  const nudge = jest.fn(async (_g: string, _u: string): Promise<{ ok: true }> => ({ ok: true }));
+  const pushToken = jest.fn(async (_t: string, _p: string) => ({ ok: true }));
+  const api = { nudge, pushToken, me: jest.fn(async () => me(opts.groups)), group: jest.fn(async () => detail()), noticeSeen: jest.fn(async () => ({ ok: true })), castVote: jest.fn(), ...care, ...fakeShop().api, ...chat.api };
+  const store = createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', ...(opts.seen === false ? {} : { [PRIVACY_SEEN_KEY]: '1' }), ...(opts.store ?? {}) });
   const services: Services = {
     analytics: createFakeAnalytics(),
     crash: createFakeCrash(),
@@ -49,7 +54,7 @@ async function app(opts: { chat?: ReturnType<typeof fakeChat>; groups?: Me['grou
     identity: createFakeIdentity(),
     ageSignals: createFakeAgeSignals(null),
     purchases: createFakePurchases({ on: () => {} }),
-    device: { timezone: () => 'Europe/London', share: async (m) => void shared.push(m), appVersion: '1', buzz: () => {}, play: () => {}, onInviteLink: () => () => {}, ...(voice ? { voice: voice.voice } : {}) },
+    device: { timezone: () => 'Europe/London', share: async (m) => void shared.push(m), appVersion: '1', buzz: () => {}, play: () => {}, onInviteLink: () => () => {}, ...(voice ? { voice: voice.voice } : {}), ...(opts.notify ? { notify: opts.notify.notify } : {}) },
   };
   await render(
     <ServicesProvider services={services}>
@@ -60,6 +65,31 @@ async function app(opts: { chat?: ReturnType<typeof fakeChat>; groups?: Me['grou
   await screen.findByTestId('home-care');
   if (opts.tab !== null) await fireEvent.press(screen.getByTestId(`tab-${opts.tab ?? 'chat'}`));
   return { api, chat, shared, voice, store };
+}
+/** A pretend phone for pushes: its permission, its settings page and a tapped push. */
+function fakeNotify(start: NotifyStatus = 'granted', answer: NotifyStatus = 'granted') {
+  let status = start;
+  let opened: ((p: PushOpened) => void) | null = null;
+  const log: string[] = [];
+  return {
+    log,
+    set: (s: NotifyStatus) => void (status = s),
+    tap: (p: PushOpened) => opened?.(p),
+    notify: {
+      status: async () => status,
+      ask: async () => {
+        log.push('ask');
+        status = answer;
+        return status;
+      },
+      token: async () => (status === 'granted' ? { token: 'ExponentPushToken[abc123]', platform: 'android' as const } : null),
+      openSettings: async () => void log.push('settings'),
+      onOpened: (h: (p: PushOpened) => void) => {
+        opened = h;
+        return () => void (opened = null);
+      },
+    },
+  };
 }
 const press = (id: string) => fireEvent.press(screen.getByTestId(id));
 let careAsked: () => string[] = () => [];
@@ -424,3 +454,127 @@ describe('mute and blocked people (02 sections 4 and 8)', () => {
     expect(screen.getByTestId('settings-screen')).toBeTruthy();
   });
 });
+
+describe('pushes on the phone (02 sections 8, 9 and 10)', () => {
+  it('allowed: the phone\'s address goes to the server once, and Home has no banner', async () => {
+    const { api } = await app({ notify: fakeNotify('granted'), tab: null });
+    await waitFor(() => expect(api.pushToken).toHaveBeenCalledWith('ExponentPushToken[abc123]', 'android'));
+    expect(api.pushToken).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('notify-banner')).toBeNull();
+  });
+
+  it('never asked: the banner over Home, "Turn on" shows the phone\'s own box, and a yes registers the phone', async () => {
+    const notify = fakeNotify('undetermined', 'granted');
+    const { api } = await app({ notify, tab: null });
+    await screen.findByTestId('notify-banner');
+    expect(screen.getByTestId('notify-banner-text').props.children).toBe("Turn on notifications or you'll miss Sam's SOS");
+    expect(screen.getByText('Turn on')).toBeTruthy();
+    expect(api.pushToken).not.toHaveBeenCalled();
+    // Home is still Home under it: the room, the Today card, the jobs.
+    expect(screen.getByTestId('home-room-area')).toBeTruthy();
+    expect(screen.getByTestId('today-card')).toBeTruthy();
+    await press('notify-banner-on');
+    await waitFor(() => expect(screen.queryByTestId('notify-banner')).toBeNull());
+    expect(notify.log).toEqual(['ask']);
+  });
+
+  it('a no in the box: "You said no to notifications. You can change that any time." with Open settings', async () => {
+    const notify = fakeNotify('undetermined', 'denied');
+    await app({ notify, tab: null });
+    await screen.findByTestId('notify-banner');
+    await press('notify-banner-on');
+    await waitFor(() => expect(screen.getByTestId('notify-banner-text').props.children).toBe('You said no to notifications. You can change that any time.'));
+    await press('notify-banner-on');
+    await waitFor(() => expect(notify.log).toEqual(['ask', 'settings']));
+  });
+
+  it('off in the phone\'s settings: the banner opens the settings; its cross hides it for 7 days, not for ever', async () => {
+    const notify = fakeNotify('denied');
+    const { store } = await app({ notify, tab: null });
+    await screen.findByTestId('notify-banner');
+    expect(screen.getByText('Open settings')).toBeTruthy();
+    await press('notify-banner-close');
+    expect(screen.queryByTestId('notify-banner')).toBeNull();
+    const until = Number(await store.getItem(HIDDEN_KEY));
+    const days = (until - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(6.9);
+    expect(days).toBeLessThan(7.1);
+  });
+
+  it('hidden less than 7 days ago: no banner; longer ago: it is back', async () => {
+    await app({ notify: fakeNotify('denied'), tab: null, store: { [HIDDEN_KEY]: String(Date.now() + 3 * 86_400_000) } });
+    await act(async () => {});
+    expect(screen.queryByTestId('notify-banner')).toBeNull();
+    await screen.unmount();
+    await app({ notify: fakeNotify('denied'), tab: null, store: { [HIDDEN_KEY]: String(Date.now() - 1000) } });
+    await screen.findByTestId('notify-banner');
+  });
+
+  it('Settings shows Notifications on or off; off opens the phone\'s settings', async () => {
+    const notify = fakeNotify('denied');
+    await app({ notify, tab: 'me' });
+    await fireEvent.press(await screen.findByTestId('me-settings'));
+    await waitFor(() => expect(screen.getByTestId('settings-notifications')).toBeTruthy());
+    expect(screen.getByText('Off')).toBeTruthy();
+    await press('settings-notifications');
+    await waitFor(() => expect(notify.log).toEqual(['settings']));
+  });
+
+  it('a tapped chat push opens that chat; a tapped job push opens Home of that Grumani; a push about a group you left changes nothing', async () => {
+    const notify = fakeNotify('granted');
+    await app({ notify, groups: [lads, flat], chat: fakeChat({ g1: [], g2: [chatMessage()] }), tab: 'shop' });
+    await act(async () => notify.tap({ kind: 'chat', groupId: 'g2' }));
+    await screen.findByTestId('chat-screen');
+    expect(screen.getByTestId('chat-name').props.children).toBe('Uni flat');
+    await act(async () => notify.tap({ kind: 'evening', groupId: 'g1' }));
+    await waitFor(() => expect(screen.getByTestId('tab-home').props.accessibilityState.selected).toBe(true));
+    await waitFor(() => expect(careAsked()).toContain('g1'));
+    await press('tab-shop');
+    await act(async () => notify.tap({ kind: 'chat', groupId: 'gone' }));
+    expect(screen.getByTestId('tab-shop').props.accessibilityState.selected).toBe(true);
+  });
+});
+
+describe('Nudge (02 section 3.1; GRUMANI 16.7)', () => {
+  const mineDone = () => fakeCare(careView({}, [{ state: 'done', doneBy: 'Mark', canDo: false }]));
+
+  it('once your own job is done, every undone job of someone else has a Nudge button; one tap, one nudge, then "Nudged"', async () => {
+    const { api } = await app({ care: mineDone(), tab: null });
+    await screen.findByTestId('job-nudge-shower');
+    expect(screen.queryByTestId('job-nudge-meal')).toBeNull();
+    await press('job-nudge-shower');
+    await press('job-nudge-gym');
+    await waitFor(() => expect(api.nudge).toHaveBeenCalledTimes(2));
+    expect(api.nudge).toHaveBeenCalledWith('g1', 'u2');
+    expect(screen.queryByTestId('job-nudge-shower')).toBeNull();
+    expect(screen.getByTestId('job-state-shower').props.children).toBe('Nudged');
+    // Leaving Home and coming back does not bring the button back.
+    await press('tab-me');
+    await press('tab-home');
+    await screen.findByTestId('job-state-shower');
+    expect(screen.queryByTestId('job-nudge-shower')).toBeNull();
+    expect(screen.getByTestId('job-nudge-brain')).toBeTruthy();
+  });
+
+  it('your own job not done: no Nudge anywhere; no connection: the button comes back', async () => {
+    await app({ tab: null });
+    await screen.findByTestId('job-row-shower');
+    expect(screen.queryByTestId('job-nudge-shower')).toBeNull();
+    await screen.unmount();
+    const { api } = await app({ care: mineDone(), tab: null });
+    api.nudge.mockRejectedValueOnce(new TypeError('Network request failed'));
+    await press('job-nudge-tidy');
+    await waitFor(() => expect(api.nudge).toHaveBeenCalledTimes(1));
+    await screen.findByTestId('job-nudge-tidy');
+  });
+
+  it('the server says they already had one today: it stays "Nudged"', async () => {
+    const { api } = await app({ care: mineDone(), tab: null });
+    api.nudge.mockRejectedValueOnce(new ApiRequestError('Sara already got a nudge today.', 409, 'already_nudged'));
+    await press('job-nudge-brain');
+    await waitFor(() => expect(api.nudge).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(screen.getByTestId('job-state-brain').props.children).toBe('Nudged');
+  });
+});
+

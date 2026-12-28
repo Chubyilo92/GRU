@@ -15,7 +15,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { createApiClient, type ApiClient } from '@grumani/api';
 import { systemClock } from '@grumani/core';
 import { createSupabaseIdentity, type IdentityAdapter, type SupabaseAuthLike } from '@grumani/adapters';
-import type { DeviceServices, GameSound, VoiceService } from '../../shared/services';
+import type { DeviceServices, GameSound, NotifyService, NotifyStatus, VoiceService } from '../../shared/services';
 import { isMovingLink, isStillLink, setStillMotion } from '../../shared/stillMotion';
 
 import { oneAtATime } from './sqliteStore';
@@ -213,7 +213,79 @@ function createVoice(): VoiceService {
   };
 }
 
+/**
+ * Pushes (M6a) with expo-notifications 58 and Expo's push service. Android needs a channel before it will show the
+ * permission box. Loaded only when used, so a phone without the module skips all of it.
+ */
+function createNotify(): NotifyService {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const lib = () => require('expo-notifications') as typeof NotificationsModule;
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  const read = (s: { granted: boolean; canAskAgain: boolean; status: string }): NotifyStatus => (s.granted ? 'granted' : s.status === 'undetermined' && s.canAskAgain ? 'undetermined' : 'denied');
+  const channel = async () => {
+    if (Platform.OS !== 'android') return;
+    const n = lib();
+    await n.setNotificationChannelAsync('default', { name: 'Grumani', importance: n.AndroidImportance.HIGH, lightColor: '#B8E62E' });
+  };
+  return {
+    async status() {
+      try {
+        return read(await lib().getPermissionsAsync());
+      } catch {
+        return 'granted'; // unknown: never nag about something that cannot be checked
+      }
+    },
+    async ask() {
+      try {
+        await channel();
+        const now = await lib().getPermissionsAsync();
+        if (now.granted || !now.canAskAgain) return read(now);
+        return read(await lib().requestPermissionsAsync());
+      } catch {
+        return 'granted';
+      }
+    },
+    async token() {
+      try {
+        if (Platform.OS !== 'ios' && Platform.OS !== 'android') return null;
+        const n = lib();
+        if (!(await n.getPermissionsAsync()).granted) return null;
+        await channel();
+        const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
+        if (!projectId) return null;
+        const t = await n.getExpoPushTokenAsync({ projectId });
+        return t.data ? { token: t.data, platform: Platform.OS } : null;
+      } catch {
+        return null;
+      }
+    },
+    async openSettings() {
+      await Linking.openSettings().catch(() => {});
+    },
+    onOpened(handler) {
+      try {
+        const n = lib();
+        const tell = (r: NotificationsModule.NotificationResponse | null) => {
+          const data = r?.notification.request.content.data as { kind?: unknown; groupId?: unknown } | undefined;
+          if (data) handler({ kind: typeof data.kind === 'string' ? data.kind : undefined, groupId: typeof data.groupId === 'string' ? data.groupId : undefined });
+        };
+        // The push that opened the app, once.
+        const first = n.getLastNotificationResponse();
+        if (first) {
+          n.clearLastNotificationResponse();
+          tell(first);
+        }
+        const sub = n.addNotificationResponseReceivedListener(tell);
+        return () => sub.remove();
+      } catch {
+        return () => {};
+      }
+    },
+  };
+}
+
 export const device: DeviceServices = {
+  notify: createNotify(),
   voice: createVoice(),
   timezone: () => Localization.getCalendars()[0]?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'Europe/London',
   async share(message) {

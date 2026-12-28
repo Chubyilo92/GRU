@@ -488,6 +488,18 @@ export const messages = {
     dayToDay: 'Day {from} → Day {to}',
     ok: 'OK',
   },
+  /** M6a: notifications on the phone (02 sections 8 and 9; docs/ERROR-MESSAGES.md 9 and 10; Grumani-notifications.png 4). */
+  notify: {
+    banner: "Turn on notifications or you'll miss {name}'s SOS",
+    turnOn: 'Turn on',
+    refused: 'You said no to notifications. You can change that any time.',
+    openSettings: 'Open settings',
+    row: 'Notifications',
+    on: 'On',
+    off: 'Off',
+    nudge: 'Nudge',
+    nudged: 'Nudged', // M6a default
+  },
   /**
    * M6a: the group chat (Doc 2 section 5; Grumani-chats.png, -chat-m6a.png, -chat-more.png, -chat-privacy.png).
    * "M6a default" lines are logged in docs/DECISIONS.md under 28 Dec.
