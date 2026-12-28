@@ -41,7 +41,8 @@ export function slotWords(push: SlotPush): { title: string; body: string } {
   const who = pronouns(g.base);
   if (push.slot === 'morning') {
     const job = g.myOpenJobs[0];
-    return { title: g.name, body: job ? fill(p.morningJob, { job, name: g.name, day: g.day }) : fill(p.morning, { name: g.name, day: g.day }) };
+    const body = job ? fill(p.morningJob, { job, name: g.name, day: g.day }) : fill(p.morning, { name: g.name, day: g.day });
+    return { title: g.name, body: g.votesFinal ? `${body} ${p.votesFinal}` : body };
   }
   if (push.slot === 'reminder') {
     const job = g.myOpenJobs[0]!;
@@ -95,7 +96,7 @@ async function log(db: Sql, e: LogEntry, now: Date): Promise<boolean> {
 }
 
 /** One of a person's Grumanis right now, as the slots see it. */
-async function grumanisOf(db: Sql, userId: string): Promise<Mine[]> {
+async function grumanisOf(db: Sql, userId: string, now: Date): Promise<Mine[]> {
   const groups = await db.query<CareGroup & { member_state: string }>(
     `select g.id, g.name, g.state, g.creator, g.timezone, g.base, g.mascot_name, g.sam_day, m.state as member_state from public.groups g join public.members m on m.group_id = g.id
      where m.user_id = $1 and m.state in ('installed', 'active', 'away') and g.state <> 'archived' and g.born_at is not null order by g.born_at`,
@@ -117,7 +118,15 @@ async function grumanisOf(db: Sql, userId: string): Promise<Mine[]> {
       day: Number(g.sam_day),
       myOpenJobs: open.filter((j) => j.assigned_to === userId).map((j) => jobWord(j.kind)),
       openJobs: open.map((j) => ({ job: jobWord(j.kind), who: nick(j.assigned_to) })),
-      votesFinal: false,
+      // A vote of this group closed in the last 24 hours (GRUMANI 4: no push of its own, it rides in the morning one).
+      votesFinal:
+        (
+          await db.query(
+            `select 1 from public.votes where group_id = $1 and closes_at <= $2 and closes_at > $3
+             union all select 1 from public.spend_votes where group_id = $1 and state <> 'open' and closed_at <= $2 and closed_at > $3 limit 1`,
+            [g.id, now.toISOString(), new Date(now.getTime() - 24 * 3600 * 1000).toISOString()],
+          )
+        ).length > 0,
       groupPingsToday: pings,
       away: g.member_state === 'away',
     });
@@ -157,7 +166,7 @@ export async function runPushes(deps: ServerDeps, now: Date): Promise<{ sent: nu
 
     for (const slot of SLOTS) {
       if (!slotDue(slot, t.hour, sentToday.includes(slot)) || quietNow(t.hour, slot)) continue;
-      grumanis ??= await grumanisOf(db, person.id);
+      grumanis ??= await grumanisOf(db, person.id, now);
       const push = slotPush(slot, grumanis);
       if (!push) continue;
       const words = slotWords(push);
@@ -171,7 +180,7 @@ export async function runPushes(deps: ServerDeps, now: Date): Promise<{ sent: nu
       const days = Math.floor((now.getTime() - seen.getTime()) / 86_400_000);
       const sent = Number((await db.query<{ n: number | string }>(`select count(*)::int as n from public.notification_log where user_id = $1 and kind = 'away' and sent_at > $2`, [person.id, seen.toISOString()]))[0]!.n);
       if (awayReminderDue(days, sent)) {
-        grumanis ??= await grumanisOf(db, person.id);
+        grumanis ??= await grumanisOf(db, person.id, now);
         const g = grumanis[0];
         if (g) {
           const words = { title: g.name, body: fill(messages.push.away, { name: g.name, HeIs: pronouns(g.base).HeIs, day: g.day }) };

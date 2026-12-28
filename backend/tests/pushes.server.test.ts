@@ -101,6 +101,31 @@ describe('Done when: the notification log proves the cap', () => {
     expect(s.pushes.filter((p) => ['morning', 'reminder', 'rescue'].includes(p.data.kind!))).toHaveLength(rows.length);
   }, 240_000);
 
+  it('"Final votes are in." rides in the morning push of a group whose vote closed since yesterday (GRUMANI 4)', async () => {
+    const members = [await person(), await person()];
+    const g = await bornGroup(members);
+    for (const m of members) await phone(m);
+    // A vote of this group closes now, the afternoon before the first morning push.
+    const now = s.clock.now();
+    await s.db.query(`insert into public.votes (group_id, day, question, candidates, opens_at, closes_at) values ($1, $2, 'Who is most likely to forget the shower?', '[]'::jsonb, $3, $4)`, [g.id, now.toISOString().slice(0, 10), new Date(now.getTime() - 8 * 3600_000).toISOString(), new Date(now.getTime() + 1000).toISOString()]);
+    await live(24);
+    const morning = (await logRows(`kind = 'morning'`)).map((r) => r.body);
+    expect(morning).toHaveLength(2);
+    expect(morning.every((b) => /^Morning\. Your \w+ is waiting\. Sam is on Day 0\. Final votes are in\.$/.test(b))).toBe(true);
+    // No push of its own for the vote closing.
+    expect((await logRows()).some((r) => r.kind !== 'morning' && r.body.includes('votes'))).toBe(false);
+  });
+
+  it('with no vote closed, the morning push says nothing about votes', async () => {
+    const members = [await person(), await person()];
+    await bornGroup(members);
+    for (const m of members) await phone(m);
+    await live(24);
+    const morning = (await logRows(`kind = 'morning'`)).map((r) => r.body);
+    expect(morning).toHaveLength(2);
+    expect(morning.every((b) => !b.includes('votes'))).toBe(true);
+  });
+
   it('a group that already had its 2 group pings today gets no third, whatever asks for it', async () => {
     const members = [await person(), await person()];
     const g = await bornGroup(members);

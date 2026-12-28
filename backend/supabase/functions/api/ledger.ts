@@ -1,4 +1,5 @@
 import { config } from '../_shared/config.ts';
+import { fill, messages } from '../_shared/messages.ts';
 import { capPoints, creatorBonusDue, pointsFor, potBonus, type PointsFor } from '../_shared/care.ts';
 import { dayKeyAt, isTimeZone, type DayKey } from '../_shared/day.ts';
 import type { Sql } from './ports.ts';
@@ -79,6 +80,9 @@ export async function award(tx: Sql, a: { userId: string; group: { id: string; c
     const creator = await lockWallet(tx, { userId: a.group.creator });
     if (await post(tx, creator.id, { kind: 'creator_bonus', points: bonus, lifetime: bonus, ref: `group:${a.group.id}`, groupId: a.group.id, at: a.at })) {
       await tx.query(`insert into public.events (name, payload) values ('CreatorBonus', $1)`, [JSON.stringify({ groupId: a.group.id, to: a.group.creator, points: bonus })]);
+      // The creator bonus card in the group's chat (02 section 5): wiped after 24 hours like every message.
+      const who = (await tx.query<{ nickname: string | null }>(`select nickname from public.members where group_id = $1 and user_id = $2`, [a.group.id, a.group.creator]))[0]?.nickname;
+      if (who) await tx.query(`insert into public.messages (group_id, sender, kind, body, sent_at) values ($1, null, 'card', $2, $3)`, [a.group.id, fill(messages.chat.creatorCard, { who, points: bonus }), a.at.toISOString()]);
     }
   }
 }

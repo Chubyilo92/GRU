@@ -347,6 +347,16 @@ describe('GRUMANI 8: Sam starts the conversation when a record is broken', () =>
   };
   const sam = (v: ChatView) => v.messages.filter((m) => m.kind === 'sam').map((m) => m.text);
 
+  it('the creator bonus puts its card in the chat once, with the creator\'s nickname (02 section 5)', async () => {
+    const g = await bornGroup(5);
+    const jobs: { kind: string; assignedTo: string }[] = (await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] })).body.jobs.filter((j: { kind: string }) => j.kind !== 'caress' && j.kind !== 'brain');
+    const who = (j: { assignedTo: string }) => g.people.indexOf(j.assignedTo);
+    expect((await doJob(g, who(jobs[0]!), { kind: jobs[0]!.kind })).status).toBe(200);
+    expect((await doJob(g, who(jobs[1]!), { kind: jobs[1]!.kind })).status).toBe(200);
+    const cards = (await chat(g, 1)).messages.filter((m) => m.kind === 'card');
+    expect(cards.map((c) => c.text)).toEqual([`${NAMES[0]} earned 200 for starting the group. Start your own`]);
+  });
+
   it('a new #1 on the leaderboard: he says it once, names who lost the place, and says nothing for the very first #1', async () => {
     // Two people: no creator bonus (that needs 3), so the points are only the jobs'.
     const g = await bornGroup(2);

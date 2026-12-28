@@ -141,6 +141,18 @@ describe('the chat of a person with one Grumani (Grumani-chats.png 3, -chat-m6a.
   });
 });
 
+describe('the creator bonus card (02 section 5)', () => {
+  it('shows the line with a New Grumani +200 button that opens the create flow; it has no long-press menu', async () => {
+    const card = chatMessage({ kind: 'card', from: null, nickname: null, text: 'Mark earned 200 for starting the group. Start your own' });
+    await app({ chat: fakeChat({ g1: [card] }) });
+    await screen.findByTestId(`chat-card-${card.id}`);
+    expect(screen.getByText('Mark earned 200 for starting the group. Start your own')).toBeTruthy();
+    expect(screen.getByText('+200')).toBeTruthy();
+    await press('chat-card-new');
+    expect(await screen.findByTestId('create-group')).toBeTruthy();
+  });
+});
+
 describe('sending', () => {
   it('a text shows at once and is sent once with its own id; only spaces is no message', async () => {
     const { chat } = await app();

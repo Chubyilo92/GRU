@@ -547,6 +547,8 @@ export const messages = {
     newMessages: '{n} new messages', // approved 28 Dec
     oneNewMessage: '1 new message', // approved 28 Dec
     yesterday: 'Yesterday',
+    // 02 section 5, the creator bonus card: the line, then a New Grumani button under it.
+    creatorCard: '{who} earned {points} for starting the group. Start your own',
   },
   /** M4b: the group vote card "Who is most likely to..." (GRUMANI 4; Doc 2 section 5). */
   vote: {
@@ -717,6 +719,8 @@ export const messages = {
   push: {
     morningJob: 'Morning. Your {job} is waiting. {name} is on Day {day}.',
     morning: 'Morning. {name} is on Day {day}.',
+    // GRUMANI 4: added to the morning push of a group whose vote closed since yesterday's.
+    votesFinal: 'Final votes are in.',
     morningMany: 'Morning. {names} are waiting for you.',
     reminderShower: "Your {job} still isn't done. {He} can smell {himself}.",
     reminder: "Your {job} still isn't done. {name} is waiting.",

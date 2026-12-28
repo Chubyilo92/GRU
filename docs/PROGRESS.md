@@ -212,3 +212,9 @@ All 1,650 node tests, lint, typecheck, boundary pass. Nothing deployed.
 **Checked here:** lint, typecheck, shared copies, 1,655 node tests, 305 app tests. The test server now writes one line per request into the Phone check's "Test backend log".
 **Still not built:** purchases and creator-bonus cards in the chat, "vote waiting" on the list, "Final votes are in" in the morning push, the removed-message line, the countdown after "Chat opens at birth", the microphone in `app.json` (with the build).
 
+### M6a, twelfth sitting (28 Dec 2026, evening, same chat): the last small pieces
+**Built:** "Final votes are in." at the end of the morning push when a vote of that group closed in the last 24 hours (`pushes.ts`, two tests); the creator bonus card in the chat with New Grumani +200 (`ledger.ts` posts it with the bonus, the app draws it; tests on both sides); the microphone switched on in `app.json` (purpose text; `RECORD_AUDIO` unblocked). Already there, checked: "vote waiting" on the chat list and the dot (`chat.ts`), the spending vote as a card in the chat with its closed lines.
+**Moved to M6b:** "A message you sent broke the rules and was removed." (it needs the message review). **Left out:** the countdown after "Chat opens at birth".
+**`app.json` changed, so:** the Phone check builds the app from scratch once (slow) and the next Expo build carries the microphone. No Expo build was started.
+**Left for M6a:** the full Phone check on a fresh build (started), the iPhone run when GitHub has a Mac, the paperwork (Community rules, privacy policy, store privacy answers, the lawyer's notes), then on the owner's go: backend deploy, one Expo build, his phone check.
+

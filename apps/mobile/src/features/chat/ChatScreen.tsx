@@ -189,9 +189,20 @@ export function ChatScreen({ group, onBack, cards }: { group: GroupSummary; /** 
           const before = chat.messages[i - 1];
           const key = (x: Shown) => (x.kind === 'sam' ? 'sam' : x.from);
           const named = !m.mine && (!before || before.mine || key(before) !== key(m));
+          // The creator bonus card (02 section 5): the line, and New Grumani +200 under it.
+          if (m.kind === 'card')
+            return (
+              <View key={m.id} testID={`chat-card-${m.id}`} style={{ alignSelf: 'center', alignItems: 'center', gap: space.sm, backgroundColor: colour.white, borderRadius: radius.lg, paddingVertical: space.md, paddingHorizontal: space.lg, marginVertical: space.sm, maxWidth: '88%' }}>
+                <Text style={{ fontFamily: font.semibold, fontSize: 14, lineHeight: 19, color: colour.black, textAlign: 'center' }}>{m.text ?? ''}</Text>
+                <Pressable testID="chat-card-new" accessibilityRole="button" onPress={() => nav.open({ name: 'createGroup' })} style={{ flexDirection: 'row', gap: 5, backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 9 }}>
+                  <Text style={{ fontFamily: font.semibold, fontSize: 13, color: colour.white }}>{messages.me.newGrumani.replace(/^\+\s*/, '')}</Text>
+                  <Text style={{ fontFamily: font.bold, fontSize: 13, color: colour.lime }}>{messages.me.bonus}</Text>
+                </Pressable>
+              </View>
+            );
           return (
             <View key={m.id}>
-              <Bubble m={m} name={name} showName={named} voice={device.voice} onPress={() => setMenu(null)} onLongPress={m.mine || m.kind === 'sam' || m.kind === 'card' || m.waiting || !m.from ? undefined : () => setMenu(m)} chosen={menu?.id === m.id} />
+              <Bubble m={m} name={name} showName={named} voice={device.voice} onPress={() => setMenu(null)} onLongPress={m.mine || m.kind === 'sam' || m.waiting || !m.from ? undefined : () => setMenu(m)} chosen={menu?.id === m.id} />
               {menu?.id === m.id ? (
                 <View testID="chat-menu" style={{ alignSelf: 'flex-start', marginTop: 6, marginLeft: space.sm, minWidth: 190, backgroundColor: colour.white, borderRadius: radius.md, borderWidth: 1, borderColor: colour.grey.line, overflow: 'hidden' }}>
                   <Pressable testID="chat-report" accessibilityRole="button" onPress={() => void report(m)} style={{ paddingVertical: 12, paddingHorizontal: space.lg, borderBottomWidth: 1, borderBottomColor: colour.grey.line }}>
