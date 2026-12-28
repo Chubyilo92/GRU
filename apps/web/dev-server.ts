@@ -47,6 +47,8 @@ async function main() {
   const server = createServer(async (req, res) => {
     s.clock.set(systemClock.now().getTime() + offsetMs);
     const url = new URL(req.url ?? '/', 'http://localhost');
+    // One line per request in the Phone check's "Test backend log", so a journey that stops can be read from both sides.
+    res.on('finish', () => console.log(`${systemClock.now().toISOString().slice(11, 19)} ${req.method} ${url.pathname} ${res.statusCode}`));
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
     const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString() || '{}') : undefined;

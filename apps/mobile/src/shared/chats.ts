@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { fill, messages } from '@grumani/config';
+import { systemClock } from '@grumani/core';
 import type { Chats } from '@grumani/api';
 import { useServices } from './services';
 
@@ -33,8 +34,14 @@ export function chatWasRead(groupId: string): void {
 
 /** Asks the server now and tells every listener. */
 let asking: Promise<void> | null = null;
+let askedAt = 0;
+/** An ask that got no answer after this long no longer holds the next one back (a request can hang for ever on a phone). */
+const ASK_GIVES_UP_MS = 12_000;
 function ask(api: { chats: () => Promise<Chats> }): Promise<void> {
-  asking ??= api
+  const now = systemClock.now().getTime();
+  if (asking && now - askedAt < ASK_GIVES_UP_MS) return asking;
+  askedAt = now;
+  const mine: Promise<void> = api
     .chats()
     .then((c) => {
       known = c;
@@ -42,9 +49,10 @@ function ask(api: { chats: () => Promise<Chats> }): Promise<void> {
     })
     .catch(() => {})
     .finally(() => {
-      asking = null;
+      if (asking === mine) asking = null;
     });
-  return asking;
+  asking = mine;
+  return mine;
 }
 
 /** Keeps the chats up to date while this is on screen (the tab bar holds it, so: always). */

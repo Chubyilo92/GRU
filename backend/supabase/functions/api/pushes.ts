@@ -48,8 +48,11 @@ export function slotWords(push: SlotPush): { title: string; body: string } {
     const body = job.includes('shower') ? fill(p.reminderShower, { job, He: who.He, himself: who.him === 'them' ? 'themselves' : `${who.him}self` }) : fill(p.reminder, { job, name: g.name });
     return { title: g.name, body };
   }
-  const jobs = listOf(g.openJobs.map((j) => `${j.who}'s ${j.job}`));
-  return { title: g.name, body: fill(p.rescue, { name: g.name, jobs, are: g.openJobs.length === 1 ? 'is' : 'are' }) };
+  // The people whose jobs are open, each once: the first two by name, the rest counted (owner, 28 Dec).
+  const who2 = [...new Set(g.openJobs.map((j) => j.who))];
+  const [a, b] = who2;
+  const people = who2.length <= 1 ? (a ?? '') : who2.length === 2 ? fill(p.rescueTwo, { a: a!, b: b! }) : fill(p.rescueMore, { a: a!, b: b!, n: who2.length - 2 });
+  return { title: g.name, body: fill(p.rescue, { name: g.name, people }) };
 }
 
 async function tokensOf(db: Sql, userIds: readonly string[]): Promise<Map<string, string[]>> {

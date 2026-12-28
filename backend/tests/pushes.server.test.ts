@@ -130,7 +130,9 @@ describe('who gets what', () => {
     expect(reminded.has(members[1]!.userId)).toBe(true);
     const rescue = await logRows(`kind = 'rescue'`);
     expect(new Set(rescue.map((r) => r.user_id)).size).toBe(3);
-    expect(rescue[0]!.body).toMatch(/^Rescue Sam: .+ (is|are) still open until 4am\.$/);
+    // Owner, 28 Dec: the people, not the jobs; two names here (Mark's own jobs are done), no "until 4am".
+    expect(rescue[0]!.body).toMatch(/^Rescue Sam: help \S+ and \S+\.$/);
+    expect(rescue[0]!.body).not.toMatch(/4am|shower|gym|brain|tidy|meal|feed/i);
   }, 120_000);
 
   it('someone in two groups gets one combined push per slot that lists both Grumanis, never one per group', async () => {

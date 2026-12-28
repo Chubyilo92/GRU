@@ -246,7 +246,7 @@ One line stays here because it is the point of the product: **the group builds h
 - **Tone:** aimed at the skip, never at anyone's looks, body, intelligence or family. Body wording is **"fitness level"**, never real-world weight; the visuals stay as designed.
 - Lines rotate from a big pool (about 20 per mood, written at build time); the same line never shows twice in a row in a group.
 - **Pronouns follow the base:** Boy uses he, Girl uses she, Neither uses they. Sam's own lines are written in the first person ("You forgot me again") so most need no pronoun; any text about Sam (pushes, cards, the reveal) is written as a template with he/she/they filled in from the base.
-- Lines show in the home-screen bubble, the widget (short version), notifications, and **Sam also posts his lines and nudges into the group chat**.
+- Lines show in the home-screen bubble, the widget (short version), notifications, and **Sam also posts his lines into the group chat**. Nudges stay private: a push to that one person, never said in the chat (owner, 28 Dec).
 
 **Sam is a member of the group chat and starts conversations himself (owner, 25 Dec; built in M6a).** He writes without being asked, as a message with his face:
 
@@ -267,7 +267,7 @@ Several versions of each, so nobody reads the same one twice in a row; the owner
 - **Notifications:** one morning push with Sam's state; one personal reminder at **6pm** if your job isn't done; one **9pm "rescue Sam"** ping to everyone if jobs are left (counts as one of the **max 2 group pings a day**). Plus the birth push and the away re-engagement push (every 3–4 days).
 - **Sound:** short effects (munching, splashing, heart pops, confetti burst), following the phone's silent switch.
 - **People in several groups** get one combined push per slot (morning, 6pm, 9pm) that lists the Grumanis that need them, never one push per group. [decided]
-- **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Sam's lines and nudges disappear with them. **Voice notes (owner, 25 Dec):** people can send them; the sound is deleted after 24 hours like any message, muting, Report and Block work the same, and a reported one is turned into text for the hourly check. Nothing is kept except reported messages (section 12).
+- **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Sam's lines disappear with them. **Voice notes (owner, 25 Dec):** people can send them; the sound is deleted after 24 hours like any message, muting, Report and Block work the same, and a reported one is turned into text for the hourly check. Nothing is kept except reported messages (section 12).
 
 ## 10. Animations
 

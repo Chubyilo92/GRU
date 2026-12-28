@@ -498,7 +498,7 @@ export const messages = {
     on: 'On',
     off: 'Off',
     nudge: 'Nudge',
-    nudged: 'Nudged', // M6a default
+    nudged: 'Nudged', // approved 28 Dec
   },
   /**
    * M6a: the group chat (Doc 2 section 5; Grumani-chats.png, -chat-m6a.png, -chat-more.png, -chat-privacy.png).
@@ -536,15 +536,15 @@ export const messages = {
     gifUnavailable: 'GIF unavailable',
     slideToCancel: 'Slide to cancel',
     voiceNote: 'Voice note',
-    earlier: 'Earlier messages', // M6a default
+    earlier: 'Earlier messages', // approved 28 Dec
     mute: 'Mute chat',
     on: 'On',
     off: 'Off',
     blockedTitle: 'Blocked people',
     unblock: 'Unblock',
-    noneBlocked: "You haven't blocked anyone.", // M6a default
-    newMessages: '{n} new messages', // M6a default
-    oneNewMessage: '1 new message', // M6a default
+    noneBlocked: "You haven't blocked anyone.", // approved 28 Dec
+    newMessages: '{n} new messages', // approved 28 Dec
+    oneNewMessage: '1 new message', // approved 28 Dec
     yesterday: 'Yesterday',
   },
   /** M4b: the group vote card "Who is most likely to..." (GRUMANI 4; Doc 2 section 5). */
@@ -720,7 +720,10 @@ export const messages = {
     reminderShower: "Your {job} still isn't done. {He} can smell {himself}.",
     reminder: "Your {job} still isn't done. {name} is waiting.",
     reminderMany: "Your jobs for {names} still aren't done.",
-    rescue: 'Rescue {name}: {jobs} {are} still open until 4am.',
+    // Owner, 28 Dec: the people, never the jobs, the first two by name and the rest counted; no "until 4am".
+    rescue: 'Rescue {name}: help {people}.',
+    rescueTwo: '{a} and {b}',
+    rescueMore: '{a}, {b} and {n} more',
     rescueMany: 'Rescue time: {names} still have jobs open.',
     away: '{name} misses you. {HeIs} on Day {day}.',
     chatGif: '{who} sent a GIF',
