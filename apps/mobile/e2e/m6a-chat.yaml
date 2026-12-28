@@ -250,13 +250,68 @@ appId: app.grumani
     visible:
       id: group-sheet
     timeout: 20000
-# Swiped inside the sheet itself (a swipe from the middle of the screen can land on the dimmed part and close it).
-- swipe:
-    start: "50%, 85%"
-    end: "50%, 45%"
-- swipe:
-    start: "50%, 85%"
-    end: "50%, 45%"
+# Small swipes inside the sheet itself, only while the switch is not on screen (a swipe from the middle of the screen
+# can land on the dimmed part and close the sheet, and a long one can scroll past the row).
+- runFlow:
+    when:
+      notVisible:
+        id: group-mute-switch
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 70%"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      notVisible:
+        id: group-mute-switch
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 70%"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      notVisible:
+        id: group-mute-switch
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 70%"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      notVisible:
+        id: group-mute-switch
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 70%"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      notVisible:
+        id: group-mute-switch
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 70%"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      notVisible:
+        id: group-mute-switch
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 70%"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - extendedWaitUntil:
     visible:
       id: group-mute-switch

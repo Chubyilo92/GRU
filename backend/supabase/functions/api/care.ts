@@ -9,7 +9,7 @@ import { generateCode, isInGroup, nextGroupState, type GroupState, type MemberSt
 import { ApiFailure } from './groups.ts';
 import { award, earnedInGroup, leaderOf, potOf, walletOf } from './ledger.ts';
 import { undressLocked, wardrobeOf } from './wardrobe.ts';
-import { sayIfRecord } from './sam.ts';
+import { sayIfNewLeader, sayIfRecord } from './sam.ts';
 import type { ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -513,7 +513,13 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
       score?.of ?? null,
       run,
     ]);
+    const leaderBefore = await leaderOf(tx, group.id);
     await award(tx, { userId, group, what: score && isPerfect(score) ? 'perfect_job' : 'job', ref: `job:${job.id}`, day: day.day, at: countedAt });
+    // A new #1 on the leaderboard: Sam says so in the chat (lines approved 27 Dec).
+    {
+      const all = await loadMembers(tx, group.id);
+      await sayIfNewLeader(tx, { groupId: group.id, before: leaderBefore, after: await leaderOf(tx, group.id), nick: (id) => all.find((m) => m.user_id === id)?.nickname ?? messages.care.someone, memberStates: new Map(all.map((m) => [m.user_id, m.state])), now: at });
+    }
     // The person's own best in this game, kept for good (owner, 21 Dec): raised only when beaten.
     if (run !== null && run > 0) {
       await tx.query(
@@ -622,7 +628,12 @@ export async function caress(deps: ServerDeps, userId: string, groupId: string, 
         )
       )[0]!.id;
     }
+    const leaderBefore = await leaderOf(tx, group.id);
     await award(tx, { userId, group, what: 'caress', ref: `job:${jobId}`, day: day.day, at: new Date(arrival.countedAt) });
+    {
+      const all = await loadMembers(tx, group.id);
+      await sayIfNewLeader(tx, { groupId: group.id, before: leaderBefore, after: await leaderOf(tx, group.id), nick: (id) => all.find((m) => m.user_id === id)?.nickname ?? messages.care.someone, memberStates: new Map(all.map((m) => [m.user_id, m.state])), now: at });
+    }
     await tx.query(`update public.members set last_care_at = $3 where group_id = $1 and user_id = $2`, [group.id, userId, at.toISOString()]);
     await tx.query(`insert into public.events (name, payload) values ('Caressed', $1)`, [JSON.stringify({ groupId: group.id, day: day.day, by: userId, at: arrival.countedAt })]);
   });

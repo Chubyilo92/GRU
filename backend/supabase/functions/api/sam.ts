@@ -48,3 +48,21 @@ export async function sayIfRecord(tx: Sql, a: { groupId: string; game: string; k
   await samSays(tx, a.groupId, text, a.now, pushTo);
   await tx.query(`insert into public.events (name, payload) values ('RecordBroken', $1)`, [JSON.stringify({ groupId: a.groupId, game: a.game, by: a.by, from: pushTo, score: a.score, at: a.now.toISOString() })]);
 }
+
+/**
+ * A new #1 on the group's leaderboard (GRUMANI 8; lines approved 27 Dec): Sam says it in the chat, in the same step
+ * as the points that did it. Nothing at the very start (nobody was #1 before). The one who lost the place is named
+ * only when they are still in the group, not away, and neither has blocked the other; otherwise the line without them.
+ */
+export async function sayIfNewLeader(tx: Sql, a: { groupId: string; before: string | null; after: string | null; nick: (id: string) => string; memberStates: ReadonlyMap<string, string>; now: Date }): Promise<void> {
+  if (!a.before || !a.after || a.before === a.after) return;
+  const state = a.memberStates.get(a.before);
+  const blocked = await tx.query(`select 1 from public.blocks where (user_id = $1 and blocked = $2) or (user_id = $2 and blocked = $1) limit 1`, [a.before, a.after]);
+  const named = !!state && ['installed', 'active'].includes(state) && blocked.length === 0;
+  const all = samLines.chat.newLeader;
+  const lines = named ? all : all.filter((l) => !l.includes('{loser}'));
+  const text = fill(await nextLine(tx, a.groupId, 'NewLeader', lines), { who: a.nick(a.after), loser: named ? a.nick(a.before) : '' });
+  await samSays(tx, a.groupId, text, a.now, null);
+  await tx.query(`insert into public.events (name, payload) values ('NewLeader', $1)`, [JSON.stringify({ groupId: a.groupId, by: a.after, from: a.before, at: a.now.toISOString() })]);
+}
+

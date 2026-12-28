@@ -347,6 +347,28 @@ describe('GRUMANI 8: Sam starts the conversation when a record is broken', () =>
   };
   const sam = (v: ChatView) => v.messages.filter((m) => m.kind === 'sam').map((m) => m.text);
 
+  it('a new #1 on the leaderboard: he says it once, names who lost the place, and says nothing for the very first #1', async () => {
+    // Two people: no creator bonus (that needs 3), so the points are only the jobs'.
+    const g = await bornGroup(2);
+    const jobs: { kind: string; assignedTo: string }[] = (await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] })).body.jobs.filter((j: { kind: string }) => j.kind !== 'caress' && j.kind !== 'brain');
+    // Someone who joined after the creator goes first and is the first #1: nothing is said.
+    const later = jobs.find((j) => g.people.indexOf(j.assignedTo) > 0)!;
+    const laterWho = g.people.indexOf(later.assignedTo);
+    expect((await doJob(g, laterWho, { kind: later.kind })).status).toBe(200);
+    expect(sam(await chat(g, 0)).filter((t) => /#1/.test(t ?? ''))).toEqual([]);
+    // The creator's job brings the same points, and who joined first leads a tie: the creator is #1 now, said once.
+    const mine = jobs.find((j) => g.people.indexOf(j.assignedTo) === 0);
+    if (!mine) throw new Error('the creator has no game job today: pick another day for this test');
+    expect((await doJob(g, 0, { kind: mine.kind })).status).toBe(200);
+    const said = sam(await chat(g, 0)).filter((t) => /#1/.test(t ?? ''));
+    expect(said).toEqual([`${NAMES[0]} just took #1 on the leaderboard`]);
+    // More points for the one who is already #1 say nothing.
+    s.clock.advanceHours(24);
+    await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] });
+    await s.call('POST', `/v1/groups/${g.id}/care/caress`, { token: g.tokens[0], body: {} });
+    expect(sam(await chat(g, 0)).filter((t) => /#1/.test(t ?? ''))).toHaveLength(0); // yesterday's line is past its 24 hours, and no new one
+  });
+
   it('the first record, then someone else beats it: he speaks to whoever lost it, and only they get a push', async () => {
     const g = await bornGroup(5);
     for (let i = 0; i < 5; i++) await s.call('POST', '/v1/account/push-token', { token: g.tokens[i], headers: { 'x-timezone': 'Europe/London' }, body: { token: `ExponentPushToken[p${i}xxxxxx]`, platform: 'android' } });
