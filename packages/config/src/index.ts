@@ -338,6 +338,8 @@ export const config = {
     nudgesPerPersonPerDay: 1,
     /** How long a sent push stays in the log (the caps and the away count need the last two weeks). */
     logKeepDays: 35,
+    /** Away reminders go out at midday on the person's own clock (default, DECISIONS 28 Dec). */
+    awayReminderHour: 12,
     nudgeFromHour: 7,
     nudgeToHour: 21,
   },
@@ -352,6 +354,8 @@ export const config = {
     gifHosts: ['klipy.com', 'klipy.co'] as readonly string[],
     gifsPerSearch: 24,
     /** Error message 8 ("Slow down a little"): the most messages and GIF searches one person can send in a minute (default, DECISIONS 27 Dec). */
+    /** How many messages the chat loads at a time (the newest first; scrolling up loads the ones before). */
+    pageSize: 200,
     sendsPerMinute: 30,
     gifSearchesPerMinute: 20,
     /** GRUMANI 7 (owner, 25 Dec): 1 pot point for every 3 messages people send, at most 30 a day per group. */

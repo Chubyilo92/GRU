@@ -401,3 +401,140 @@ describe('blocks reach further than the chat', () => {
     expect(left).toEqual(['Mark: newer']);
   });
 });
+
+describe('what a messaging app must get right', () => {
+  it('a message sent again by a phone that was not sure (same id): stored once, pushed once, counted once for the pot', async () => {
+    const g = await group(2);
+    await phone(g, 1);
+    const before = await pot(g);
+    s.pushes.length = 0;
+    const send = () => s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[0], headers, body: { kind: 'text', text: 'did this send?', clientId: 'phone-a-msg-0001' } });
+    expect((await send()).status).toBe(200);
+    expect((await send()).status).toBe(200);
+    expect((await Promise.all([send(), send(), send()])).every((r) => r.status === 200)).toBe(true);
+    expect((await chat(g, 1)).messages).toHaveLength(1);
+    expect(s.pushes).toHaveLength(1);
+    await say(g, 0, 'two');
+    await say(g, 0, 'three');
+    expect(await pot(g)).toBe(before + 1);
+    // The same id from another person is another message.
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[1], headers, body: { kind: 'text', text: 'mine', clientId: 'phone-a-msg-0001' } })).status).toBe(200);
+    expect((await chat(g, 0)).messages).toHaveLength(4);
+  });
+
+  it('someone who joins later reads nothing that was said before they were in the group', async () => {
+    const g = await group(2);
+    await say(g, 0, 'before Jon');
+    s.clock.advance(60_000);
+    const jon = await s.person(id(70));
+    expect((await s.call('POST', '/v1/codes/redeem', { token: jon, headers, body: { code: g.code, nickname: 'Jon' } })).body).toMatchObject({ result: 'joined' });
+    const fresh = chatViewSchema.parse((await s.call('GET', `/v1/groups/${g.id}/chat`, { token: jon, headers })).body);
+    expect(fresh.messages).toHaveLength(0);
+    expect(fresh.unread).toBe(0);
+    expect((await s.call('GET', '/v1/chats', { token: jon, headers })).body).toMatchObject({ dot: false, chats: [{ unread: 0, last: null }] });
+    s.clock.advance(1000);
+    await say(g, 1, 'welcome Jon');
+    const after = chatViewSchema.parse((await s.call('GET', `/v1/groups/${g.id}/chat`, { token: jon, headers })).body);
+    expect(after.messages.map((m) => m.text)).toEqual(['welcome Jon']);
+    expect(after.unread).toBe(1);
+    // The people who were there still see everything.
+    expect((await chat(g, 0)).messages.map((m) => m.text)).toEqual(['before Jon', 'welcome Jon']);
+  });
+
+  it('a very busy day: the chat opens on the newest 200, older ones load page by page with none lost or repeated, and unread counts them all', async () => {
+    const g = await group(2);
+    const total = 450;
+    for (let i = 0; i < total; i++) {
+      s.clock.advance(2100);
+      expect((await say(g, 0, `m${i}`)).status).toBe(200);
+    }
+    const first = await chat(g, 1);
+    expect(first.unread).toBe(total);
+    expect(first.messages).toHaveLength(config.chat.pageSize);
+    expect(first.more).toBe(true);
+    expect(first.messages.at(-1)!.text).toBe(`m${total - 1}`);
+    const seen = [...first.messages];
+    let more = first.more;
+    while (more) {
+      const page = chatViewSchema.parse((await s.call('POST', `/v1/groups/${g.id}/chat/older`, { token: g.tokens[1], headers, body: { before: seen[0]!.id } })).body);
+      seen.unshift(...page.messages);
+      more = page.more;
+    }
+    expect(seen.map((m) => m.text)).toEqual(Array.from({ length: total }, (_, i) => `m${i}`));
+    // Asking for the page before a message of another group gives nothing away.
+    const other = await group(2);
+    const theirs = chatViewSchema.parse((await s.call('POST', `/v1/groups/${other.id}/chat/older`, { token: other.tokens[0], headers, body: { before: seen[0]!.id } })).body);
+    expect(theirs.messages).toHaveLength(0);
+  }, 240_000);
+
+  it('reading is per person: one person opening the chat does not clear anyone else\'s unread, and muting keeps the count', async () => {
+    const g = await group(3);
+    await say(g, 0, 'hello');
+    await s.call('POST', `/v1/groups/${g.id}/chat/read`, { token: g.tokens[1], headers });
+    expect((await chat(g, 1)).unread).toBe(0);
+    expect((await chat(g, 2)).unread).toBe(1);
+    await s.call('POST', `/v1/groups/${g.id}/chat/mute`, { token: g.tokens[2], headers, body: { muted: true } });
+    s.clock.advance(1000);
+    await say(g, 0, 'again');
+    expect((await chat(g, 2)).unread).toBe(2);
+    expect((await s.call('GET', '/v1/chats', { token: g.tokens[2], headers })).body.dot).toBe(true);
+  });
+
+  it('opening the chat an hour ago does not hide what arrived since, and reading twice or out of order never moves backwards', async () => {
+    const g = await group(2);
+    await s.call('POST', `/v1/groups/${g.id}/chat/read`, { token: g.tokens[1], headers });
+    s.clock.advanceHours(1);
+    await say(g, 0, 'new');
+    expect((await chat(g, 1)).unread).toBe(1);
+    await s.call('POST', `/v1/groups/${g.id}/chat/read`, { token: g.tokens[1], headers });
+    s.clock.advance(-30 * 60_000); // a late, older "read" arriving after a newer one
+    await s.call('POST', `/v1/groups/${g.id}/chat/read`, { token: g.tokens[1], headers });
+    s.clock.advance(30 * 60_000);
+    expect((await chat(g, 1)).unread).toBe(0);
+  });
+
+  it('in several groups: each chat keeps its own messages, unread, mute and pot, and the list puts the one that needs you first', async () => {
+    const me = { userId: id(80), token: await s.person(id(80)) };
+    const mk = async (name: string) => {
+      const friend = await s.person(id(nextPerson++));
+      const created = await s.call('POST', '/v1/groups', { token: me.token, headers, body: { nickname: 'Me', groupName: name, groupSize: 2, timezone: 'Europe/London' } });
+      await s.call('POST', '/v1/codes/redeem', { token: friend, headers, body: { code: created.body.inviteCode, nickname: 'Friend' } });
+      return { id: created.body.id as string, friend };
+    };
+    const a = await mk('A');
+    const b = await mk('B');
+    s.clock.advanceHours(8);
+    s.clock.advance(60_000);
+    await s.call('GET', '/v1/me', { token: me.token, headers });
+    await s.call('POST', `/v1/groups/${a.id}/chat`, { token: a.friend, headers, body: { kind: 'text', text: 'in A' } });
+    s.clock.advance(5000);
+    await s.call('POST', `/v1/groups/${b.id}/chat`, { token: me.token, headers, body: { kind: 'text', text: 'my own in B' } });
+    const list = (await s.call('GET', '/v1/chats', { token: me.token, headers })).body;
+    // B has the newest message, but A is the one that needs me.
+    expect(list.chats.map((c: { groupId: string; unread: number }) => [c.groupId, c.unread])).toEqual([[a.id, 1], [b.id, 0]]);
+    const inB = chatViewSchema.parse((await s.call('GET', `/v1/groups/${b.id}/chat`, { token: me.token, headers })).body);
+    expect(inB.messages.map((m) => m.text)).toEqual(['my own in B']);
+  });
+});
+
+describe('leaving and coming back to a group', () => {
+  it('someone removed cannot come back with the link; someone who left and joins again reads nothing from the time they were out', async () => {
+    const g = await group(4);
+    await s.call('POST', `/v1/groups/${g.id}/remove`, { token: g.tokens[0], headers, body: { userId: g.people[3] } });
+    expect((await s.call('POST', '/v1/codes/redeem', { token: g.tokens[3], headers, body: { code: g.code, nickname: 'Luke' } })).body).toMatchObject({ result: 'refused', reason: 'removed' });
+
+    await say(g, 1, 'before I left');
+    s.clock.advance(60_000);
+    expect((await s.call('POST', `/v1/groups/${g.id}/leave`, { token: g.tokens[1], headers })).status).toBe(200);
+    s.clock.advance(60_000);
+    await say(g, 0, 'said while Sara was out');
+    s.clock.advance(60_000);
+    expect((await s.call('POST', '/v1/codes/redeem', { token: g.tokens[1], headers, body: { code: g.code, nickname: 'Sara' } })).body).toMatchObject({ result: 'joined' });
+    const v = chatViewSchema.parse((await s.call('GET', `/v1/groups/${g.id}/chat`, { token: g.tokens[1], headers })).body);
+    expect(v.messages).toHaveLength(0);
+    expect(v.unread).toBe(0);
+    s.clock.advance(1000);
+    await say(g, 2, 'welcome back');
+    expect((await chat(g, 1)).messages.map((m) => m.text)).toEqual(['welcome back']);
+  });
+});

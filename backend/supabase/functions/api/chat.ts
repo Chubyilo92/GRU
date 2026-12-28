@@ -49,15 +49,38 @@ async function bannedUntil(db: Sql, userId: string, now: Date): Promise<string |
   return until && new Date(iso(until)).getTime() > now.getTime() ? iso(until) : null;
 }
 
-/** The messages a person sees: the last 24 hours, minus hidden ones, ones they reported and ones from people they blocked. */
-async function visible(db: Sql, groupId: string, userId: string, now: Date): Promise<MessageRow[]> {
-  return db.query<MessageRow>(
-    `select m.id, m.group_id, m.sender, m.kind, m.body, m.gif_id, m.gif_preview, m.voice_path, m.voice_seconds, m.sent_at from public.messages m
-     where m.group_id = $1 and m.sent_at > $3 and not m.hidden
+/**
+ * What a person may see: the last 24 hours, from the moment they joined (nobody reads what was said before they
+ * were in the group), minus hidden messages, ones they reported and ones from people they blocked.
+ */
+const SEEN = `m.group_id = $1 and m.sent_at > $3 and m.sent_at >= $4 and not m.hidden
        and not exists (select 1 from public.reports r where r.message_id = m.id and r.reporter = $2)
-       and not exists (select 1 from public.blocks b where b.user_id = $2 and b.blocked = m.sender)
-     order by m.seq`,
-    [groupId, userId, wipeFrom(now)],
+       and not exists (select 1 from public.blocks b where b.user_id = $2 and b.blocked = m.sender)`;
+const COLUMNS = 'm.id, m.seq, m.group_id, m.sender, m.kind, m.body, m.gif_id, m.gif_preview, m.voice_path, m.voice_seconds, m.sent_at';
+
+/** The newest page of what they may see (or the page before a message), oldest first, and whether older ones exist. */
+async function visible(db: Sql, groupId: string, userId: string, joinedAt: string | Date, now: Date, before: string | null = null): Promise<{ rows: MessageRow[]; more: boolean }> {
+  const args: unknown[] = [groupId, userId, wipeFrom(now), iso(joinedAt)];
+  let older = '';
+  if (before) {
+    args.push(before);
+    older = ` and m.seq < (select seq from public.messages where id = $5 and group_id = $1)`;
+  }
+  const rows = await db.query<MessageRow>(`select ${COLUMNS} from public.messages m where ${SEEN}${older} order by m.seq desc limit ${config.chat.pageSize + 1}`, args);
+  const more = rows.length > config.chat.pageSize;
+  return { rows: rows.slice(0, config.chat.pageSize).reverse(), more };
+}
+
+/** Unread: what others sent since this person last opened the chat, among what they may see. */
+async function unreadOf(db: Sql, groupId: string, userId: string, joinedAt: string | Date, now: Date): Promise<number> {
+  return Number(
+    (
+      await db.query<{ n: number | string }>(
+        `select count(*)::int as n from public.messages m where ${SEEN} and m.sender is distinct from $2
+           and m.sent_at > coalesce((select read_at from public.chat_reads where group_id = $1 and user_id = $2), 'epoch'::timestamptz)`,
+        [groupId, userId, wipeFrom(now), iso(joinedAt)],
+      )
+    )[0]!.n,
   );
 }
 
@@ -68,43 +91,54 @@ async function potToday(db: Sql, groupId: string): Promise<number> {
   return chatPotPoints(Number(n));
 }
 
-async function view(deps: ServerDeps, group: CareGroup, members: readonly CareMember[], me: CareMember, now: Date): Promise<ChatView> {
+async function view(deps: ServerDeps, group: CareGroup, members: readonly CareMember[], me: CareMember, now: Date, before: string | null = null): Promise<ChatView> {
   const db = deps.db;
-  const rows = await visible(db, group.id, me.user_id, now);
-  const readAt = (await db.query<{ read_at: string | Date }>('select read_at from public.chat_reads where group_id = $1 and user_id = $2', [group.id, me.user_id]))[0]?.read_at;
-  const readMs = readAt ? new Date(iso(readAt)).getTime() : 0;
+  const { rows, more } = await visible(db, group.id, me.user_id, me.joined_at, now, before);
   const nick = (id: string | null) => (id ? (members.find((m) => m.user_id === id)?.nickname ?? null) : null);
-  const messages: ChatMessage[] = [];
-  for (const r of rows) {
-    messages.push({
-      id: r.id,
-      kind: r.kind,
-      from: r.sender,
-      nickname: nick(r.sender),
-      mine: r.sender === me.user_id,
-      text: r.body,
-      gif: r.kind === 'gif' && r.gif_id && r.gif_preview ? { id: r.gif_id, preview: r.gif_preview } : null,
-      voice: r.kind === 'voice' && r.voice_path ? { seconds: Number(r.voice_seconds ?? 0), url: await deps.voices.playUrl(r.voice_path).catch(() => null) } : null,
-      sentAt: iso(r.sent_at),
-    });
-  }
+  // Every voice note's address is asked for at the same time (a busy chat can show many at once).
+  const sounds = new Map<string, string | null>();
+  await Promise.all(
+    rows
+      .filter((r) => r.kind === 'voice' && r.voice_path)
+      .map(async (r) => {
+        sounds.set(r.id, await deps.voices.playUrl(r.voice_path!).catch(() => null));
+      }),
+  );
+  const messages: ChatMessage[] = rows.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    from: r.sender,
+    nickname: nick(r.sender),
+    mine: r.sender === me.user_id,
+    text: r.body,
+    gif: r.kind === 'gif' && r.gif_id && r.gif_preview ? { id: r.gif_id, preview: r.gif_preview } : null,
+    voice: r.kind === 'voice' && r.voice_path ? { seconds: Number(r.voice_seconds ?? 0), url: sounds.get(r.id) ?? null } : null,
+    sentAt: iso(r.sent_at),
+  }));
   const banned = await bannedUntil(db, me.user_id, now);
   const muted = (await db.query('select 1 from public.chat_mutes where group_id = $1 and user_id = $2', [group.id, me.user_id])).length > 0;
   return {
     messages,
-    unread: rows.filter((r) => r.sender !== me.user_id && new Date(iso(r.sent_at)).getTime() > readMs).length,
+    unread: await unreadOf(db, group.id, me.user_id, me.joined_at, now),
     muted,
     cannotSend: people(members).length <= 1 ? 'solo' : banned ? 'muted' : null,
     bannedUntil: banned,
     gifsEnabled: await gifsOn(db),
     potToday: await potToday(db, group.id),
     potMax: config.chat.potPointsMaxPerDay,
+    more,
   };
 }
 
 export async function getChat(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<ChatView> {
   const { group, members, me } = await mine(deps.db, groupId, userId, false);
   return view(deps, group, members, me, now);
+}
+
+/** Scrolling up: the page of messages before one already on screen. */
+export async function getOlder(deps: ServerDeps, userId: string, groupId: string, before: string, now: Date): Promise<ChatView> {
+  const { group, members, me } = await mine(deps.db, groupId, userId, false);
+  return view(deps, group, members, me, now, before);
 }
 
 /** Opening the chat: everything up to now is read. */
@@ -146,6 +180,8 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
   const sent = await deps.db.transaction(async (tx) => {
     const { group, members, me } = await mine(tx, groupId, userId, true);
     if (me.kind !== 'app') throw new ApiFailure(403, 'needs_app', 'Get the app to look after him.');
+    // The same message again (the phone was not sure it got through): it is already here, so nothing more happens.
+    if (message.clientId && (await tx.query('select 1 from public.messages where group_id = $1 and sender = $2 and client_id = $3', [group.id, userId, message.clientId])).length) return null;
     // Error message 8: one person cannot flood a chat.
     if ((await countRecent(tx, userId, 'chat_send', new Date(now.getTime() - 60_000), null)) >= config.chat.sendsPerMinute) throw new ApiFailure(429, 'slow_down', 'Slow down a little. Try again in a minute.');
     const problem = sendProblem({
@@ -170,7 +206,7 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
       if (!file || file.owner !== userId || !message.path.startsWith(voicePrefix(group.id, userId)) || used) throw new ApiFailure(409, 'no_recording', 'That recording could not be sent. Try again.');
     }
     await tx.query(
-      `insert into public.messages (group_id, sender, kind, body, gif_id, gif_preview, voice_path, voice_seconds, sent_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      `insert into public.messages (group_id, sender, kind, body, gif_id, gif_preview, voice_path, voice_seconds, sent_at, client_id) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         group.id,
         userId,
@@ -181,6 +217,7 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
         message.kind === 'voice' ? message.path : null,
         message.kind === 'voice' ? message.seconds : null,
         now.toISOString(),
+        message.clientId ?? null,
       ],
     );
     // A voice note lives exactly as long as its message.
@@ -203,7 +240,7 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
     return { group, nickname: me.nickname };
   });
   // The push goes out after the message is safely stored; it failing never fails the message.
-  await pushChatMessage(deps, sent.group, { userId, nickname: sent.nickname }, { kind: message.kind, text: message.kind === 'text' ? message.text.trim() : undefined }, now);
+  if (sent) await pushChatMessage(deps, sent.group, { userId, nickname: sent.nickname }, { kind: message.kind, text: message.kind === 'text' ? message.text.trim() : undefined }, now);
   return getChat(deps, userId, groupId, now);
 }
 
@@ -251,17 +288,14 @@ export async function setBlock(deps: ServerDeps, userId: string, target: string,
 /** The chat list and the Chat tab's dot: one row per born Grumani, rows that need you first, then by latest message. */
 export async function getChats(deps: ServerDeps, userId: string, now: Date): Promise<Chats> {
   const db = deps.db;
-  const groups = await db.query<{ id: string; born_at: string | Date }>(
-    `select g.id, g.born_at from public.groups g join public.members m on m.group_id = g.id
+  const groups = await db.query<{ id: string; born_at: string | Date; joined_at: string | Date }>(
+    `select g.id, g.born_at, m.joined_at from public.groups g join public.members m on m.group_id = g.id
      where m.user_id = $1 and m.state in ('guest', 'installed', 'active', 'away') and g.state <> 'archived' and g.born_at is not null`,
     [userId],
   );
   const rows = [];
   for (const g of groups) {
-    const seen = await visible(db, g.id, userId, now);
-    const readAt = (await db.query<{ read_at: string | Date }>('select read_at from public.chat_reads where group_id = $1 and user_id = $2', [g.id, userId]))[0]?.read_at;
-    const readMs = readAt ? new Date(iso(readAt)).getTime() : 0;
-    const last = seen[seen.length - 1];
+    const last = (await db.query<MessageRow>(`select ${COLUMNS} from public.messages m where ${SEEN} order by m.seq desc limit 1`, [g.id, userId, wipeFrom(now), iso(g.joined_at)]))[0];
     const waiting = await db.query(
       `select 1 from public.votes v where v.group_id = $1 and v.opens_at <= $3 and v.closes_at > $3
          and not exists (select 1 from public.vote_ballots b where b.vote_id = v.id and b.voter = $2) limit 1`,
@@ -269,7 +303,7 @@ export async function getChats(deps: ServerDeps, userId: string, now: Date): Pro
     );
     rows.push({
       groupId: g.id,
-      unread: seen.filter((r) => r.sender !== userId && new Date(iso(r.sent_at)).getTime() > readMs).length,
+      unread: await unreadOf(db, g.id, userId, g.joined_at, now),
       voteWaiting: waiting.length > 0,
       // A new chat counts as activity when it is created (at birth).
       lastAt: last ? iso(last.sent_at) : iso(g.born_at),

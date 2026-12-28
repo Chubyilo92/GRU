@@ -164,25 +164,23 @@ describe('who gets what', () => {
 });
 
 describe('GRUMANI 16.10: away reminders stop after 4 and start again when the app is opened', () => {
-  it('day 3, 7, 10 and 14 without opening the app, never at night, then silence', async () => {
+  it('day 3, 7, 10 and 14 without opening the app, at midday, then silence', async () => {
     const members = [await person(), await person()];
     await bornGroup(members);
     await phone(members[1]!);
-    for (let d = 0; d < 30; d++) {
-      for (const hour of [3, 12]) {
-        s.clock.advanceHours(12);
-        void hour;
-        await knock();
-      }
+    // The scheduler knocks through 30 days (every hour is enough here).
+    for (let h = 0; h < 30 * 24; h++) {
+      s.clock.advanceHours(1);
+      await knock();
     }
     const away = await logRows(`kind = 'away' and user_id = '${members[1]!.userId}'`);
     expect(away).toHaveLength(config.notifications.awayReminderMax);
-    expect(away.every((r) => r.local_hour >= 7 && r.local_hour < 21)).toBe(true);
+    expect(away.every((r) => r.local_hour === 12)).toBe(true);
     expect(away[0]!.body).toMatch(/^Sam misses you\. (He|She|They) (is|are) on Day \d+\.$/);
     // Opening the app starts the count again.
     await s.call('GET', '/v1/me', { token: members[1]!.token, headers });
-    for (let d = 0; d < 8; d++) {
-      s.clock.advanceHours(12);
+    for (let h = 0; h < 4 * 24; h++) {
+      s.clock.advanceHours(1);
       await knock();
     }
     expect((await logRows(`kind = 'away' and user_id = '${members[1]!.userId}'`)).length).toBe(config.notifications.awayReminderMax + 1);

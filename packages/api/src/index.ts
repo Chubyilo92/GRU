@@ -465,12 +465,17 @@ export const chatViewSchema = z.object({
   /** What chatting has put in the pot today, and the most it can. */
   potToday: z.number().int(),
   potMax: z.number().int(),
+  /** Older messages exist before the first one here: ask again with `before` set to its id. */
+  more: z.boolean(),
 });
+/** The phone's own id for a message, so one sent twice (bad signal, the offline queue) is stored once. */
+const clientIdSchema = z.string().min(8).max(64).optional();
 export const chatSendRequestSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('text'), text: z.string().min(1).max(4000) }),
-  z.object({ kind: z.literal('gif'), gifId: z.string().min(1).max(200), preview: z.string().url().max(600) }),
-  z.object({ kind: z.literal('voice'), path: z.string().min(1).max(300), seconds: z.number().int().min(1).max(3600) }),
+  z.object({ kind: z.literal('text'), text: z.string().min(1).max(4000), clientId: clientIdSchema }),
+  z.object({ kind: z.literal('gif'), gifId: z.string().min(1).max(200), preview: z.string().url().max(600), clientId: clientIdSchema }),
+  z.object({ kind: z.literal('voice'), path: z.string().min(1).max(300), seconds: z.number().int().min(1).max(3600), clientId: clientIdSchema }),
 ]);
+export const chatOlderRequestSchema = z.object({ before: z.string().uuid() });
 export const chatMuteRequestSchema = z.object({ muted: z.boolean() });
 export const chatReportRequestSchema = z.object({ messageId: z.string().uuid() });
 export const chatVoiceResponseSchema = z.object({ path: z.string(), uploadUrl: z.string() });
@@ -646,6 +651,7 @@ export const endpoints = {
   chats: { method: 'GET', path: `/${API_VERSION}/chats`, response: chatsSchema },
   chat: { method: 'GET', path: `/${API_VERSION}/groups/:id/chat`, response: chatViewSchema },
   chatSend: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat`, request: chatSendRequestSchema, response: chatViewSchema },
+  chatOlder: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/older`, request: chatOlderRequestSchema, response: chatViewSchema },
   chatRead: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/read`, response: chatViewSchema },
   chatMute: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/mute`, request: chatMuteRequestSchema, response: chatViewSchema },
   chatReport: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/report`, request: chatReportRequestSchema, response: chatViewSchema },
@@ -782,6 +788,7 @@ export function createApiClient(options: {
     leaderboard: (id: string) => call('leaderboard', { id }),
     chats: () => call('chats'),
     chat: (id: string) => call('chat', { id }),
+    chatOlder: (id: string, before: string) => call('chatOlder', { id, body: { before } }),
     chatSend: (id: string, message: ChatSend) => call('chatSend', { id, body: message }),
     chatRead: (id: string) => call('chatRead', { id }),
     chatMute: (id: string, muted: boolean) => call('chatMute', { id, body: { muted } }),

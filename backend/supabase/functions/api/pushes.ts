@@ -2,7 +2,7 @@ import { config } from '../_shared/config.ts';
 import { fill, jobWords, messages } from '../_shared/messages.ts';
 import { DEFAULT_NAME, pronouns } from '../_shared/build.ts';
 import { isTimeZone, localTime } from '../_shared/day.ts';
-import { awayReminderDue, chatPushTo, nudgeProblem, quietNow, slotDue, slotPush, type GrumaniNow, type Slot, type SlotPush } from '../_shared/notifications.ts';
+import { awayReminderDue, chatPushTo, nudgeProblem, quietNow, slotDue, slotHour, slotPush, type GrumaniNow, type Slot, type SlotPush } from '../_shared/notifications.ts';
 import { groupNow, iso, latestDay, loadJobs, loadMembers, mine, type CareGroup } from './care.ts';
 import { ApiFailure } from './groups.ts';
 import type { PushMessage, ServerDeps, Sql } from './ports.ts';
@@ -128,9 +128,19 @@ async function grumanisOf(db: Sql, userId: string): Promise<Mine[]> {
  */
 export async function runPushes(deps: ServerDeps, now: Date): Promise<{ sent: number }> {
   const db = deps.db;
-  const people = await db.query<{ id: string; timezone: string | null; last_seen_at: string | Date | null }>(
-    `select u.id, u.timezone, u.last_seen_at from public.users u where exists (select 1 from public.push_tokens t where t.user_id = u.id)`,
-  );
+  // Only the people whose own clock is at a slot's hour (or at midday, when away reminders go) are looked at: the
+  // time zones in use are few, so this stays cheap however many people there are.
+  const zones = (await db.query<{ timezone: string }>(`select distinct u.timezone from public.users u where u.timezone is not null and exists (select 1 from public.push_tokens t where t.user_id = u.id)`))
+    .map((r) => r.timezone)
+    .filter((z) => isTimeZone(z));
+  const hours = new Set<number>([...SLOTS.map(slotHour), config.notifications.awayReminderHour]);
+  const due = zones.filter((z) => hours.has(localTime(now, z).hour));
+  const people = due.length
+    ? await db.query<{ id: string; timezone: string | null; last_seen_at: string | Date | null }>(
+        `select u.id, u.timezone, u.last_seen_at from public.users u where u.timezone = any ($1) and exists (select 1 from public.push_tokens t where t.user_id = u.id)`,
+        [due],
+      )
+    : [];
   const tokens = await tokensOf(db, people.map((p) => p.id));
   const out: PushMessage[] = [];
   for (const person of people) {
@@ -153,7 +163,7 @@ export async function runPushes(deps: ServerDeps, now: Date): Promise<{ sent: nu
     }
 
     // Away: every 3 to 4 days without opening the app, at most 4, never at night; opening the app starts it again.
-    if (person.last_seen_at && !quietNow(t.hour, 'other') && !sentToday.includes('away')) {
+    if (person.last_seen_at && t.hour === config.notifications.awayReminderHour && !sentToday.includes('away')) {
       const seen = new Date(iso(person.last_seen_at));
       const days = Math.floor((now.getTime() - seen.getTime()) / 86_400_000);
       const sent = Number((await db.query<{ n: number | string }>(`select count(*)::int as n from public.notification_log where user_id = $1 and kind = 'away' and sent_at > $2`, [person.id, seen.toISOString()]))[0]!.n);
