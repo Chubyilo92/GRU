@@ -4,6 +4,6 @@
   "private": true,
   "description": "Supabase migrations, Edge Functions (/v1) and seed data",
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3"
+    "@electric-sql/pglite": "^0.6.4"
   }
 }
