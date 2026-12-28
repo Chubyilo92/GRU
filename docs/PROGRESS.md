@@ -224,4 +224,5 @@ All 1,650 node tests, lint, typecheck, boundary pass. Nothing deployed.
 **Counted, not measured:** an idle open chat goes from about 51 requests a minute to about 10; a busy one to about 25.
 **Not done:** a shared GIF cache on the server (Klipy's terms unknown, see DECISIONS); the load test (needs the live server); the real long-term fix, the server telling the phone instead of the phone asking (Supabase Realtime), is for before a big marketing push.
 **Checked here:** lint, typecheck, shared copies, boundary, 309 app tests (3 new: `shared/poll.test.tsx`), the node tests.
+**Paperwork (28 Dec, late):** `content/community-rules.md` and `communityRules.ts` (voice notes); the privacy policy draft `apps/web/public/privacy/index.html` (voice notes, microphone, GIF search, notification address; not on the website until merged and deployed); `docs/TECH-COMPLIANCE.md` "Store privacy answers" (the exact boxes for Google Play and Apple, entered with the listings in M7); `docs/SAFETY-NOTES-FOR-LAWYER.md` (what M6a adds to the three risk assessments: chat, voice notes, GIFs, the reward for chatting, notifications, nudges). All wording waits for the owner's yes.
 
