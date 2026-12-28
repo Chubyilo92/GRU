@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "peerDependencies": {
-    "react": "*",
+    "react": "^19.3.1",
     "react-native": "*",
     "react-native-safe-area-context": "*"
   }
