@@ -211,6 +211,7 @@ export function CareTestScreen({ onBack }: { onBack: () => void }) {
 
             <SectionLabel label="Test tools" />
             <Button testID="care-test-others" kind="secondary" label="The others do their jobs" busy={busy === 'others'} onPress={() => void run('others', () => api.devOthers(id))} />
+            <Button testID="care-test-talk" kind="secondary" label="The others talk in the chat" busy={busy === 'talk'} onPress={() => void run('talk', () => api.devTalk(id))} />
             <Button testID="care-test-skip-jobs" kind="secondary" label="Skip to 7am" busy={busy === 'jobs'} onPress={() => void run('jobs', () => api.devSkip(id, 'jobs'))} />
             <Button testID="care-test-skip-rescue" kind="secondary" label="Skip to 9pm" busy={busy === 'rescue'} onPress={() => void run('rescue', () => api.devSkip(id, 'rescue'))} />
             <Button testID="care-test-skip-next" label="Next day (4am)" busy={busy === 'next'} onPress={() => void run('next', () => api.devSkip(id, 'next_day'))} />

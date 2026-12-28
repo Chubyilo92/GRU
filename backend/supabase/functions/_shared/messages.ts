@@ -489,6 +489,53 @@ export const messages = {
     dayToDay: 'Day {from} → Day {to}',
     ok: 'OK',
   },
+  /**
+   * M6a: the group chat (Doc 2 section 5; Grumani-chats.png, -chat-m6a.png, -chat-more.png, -chat-privacy.png).
+   * "M6a default" lines are logged in docs/DECISIONS.md under 28 Dec.
+   */
+  chat: {
+    listTitle: 'Chats',
+    disappear: 'Messages disappear after 24 hours',
+    opensAtBirth: 'Chat opens at birth',
+    another: 'Got another group chat?',
+    privacyTitle: 'The group chat that never leaks.',
+    // Owner, 27 Dec: each message has its own 24 hours.
+    privacyBody: "Every message is wiped 24 hours after it's sent. What you say here doesn't stay.",
+    privacyShort: "Every message is wiped 24 hours after it's sent.",
+    gotIt: 'Got it',
+    opensWhenBorn: 'Opens when {name} is born',
+    placeholder: 'Message',
+    invite: 'Invite',
+    members: '{n} members',
+    oneMember: '1 member',
+    day: 'Day {day}',
+    report: 'Report',
+    block: 'Block {name}',
+    reported: "Reported. Thanks, we'll look at it.",
+    banned: "You can't send messages until {date}. You can still look after {name}.",
+    solo: 'Invite someone to chat.',
+    offline: "You're offline. Messages send when you're back.",
+    gifButton: 'GIF',
+    gifTitle: 'GIFs',
+    gifSearch: 'Search KLIPY',
+    gifPowered: 'Powered by KLIPY',
+    gifDown: "GIFs aren't loading right now.",
+    gifDownSub: 'Text and emoji still work.',
+    tryAgain: 'Try again',
+    gifUnavailable: 'GIF unavailable',
+    slideToCancel: 'Slide to cancel',
+    voiceNote: 'Voice note',
+    earlier: 'Earlier messages', // M6a default
+    mute: 'Mute chat',
+    on: 'On',
+    off: 'Off',
+    blockedTitle: 'Blocked people',
+    unblock: 'Unblock',
+    noneBlocked: "You haven't blocked anyone.", // M6a default
+    newMessages: '{n} new messages', // M6a default
+    oneNewMessage: '1 new message', // M6a default
+    yesterday: 'Yesterday',
+  },
   /** M4b: the group vote card "Who is most likely to..." (GRUMANI 4; Doc 2 section 5). */
   vote: {
     title: 'Group vote',

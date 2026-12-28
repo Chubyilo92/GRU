@@ -279,6 +279,27 @@ appId: app.grumani
     id: item-back
 - tapOn:
     id: tab-chat
+# M6a: with several Grumanis the Chat tab opens on the list; the chat is one tap further.
+- runFlow:
+    when:
+      visible:
+        id: "chat-row-Test group"
+    commands:
+      - tapOn:
+          id: "chat-row-Test group"
+# M6a: the first time in a chat, the one-time sheet ("The group chat that never leaks.").
+- extendedWaitUntil:
+    visible:
+      id: chat-privacy-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: chat-privacy-ok
+    commands:
+      - tapOn:
+          id: chat-privacy-ok
 - extendedWaitUntil:
     visible:
       id: spend-card

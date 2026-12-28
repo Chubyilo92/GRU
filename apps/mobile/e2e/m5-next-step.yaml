@@ -262,9 +262,22 @@ appId: app.grumani
 - takeScreenshot: next-06-home-chat
 - tapOn:
     id: today-action
+# M6a: the first time in a chat, the one-time sheet ("The group chat that never leaks.").
 - extendedWaitUntil:
     visible:
-      id: vote-tab
+      id: chat-privacy-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: chat-privacy-ok
+    commands:
+      - tapOn:
+          id: chat-privacy-ok
+- extendedWaitUntil:
+    visible:
+      id: chat-screen
     timeout: 20000
 - tapOn:
     id: tab-home

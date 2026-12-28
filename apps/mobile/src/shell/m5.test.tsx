@@ -53,7 +53,7 @@ async function app(opts: { shop?: ReturnType<typeof fakeShop>; care?: ReturnType
   const services: Services = {
     analytics: createFakeAnalytics(),
     crash: createFakeCrash(),
-    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15' }),
+    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', 'chat:privacy-seen': '1' }),
     api: api as unknown as ApiClient,
     identity: createFakeIdentity(),
     ageSignals: createFakeAgeSignals(null),
@@ -462,7 +462,7 @@ function BeforeBirth({ me: who }: { me: Me }) {
   const services: Services = {
     analytics: createFakeAnalytics(),
     crash: createFakeCrash(),
-    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15' }),
+    store: createMemoryStore({ [AGE_CONFIRMED_KEY]: '2026-12-15', 'chat:privacy-seen': '1' }),
     api: { me: async () => who } as unknown as ApiClient,
     identity: createFakeIdentity(),
     device: { timezone: () => 'Europe/London', share: async () => {}, appVersion: '1' },

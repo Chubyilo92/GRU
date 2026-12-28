@@ -7,6 +7,7 @@ import { ScreenHost } from './ScreenHost';
 import { useCachedCare } from '../shared/care';
 import { usePhoneBack, visitTab } from '../shared/phoneBack';
 import { useShopNews } from '../shared/shopNews';
+import { useChats, useChatsPoll } from '../shared/chats';
 import { needsMe } from '../shared/switcher';
 import { screens as defaultScreens, useShownGroup, type ScreenDefinition } from './screens';
 import { journeyRouter } from './journeyRouter';
@@ -38,12 +39,15 @@ export function TabShell({ screens = defaultScreens }: { screens?: readonly Scre
   const shown = useShownGroup()?.id;
   const shopNews = useShopNews(shown);
   const jobWaits = needsMe(useCachedCare(shown));
+  // The Chat tab's dot (M6a): red while any chat has unread messages or a vote waits for this person.
+  useChatsPoll();
+  const chatDot = useChats().chats?.dot === true;
   // The journey router has exactly one entry today and draws nothing extra (ARCHITECTURE-RULES 8.3).
   journeyRouter.current();
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>{current ? <ScreenHost key={current.key} definition={current} /> : null}</View>
-      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} icon={tabIcon} dots={[...(jobWaits ? ['home'] : []), ...(shopNews ? ['shop'] : [])]} />
+      <TabBar tabs={screens.map(({ key, label }) => ({ key, label }))} active={active} onSelect={setActive} icon={tabIcon} dots={[...(jobWaits ? ['home'] : []), ...(chatDot ? ['chat'] : []), ...(shopNews ? ['shop'] : [])]} />
     </View>
   );
 }

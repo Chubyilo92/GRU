@@ -10,6 +10,14 @@ const PATHS = {
   check: 'M4.5 12.5 L10 18 L20 6.5',
   plus: 'M12 5 V19 M5 12 H19',
   clock: 'M3.5 12 A8.5 8.5 0 1 0 20.5 12 A8.5 8.5 0 1 0 3.5 12 M12 7 V12 L15.5 14',
+  // M6a, the chat: the microphone, the lock of the privacy sheet, the GIF search's glass.
+  mic: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
+  lock: 'M6.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3',
+  search: 'M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M15.5 15.5 20 20',
+  back: 'M14.5 5 8 12l6.5 7',
+  // Filled: play and pause on a voice note.
+  play: 'M8 5.5v13l11-6.5z',
+  pause: 'M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z',
   // The tab bar's five, exactly as drawn (design/screens/p1lib.py TAB).
   home: 'M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z',
   chat: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
@@ -20,11 +28,11 @@ const PATHS = {
 export type IconName = keyof typeof PATHS;
 export const isIcon = (name: string): name is IconName => name in PATHS;
 
-export function LineIcon({ name, size = 18, tint = colour.black, weight = 1.8, label, testID }: { name: IconName; size?: number; tint?: string; weight?: number; label?: string; testID?: string }) {
+export function LineIcon({ name, size = 18, tint = colour.black, weight = 1.8, label, testID, filled }: { name: IconName; size?: number; tint?: string; weight?: number; label?: string; testID?: string; /** A solid shape (play, pause). */ filled?: boolean }) {
   return (
     <View testID={testID} accessibilityLabel={label}>
       <Canvas style={{ width: size, height: size }}>
-        <Path path={PATHS[name]} style="stroke" strokeWidth={weight} strokeJoin="round" strokeCap="round" color={tint} transform={[{ scale: size / 24 }]} />
+        <Path path={PATHS[name]} style={filled ? 'fill' : 'stroke'} strokeWidth={weight} strokeJoin="round" strokeCap="round" color={tint} transform={[{ scale: size / 24 }]} />
       </Canvas>
     </View>
   );

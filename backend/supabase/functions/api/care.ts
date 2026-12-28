@@ -799,6 +799,26 @@ export async function devSkip(deps: ServerDeps, userId: string, groupId: string,
 }
 
 /** The four pretend members do their own jobs and caresses for today (so a full day can be played from one phone). */
+/**
+ * Test group only (M6a): the pretend members say something in the chat, so the chat can be looked at with other
+ * people's messages in it: Sam's line, two texts and a voice note (its sound does not exist: the button is greyed).
+ */
+export async function devTalk(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<CareView> {
+  await deps.db.transaction(async (tx) => {
+    const { group } = await devGroup(tx, groupId, userId);
+    const pretend = (await loadMembers(tx, group.id)).filter((m) => m.dev_seed);
+    const [a, b] = [pretend[0], pretend[1] ?? pretend[0]];
+    if (!a || !b) return;
+    // A moment ago, in order (never ahead of the clock, or reading the chat would not clear them).
+    const at = (ms: number) => new Date(now.getTime() - 4 + ms).toISOString();
+    await tx.query(`insert into public.messages (group_id, sender, kind, body, sent_at) values ($1, null, 'sam', $2, $3)`, [group.id, `Morning. ${a.nickname}, I can still smell yesterday. That's on you.`, at(0)]);
+    await tx.query(`insert into public.messages (group_id, sender, kind, body, sent_at) values ($1, $2, 'text', $3, $4)`, [group.id, a.user_id, 'ok ok doing it after lunch', at(1)]);
+    await tx.query(`insert into public.messages (group_id, sender, kind, voice_path, voice_seconds, sent_at) values ($1, $2, 'voice', $3, 12, $4)`, [group.id, b.user_id, `dev/${group.id}/${b.user_id}/note.m4a`, at(2)]);
+    await tx.query(`insert into public.messages (group_id, sender, kind, body, sent_at) values ($1, $2, 'text', $3, $4)`, [group.id, b.user_id, 'not for long', at(3)]);
+  });
+  return getCare(deps, userId, groupId, now);
+}
+
 export async function devOthers(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<CareView> {
   await deps.db.transaction(async (tx) => {
     const { group, me } = await devGroup(tx, groupId, userId);

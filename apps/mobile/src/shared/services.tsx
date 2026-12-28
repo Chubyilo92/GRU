@@ -6,6 +6,20 @@ import type { ApiClient } from '@grumani/api';
 /** The game sounds in apps/mobile/assets/sounds (two drafts from design/sounds, the rest made by scripts/make-sounds.py). */
 export type GameSound = 'reward' | 'perfect' | 'coin' | 'pop' | 'whoosh' | 'correct' | 'wrong' | 'swish' | 'rim' | 'chomp' | 'squeak' | 'tick' | 'fanfare' | 'giggle';
 
+/** Recording and playing a voice note. Every failure ends quietly: sound is never a broken screen. */
+export interface VoiceService {
+  /** Starts recording. The phone asks for the microphone the first time. False when it was refused or cannot record. */
+  start(): Promise<boolean>;
+  /** Stops and hands over the recording, or null when there is none. */
+  stop(): Promise<{ uri: string; seconds: number } | null>;
+  /** Stops and throws the recording away. */
+  cancel(): Promise<void>;
+  /** Puts the recording at the one-time address the server gave. Throws when it did not arrive. */
+  upload(uri: string, uploadUrl: string): Promise<void>;
+  /** Plays a voice note; `on` hears where it is (seconds) and when it ends. Returns the way to stop it. */
+  play(url: string, on: (at: { seconds: number; done: boolean }) => void): () => void;
+}
+
 export interface DeviceServices {
   /** The phone's time zone, for example "Europe/London". */
   timezone(): string;
@@ -25,6 +39,8 @@ export interface DeviceServices {
   openPage?(url: string): Promise<void>;
   /** M5: leaves the app for a page of the phone's own store (Manage Grumani+). */
   openLink?(url: string): Promise<void>;
+  /** M6a: voice notes in the chat (expo-audio behind it). Missing on a phone that cannot record: the microphone button is not shown. */
+  voice?: VoiceService;
   /** M3: an incoming grumani.app/i/CODE link: the code, now and every time one arrives. Returns a stop function. */
   onInviteLink?(handler: (code: string) => void): () => void;
 }

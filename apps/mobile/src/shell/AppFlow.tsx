@@ -8,6 +8,8 @@ import { BoardScreen, BuildEntry, InvitedScreen, InviteScreen, NameScreen, Optio
 import { GameScreen } from '../features/games';
 import { PlusSheet } from '../features/shop';
 import { LeaderboardSheet, WalletSheet } from '../features/economy';
+import { BlockedPage, forgetChat } from '../features/chat';
+import { forgetChats } from '../shared/chats';
 import { MeProvider } from '../shared/me';
 import { NavigationProvider, type Navigation, type Route, type ShopPlace } from '../shared/navigation';
 import { useAppServices } from '../shared/services';
@@ -74,6 +76,8 @@ function RouteView({ route }: { route: Route }) {
       return <LeaderboardSheet groupId={route.groupId} />;
     case 'plus':
       return <PlusSheet />;
+    case 'blocked':
+      return <BlockedPage />;
   }
 }
 
@@ -288,6 +292,9 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
   }, [phase, device, continueTo]);
 
   const onSignedOut = useCallback(() => {
+    // The account is gone: nothing it said or was about to say stays in this phone's memory.
+    forgetChat();
+    forgetChats();
     setStackState([]);
     setPhase('start');
     void identity.start();

@@ -33,7 +33,9 @@ export type Route =
   // M5: the information sheets of the economy (02 sections 4b and 7).
   | { name: 'wallet'; groupId: string }
   | { name: 'leaderboard'; groupId: string }
-  | { name: 'plus' };
+  | { name: 'plus' }
+  // M6a: blocked people (Me → Settings).
+  | { name: 'blocked' };
 
 /** Where the Shop tab opens: Decorate's "Get more" goes to one spot of the Room section. */
 export interface ShopPlace {

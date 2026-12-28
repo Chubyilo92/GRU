@@ -670,6 +670,7 @@ export const endpoints = {
   devSeed: { method: 'POST', path: `/${API_VERSION}/dev/seed`, request: devSeedRequestSchema, response: careViewSchema },
   devSkip: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/skip`, request: devSkipRequestSchema, response: careViewSchema },
   devOthers: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/others`, response: careViewSchema },
+  devTalk: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/talk`, response: careViewSchema },
   /** The scheduler's knock (needs the server's own secret) and a public "is the 4am close healthy" answer. */
   closeDays: { method: 'POST', path: `/${API_VERSION}/jobs/close-days`, response: closeDaysResponseSchema },
   jobsStatus: { method: 'GET', path: `/${API_VERSION}/jobs/status`, response: jobsStatusSchema },
@@ -777,6 +778,7 @@ export function createApiClient(options: {
     devSeed: (timezone?: string, size?: number) => call('devSeed', { body: { ...(timezone ? { timezone } : {}), ...(size ? { size } : {}) } }),
     devSkip: (id: string, to: 'jobs' | 'rescue' | 'next_day') => call('devSkip', { id, body: { to } }),
     devOthers: (id: string) => call('devOthers', { id }),
+    devTalk: (id: string) => call('devTalk', { id }),
     devShop: (id: string) => call('devShop', { id }),
     shop: (id: string) => call('shop', { id }),
     shopBuy: (id: string, w: Worn) => call('shopBuy', { id, body: w }),

@@ -107,6 +107,7 @@ export function SettingsScreen() {
         <Row testID="settings-terms" label={t.terms} onPress={() => void device.openPage?.(storeLinks.terms)} />
         <Row testID="settings-privacy" label={messages.plus.privacy} onPress={() => void device.openPage?.(config.links.privacy)} />
         <Row testID="settings-community" label={t.communityRules} onPress={() => nav.open({ name: 'communityRules' })} />
+        <Row testID="settings-blocked" label={messages.chat.blockedTitle} onPress={() => nav.open({ name: 'blocked' })} />
         <Row testID="settings-delete" label={t.deleteAccount} onPress={() => setAskDelete(true)} chevron={false} />
       </View>
       {backupFailed ? <Notice testID="backup-failed" text={t.backupFailed} /> : null}

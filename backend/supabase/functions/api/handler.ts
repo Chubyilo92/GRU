@@ -23,7 +23,7 @@ import {
   resetInvite,
   startWebGuest,
 } from './groups.ts';
-import { caress, closeDueDays, devOthers, devSeed, devSkip, doJob, getCare, jobsStatus, playStart } from './care.ts';
+import { caress, closeDueDays, devOthers, devSeed, devSkip, devTalk, doJob, getCare, jobsStatus, playStart } from './care.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
 import { getBlocks, searchGifs, getChat, getOlder, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
@@ -356,6 +356,8 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('devSkip', await devSkip(deps, user.userId, id, (await readBody(request, endpoints.devSkip.request)).to, at));
       case 'devOthers':
         return respond('devOthers', await devOthers(deps, user.userId, id, at));
+      case 'devTalk':
+        return respond('devTalk', await devTalk(deps, user.userId, id, at));
       default:
         return error(404, 'not_found', 'Unknown route.');
     }
