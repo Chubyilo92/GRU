@@ -91,11 +91,14 @@ appId: app.grumani
       id: care-test-sam-day
     timeout: 30000
 # The pretend members say something in the chat.
+# Brought to the middle of the screen: at the very bottom edge the iPhone's tap lands on the tab bar under it
+# (it opened the Journey tab instead, runs 52291180037 and 52328090348).
 - scrollUntilVisible:
     element:
       id: care-test-talk
     direction: DOWN
     timeout: 30000
+    centerElement: true
 - tapOn:
     id: care-test-talk
 - waitForAnimationToEnd:
