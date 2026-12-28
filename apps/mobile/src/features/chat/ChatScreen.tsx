@@ -242,9 +242,7 @@ export function ChatScreen({ group, onBack, cards }: { group: GroupSummary; /** 
           )}
           {sayable(text) && !recording ? (
             <Pressable testID="chat-send" accessibilityRole="button" accessibilityLabel="Send" onPress={sendText} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colour.black, alignItems: 'center', justifyContent: 'center' }}>
-              <View style={{ transform: [{ rotate: '90deg' }] }}>
-                <LineIcon name="back" size={20} weight={2.2} tint={colour.white} />
-              </View>
+              <LineIcon name="send" size={20} weight={2.2} tint={colour.white} />
             </Pressable>
           ) : device.voice ? (
             <MicButton recording={recording} handlers={recorder.handlers} />
