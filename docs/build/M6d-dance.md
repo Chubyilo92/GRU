@@ -2,6 +2,8 @@
 
 **The owner's words (29 Dec):** "Can you make him dance once all jobs are done? I DON'T MEAN ROBOTIC DANCING, I mean copy a good hip hop dancer and make him dance in code. Hit these moves from this video" (TikTok: https://vm.tiktok.com/ZN8bj1xyX/).
 
+**Owner, 29 Dec (later):** "I want real movements, not just text. I want him to replicate one of the moves for each completed job." So: one move plays each time a job is completed (not one long dance at the end of the day).
+
 **Nothing is decided yet beyond that.** Where he dances (Home after Day complete, or inside it), for how long and with which sound are for the owner, from films: show two or three short films and wait for his pick before anything goes into the app (his standing rule for looks).
 
 ## The moves in the video (watched 29 Dec; a cartoon dance edit, about 125 to 130 beats a minute, bouncy)
@@ -16,3 +18,6 @@ Sam's movement swaps whole pictures of a few named poses and moves them (`apps/m
 
 ## Done when
 The owner has picked a film; the dance plays where he chose; the fit tests and every older journey pass; a film of the real app is shown to him before it goes live.
+
+## Trial, 29 Dec (nothing kept in the app)
+A first try at filming the moves with the engine as it is failed: from day 7 on, the arms can only be drawn in the five ready-made positions (celebrate, gym, rinse, tidy, wave); other arm angles are ignored, because each position has its own sleeve fitting (`FITTED_POSES` in `packages/avatar/src/engine/outfit.ts`). Days 0 to 6 take free hand positions (`Pose` in `studio2.ts`). The legs do not bend on either engine. So the work is: (1) new arm positions with their sleeve fitting on the day-7 engine and the matching hand positions on the day-0-to-6 engine, kept by the fit tests; (2) the bounce, sway and lean done by moving the whole picture, as the breathing is; (3) a decision with the owner on knees: without bending legs the "deep bounce" is a body dip, and the "low walk" becomes a lean and a point.
