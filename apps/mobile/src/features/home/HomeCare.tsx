@@ -320,13 +320,14 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
             ) : null}
           </View>
         </Animated.View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.md, marginBottom: space.xs, paddingHorizontal: 4 }}>
+        {/* Everyone away: no jobs today, so no "0 of 0 done" (owner, 29 Dec). */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.md, marginBottom: space.xs, paddingHorizontal: 4, opacity: view.sam.frozen && view.jobsTotal === 0 ? 0 : 1 }}>
           <Text style={{ fontFamily: font.display, fontSize: 12, letterSpacing: 0.3, color: colour.black }}>{messages.today.listTitle.toUpperCase()}</Text>
           <Text testID="today-count" style={{ fontFamily: font.display, fontSize: 12, letterSpacing: 0.3, color: colour.black }}>
             {fill(messages.today.listDone, { done: view.jobsDone, total: view.jobsTotal }).toUpperCase()}
           </Text>
         </View>
-        <ProgressBar done={view.jobsDone} total={view.jobsTotal} />
+        {view.sam.frozen && view.jobsTotal === 0 ? null : <ProgressBar done={view.jobsDone} total={view.jobsTotal} />}
         <ScrollView testID="today-list" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: space.xl }}>
           {rows.map((r, i) => (
             <JobRowView key={r.key} row={r} first={i === 0} onRescue={(kind) => openGame(kind as CareView['jobs'][number]['kind'])} onNudge={nudge} />

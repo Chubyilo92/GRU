@@ -30,7 +30,10 @@ export function todayCard(view: CareView, step: NextStep = nextStep(view)): Toda
   const next: TodayCard = { situation: 'next', title: step.title, sub: step.sub, action: { type: step.type, label: step.label } };
 
   if (view.sam.frozen) {
-    return { situation: 'frozen', title: fill(t.fellAsleep, { name }), sub: fill(t.fellAsleepSub, p), action: view.caress.doneByMe ? null : { type: 'caress', label: t.caress } };
+    // Everyone was away, so today has no jobs. A caress wakes him (it brings this person back; jobs from tomorrow),
+    // and after it there is still one next step, never a dead end (owner, 29 Dec).
+    if (!view.caress.doneByMe) return { situation: 'frozen', title: fill(t.fellAsleep, { name }), sub: fill(t.fellAsleepSub, p), action: { type: 'caress', label: t.caress } };
+    return { situation: 'frozen', title: fill(t.wakingUp, { name }), sub: t.wakingUpSub, action: step.type === 'caress' ? null : { type: step.type, label: step.label } };
   }
   if (view.day.phase === 'early') return { situation: 'asleep', title: fill(t.asleepTitle, { name }), sub: t.asleepSub, action: null };
   if (view.jobs.length > 0 && undone.length === 0) return next;

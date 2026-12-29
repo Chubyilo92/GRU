@@ -354,7 +354,10 @@ export const messages = {
     // Owner, 28 Dec: only a caress or a rescue brings an away person back, and the card must say why and what next.
     welcomeBackSub: 'You were away, so your jobs went to the others. Stroke {name} to rejoin. Your next job comes tomorrow.',
     fellAsleep: '{name} fell asleep',
-    fellAsleepSub: 'Do any job to wake {him}',
+    // Owner, 29 Dec: with everyone away there are no jobs, so "Do any job" led nowhere. A caress wakes him.
+    fellAsleepSub: 'Stroke {him} to wake {him}. Jobs come back tomorrow.',
+    wakingUp: '{name} is waking up',
+    wakingUpSub: 'Jobs come back tomorrow at 7am',
     listTitle: "Today's jobs",
     listDone: '{done} of {total} done',
     you: 'You',

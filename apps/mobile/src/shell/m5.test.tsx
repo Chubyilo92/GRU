@@ -145,6 +145,16 @@ describe('the Shop tab (02 section 7)', () => {
     expect(screen.getByTestId('item-price')).toHaveTextContent('45');
   });
 
+  it('after the caress the next step is the shop; opened after the caress, the step moves on to the chat (owner, 29 Dec)', async () => {
+    const done = { state: 'done' as const, canDo: false, as: null };
+    await app({ care: fakeCare(careView({ caress: { isMyTask: false, doneByMe: true, people: [] }, sam: { ...careView().sam, day: 10, bestDay: 10 } }, [done])) });
+    await waitFor(() => expect(screen.getByTestId('today-title')).toHaveTextContent('Get Sam something new'));
+    await press('today-action');
+    await waitFor(() => expect(screen.queryByTestId('home-care')).toBeNull());
+    await press('tab-home');
+    await waitFor(() => expect(screen.getByTestId('today-title')).toHaveTextContent("See what the group's up to"));
+  });
+
   it('"New items every 24h" once on every page of the Shop, never in the Wardrobe; opening the Shop clears its dot', async () => {
     await app({ shop: fakeShop(shopView({ rack: { person: 'u1', day: '2026-12-23' } })) });
     expect(await screen.findByTestId('tab-dot-shop')).toBeTruthy();

@@ -253,7 +253,7 @@ One line stays here because it is the point of the product: **the group builds h
 | What happened | He writes, for example |
 |---|---|
 | Someone broke another person's record | "Hey Jon, Mark just broke your Gym record. 47. Just saying." |
-| Someone beat their own record | "Mark just broke Mark's own Gym record. 47. Show-off." |
+| Someone beat their own record | "Mark just broke their own Gym record. 47. Show-off." (owner, 29 Dec: it says plainly that they broke their own record) |
 | The first record of a game | "First Gym record: Mark, 47. Beat that." |
 | Someone new is #1 | "Mark just took #1 on the leaderboard" |
 | Something was bought, a chip-in, a Grumani+ item came off | the lines in section 7 |

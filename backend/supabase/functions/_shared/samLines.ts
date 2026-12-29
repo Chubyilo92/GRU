@@ -216,9 +216,9 @@ export const samLines: SamLines = {
       "{who} just took the {game} record off {loser} with {score}. I saw everything."
     ],
     "recordOwn": [
-      "{who} just broke {who}'s own {game} record. {score}. Show-off.",
-      "{who} beat {who} in the {game}. {score}. Nobody else was even involved.",
-      "New {game} record: {score}. Old holder: also {who}. Calm down."
+      "{who} just broke their own {game} record. {score}. Show-off.",
+      "{who} broke their own {game} record. {score}. Nobody else was even involved.",
+      "{who} broke their own {game} record: {score}. Calm down."
     ],
     "recordFirst": [
       "First {game} record: {who}, {score}. Beat that.",

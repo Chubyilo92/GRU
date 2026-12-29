@@ -7,7 +7,7 @@ import { useServices } from './services';
  * The dot on the Shop tab (owner, 24 Dec): new things hang in the shop every day at 4am, and the dot says so until the
  * person has opened the Shop that day. Only for a Grumani whose shop is open. The day opened is kept on this phone.
  */
-type Place = 'shop' | 'chat';
+type Place = 'shop' | 'chat' | 'shop-after-caress';
 const key = (place: Place, groupId: string) => `${place}:seen:${groupId}`;
 /** The day each place was last opened, by its key. */
 const seen = new Map<string, string>();
@@ -61,8 +61,20 @@ function useSeenToday(place: Place, groupId: string | undefined): boolean | null
   return seen.get(key(place, groupId)) === dayKeyAt(new Date(care.now), device.timezone());
 }
 
-/** Tells the dot that this person has opened the open shop today. */
-export const useShopSeen = (groupId: string, now: string | null): void => useMarkSeen('shop', groupId, now);
+/** Tells the dot that this person has opened the open shop today; `caressed` says the caress was already done then. */
+export const useShopSeen = (groupId: string, now: string | null, caressed = false): void => {
+  useMarkSeen('shop', groupId, now);
+  useMarkSeen('shop-after-caress', groupId, caressed ? now : null);
+};
+
+/**
+ * The shop is the step after the caress (owner, 29 Dec: "after caress send them to shop not chat"): whenever his shop
+ * is open, until the person has opened it today after caressing. A look earlier in the day does not skip it.
+ */
+export function useShopDue(groupId: string | undefined): boolean {
+  const care = useCachedCare(groupId);
+  return useSeenToday('shop-after-caress', groupId) === false && !!care && shopIsOpen(care.sam.bestDay);
+}
 
 export function useShopNews(groupId: string | undefined): boolean {
   const care = useCachedCare(groupId);

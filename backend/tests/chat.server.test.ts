@@ -379,6 +379,25 @@ describe('GRUMANI 8: Sam starts the conversation when a record is broken', () =>
     expect(sam(await chat(g, 0)).filter((t) => /#1/.test(t ?? ''))).toHaveLength(0); // yesterday's line is past its 24 hours, and no new one
   });
 
+  it('someone beats their own record: he says plainly that they broke their own record, and nobody gets a push (owner, 29 Dec)', async () => {
+    const g = await bornGroup(5);
+    for (let i = 0; i < 5; i++) await s.call('POST', '/v1/account/push-token', { token: g.tokens[i], headers: { 'x-timezone': 'Europe/London' }, body: { token: `ExponentPushToken[p${i}xxxxxx]`, platform: 'android' } });
+    const first = await whoHas(g, 'meal');
+    await play(g, first, 'meal');
+    s.clock.advance(40_000);
+    expect((await doJob(g, first, { kind: 'meal', score: { got: 20, of: 25 }, run: 31 })).status).toBe(200);
+    // The next evening, after 9pm, the same person rescues the meal and beats their own 31.
+    s.clock.advanceHours(29);
+    await s.call('GET', `/v1/groups/${g.id}/care`, { token: g.tokens[0] });
+    await play(g, first, 'meal');
+    s.clock.advance(40_000);
+    s.pushes.length = 0;
+    const done = await doJob(g, first, { kind: 'meal', score: { got: 22, of: 25 }, run: 47 });
+    expect(done.status, JSON.stringify(done.body)).toBe(200);
+    expect(sam(await chat(g, 0))).toEqual([`${NAMES[first]} broke their own Feed record. 47. Nobody else was even involved.`]);
+    expect(s.pushes.filter((p) => p.data.kind === 'record')).toHaveLength(0);
+  });
+
   it('the first record, then someone else beats it: he speaks to whoever lost it, and only they get a push', async () => {
     const g = await bornGroup(5);
     for (let i = 0; i < 5; i++) await s.call('POST', '/v1/account/push-token', { token: g.tokens[i], headers: { 'x-timezone': 'Europe/London' }, body: { token: `ExponentPushToken[p${i}xxxxxx]`, platform: 'android' } });
