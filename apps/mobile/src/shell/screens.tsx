@@ -1,20 +1,23 @@
-import { useCallback, useEffect, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { BackHandler } from 'react-native';
 import Constants from 'expo-constants';
 import { StarterScreen, type StarterData } from '../features/starter';
 import { ItemTestScreen, SamTestScreen } from '../features/avatar-test';
 import { CareTestScreen } from '../features/care-test';
 import { MeScreen } from '../features/me';
-import { Decorate, HomeCare, HomeEmpty, HomeWithGroup } from '../features/home';
+import { HomeCare, HomeEmpty, HomeWithGroup } from '../features/home';
+import { Decorate, Room } from '../features/room';
 import { ShopBeforeBirth, ShopTab, SpendCard } from '../features/shop';
 import { VoteTab } from '../features/vote';
-import { messages } from '@grumani/config';
+import { fill, messages } from '@grumani/config';
 import { useMe } from '../shared/me';
 import { useNavigation } from '../shared/navigation';
-import { useServices } from '../shared/services';
+import { useAppServices, useServices } from '../shared/services';
+import { useCare } from '../shared/care';
+import { samNow } from '../shared/samNow';
 import { ChatBeforeBirth, ChatList, ChatScreen } from '../features/chat';
 import { chatRow, useChats } from '../shared/chats';
-import { refreshShops } from '../shared/shop';
+import { refreshShops, useShop } from '../shared/shop';
 
 /**
  * The screen registry. Every tab is one entry, and every entry is drawn inside the ScreenFrame (four states,
@@ -89,6 +92,23 @@ export function useShownGroup() {
   return me?.groups.find((g) => g.id === homeGroupId) ?? me?.groups[0];
 }
 
+/**
+ * Wiring only (ARCHITECTURE-RULES 8b): the shared room's Decorate gets the Grumani as an occupant card, his room, the
+ * pieces the group owns for it and a way to place one. The room feature itself never reads care or shop data.
+ */
+function DecorateRoom({ groupId, onDone }: { groupId: string; onDone: () => void }) {
+  const { view } = useCare(groupId, { poll: true });
+  const { view: shop, run } = useShop(groupId);
+  const { api } = useAppServices();
+  const nav = useNavigation();
+  const t = messages.shop;
+  const now = useMemo(() => (view ? samNow(view) : null), [view]);
+  const scene = useMemo(() => (now ? { ...now.room, placed: shop?.room ?? now.room.placed } : null), [now, shop?.room]);
+  const occupants = useMemo(() => (now ? [now.occupant] : []), [now]);
+  const pieces = useMemo(() => (shop?.owned ?? []).map((o) => ({ item: o.item, colour: o.colour, locked: o.locked, under: o.locked ? t.backWithPlus : o.by === 'group' ? t.boughtByGroup : o.nickname ? fill(t.boughtBy, { nickname: o.nickname }) : t.owned })), [shop?.owned, t]);
+  return <Decorate scene={scene} occupants={occupants} pieces={pieces} onPlace={(spot, piece) => run(() => api.shopPlace(groupId, spot, piece))} onMore={(spot) => nav.shop?.({ section: 'room', spot })} onDone={onDone} />;
+}
+
 /** Home: "No Grumani yet" when the person has none (02 section 13); the room and the group otherwise, until the real Home (M4b). */
 function HomeTab({ data }: { data: StarterData }) {
   const { me } = useMe();
@@ -100,7 +120,7 @@ function HomeTab({ data }: { data: StarterData }) {
   useEffect(() => setDecorating(false), [homeSignal]);
   if (me && me.groups.length === 0) return <HomeEmpty />;
   // M4b: a born Grumani's Home is the room with Sam, the Today card and the jobs; one being built keeps the build button.
-  if (shown && shown.state !== 'building' && !shown.pendingReveal) return decorating ? <Decorate groupId={shown.id} onDone={done} /> : <HomeCare key={shown.id} group={shown} onDecorate={() => setDecorating(true)} />;
+  if (shown && shown.state !== 'building' && !shown.pendingReveal) return decorating ? <DecorateRoom groupId={shown.id} onDone={done} /> : <HomeCare key={shown.id} group={shown} Room={Room} onDecorate={() => setDecorating(true)} />;
   if (shown) return <HomeWithGroup group={shown} />;
   return <StarterScreen data={data} />;
 }

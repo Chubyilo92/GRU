@@ -58,6 +58,8 @@ The room must therefore never belong to one journey. Rules to keep that possible
 5. **Check:** the boundary rule forbids `features/room` importing any `grumani-*` or `youmani-*` folder, and forbids those importing the room's internals.
 Cost now: the M6b room is built against the occupant card instead of directly against a Grumani. No new screen, no new feature.
 
+**Built in M6b (29 Dec 2026):** the room is `apps/mobile/src/features/room`; the card is `OccupantCard` in `apps/mobile/src/shared/occupant.ts`; a Grumani is turned into a card in one place, `samNow` in `apps/mobile/src/shared/samNow.ts`; the rule is `mayVisit` in `packages/core/src/domain/engine/visits.ts` (always no). Checks: `room-knows-no-journey` and `room-reads-no-care-data` in `.dependency-cruiser.cjs` (both in the boundary self-test), and `features/room/room.test.tsx` boots the room alone. The visit record is not made yet: nothing visits.
+
 ## 9. No blank screens, ever (decided 14 Dec), including crashes
 Every screen must always show something useful. A white or empty screen is a bug that fails the build.
 1. **Show the last known state first.** Home, group, chat list, Journey and Shop keep a saved copy of their last data on the phone. The app paints that at once and refreshes behind it. First ever open has nothing saved, so it shows the screen's skeleton (grey shapes in the layout, never a lone spinner).

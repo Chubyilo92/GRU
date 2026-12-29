@@ -9,6 +9,8 @@ export type * from './storage';
 export { createFakePurchases } from './purchases.fake';
 export { createNoPurchases, createRevenueCatPurchases } from './revenuecat';
 export type { RevenueCatLike } from './revenuecat';
+export { listedEvent, onlyListedEvents } from './analytics';
+export { ANALYTICS_EVENTS, ANALYTICS_WORD, type AnalyticsEventName, type AnalyticsPropertyKind } from './analyticsEvents';
 export { createFakeAnalytics } from './analytics.fake';
 export { createFakeCrash } from './crash.fake';
 export { createFakeGifs } from './gifs.fake';

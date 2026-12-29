@@ -1,20 +1,17 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { fill, messages, nameOf, ROOM_SPOTS, shopItem, type RoomSpot, type Worn } from '@grumani/config';
-import type { CareView } from '@grumani/api';
-import { colour, font, Notice, radius, space } from '@grumani/ui';
-import { useCare } from '../../shared/care';
-import { LineIcon } from '../../shared/icons';
-import { ItemPicture } from '../../shared/itemArt';
-import { usePhoneBack } from '../../shared/phoneBack';
-import { useNavigation } from '../../shared/navigation';
-import { roomArt } from '../../shared/roomArt';
-import { layerOf, RoomView, STARTER_LAYER, STARTER_MARK } from '../../shared/roomView';
-import { roomPicture, samStateOf } from '../../shared/scene';
-import { useAppServices } from '../../shared/services';
-import { useShop } from '../../shared/shop';
+import { messages, nameOf, ROOM_SPOTS, shopItem, type RoomSpot, type Worn } from '@grumani/config';
 import { SamCanvas } from '@grumani/avatar/skia';
-import { isTidy, ROOM_PAD, roomHeightFor, roomLayout } from './Room';
+import { colour, font, Notice, radius, space } from '@grumani/ui';
+import { LineIcon } from '../../shared/icons';
+import { PiecePicture } from '../../shared/itemArt';
+import type { OccupantCard, RoomPiece, RoomScene } from '../../shared/occupant';
+import { usePhoneBack } from '../../shared/phoneBack';
+import { roomArt } from '../../shared/roomArt';
+import { ROOM_PAD, roomHeightFor, roomLayout } from '../../shared/roomLayout';
+import { layerOf, RoomView, STARTER_LAYER, STARTER_MARK } from '../../shared/roomView';
+import { roomPicture } from '../../shared/scene';
+import { useAppServices } from '../../shared/services';
 
 /**
  * Decorate mode (02 section 3.4; Grumani-decorate.png), M5: the pencil on Home opens it over the same room. The 12
@@ -39,28 +36,38 @@ const AT: Record<Exclude<RoomSpot, 'mark'>, readonly [number, number]> = {
 };
 const DOT = 36;
 
-export function Decorate({ groupId, onDone }: { groupId: string; onDone: () => void }) {
-  const { view } = useCare(groupId, { poll: true });
+export interface DecorateProps {
+  /** The room and who is in it; null while it is still loading. */
+  scene: RoomScene | null;
+  occupants: readonly OccupantCard[];
+  /** Every piece this room owns, for any spot. */
+  pieces: readonly RoomPiece[];
+  /** Puts a piece in a spot (null: back to the starter). The answer says whether it worked. */
+  onPlace: (spot: RoomSpot, piece: Worn | null) => Promise<{ ok: true } | { ok: false; message: string }>;
+  /** "Get more": the Shop, on that spot. */
+  onMore: (spot: RoomSpot) => void;
+  onDone: () => void;
+}
+
+export function Decorate(props: DecorateProps) {
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState({ w: width, h: Math.round(height * 0.88) });
-  usePhoneBack(true, onDone);
+  usePhoneBack(true, props.onDone);
   return (
     <View testID="decorate" style={{ flex: 1, backgroundColor: colour.grey.bg }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height || height })}>
-      {view ? <DecorateBody view={view} width={size.w} height={size.h} onDone={onDone} /> : null}
+      {props.scene ? <DecorateBody {...props} scene={props.scene} width={size.w} height={size.h} /> : null}
     </View>
   );
 }
 
-function DecorateBody({ view, width, height, onDone }: { view: CareView; width: number; height: number; onDone: () => void }) {
-  const nav = useNavigation();
-  const { api, device } = useAppServices();
-  const { view: shop, run } = useShop(view.groupId);
+function DecorateBody({ scene, occupants, pieces, onPlace, onMore, onDone, width, height }: DecorateProps & { scene: RoomScene; width: number; height: number }) {
+  const { device } = useAppServices();
   const [spot, setSpot] = useState<RoomSpot | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const roomH = roomHeightFor(width, height);
   const L = roomLayout(width, roomH);
-  const placed = shop?.room ?? view.room;
-  const day = view.sam.day;
+  const placed = scene.placed;
+  const host = occupants[0];
   const t = messages.shop;
   const at = (x: number, y: number) => ({ left: L.offX + x * L.s - DOT / 2, top: ROOM_PAD + y * L.s - DOT / 2 });
   const pick = (s: RoomSpot) => {
@@ -72,7 +79,7 @@ function DecorateBody({ view, width, height, onDone }: { view: CareView; width: 
     if (!spot) return;
     device.buzz?.('medium');
     setProblem(null);
-    const r = await run(() => api.shopPlace(view.groupId, spot, piece));
+    const r = await onPlace(spot, piece);
     if (r.ok) device.play?.('pop');
     else setProblem(r.message);
   };
@@ -80,11 +87,13 @@ function DecorateBody({ view, width, height, onDone }: { view: CareView; width: 
 
   return (
     <>
-      <View style={{ width, height: roomH, overflow: 'hidden', backgroundColor: roomPicture(day, false).ceiling }}>
-        <RoomView testID="decorate-room" day={day} tidy={isTidy(view)} placed={placed} left={L.offX} top={ROOM_PAD} size={L.imgW} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: L.samX, top: L.samY }}>
-          <SamCanvas state={{ ...samStateOf(view), id: 'deco' }} height={L.samH} />
-        </View>
+      <View style={{ width, height: roomH, overflow: 'hidden', backgroundColor: roomPicture(scene.stage, false).ceiling }}>
+        <RoomView testID="decorate-room" day={scene.stage} tidy={scene.tidy} placed={placed} left={L.offX} top={ROOM_PAD} size={L.imgW} />
+        {host ? (
+          <View pointerEvents="none" style={{ position: 'absolute', left: L.samX, top: L.samY }}>
+            <SamCanvas state={{ ...host.drawing.sam, id: 'deco' }} height={L.samH} />
+          </View>
+        ) : null}
         <Pressable testID="spot-mark" accessibilityRole="button" accessibilityLabel={t.spots.mark} onPress={() => pick('mark')} style={{ position: 'absolute', left: L.offX + mark[0] * L.s - 4, top: ROOM_PAD + mark[1] * L.s - 4, width: mark[2] * L.s + 8, height: mark[3] * L.s + 8, borderRadius: radius.sm, borderWidth: 2, borderColor: spot === 'mark' ? colour.lime : 'transparent' }} />
         {ROOM_SPOTS.filter((s): s is Exclude<RoomSpot, 'mark'> => s !== 'mark').map((s) => {
           const on = s === spot;
@@ -125,18 +134,18 @@ function DecorateBody({ view, width, height, onDone }: { view: CareView; width: 
             </View>
             <ScrollView horizontal testID="tray" showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingHorizontal: space.lg }}>
               <TrayCard testID="tray-starter" name={t.starter} on={!placed[spot]} under={placed[spot] ? t.owned : t.inTheRoom} onPress={() => void place(null)}>
-                <Starter spot={spot} view={view} />
+                <Starter spot={spot} stage={scene.stage} />
               </TrayCard>
-              {(shop?.owned ?? []).filter((o) => shopItem(o.item)?.spot === spot).map((o) => {
+              {pieces.filter((o) => shopItem(o.item)?.spot === spot).map((o) => {
                 const here = placed[spot];
                 const on = here?.item === o.item && here.colour === o.colour;
                 return (
-                  <TrayCard key={layerOf(o)} testID={`tray-${layerOf(o)}`} name={nameOf(o)} on={on} off={o.locked} under={o.locked ? t.backWithPlus : on ? t.inTheRoom : o.by === 'group' ? t.boughtByGroup : o.nickname ? fill(t.boughtBy, { nickname: o.nickname }) : t.owned} onPress={() => void place({ item: o.item, colour: o.colour })}>
-                    <ItemPicture worn={o} size={CARD - 12} base={view.base} look={view.look} />
+                  <TrayCard key={layerOf(o)} testID={`tray-${layerOf(o)}`} name={nameOf(o)} on={on} off={o.locked} under={!o.locked && on ? t.inTheRoom : o.under} onPress={() => void place({ item: o.item, colour: o.colour })}>
+                    <PiecePicture worn={o} size={CARD - 12} />
                   </TrayCard>
                 );
               })}
-              <Pressable testID="tray-more" accessibilityRole="button" onPress={() => nav.shop?.({ section: 'room', spot })} style={{ width: CARD, height: CARD, borderRadius: radius.lg, backgroundColor: colour.black, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable testID="tray-more" accessibilityRole="button" onPress={() => onMore(spot)} style={{ width: CARD, height: CARD, borderRadius: radius.lg, backgroundColor: colour.black, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: font.bold, fontSize: 14, color: colour.white, textAlign: 'center', width: 50 }}>{t.getMore}</Text>
               </Pressable>
             </ScrollView>
@@ -165,8 +174,8 @@ function TrayCard({ name, under, on, off, onPress, testID, children }: { name: s
 }
 
 /** The free piece a spot begins with: its own picture, or that part of the plain room. */
-function Starter({ spot, view }: { spot: RoomSpot; view: CareView }) {
-  if (spot === 'mark') return <ItemPicture worn={STARTER_MARK} size={CARD - 12} base={view.base} look={view.look} />;
+function Starter({ spot, stage }: { spot: RoomSpot; stage: number }) {
+  if (spot === 'mark') return <PiecePicture worn={STARTER_MARK} size={CARD - 12} />;
   const layer = STARTER_LAYER[spot];
   const art = layer ? roomArt[layer] : undefined;
   if (art) {
@@ -177,7 +186,7 @@ function Starter({ spot, view }: { spot: RoomSpot; view: CareView }) {
   const size = 260;
   return (
     <View style={{ width: CARD, height: CARD, overflow: 'hidden' }}>
-      <RoomView day={Math.max(view.sam.day, 10)} tidy placed={{}} size={size} left={Math.min(0, Math.max(CARD - size, CARD / 2 - (x * size) / 600))} top={Math.min(0, Math.max(CARD - size, CARD / 2 - (y * size) / 600))} />
+      <RoomView day={Math.max(stage, 10)} tidy placed={{}} size={size} left={Math.min(0, Math.max(CARD - size, CARD / 2 - (x * size) / 600))} top={Math.min(0, Math.max(CARD - size, CARD / 2 - (y * size) / 600))} />
     </View>
   );
 }

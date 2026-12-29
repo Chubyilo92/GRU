@@ -1,0 +1,43 @@
+name: Load test (real server)
+
+# Measures how many open apps the REAL server holds at once (scripts/load-test.ts). It is run by hand only, and only
+# after the owner said yes (docs/DECISIONS.md, 28 Dec): it puts real load on the live Supabase project for a few
+# minutes. It makes a few test accounts, each with the seeded test group, and deletes them at the end.
+on:
+  workflow_dispatch:
+    inputs:
+      owner_said_yes:
+        description: 'The owner said yes to running this against the real server (type yes)'
+        type: string
+        default: ''
+      steps:
+        description: 'Open apps per step, lowest first'
+        type: string
+        default: '25,50,100,200,400'
+      step_seconds:
+        description: 'Seconds per step'
+        type: string
+        default: '60'
+
+jobs:
+  load:
+    if: ${{ inputs.owner_said_yes == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Public key
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/supabase-deploy.mjs publishable-key | grep PUBLISHABLE_KEY= >> "$GITHUB_ENV"
+      - name: Step up the open apps and measure
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          STEPS: ${{ inputs.steps }}
+          STEP_SECONDS: ${{ inputs.step_seconds }}
+        run: set -o pipefail; npx tsx scripts/load-test.ts | tee -a "$GITHUB_STEP_SUMMARY"

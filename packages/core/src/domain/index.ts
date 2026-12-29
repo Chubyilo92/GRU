@@ -1,4 +1,5 @@
-export type { JourneyRuleset } from './engine';
+export type { JourneyRuleset, VisitParty } from './engine';
+export { mayVisit } from './engine';
 export { grumaniRuleset } from './grumani';
 export * from './grumani/groups';
 export { rulesetFor } from './registry';

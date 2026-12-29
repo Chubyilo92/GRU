@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
 import { ApiRequestError, type CareView, type Me } from '@grumani/api';
@@ -11,11 +11,15 @@ import { useNavigation } from '../../shared/navigation';
 import { useAppServices } from '../../shared/services';
 import { useNotify } from '../../shared/notify';
 import { CoinBurst, PointsPop, WalletPill, useSquash } from '../../shared/rewardFx';
-import { LoveMeter, Room, roomHeightFor } from './Room';
+import { LoveMeter } from './LoveMeter';
+import { freshLine } from './lines';
+import type { RoomComponent } from '../../shared/occupant';
+import { roomHeightFor } from '../../shared/roomLayout';
+import { samNow } from '../../shared/samNow';
 import { jobRows, nextLove, todayCard, type JobRow } from './today';
 import { DayComplete, MorningMoment, momentFor } from './Moments';
 import { SwitcherSheet, SwitcherPill } from '../../shared/switcher';
-import { systemClock } from '@grumani/core';
+import { pronouns, systemClock } from '@grumani/core';
 
 /**
  * Home for a born Grumani (02 section 3; Grumani-home.png, -home-alldone.png, -today-states.png, -rescue.png), M4b.
@@ -23,7 +27,7 @@ import { systemClock } from '@grumani/core';
  * Home refreshes by itself, so a job done on one phone shows on the others in seconds. Big moments (the morning
  * reveal, so close, slipped back, Day complete) play over this same Home, once each.
  */
-export function HomeCare({ group, onDecorate }: { group: Me['groups'][number]; onDecorate?: () => void }) {
+export function HomeCare({ group, Room, onDecorate }: { group: Me['groups'][number]; /** The shared room (features/room), handed in by the shell: features never import each other. */ Room: RoomComponent; onDecorate?: () => void }) {
   const { view, offline, failed, refresh, submit } = useCare(group.id, { poll: true });
   const { width: screenW, height: screenH } = useWindowDimensions();
   // The window's size until the first layout says exactly how much room Home has (it sits above the tab bar).
@@ -32,7 +36,7 @@ export function HomeCare({ group, onDecorate }: { group: Me['groups'][number]; o
   return (
     <View testID="home-care" style={{ flex: 1, backgroundColor: colour.grey.bg }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height || screenH })}>
       {/* A fresh Home for each Grumani: a half-filled love meter never carries over to another group. */}
-      <HomeBody key={view.groupId} view={view} width={size.w} height={size.h} offline={offline} submit={submit} onDecorate={onDecorate} />
+      <HomeBody key={view.groupId} view={view} Room={Room} width={size.w} height={size.h} offline={offline} submit={submit} onDecorate={onDecorate} />
     </View>
   );
 }
@@ -72,7 +76,7 @@ function HomeSkeleton({ failed, onRetry }: { failed: boolean; onRetry: () => voi
   );
 }
 
-function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: CareView; width: number; height: number; offline: boolean; submit: ReturnType<typeof useCare>['submit']; onDecorate?: () => void }) {
+function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { view: CareView; Room: RoomComponent; width: number; height: number; offline: boolean; submit: ReturnType<typeof useCare>['submit']; onDecorate?: () => void }) {
   const nav = useNavigation();
   const { api, device, store } = useAppServices();
   const notify = useNotify();
@@ -229,6 +233,11 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
     openGame(a.kind);
   };
   const squash = useSquash();
+  // The room sees him only through the public occupant card (ARCHITECTURE-RULES 8b).
+  const now = useMemo(() => samNow(view), [view]);
+  const occupants = useMemo(() => [now.occupant], [now]);
+  const nextLine = useCallback((last: string) => freshLine(view, last), [view]);
+  const strokeHint = useMemo(() => ({ title: fill(messages.today.strokeHint, pronouns(view.base)), sub: messages.today.strokeHintSub }), [view.base]);
   const walletX = width - 60;
   const walletY = 26;
 
@@ -236,12 +245,17 @@ function HomeBody({ view, width, height, offline, submit, onDecorate }: { view: 
     <View style={{ flex: 1 }}>
       <Room
         testID="home-room-area"
-        view={view}
+        scene={now.room}
+        occupants={occupants}
+        line={view.line}
+        nextLine={nextLine}
         width={width}
         height={roomH}
-        caressing={caressing}
-        hint={hint && !caressing}
+        stroked={caressing}
+        strokeTickMs={config.caress.tickMs}
+        hint={hint && !caressing ? strokeHint : null}
         cheer={cheer}
+        cheerLine={cheer ? messages.today.caressLines[cheer % messages.today.caressLines.length] : undefined}
         quarter={quarter}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}

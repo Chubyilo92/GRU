@@ -2,6 +2,9 @@
 # three days, so nobody is on the rota and today has no jobs. Home must say what to do (a caress wakes him) and,
 # after the caress, still offer one next step.
 appId: app.grumani
+# The clock this journey moves on is put back when it ends, also when it fails: the other journeys share the server.
+onFlowComplete:
+  - runScript: scripts/back-three-days.js
 ---
 - launchApp:
     clearState: true
