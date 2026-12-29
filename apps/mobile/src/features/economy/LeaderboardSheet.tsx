@@ -46,9 +46,17 @@ export function LeaderboardSheet({ groupId }: { groupId: string }) {
             <View key={r.userId} testID={`leader-${i + 1}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: 10, borderRadius: radius.lg, borderWidth: 2, borderColor: r.isMe ? colour.lime : 'transparent', backgroundColor: r.isMe ? colour.white : colour.grey.bg }}>
               <View style={{ width: 26, alignItems: 'center' }}>{i === 0 ? <LineIcon testID="leader-crown" name="crown" size={18} /> : <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.black }}>{i + 1}</Text>}</View>
               <InitialCircle letter={([...(r.isMe ? messages.today.you : r.nickname)][0] ?? '?').toLocaleUpperCase()} size={40} />
-              <Text style={{ flex: 1, fontFamily: font.semibold, fontSize: 16, color: colour.black }} numberOfLines={1}>
-                {r.isMe ? messages.today.you : r.nickname}
-              </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }} numberOfLines={1}>
+                  {r.isMe ? messages.today.you : r.nickname}
+                </Text>
+                {/* Owner, 29 Dec: someone who is away says so here too, in the Group sheet's own word. */}
+                {r.away ? (
+                  <Text testID={`leader-away-${i + 1}`} style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
+                    {messages.group.away}
+                  </Text>
+                ) : null}
+              </View>
               <ArtSvg svg={coinSvg()} width={16} height={16} />
               <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.black }}>{r.lifetime.toLocaleString('en-GB')}</Text>
             </View>

@@ -55,7 +55,8 @@ export interface RoomProps {
   /** Being stroked now: eyes closed, blush, leaning into the finger. */
   stroked?: boolean;
   /** The finger hint over his head, with its two lines. */
-  hint?: { title: string; sub: string } | null;
+  /** The finger over his head; with words, they are drawn above it. Home writes the words itself, above its love meter. */
+  hint?: { title?: string; sub?: string } | null;
   /** A little burst of hearts and a hop (a new number each time). */
   quarter?: number;
   /** Arms up, hops, a ring of hearts and `cheerLine` (a new number each time). */

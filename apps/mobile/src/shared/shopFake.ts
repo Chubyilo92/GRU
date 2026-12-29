@@ -114,8 +114,8 @@ export function fakeShop(start: ShopView = shopView()) {
       leaderboard: jest.fn(async (_id: string) => ({
         groupName: 'The Lads',
         rows: [
-          { userId: 'u2', nickname: 'Sara', lifetime: 2940, isMe: false },
-          { userId: 'u1', nickname: 'Mark', lifetime: 2710, isMe: true },
+          { userId: 'u2', nickname: 'Sara', lifetime: 2940, isMe: false, away: true },
+          { userId: 'u1', nickname: 'Mark', lifetime: 2710, isMe: true, away: false },
         ],
       })),
     },

@@ -228,6 +228,11 @@ describe('the shop', () => {
     expect(before.rows.map((r: { nickname: string; lifetime: number }) => [r.nickname, r.lifetime])).toEqual([['Mark', 200], ['Sara', 10], ['Jon', 0]]);
     await post(g, 0, 'buy', w('cap'));
     expect((await s.call('POST', `/v1/groups/${g.id}/leaderboard`, { token: g.tokens[1] })).body).toEqual(before);
+    // Owner, 29 Dec: the leaderboard says who is away.
+    expect(before.rows.every((r: { away: boolean }) => r.away === false)).toBe(true);
+    await s.db.query(`update public.members set state = 'away', away_since = now() where group_id = $1 and user_id <> $2`, [g.id, before.rows.find((r: { isMe: boolean }) => r.isMe).userId]);
+    const after = (await s.call('POST', `/v1/groups/${g.id}/leaderboard`, { token: g.tokens[1] })).body;
+    expect(after.rows.filter((r: { away: boolean }) => r.away).length).toBe(after.rows.length - 1);
     expect(await wallet(g, 0)).toMatchObject({ points: 150, lifetime: 200 });
   });
 

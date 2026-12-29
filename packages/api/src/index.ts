@@ -587,7 +587,7 @@ export const walletViewSchema = z.object({
   movements: z.array(z.object({ kind: z.enum(['job', 'perfect_job', 'caress', 'vote', 'creator_bonus', 'purchase', 'chip_in', 'chip_in_back', 'merge', 'dev_gift']), points: z.number().int(), item: z.string().nullable(), /** Which job it was for ("Shower, perfect"). */ job: jobKindSchema.nullable(), at: z.string() })),
 });
 export type WalletView = z.infer<typeof walletViewSchema>;
-export const leaderboardSchema = z.object({ groupName: z.string(), rows: z.array(z.object({ userId: z.string(), nickname: z.string(), lifetime: z.number().int(), isMe: z.boolean() })) });
+export const leaderboardSchema = z.object({ groupName: z.string(), rows: z.array(z.object({ userId: z.string(), nickname: z.string(), lifetime: z.number().int(), isMe: z.boolean(), /** Marked away in this group (owner, 29 Dec). Older servers do not send it. */ away: z.boolean().default(false) })) });
 export type Leaderboard = z.infer<typeof leaderboardSchema>;
 /** After a purchase or Restore purchases: the server asks RevenueCat what this person really has. */
 export const storeSyncSchema = z.object({ plusActive: z.boolean(), found: z.boolean(), waiting: z.number().int() });
