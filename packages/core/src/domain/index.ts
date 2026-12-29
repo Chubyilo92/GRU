@@ -13,3 +13,5 @@ export * from './grumani/vote';
 export * from './grumani/economy';
 // M6a: the chat's rules the phone uses too (the list's order, the tab's dot).
 export { chatListOrder, chatTabDot, type ChatRow } from './grumani/chat';
+// M6c: the Journey tab's rules (badges, this week, which steps open).
+export * from './grumani/journeyTab';

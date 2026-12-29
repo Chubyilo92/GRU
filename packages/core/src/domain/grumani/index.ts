@@ -10,3 +10,4 @@ export * from './vote';
 export * from './economy';
 export * from './chat';
 export * from './notifications';
+export * from './journeyTab';
