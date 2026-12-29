@@ -15,6 +15,14 @@ export function isTidy(view: CareView): boolean {
   return tidyJobs.length > 0 && tidyJobs.every((j) => j.state === 'done' || j.state === 'rescued');
 }
 
+/**
+ * Asleep: everyone is away, or it is before the jobs open (4am to 7am, "Sam's asleep"). A sleeping Sam stands still
+ * and says nothing; he never asks for food under a card that says he is asleep (owner, 29 Dec).
+ */
+export function isAsleep(view: CareView): boolean {
+  return view.sam.frozen || view.day.phase === 'early';
+}
+
 /** The Grumani as an occupant: id, name, journey and how to draw him now. Washed today: no flies, no smell. */
 export function occupantOf(view: CareView): OccupantCard {
   const washed = view.needs.hygiene >= 1;
@@ -22,7 +30,7 @@ export function occupantOf(view: CareView): OccupantCard {
     companionId: view.groupId,
     name: view.name,
     journeyType: config.defaultJourneyType,
-    drawing: { sam: samStateOf(view), flies: washed ? 0 : view.sam.flies, smell: washed ? 0 : view.sam.smellLines, sparkle: view.sparkle, still: view.sam.frozen },
+    drawing: { sam: samStateOf(view), flies: washed ? 0 : view.sam.flies, smell: washed ? 0 : view.sam.smellLines, sparkle: view.sparkle, still: isAsleep(view) },
   };
 }
 
@@ -36,5 +44,5 @@ export function roomSceneOf(view: CareView): RoomScene {
  * same two things (decided 14 Dec: no widget in version 1).
  */
 export function samNow(view: CareView): { occupant: OccupantCard; room: RoomScene; line: string } {
-  return { occupant: occupantOf(view), room: roomSceneOf(view), line: view.sam.frozen ? '…' : view.line };
+  return { occupant: occupantOf(view), room: roomSceneOf(view), line: isAsleep(view) ? '…' : view.line };
 }

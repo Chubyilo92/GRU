@@ -247,7 +247,7 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         testID="home-room-area"
         scene={now.room}
         occupants={occupants}
-        line={view.line}
+        line={now.line}
         nextLine={nextLine}
         width={width}
         height={roomH}
