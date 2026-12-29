@@ -1,0 +1,18 @@
+# M6d: Sam dances when all jobs are done (owner's ask, 29 Dec; not started)
+
+**The owner's words (29 Dec):** "Can you make him dance once all jobs are done? I DON'T MEAN ROBOTIC DANCING, I mean copy a good hip hop dancer and make him dance in code. Hit these moves from this video" (TikTok: https://vm.tiktok.com/ZN8bj1xyX/).
+
+**Nothing is decided yet beyond that.** Where he dances (Home after Day complete, or inside it), for how long and with which sound are for the owner, from films: show two or three short films and wait for his pick before anything goes into the app (his standing rule for looks).
+
+## The moves in the video (watched 29 Dec; a cartoon dance edit, about 125 to 130 beats a minute, bouncy)
+Only the moves are copied, never the characters.
+1. **Bounce and fist pump:** feet shoulder-width, a deep springy knee bend on every beat, body leaning a little forward and swaying left and right; fists at chest height pumping up and down in turn, hands opening wide on the accents. About 8 beats.
+2. **Low walk and point:** bent forward at the waist, slow heavy steps, weight rocking side to side, hands low by the thighs; ends with one arm thrown out, pointing at the camera. About 8 beats.
+3. **Hitchhiker:** upright, small side steps; both thumbs out, pointing over one shoulder then the other, then both thumbs tap the chest. About 8 beats.
+4. **Finish:** feet planted, knees lock, both hands snap up into finger guns across the eyes and hold.
+
+## What the engine has today
+Sam's movement swaps whole pictures of a few named poses and moves them (`apps/mobile/src/shared/samLive.tsx`; poses in `packages/avatar/src/engine/poses.ts`: idle, wave, eat, shower, quiz, gym, tidy, reveal, celebrate, slump). A dance needs new poses (knees bent, arms at new angles, thumbs, pointing) drawn by the same engine, played to the beat. The "Never again" rules apply: arms bend like arms, clothes fit in every combination, he stands on the floor, and anything that moves is filmed and the film looked at (the Phone check stands still).
+
+## Done when
+The owner has picked a film; the dance plays where he chose; the fit tests and every older journey pass; a film of the real app is shown to him before it goes live.
