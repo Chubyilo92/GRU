@@ -25,6 +25,7 @@ import { SAVED_SCREEN_PREFIX } from "../shared/useScreenData";
 import { TabShell } from "./TabShell";
 import { installCrashRecorder } from "./crashRecorder";
 import { AppFlow } from "./AppFlow";
+import { trackOpen, withTracking } from "./tracking";
 import { ageSignals } from "./vendors/ageRange";
 import { api, device, identity } from "./vendors/supabase";
 import { createAnalyticsAdapter } from "./vendors/posthog";
@@ -36,7 +37,8 @@ import { crashHistoryStorage, sqliteStore } from "./vendors/sqliteStore";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function createServices(): Services {
-  return {
+  // M6b: the events list is wired in here, once, around the real services (shell/tracking.ts).
+  return withTracking({
     analytics: createAnalyticsAdapter(),
     crash: createCrashAdapter(),
     store: sqliteStore,
@@ -45,7 +47,7 @@ function createServices(): Services {
     ageSignals,
     device,
     purchases: createPurchases(),
-  };
+  });
 }
 
 /** ARCHITECTURE-RULES 9.6: three crashes in five minutes clears the saved screen data (never sign-in or account). */
@@ -69,6 +71,10 @@ export function Root() {
   const [guardDone, setGuardDone] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [sinceRetryMs, setSinceRetryMs] = useState(0);
+
+  useEffect(() => {
+    trackOpen(services.analytics);
+  }, [services]);
 
   useEffect(() => {
     installCrashRecorder();

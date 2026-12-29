@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigation } from '../shared/navigation';
 import { View } from 'react-native';
 import { TabBar } from '@grumani/ui';
@@ -11,6 +11,8 @@ import { useChats, useChatsPoll } from '../shared/chats';
 import { needsMe } from '../shared/switcher';
 import { screens as defaultScreens, useShownGroup, type ScreenDefinition } from './screens';
 import { journeyRouter } from './journeyRouter';
+import { useServices } from '../shared/services';
+import { trackTab } from './tracking';
 
 const tabIcon = (key: string, tint: string) => (isIcon(key) ? <LineIcon testID={`tab-icon-${key}`} name={key} size={26} weight={1.9} tint={tint} /> : null);
 
@@ -22,6 +24,13 @@ export function TabShell({ screens = defaultScreens }: { screens?: readonly Scre
   const setActive = useCallback((tab: string) => setVisited((v) => visitTab(v, tab)), []);
   usePhoneBack(visited.length > 1, () => setVisited((v) => (v.length > 1 ? v.slice(0, -1) : v)));
   const current = screens.find((s) => s.key === active) ?? screens[0];
+  // M6b: a tab being opened is on the events list (not the first one, which is the app opening).
+  const { analytics } = useServices();
+  const firstTab = useRef(true);
+  useEffect(() => {
+    if (firstTab.current) firstTab.current = false;
+    else trackTab(analytics, active);
+  }, [active, analytics]);
   // nav.home() (after the promise) shows the Home tab.
   const { homeSignal, shopSignal, chatSignal } = useNavigation();
   useEffect(() => {

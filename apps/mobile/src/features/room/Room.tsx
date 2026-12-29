@@ -1,63 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Text, View } from 'react-native';
-import { config, fill, messages, samLines } from '@grumani/config';
-import { pronouns, systemClock } from '@grumani/core';
-import type { CareView } from '@grumani/api';
+import { systemClock } from '@grumani/core';
 import { heartSvg } from '@grumani/avatar';
 import { ArtSvg } from '@grumani/avatar/skia';
 import { colour, font, radius, space } from '@grumani/ui';
-import { SamLive } from '../../shared/samLive';
+import type { RoomProps } from '../../shared/occupant';
+import { ROOM_PAD, roomLayout } from '../../shared/roomLayout';
 import { RoomView } from '../../shared/roomView';
-import { FEET, roomPicture, SAM_UNITS, samStateOf } from '../../shared/scene';
+import { SamLive } from '../../shared/samLive';
+import { roomPicture } from '../../shared/scene';
 import { useStillMotion } from '../../shared/stillMotion';
 
-export { samStateOf };
-
 /**
- * Sam in his room, the top half of Home (GRUMANI 4 "Home is split in two"; Grumani-home.png). The room is the day's
- * stage of design/renderer/room.py (days 0 to 10, tidied once the room job is done), cut the way
- * design/screens/build_home.py cuts it. Sam stands on the same floor spot at the same size on every screen.
- * He answers everything at once: tap him and he hops with a fresh line; stroke his head and it is the caress.
+ * A room with its occupants (ARCHITECTURE-RULES 8b). The room is shared, not Grumani's: it draws whoever is in it
+ * from the public occupant card (id, name, journey, drawing state) and knows nothing about how he is looked after or by whom.
+ * The picture is the stage of design/renderer/room.py (0 to 10, tidied or not), cut the way
+ * design/screens/build_home.py cuts it; an occupant stands on the same floor spot at the same size on every screen.
+ * He answers at once: tap him and he hops with a fresh line; a stroke on his head is reported to whoever owns him.
+ * No visiting is built: the first occupant is the one who lives here, and today he is the only one.
  */
-/** The room picture's size in room units (make-rooms.py: the whole 600 x 600 room). */
-export const ROOM_W = 600;
-export const ROOM_H = 600;
-/** build_home.py PAD: the room runs up behind the status bar. */
-export const ROOM_PAD = 30;
-/** How much the panel over the room's bottom edge covers (HomeCare: the panel starts 20 points above the room's end). */
-export const ROOM_UNDER_PANEL = 20;
-/** How far down the room must show above the panel, in room units: his feet (528) and a little floor (owner, 19 Dec:
- * "show more of the room"; the whole width shows, ceiling to floor). */
-export const ROOM_SHOWN = 565;
-
-/** The room's height on Home for a screen: tall enough to show the room to ROOM_SHOWN at the full width, at most 58%. */
-export function roomHeightFor(width: number, height: number): number {
-  return Math.round(Math.min(height * 0.58, ROOM_PAD + ROOM_UNDER_PANEL + (ROOM_SHOWN * width) / ROOM_W));
-}
-
-/**
- * Where things sit for a room of this size: scale `s` room units to points, the picture's offset, Sam's box. The
- * whole width of the room shows; on a short screen it shrinks so his feet still show, and the sides are the walls'
- * colour.
- */
-export function roomLayout(width: number, height: number) {
-  const s = Math.min(width / ROOM_W, (height - ROOM_PAD - ROOM_UNDER_PANEL) / ROOM_SHOWN);
-  const imgW = ROOM_W * s;
-  const offX = (width - imgW) / 2;
-  const samH = SAM_UNITS * s;
-  const feetX = offX + FEET[0] * s;
-  const feetY = ROOM_PAD + FEET[1] * s;
-  return { s, imgW, imgH: ROOM_H * s, offX, samH, samX: feetX - (samH * 420) / 640 / 2, samY: feetY - samH, feetX, feetY };
-}
-
-/** A fresh line from his mood's pool (GRUMANI 8: about 20 per mood, never the same twice in a row). */
-export function freshLine(view: CareView, last: string): string {
-  const pool = (samLines.moods[view.mood] ?? []).filter((l) => l !== last && !l.includes('{who}'));
-  const p = pronouns(view.base);
-  const line = pool[Math.floor(Math.random() * pool.length)] ?? last;
-  return fill(line, { name: view.name, ...p });
-}
-
 interface Heart {
   id: number;
   x: number;
@@ -65,46 +26,19 @@ interface Heart {
   v: Animated.Value;
 }
 
-export interface RoomProps {
-  view: CareView;
-  width: number;
-  height: number;
-  /** Caress: strokes on his head (the server is told once the love meter is full). */
-  onStrokeStart?: () => void;
-  onStroke?: (seconds: number) => void;
-  /** Caressing now: eyes closed, blush, leaning into the finger. */
-  caressing?: boolean;
-  /** Show the "Stroke his head" hint with a finger ring on his head. */
-  hint?: boolean;
-  /** A quarter of the meter was just reached (a new number each time): a little burst of hearts and a hop. */
-  quarter?: number;
-  /** The love meter just filled: he throws his arms up, giggles, hops and says something sweet (a new number each time). */
-  cheer?: number;
-  buzz?: () => void;
-  testID?: string;
-}
-
-/** Tidy once every tidy job of the day is done. */
-export function isTidy(view: CareView): boolean {
-  const tidyJobs = view.jobs.filter((j) => j.kind === 'tidy' || j.kind === 'tidy_2');
-  return tidyJobs.length > 0 && tidyJobs.every((j) => j.state === 'done' || j.state === 'rescued');
-}
-
-export function Room({ view, width, height, onStrokeStart, onStroke, caressing, hint, cheer = 0, quarter = 0, buzz, testID }: RoomProps) {
+export function Room({ scene, occupants, width, height, line: said = null, nextLine, onStrokeStart, onStroke, stroked, hint, cheer = 0, cheerLine, quarter = 0, buzz, strokeTickMs = 200, testID }: RoomProps) {
   const L = roomLayout(width, height);
-  // Tidy once every tidy job is done (a big group's Tidy 2 too).
-  const tidyDone = isTidy(view);
-  const room = roomPicture(view.sam.day, tidyDone);
-  const washed = view.needs.hygiene >= 1;
+  const room = roomPicture(scene.stage, scene.tidy);
+  const host = occupants[0];
   const [hop, setHop] = useState(0);
   const [line, setLine] = useState<string | null>(null);
-  const shown = line ?? view.line;
+  const shown = line ?? said;
   const [lean, setLean] = useState(0);
   const [hearts, setHearts] = useState<Heart[]>([]);
   const heartId = useRef(0);
   const stroke = useRef({ active: false, moved: 0, lastAt: 0, lastBuzz: 0, lastHeart: 0, total: 0, dir: 0 });
 
-  // The head: the top third of his drawing (the caress is stroking his head, never a button).
+  // The head: the top third of his drawing (he is stroked on his head, never through a button).
   const head = { x: L.samX + (L.samH * 420) / 640 * 0.28, y: L.samY + L.samH * 0.15, w: (L.samH * 420) / 640 * 0.44, h: L.samH * 0.3 };
 
   // The cheer (owner, 19 Dec): arms up, happy and blushing, two hops, a ring of hearts and a sweet line, about 2.5 s.
@@ -112,8 +46,7 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
   useEffect(() => {
     if (!cheer) return undefined;
     setCheering(true);
-    const lines = messages.today.caressLines;
-    setLine(lines[cheer % lines.length] ?? null);
+    setLine(cheerLine ?? null);
     setHop((n) => n + 1);
     const cx = head.x + head.w / 2;
     const cy = head.y + head.h * 0.4;
@@ -164,7 +97,7 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
           // A light tick all the way through the stroke (owner, 19 Dec: vibrations in between), and on each change of
           // direction; hearts floating out of his head.
           const dir = Math.sign(g.vx);
-          if (now - s.lastBuzz > config.caress.tickMs || (dir !== 0 && dir !== s.dir && now - s.lastBuzz > 90)) {
+          if (now - s.lastBuzz > strokeTickMs || (dir !== 0 && dir !== s.dir && now - s.lastBuzz > 90)) {
             s.lastBuzz = now;
             buzz?.();
           }
@@ -181,7 +114,7 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
           // A tap (no stroke): he hops and says something new.
           if (s.moved < 3) {
             setHop((h) => h + 1);
-            setLine((l) => freshLine(view, l ?? view.line));
+            if (nextLine) setLine((l) => nextLine(l ?? said ?? ''));
           }
         },
         onPanResponderTerminate: () => {
@@ -189,7 +122,7 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
           setLean(0);
         },
       }),
-    [view, head.x, head.y, onStroke, onStrokeStart, buzz],
+    [nextLine, said, head.x, head.y, onStroke, onStrokeStart, buzz],
   );
 
   const bubbleTop = Math.max(L.samY + L.samH * 0.05, ROOM_PAD + 80);
@@ -199,27 +132,29 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
   const bubbleW = Math.min(160, bubbleRight ? width - headRight - 10 : head.x - 14);
   return (
     <View testID={testID} style={{ width, height, overflow: 'hidden', backgroundColor: room.ceiling }}>
-      <RoomView testID="home-room" day={view.sam.day} tidy={tidyDone} placed={view.room} left={L.offX} top={ROOM_PAD} size={L.imgW} />
-      <View style={{ position: 'absolute', left: L.samX, top: L.samY }} pointerEvents="none">
-        <SamLive
-          testID="home-sam"
-          state={cheering ? { ...samStateOf(view, 'happy'), pose: 'celebrate' } : samStateOf(view, caressing ? 'happy' : undefined)}
-          height={L.samH}
-          flies={washed ? 0 : view.sam.flies}
-          smell={washed ? 0 : view.sam.smellLines}
-          sparkle={view.sparkle}
-          eyesClosed={caressing && !cheering}
-          blush={caressing || cheering}
-          lean={caressing ? lean : 0}
-          hop={hop}
-          idle={!view.sam.frozen}
-        />
-      </View>
+      <RoomView testID="home-room" day={scene.stage} tidy={scene.tidy} placed={scene.placed} left={L.offX} top={ROOM_PAD} size={L.imgW} />
+      {host ? (
+        <View style={{ position: 'absolute', left: L.samX, top: L.samY }} pointerEvents="none">
+          <SamLive
+            testID="home-sam"
+            state={cheering ? { ...host.drawing.sam, mood: 'happy', pose: 'celebrate' } : stroked ? { ...host.drawing.sam, mood: 'happy' } : host.drawing.sam}
+            height={L.samH}
+            flies={host.drawing.flies}
+            smell={host.drawing.smell}
+            sparkle={host.drawing.sparkle}
+            eyesClosed={stroked && !cheering}
+            blush={stroked || cheering}
+            lean={stroked ? lean : 0}
+            hop={hop}
+            idle={!host.drawing.still}
+          />
+        </View>
+      ) : null}
       {/* His speech bubble, to the right of his head (Grumani-home.png). */}
-      {shown && (!caressing || cheering) ? (
+      {shown && (!stroked || cheering) ? (
         <View testID="home-bubble" style={{ position: 'absolute', ...(bubbleRight ? { left: headRight } : { right: width - head.x + 4 }), top: bubbleTop, maxWidth: bubbleW, backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
           <Text testID="home-line" style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colour.black }}>
-            {view.sam.frozen ? '…' : shown}
+            {host?.drawing.still ? '…' : shown}
           </Text>
         </View>
       ) : null}
@@ -238,14 +173,14 @@ export function Room({ view, width, height, onStrokeStart, onStroke, caressing, 
           <ArtSvg svg={heartSvg(h.id % 3 === 0 ? '#FF3B5C' : '#FF7A9A')} width={22} height={20} />
         </Animated.View>
       ))}
-      {hint ? <StrokeHint x={head.x + head.w / 2} y={head.y + head.h * 0.35} name={pronouns(view.base)} /> : null}
-      {/* The touch area: his head is the caress, a tap anywhere on him is a hop. */}
-      <View testID="sam-touch" accessibilityLabel={`${view.name}`} {...responder.panHandlers} style={{ position: 'absolute', left: head.x, top: head.y, width: head.w, height: L.samH * 0.85 }} />
+      {hint ? <StrokeHint x={head.x + head.w / 2} y={head.y + head.h * 0.35} title={hint.title} sub={hint.sub} /> : null}
+      {/* The touch area: his head is for stroking, a tap anywhere on him is a hop. */}
+      <View testID="sam-touch" accessibilityLabel={host?.name} {...responder.panHandlers} style={{ position: 'absolute', left: head.x, top: head.y, width: head.w, height: L.samH * 0.85 }} />
     </View>
   );
 }
 
-function StrokeHint({ x, y, name }: { x: number; y: number; name: ReturnType<typeof pronouns> }) {
+function StrokeHint({ x, y, title, sub }: { x: number; y: number; title: string; sub: string }) {
   // A finger rubbing his head left and right, a dashed path under it, and the words (owner, 19 Dec: clearer).
   const v = useRef(new Animated.Value(0)).current;
   const still = useStillMotion();
@@ -259,9 +194,9 @@ function StrokeHint({ x, y, name }: { x: number; y: number; name: ReturnType<typ
     <View pointerEvents="none" style={{ position: 'absolute', left: x - 110, top: y - 88, width: 220, alignItems: 'center' }}>
       <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm, alignItems: 'center' }}>
         <Text testID="stroke-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
-          {fill(messages.today.strokeHint, name)}
+          {title}
         </Text>
-        <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{messages.today.strokeHintSub}</Text>
+        <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{sub}</Text>
       </View>
       <View style={{ width: 96, height: 46 }}>
         <View style={{ position: 'absolute', left: 4, right: 4, top: 8, height: 2, borderRadius: 1, borderWidth: 1, borderColor: colour.white, borderStyle: 'dashed' }} />
@@ -277,26 +212,3 @@ function StrokeHint({ x, y, name }: { x: number; y: number; name: ReturnType<typ
 const FINGER =
   '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 36 46"><path d="M14 3c2.2 0 4 1.8 4 4v13l2-.6c1.6-.4 3.2.5 3.6 2.1l.1.4 1.6-.4c1.6-.4 3.2.5 3.6 2.1l.1.5c1.7-.3 3.3.8 3.6 2.5l.4 2.4c.6 3.8-.2 7.6-2.4 10.7L29 42H12.5l-6.9-9.6c-1-1.4-.7-3.4.7-4.4 1.3-.9 3-.7 4 .4l.7.8V7c0-2.2 1.8-4 4-4z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="6" r="2.2" fill="#B8E62E"/></svg>';
 
-export function LoveMeter({ value, done, pulse = 0, testID }: { value: number; done?: boolean; pulse?: number; testID?: string }) {
-  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
-  // It jumps a little at each quarter (owner, 19 Dec: make it rewarding).
-  const k = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (!pulse) return;
-    k.setValue(1.08);
-    Animated.spring(k, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 14 }).start();
-  }, [pulse, k]);
-  return (
-    <Animated.View testID={testID} style={{ backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 6, transform: [{ scale: k }] }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>{done ? messages.today.lovedToday : messages.today.loveMeter}</Text>
-        <Text testID={testID ? `${testID}-pct` : undefined} style={{ fontFamily: font.semibold, fontSize: 12, color: colour.black }}>
-          {pct}%
-        </Text>
-      </View>
-      <View style={{ height: 8, borderRadius: 4, backgroundColor: colour.grey.chip, overflow: 'hidden' }}>
-        <View style={{ width: `${pct}%`, height: 8, borderRadius: 4, backgroundColor: colour.lime }} />
-      </View>
-    </Animated.View>
-  );
-}

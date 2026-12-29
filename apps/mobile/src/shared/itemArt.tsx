@@ -51,8 +51,8 @@ export function putOn(outfit: Outfit, w: Worn, canTakeOff = false): Outfit {
   return { ...outfit, [item.slot]: { item: w.item, colour: w.colour } };
 }
 
-/** An item on its own, as the grid shows it. */
-export function ItemPicture({ worn, size, base, look }: { worn: Worn; size: number; base: CareView['base']; look: BuiltLook }) {
+/** A room piece (or any item with a ready-made picture) on its own; nothing when it has no picture of its own. */
+export function PiecePicture({ worn, size }: { worn: Worn; size: number }) {
   const item = shopItem(worn.item);
   const key = `${worn.item}-${worn.colour}`;
   const piece = item?.slot === 'room' ? roomArt[key] : undefined;
@@ -65,6 +65,14 @@ export function ItemPicture({ worn, size, base, look }: { worn: Worn; size: numb
     );
   }
   if (shopArt[key]) return <Image source={shopArt[key]} style={{ width: size, height: size }} resizeMode="contain" />;
+  return null;
+}
+
+/** An item on its own, as the grid shows it. */
+export function ItemPicture({ worn, size, base, look }: { worn: Worn; size: number; base: CareView['base']; look: BuiltLook }) {
+  const key = `${worn.item}-${worn.colour}`;
+  const item = shopItem(worn.item);
+  if ((item?.slot === 'room' && roomArt[key]) || shopArt[key]) return <PiecePicture worn={worn} size={size} />;
   // A hair colour (or no hair at all) is shown on his own head.
   const outfit = putOn({ ...starterOutfit(look), hat: null, accs: [] }, worn);
   return <SamStage part="head" width={size} height={size} state={{ ...dressed(base, look, outfit), day: 10, id: `h${key}` }} />;

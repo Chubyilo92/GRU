@@ -12,7 +12,7 @@ import { usePhoneBack } from '../../shared/phoneBack';
 import type { NextStep } from '../../shared/nextStep';
 import { SamLive } from '../../shared/samLive';
 import { StepButtons } from '../../shared/StepButtons';
-import { samStateOf } from './Room';
+import { samStateOf } from '../../shared/scene';
 
 /**
  * The big moments that play over Home, once each (02 section 3.5), M4b. Day complete (Grumani-journey.png panels 3

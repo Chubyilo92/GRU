@@ -59,9 +59,19 @@ const cases = [
     name: 'the room imports a journey feature',
     expect: 'room-knows-no-journey',
     files: {
-      'apps/mobile/src/features/room/index.ts': "export { g } from '../grumani-care';\n",
+      'apps/mobile/src/features/room/__bad_journey__.ts': "export { g } from '../grumani-care';\n",
       'apps/mobile/src/features/grumani-care/index.ts': 'export const g = 1;\n',
     },
+  },
+  {
+    name: 'the room reads care data',
+    expect: 'room-reads-no-care-data',
+    files: { 'apps/mobile/src/features/room/__bad_care__.ts': "export { useCare } from '../../shared/care';\n" },
+  },
+  {
+    name: 'the room reads the care view type',
+    expect: 'room-reads-no-care-data',
+    files: { 'apps/mobile/src/features/room/__bad_view__.ts': "import type { CareView } from '@grumani/api';\nexport type Bad = CareView;\n" },
   },
   {
     name: 'a feature calls a vendor SDK directly',

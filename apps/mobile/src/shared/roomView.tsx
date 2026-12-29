@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 import { config, shopItem, type RoomSpot, type Worn } from '@grumani/config';
-import type { CareView } from '@grumani/api';
+import type { RoomPlaced } from './occupant';
 import { roomArt } from './roomArt';
 import { roomPicture } from './scene';
 
@@ -10,7 +10,7 @@ import { roomPicture } from './scene';
  * mark, the starter pieces that were not replaced, the day's mess) with each piece in its spot
  * (apps/mobile/scripts/make-room-pieces.py cuts them all from design/renderer).
  */
-export type Placed = CareView['room'];
+export type Placed = RoomPlaced;
 
 /** The free starter piece a spot begins with; what is placed there takes its place. */
 export const STARTER_LAYER: Partial<Record<RoomSpot, string>> = { rightwall: 'starter-print', floor: 'starter-rug', bed: 'starter-bed', desk: 'starter-tv', corner: 'starter-plant' };

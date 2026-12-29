@@ -121,6 +121,13 @@ module.exports = {
       to: { path: '^apps/mobile/src/features/(grumani|youmani)-' },
     },
     {
+      name: 'room-reads-no-care-data',
+      comment: 'ARCHITECTURE-RULES 8b.2: the room reads occupants through the public card only, never care, chat, shop or group data.',
+      severity: 'error',
+      from: { path: '^apps/mobile/src/features/room/', pathNot: '\\.test\\.tsx?$' },
+      to: { path: '^(apps/mobile/src/shared/(care|careFake|chats|chatFake|shop|shopFake|shopNews|nextStep|waiting|switcher|me|samNow|notify)\\.tsx?$|packages/api/)' },
+    },
+    {
       name: 'no-vendor-sdk-outside-the-wiring',
       comment: 'A screen never calls a vendor SDK; only apps/mobile/src/shell/vendors wires real SDKs into adapters.',
       severity: 'error',
