@@ -20,7 +20,7 @@ const ref: string = project.supabase.projectRef;
 const key = process.env.PUBLISHABLE_KEY ?? '';
 const mgmt = process.env.SUPABASE_ACCESS_TOKEN ?? '';
 const ACCOUNTS = Math.min(12, Math.max(1, Number(process.env.ACCOUNTS ?? 6)));
-const STEPS = (process.env.STEPS ?? '25,50,100,200,400').split(',').map((s) => Number(s)).filter((n: number) => n > 0 && n <= 2000);
+const STEPS = String(process.env.STEPS ?? '25,50,100,200,400').split(',').map((s) => Number(s)).filter((n) => n > 0 && n <= 2000);
 const STEP_SECONDS = Math.min(300, Math.max(20, Number(process.env.STEP_SECONDS ?? 60)));
 const MAX_FAILED = 0.02;
 const MAX_SLOW_MS = 3000;
