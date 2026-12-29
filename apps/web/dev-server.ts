@@ -41,10 +41,11 @@ function subject(header: string | undefined): string | null {
 }
 
 async function main() {
-  const s = await createTestServer(process.env.START ?? systemClock.now().toISOString());
+  const s = await createTestServer(process.env.START || systemClock.now().toISOString());
   // The test clock runs with real time (plus anything /dev/advance added), so things happen in order.
-  // With START it runs from that moment instead: the Phone check starts at midday, so a journey plays the same
-  // at night as by day (a run after 9pm used to land in the rescue hours and two journeys failed, 28 Dec).
+  // With START it runs from that moment instead: at night the Phone check sets it back to 5pm, so a journey plays
+  // the same at night as by day (a run after 9pm used to land in the rescue hours and two journeys failed, 28 Dec).
+  // Only ever back: a phone's time is believed when it is not ahead of the server (offline jobs).
   let offsetMs = process.env.START ? new Date(process.env.START).getTime() - systemClock.now().getTime() : 0;
   const server = createServer(async (req, res) => {
     s.clock.set(systemClock.now().getTime() + offsetMs);

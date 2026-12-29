@@ -94,7 +94,12 @@ jobs:
           echo "Kept app + fresh JavaScript: $(du -h "$RUNNER_TEMP/grumani.apk" | cut -f1)"
       - name: Start the test backend
         run: |
-          START="$(date -u +%Y-%m-%dT12:00:00Z)" nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          # Journeys need the test group's daytime (jobs are open 7am to 9pm). At night the test server's clock is set
+          # back to 5pm; never forward, because a phone's time is only believed when it is not ahead of the server.
+          H=$(date -u +%-H); START=""
+          if [ "$H" -lt 8 ]; then START="$(date -u -d yesterday +%Y-%m-%dT17:00:00Z 2>/dev/null || date -u -v-1d +%Y-%m-%dT17:00:00Z)"; fi
+          if [ "$H" -ge 17 ]; then START="$(date -u +%Y-%m-%dT17:00:00Z)"; fi
+          START="$START" nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
           curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
@@ -210,7 +215,12 @@ jobs:
             --bundle-output "$GITHUB_WORKSPACE/.native-cache/Grumani.app/main.jsbundle" --assets-dest "$GITHUB_WORKSPACE/.native-cache/Grumani.app"
       - name: Start the test backend
         run: |
-          START="$(date -u +%Y-%m-%dT12:00:00Z)" nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          # Journeys need the test group's daytime (jobs are open 7am to 9pm). At night the test server's clock is set
+          # back to 5pm; never forward, because a phone's time is only believed when it is not ahead of the server.
+          H=$(date -u +%-H); START=""
+          if [ "$H" -lt 8 ]; then START="$(date -u -d yesterday +%Y-%m-%dT17:00:00Z 2>/dev/null || date -u -v-1d +%Y-%m-%dT17:00:00Z)"; fi
+          if [ "$H" -ge 17 ]; then START="$(date -u +%Y-%m-%dT17:00:00Z)"; fi
+          START="$START" nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
           curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
