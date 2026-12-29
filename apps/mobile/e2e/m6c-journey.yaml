@@ -186,7 +186,12 @@ appId: app.grumani
     visible:
       id: journey-step-sheet
     timeout: 20000
-- assertVisible: "Acne half gone"
+- assertVisible:
+    id: journey-step-change
+- assertVisible:
+    id: journey-day-before
+- assertVisible:
+    id: journey-day-after
 - waitForAnimationToEnd:
     timeout: 2500
 - takeScreenshot: m6c-02-day-3-opened

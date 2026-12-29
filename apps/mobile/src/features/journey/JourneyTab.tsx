@@ -156,7 +156,7 @@ function ThePath({ journey, width, onOpen }: { journey: Journey; width: number; 
       <Text style={{ ...label, left: top.x + 72 * k, top: top.y - 110 * k, color: colour.black }}>{t.theGoal}</Text>
       {/* Sam's face of today on his step (at the goal he stands in the goal card itself). */}
       {today < GOAL ? (
-        <Pressable testID="journey-today" accessibilityRole="button" accessibilityLabel={fill(t.todayTag, { day: today })} disabled={!stepOpens(today, today)} onPress={() => onOpen(today)} style={{ position: 'absolute', left: here.x - 30 * k, top: here.y - 30 * k, width: 60 * k, height: 60 * k, borderRadius: 30 * k, backgroundColor: colour.lime, borderWidth: 0, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 6 }, elevation: 4 }}>
+        <Pressable testID="journey-today" accessibilityRole="button" accessibilityLabel={fill(t.todayTag, { day: today })} disabled={!stepOpens(today, today)} onPress={() => onOpen(today)} style={{ position: 'absolute', left: here.x - 35 * k, top: here.y - 35 * k, width: 70 * k, height: 70 * k, borderRadius: 35 * k, backgroundColor: colour.lime, borderWidth: 5 * k, borderColor: colour.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 6 }, elevation: 4 }}>
           <FaceOn state={todaySam} size={52 * k} />
         </Pressable>
       ) : null}
