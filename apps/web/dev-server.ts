@@ -51,11 +51,14 @@ async function main() {
     s.clock.set(systemClock.now().getTime() + offsetMs);
     const url = new URL(req.url ?? '/', 'http://localhost');
     // One line per request in the Phone check's "Test backend log", so a journey that stops can be read from both sides.
-    res.on('finish', () => console.log(`${systemClock.now().toISOString().slice(11, 19)} ${req.method} ${url.pathname} ${res.statusCode}`));
+    // A refusal also says why (its code, and for a job the time the phone gave), so a journey that stops can be explained.
+    let why = '';
+    res.on('finish', () => console.log(`${systemClock.now().toISOString().slice(11, 19)} ${req.method} ${url.pathname} ${res.statusCode}${why}`));
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
     const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString() || '{}') : undefined;
     const send = (status: number, data: unknown) => {
+      if (status >= 400) why = ` ${(data as { error?: { code?: string } } | null)?.error?.code ?? ''} server=${s.clock.now().toISOString()}${body && typeof body === 'object' && 'doneAt' in body ? ` doneAt=${String((body as { doneAt?: unknown }).doneAt)}` : ''}`;
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(data));
     };
