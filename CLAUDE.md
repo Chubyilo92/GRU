@@ -48,6 +48,7 @@ If two files disagree, the order above wins, and you fix the weaker file in the 
 - **Test games with everything moving.** The Phone check stands still, so it cannot see timing or movement faults: any change to the gym is also played and filmed by pushing a branch `gym-play-*` (`gym-play.yml`; film on branch `gym-play-film`), and the film is looked at. (26 Dec.)
 - **Android's back button goes to the previous screen or tab; it leaves the app only from Home with nothing left to go back to.** Every new page, tab and full-screen moment uses `usePhoneBack` (`apps/mobile/src/shared/phoneBack.ts`) and is added to the journey. (26 Dec; `phoneBack.test.tsx`, `m4b.test.tsx`, `e2e/m5-back-button.yaml`.)
 - **A game played with no connection is finished on the phone at once** and can never be played again and again; it is saved before it is sent and kept until the server has it, also when the app is closed or the server is in trouble. Whatever the person does offline goes through `apps/mobile/src/shared/waiting.ts`. (27 Dec; `waiting.test.tsx`, `m4b.test.tsx`, `e2e/m5-offline.yaml`.)
+- **A sleeping Sam says nothing.** While the card says "Sam's asleep" (4am to 7am) or he fell asleep with everyone away, he stands still and his bubble says only "…", also when tapped; never one of his mood lines. (29 Dec; `apps/mobile/src/shared/samNow.test.tsx`, `e2e/m6b-asleep-morning.yaml`.)
 - **Clothes fit in every combination and arms bend like arms.** (24 Dec; `packages/avatar/golden/fit.test.ts`.)
 
 ## The one hard part: drawing Sam
