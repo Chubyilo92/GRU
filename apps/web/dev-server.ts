@@ -5,7 +5,7 @@
  * check runs the app on the emulators against it, so nothing touches the live project.
  * For the web page, build first with `WEB_DEV=1 node apps/web/build.mjs`.
  *   npx tsx apps/web/dev-server.ts            then open http://localhost:8787/start/
- *   POST /dev/advance?hours=8                 moves the clock
+ *   POST /dev/advance?hours=8                 moves the clock (a journey that moves it puts it back: hours=-8)
  *   POST /dev/store?user=<uuid>&what=item|plus   pays in the pretend App Store
  *   POST /dev/as?user=<uuid>&path=/v1/...     calls the API as another person (body = JSON)
  */
