@@ -96,7 +96,7 @@ One short row that shows only the thing that matters to **you** right now, with 
 
 | Situation | Card says | Main button |
 |---|---|---|
-| 4:00am to 7:00am | "Sam's asleep. Jobs open at 7am." | none |
+| 4:00am to 7:00am | "Sam's asleep. Jobs open at 7am." While he is asleep he stands still and says only "…", also when tapped (owner, 29 Dec: he must not ask for food under "Sam's asleep") | none |
 | You have a job, not done | "Your job: Shower" + deadline "by 9pm" | Do it |
 | You have two jobs | "2 jobs: Shower, Gym" | Do next |
 | Your jobs done, others not | The next step (below); Nudge sits on their rows in the list | the step's button |
