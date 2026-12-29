@@ -106,7 +106,9 @@ export function danceArms(move: DanceMove, ms: number, parts: boolean): DanceArm
   }
   // Before the first beat he is already on his way: the move starts with the two steps up.
   if (frame < 0) return undefined;
-  if (next && left <= STEPS.length && next !== now) {
+  // A small jab (the hitchhiker's thumbs, the taps on his chest) is one quick move: no pictures on the way.
+  const far = (a: Required<DanceArms>, b: Required<DanceArms>): boolean => Math.max(Math.abs(a.L.upper - b.L.upper), Math.abs(a.L.fore - b.L.fore), Math.abs(a.R.upper - b.R.upper), Math.abs(a.R.fore - b.R.fore)) > 30;
+  if (next && left <= STEPS.length && next !== now && far(K[now]!, K[next]!)) {
     const t = STEPS[STEPS.length - left]!;
     return { L: between(K[now]!.L, K[next]!.L, t), R: between(K[now]!.R, K[next]!.R, t) };
   }
@@ -223,8 +225,9 @@ export function danceBody(move: DanceMove, ms: number): DanceBody {
   return { x: x * on, y: y * on, sx, sy, rot: rot * on };
 }
 
+/** The moment of a move that says it best (a still picture of it, for the phone check, which stands still). */
+const SIGN: Record<DanceMove, number> = { pump: 3.1, point: 7.3, hitch: 1.05, freeze: 1.6 };
+export const danceSignMs = (move: DanceMove): number => Math.round(SIGN[move] * BEAT_MS);
+
 /** His face while he dances. */
 export const danceMood = (move: DanceMove): Mood => SCORE[move].mood;
-
-/** Which move follows which job (owner, 29 Dec). The tidy picks one of the four. */
-export const DANCE_AFTER: Record<'feed' | 'shower' | 'gym' | 'quiz', DanceMove> = { feed: 'pump', shower: 'hitch', gym: 'point', quiz: 'freeze' };

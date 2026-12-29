@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { shopItems } from '@grumani/config';
 import { FITTED_POSES } from '../src/engine/arms';
-import { POSE_NAMES, renderSam, type SamState } from '../src/index';
+import { DANCE_MOVES, POSE_NAMES, danceArms, danceBody, danceMs, dancePictures, renderSam, type SamState } from '../src/index';
+import { HANDS } from '../src/engine/studio2';
 
 const by = (section: string) => shopItems.filter((i) => i.section === section).map((i) => i.name);
 const twice = (state: SamState): string[] => {
@@ -64,5 +65,39 @@ describe('the gym (owner, 25 Dec: he always holds the weights)', () => {
       expect(bars, `${base} day ${day} at ${armsAt}`).toBe(2);
       expect(svg).not.toContain('NaN');
     }
+  });
+});
+
+describe('the dance (M6d; owner, 29 Dec: real moves, not robotic)', () => {
+  const pictures = (parts: boolean) => DANCE_MOVES.flatMap((move) => dancePictures(move, parts).map((arms) => ({ move, arms })));
+  it('an elbow never bends the wrong way, in any picture of any move', () => {
+    for (const parts of [true, false]) for (const { move, arms } of pictures(parts)) for (const a of [arms.L, arms.R]) if (a) expect(a.fore, move).toBeGreaterThanOrEqual(a.upper);
+  });
+  it('every top has its sleeve on a dancing arm, and takes no colour from it', () => {
+    const arms = dancePictures('pump', true)[0]!;
+    const bare = renderSam({ base: 'm', day: 14, arms, wearing: { top: 'Tank top' } });
+    for (const top of by('tops')) {
+      if (top !== 'Tank top') expect(renderSam({ base: 'm', day: 14, arms, wearing: { top } }).split('</g>').slice(-3).join(''), top).not.toBe(bare.split('</g>').slice(-3).join(''));
+      expect(twice({ base: 'f', day: 10, arms, wearing: { top } }), top).toEqual([]);
+    }
+  });
+  it('on his widest days no arm leaves his picture (420 wide)', () => {
+    for (const day of [0, 1, 3, 6]) for (const base of ['m', 'f'] as const) for (const { move, arms } of pictures(false)) {
+      renderSam({ base, day, arms });
+      for (const side of ['L', 'R'] as const) expect(Math.abs(HANDS[side]![0] - 150), `${move} day ${day}`).toBeLessThan(200);
+    }
+  });
+  it('each move is a small set of pictures the phone can paint ahead, and ends with his arms down', () => {
+    for (const move of DANCE_MOVES) for (const parts of [true, false]) {
+      expect(dancePictures(move, parts).length, move).toBeLessThanOrEqual(20);
+      expect(danceArms(move, danceMs(move) + 1, parts)).toBeUndefined();
+      expect(danceBody(move, danceMs(move) + 400)).toEqual({ x: 0, y: 0, sx: 1, sy: 1, rot: 0 });
+    }
+  });
+  it('a resting Sam is not touched by a dance drawn before him', () => {
+    const rest = [renderSam({ base: 'm', day: 14 }), renderSam({ base: 'm', day: 3 })];
+    renderSam({ base: 'm', day: 14, arms: dancePictures('freeze', true)[2]! });
+    renderSam({ base: 'm', day: 3, arms: dancePictures('freeze', false)[2]! });
+    expect([renderSam({ base: 'm', day: 14 }), renderSam({ base: 'm', day: 3 })]).toEqual(rest);
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import { flySvg, smellSvg, sparkleSvg, type PoseName, type SamState } from '@grumani/avatar';
+import { ARM_FRAME_MS, BEAT_MS, danceArms, danceBody, danceMood, danceMs, dancePictures, danceSignMs, flySvg, smellSvg, sparkleSvg, type DanceArms, type DanceMove, type PoseName, type SamState } from '@grumani/avatar';
 import { systemClock } from '@grumani/core';
 import { ArtSvg, SamBlinkCanvas, SAM_ASPECT, holdSamPictures, paintSam } from '@grumani/avatar/skia';
 import { useStillMotion } from './stillMotion';
@@ -32,6 +32,8 @@ export interface SamLiveProps {
   curl?: number;
   /** Breathing, blinking and the weight shift (off for still before/after pictures). */
   idle?: boolean;
+  /** One dance move (M6d): a new `n` each time he should do it. */
+  dance?: { move: DanceMove; n: number } | null;
   testID?: string;
 }
 /** Where the engine puts its flies and smell lines (studio2.avatar spots), in the 420 x 640 frame. */
@@ -111,6 +113,9 @@ function Twinkle({ x, y, k, scale }: { x: number; y: number; k: number; scale: n
     </Animated.View>
   );
 }
+
+/** His feet, from the middle of his picture (the 640-high frame): the dance turns and stretches him about them. */
+const FEET = 632 - 320;
 
 /** Poses he moves into from arms down, also when he appears in them. */
 const LIFTS: PoseName[] = ['celebrate', 'reveal', 'wave'];
@@ -217,16 +222,123 @@ function useArms(pose: PoseName | undefined, day: number): { pose?: PoseName; ar
   return { pose: now.pose, ...(now.at !== 1 ? { armsAt: now.at } : {}), moving: now.at !== 1 };
 }
 
-export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, curl = 0, idle = true, testID }: SamLiveProps) {
+/** The picture of him at one moment of a dance move. One place, so a picture painted ahead is the one shown. */
+function dancing(state: SamState, move: DanceMove, arms: DanceArms | undefined): SamState {
+  const { pose: _pose, armsAt: _armsAt, arms: _arms, ...rest } = state;
+  return { ...rest, mood: danceMood(move), noFlies: true, ...(arms ? { arms } : {}) };
+}
+
+/** How the whole picture moves through a move, as numbers the drawing thread plays by itself (about 30 a second). */
+function bodyTrack(move: DanceMove): { input: number[]; x: number[]; y: number[]; sx: number[]; sy: number[]; rot: string[]; ms: number } {
+  const lead = 0.3 * BEAT_MS;
+  const ms = danceMs(move) + 2 * lead;
+  const n = Math.ceil(ms / 33);
+  const t: ReturnType<typeof bodyTrack> = { input: [], x: [], y: [], sx: [], sy: [], rot: [], ms };
+  for (let i = 0; i <= n; i++) {
+    const b = danceBody(move, (i / n) * ms - lead);
+    t.input.push(i / n);
+    t.x.push(b.x);
+    t.y.push(b.y);
+    t.sx.push(b.sx);
+    t.sy.push(b.sy);
+    t.rot.push(`${b.rot.toFixed(3)}deg`);
+  }
+  return t;
+}
+const TRACKS = new Map<DanceMove, ReturnType<typeof bodyTrack>>();
+const trackOf = (move: DanceMove): ReturnType<typeof bodyTrack> => TRACKS.get(move) ?? (TRACKS.set(move, bodyTrack(move)), TRACKS.get(move)!);
+
+/**
+ * One dance move (M6d; owner, 29 Dec: "real movements", one move after each completed job). As with the curl, the
+ * pictures of his arms are painted ahead, then swapped by the clock on the beat, while the whole picture dips, leans
+ * and steps about the middle of his feet (packages/avatar/src/dance.ts says where he is at every moment; the films the
+ * owner picked from asked the same function). His feet stay on the floor. With still pictures (the phone check) he
+ * shows the move's best moment and stands again.
+ */
+function useDance(dance: SamLiveProps['dance'], state: SamState, height: number): { move: DanceMove | null; arms: DanceArms | undefined; v: Animated.Value } {
+  const still = useStillMotion();
+  const v = useRef(new Animated.Value(0)).current;
+  const [now, setNow] = useState<{ move: DanceMove; arms: DanceArms | undefined } | null>(null);
+  const last = useRef(dance?.n);
+  const latest = useRef(state);
+  latest.current = state;
+  const parts = state.day >= 7;
+  useEffect(() => {
+    if (!dance || last.current === dance.n) return undefined;
+    last.current = dance.n;
+    const { move } = dance;
+    if (still) {
+      setNow({ move, arms: danceArms(move, danceSignMs(move), parts) });
+      const t = setTimeout(() => setNow(null), 1500);
+      return () => {
+        clearTimeout(t);
+        setNow(null);
+      };
+    }
+    const hold = holdSamPictures();
+    let held = true;
+    const release = () => {
+      if (held) hold();
+      held = false;
+    };
+    const todo = [undefined, ...dancePictures(move, parts)];
+    let timer: ReturnType<typeof setTimeout> | ReturnType<typeof setInterval>;
+    let anim: Animated.CompositeAnimation | undefined;
+    const start = () => {
+      const track = trackOf(move);
+      const lead = (track.ms - danceMs(move)) / 2;
+      const from = systemClock.now().getTime() + lead;
+      let key = '';
+      v.setValue(0);
+      anim = Animated.timing(v, { toValue: 1, duration: track.ms, easing: Easing.linear, useNativeDriver: true });
+      anim.start();
+      setNow({ move, arms: undefined });
+      timer = setInterval(() => {
+        // By the clock: a busy phone leaves a picture out, it never dances late or in slow motion.
+        const ms = systemClock.now().getTime() - from;
+        if (ms > danceMs(move) + lead) {
+          clearInterval(timer as ReturnType<typeof setInterval>);
+          setNow(null);
+          release();
+          return;
+        }
+        const arms = danceArms(move, ms, parts);
+        const k = JSON.stringify(arms ?? 0);
+        if (k === key) return;
+        key = k;
+        setNow({ move, arms });
+      }, ARM_FRAME_MS / 3);
+    };
+    const paint = () => {
+      if (!todo.length) return start();
+      paintSam(dancing(latest.current, move, todo.shift()), height);
+      timer = setTimeout(paint, 12);
+    };
+    timer = setTimeout(paint, 60);
+    return () => {
+      clearTimeout(timer as ReturnType<typeof setTimeout>);
+      clearInterval(timer as ReturnType<typeof setInterval>);
+      anim?.stop();
+      v.setValue(0);
+      setNow(null);
+      release();
+    };
+  }, [dance, still, parts, height, v]);
+  return { move: now?.move ?? null, arms: now?.arms, v };
+}
+
+export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, curl = 0, idle = true, dance = null, testID }: SamLiveProps) {
   const width = height * SAM_ASPECT;
   const scale = height / 640;
   const oldEngine = state.day <= 6;
   const arms = useArms(state.pose, state.day);
   const gym = state.pose === 'gym';
   const up = useCurl(curl);
-  const { pose, armsAt, moving } = gym ? { pose: state.pose, armsAt: undefined, moving: up !== 0 } : arms;
+  const step = useDance(dance, state, height);
+  const { pose, armsAt } = gym ? { pose: state.pose, armsAt: undefined } : arms;
+  const moving = step.move !== null || (gym ? up !== 0 : arms.moving);
   // Days 0 to 6 blush with the old engine's own blush; from day 7 two soft cheeks are laid over the face.
-  const drawn = useMemo<SamState>(() => (gym ? withWeights(state, up) : { ...state, pose, ...(armsAt === undefined ? {} : { armsAt }), noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, pose, armsAt, blush, oldEngine, gym, up]);
+  const drawn = useMemo<SamState>(() => (step.move ? dancing(state, step.move, step.arms) : gym ? withWeights(state, up) : { ...state, pose, ...(armsAt === undefined ? {} : { armsAt }), noFlies: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, pose, armsAt, blush, oldEngine, gym, up, step.move, step.arms]);
   const closed = useMemo<SamState>(() => (gym ? (up === 0 && idle ? { ...withWeights(state, 0), blink: true } : drawn) : { ...state, noFlies: true, blink: true, ...(blush && oldEngine ? { blush: true } : {}) }), [state, blush, oldEngine, gym, up, idle, drawn]);
 
   // Blinking every 3 to 5 seconds.
@@ -273,6 +385,7 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
   }, [lean, leanV]);
   const leanDeg = leanV.interpolate({ inputRange: [-10, 10], outputRange: ['-10deg', '10deg'] });
 
+  const track = step.move ? trackOf(step.move) : null;
   const eyesShut = eyesClosed || (blinking && !moving); // the eyes-shut picture is drawn for the arms' last place only
   // A new day or new clothes get a fresh canvas: a drawing swapped while the first one was still being put up (Home
   // painting its saved copy, then the server's) could be lost, leaving yesterday's Sam until the next blink. Moods and
@@ -287,7 +400,11 @@ export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClos
           transform: [{ translateY: Animated.add(syShift, hopY) }, { translateX: sway }, { scaleY: Animated.multiply(sy, hopS) }, { rotate: rot }, { rotate: leanDeg }],
         }}
       >
-        <SamBlinkCanvas key={body} testID={testID ? `${testID}-sam` : undefined} state={drawn} shut={closed} eyesShut={!!eyesShut} height={height} />
+        {/* The dance moves the whole picture about the middle of his feet, so they stay on the floor. */}
+        <Animated.View style={step.move && track ? { transform: [{ translateX: step.v.interpolate({ inputRange: track.input, outputRange: track.x.map((x) => x * scale) }) }, { translateY: step.v.interpolate({ inputRange: track.input, outputRange: track.y.map((y) => (y + FEET) * scale) }) }, { rotate: step.v.interpolate({ inputRange: track.input, outputRange: track.rot }) }, { scaleX: step.v.interpolate({ inputRange: track.input, outputRange: track.sx }) }, { scaleY: step.v.interpolate({ inputRange: track.input, outputRange: track.sy }) }, { translateY: -FEET * scale }] } : undefined}>
+          <SamBlinkCanvas key={body} testID={testID ? `${testID}-sam` : undefined} state={drawn} shut={closed} eyesShut={!!eyesShut} height={height} />
+        </Animated.View>
+        {step.move ? <View testID="sam-dancing" accessibilityLabel={step.move} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: 2, height: 2 }} /> : null}
         {blush && !oldEngine
           ? [180, 240].map((cx) => (
               <View key={cx} pointerEvents="none" style={{ position: 'absolute', left: (cx - 16) * scale, top: (206 - 8) * scale, width: 32 * scale, height: 16 * scale, borderRadius: 16 * scale, backgroundColor: '#FF7A9A', opacity: 0.4 }} />

@@ -1,0 +1,41 @@
+# M6d: the test tools put Sam on day 10 (the day-7-on drawing), then back to his Home.
+appId: app.grumani
+---
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: dev-care-test
+- scrollUntilVisible:
+    element:
+      id: care-test-shop
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: care-test-shop
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: dance-10-home

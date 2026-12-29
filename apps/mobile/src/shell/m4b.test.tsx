@@ -193,7 +193,13 @@ describe('the brain quiz: questions from the server, each answer checked there',
     // Nothing left for this person: the next step, with a quiet Home under it (owner, 25 Dec).
     expect(screen.getByTestId('step-title')).toHaveTextContent('Show Sam some love');
     expect(screen.getByTestId('reward-next')).toHaveTextContent('Caress');
+    // The card's buttons take a press once it has settled (a double tap on the game must not close it).
+    await act(async () => void (await new Promise((r) => setTimeout(r, 800))));
     await fireEvent.press(screen.getByTestId('reward-nice'));
+    await waitFor(() => expect(screen.queryByTestId('reward')).toBeNull());
+    // M6d (owner, 29 Dec): back on Home he does the quiz's dance move, the finger-guns freeze, then stands again.
+    expect(await screen.findByTestId('sam-dancing', {}, { timeout: 4000 })).toHaveProp('accessibilityLabel', 'freeze');
+    await waitFor(() => expect(screen.queryByTestId('sam-dancing')).toBeNull(), { timeout: 6000 });
     expect(await screen.findByTestId('home-care')).toBeTruthy();
   });
 

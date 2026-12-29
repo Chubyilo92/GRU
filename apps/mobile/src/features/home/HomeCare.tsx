@@ -20,6 +20,8 @@ import { jobRows, nextLove, todayCard, type JobRow } from './today';
 import { DayComplete, MorningMoment, momentFor } from './Moments';
 import { SwitcherSheet, SwitcherPill } from '../../shared/switcher';
 import { pronouns, systemClock } from '@grumani/core';
+import type { DanceMove } from '@grumani/avatar';
+import { takeDance } from '../../shared/dance';
 
 /**
  * Home for a born Grumani (02 section 3; Grumani-home.png, -home-alldone.png, -today-states.png, -rescue.png), M4b.
@@ -213,6 +215,14 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
     })();
   }, [view, store]);
 
+  // His dance for the job just done (M6d): once the game, its reward and any big moment are off the screen.
+  const [dance, setDance] = useState<{ move: DanceMove; n: number } | null>(null);
+  useEffect(() => {
+    if (playing || dayDone || moment) return;
+    const move = takeDance(view.groupId, view.day.key);
+    if (move) setDance({ move, n: systemClock.now().getTime() });
+  }, [playing, dayDone, moment, view.groupId, view.day.key]);
+
   // One press at a time: a double tap on Do it or Rescue opens one game, never two (the owner's "try to break it").
   const opening = useRef(0);
   const openGame = (kind: CareView['jobs'][number]['kind']) => {
@@ -257,6 +267,7 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         cheer={cheer}
         cheerLine={cheer ? messages.today.caressLines[cheer % messages.today.caressLines.length] : undefined}
         quarter={quarter}
+        dance={dance}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}
         buzz={() => device.buzz?.('light')}

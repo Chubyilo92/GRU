@@ -1,0 +1,36 @@
+# M6d: lifts until the game is over. The film starts from its reward (scripts/dance-play.sh).
+appId: app.grumani
+---
+- extendedWaitUntil:
+    visible:
+      id: job-rescue-gym
+    timeout: 20000
+- tapOn:
+    id: job-rescue-gym
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
+- extendedWaitUntil:
+    visible:
+      id: gym-lift
+    timeout: 20000
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: reward
+    commands:
+      - tapOn:
+          id: gym-lift
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 700
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 2500
