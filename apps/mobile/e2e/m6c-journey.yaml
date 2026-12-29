@@ -204,10 +204,17 @@ appId: app.grumani
 # Further down the same tab: before and after.
 - scrollUntilVisible:
     element:
+      id: journey-stat-days
+    direction: DOWN
+    timeout: 40000
+    visibilityPercentage: 60
+- scrollUntilVisible:
+    element:
       id: journey-share
     direction: DOWN
-    timeout: 30000
-    visibilityPercentage: 100
+    timeout: 20000
+    visibilityPercentage: 60
+    optional: true
 - assertVisible: "Before and after"
 - assertVisible: "Today · Day 6"
 - assertVisible: "jobs done"

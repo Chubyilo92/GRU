@@ -8,7 +8,7 @@ import { journeyView } from '../../shared/journeyFake';
 import { ServicesProvider, type Services } from '../../shared/services';
 import { SAVED_SCREEN_PREFIX } from '../../shared/useScreenData';
 import { JourneyBeforeBirth, JourneyTab, forgetJourney } from './index';
-import { pathLine, pathPoints } from './path';
+import { nearestStep, pathLine, pathPoints } from './path';
 
 /**
  * The Journey boots alone (ARCHITECTURE-RULES 2): fake adapters and one server call. Its four states (loading, no
@@ -61,10 +61,16 @@ describe('the Journey tab, alone', () => {
   it('a passed step opens that day next to the day before; × and Android back close it; steps ahead and day 0 do not open', async () => {
     await render(boot(async () => journeyView()).ui);
     await screen.findByTestId('journey-tab');
-    await fireEvent.press(screen.getByTestId('journey-step-7'));
-    await fireEvent.press(screen.getByTestId('journey-step-0'));
+    // The phone in the test is 750 wide (jest's default window).
+    const at = (day: number) => {
+      const p = pathPoints(750)[day]!;
+      return { nativeEvent: { locationX: p.x, locationY: p.y } };
+    };
+    await fireEvent.press(screen.getByTestId('journey-path-touch'), at(7));
+    await fireEvent.press(screen.getByTestId('journey-path-touch'), at(0));
+    await fireEvent.press(screen.getByTestId('journey-path-touch'), { nativeEvent: { locationX: 5, locationY: 5 } });
     expect(screen.queryByTestId('journey-step-sheet')).toBeNull();
-    await fireEvent.press(screen.getByTestId('journey-step-3'));
+    await fireEvent.press(screen.getByTestId('journey-path-touch'), at(3));
     expect(await screen.findByTestId('journey-step-sheet')).toBeTruthy();
     expect(screen.getByTestId('journey-day-before')).toHaveTextContent('Day 2');
     expect(screen.getByTestId('journey-day-after')).toHaveTextContent('Day 3');
@@ -139,5 +145,9 @@ describe('the path geometry (design/screens/build_journey.py)', () => {
     expect(p[30]!.y).toBeLessThan(p[0]!.y);
     expect(pathPoints(201)[0]).toMatchObject({ x: 95, y: 286 });
     expect(pathLine(p, 2).split('L')).toHaveLength(3);
+    // A touch opens the step nearest to it, and nothing when it is far from the path.
+    expect(nearestStep(p, p[3]!.x + 2, p[3]!.y - 2, 30)).toBe(3);
+    expect(nearestStep(p, p[4]!.x, p[4]!.y, 30)).toBe(4);
+    expect(nearestStep(p, 5, 5, 30)).toBeNull();
   });
 });

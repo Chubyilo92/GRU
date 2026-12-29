@@ -14,7 +14,7 @@ import { usePhoneBack } from '../../shared/phoneBack';
 import { WalletPill } from '../../shared/rewardFx';
 import { dressed } from '../../shared/scene';
 import { SwitcherPill, SwitcherSheet } from '../../shared/switcher';
-import { PATH_FRAME, pathLine, pathPoints } from './path';
+import { PATH_FRAME, TOUCH_REACH, nearestStep, pathLine, pathPoints } from './path';
 import { useJourney } from './useJourney';
 
 /**
@@ -133,18 +133,22 @@ function ThePath({ journey, width, onOpen }: { journey: Journey; width: number; 
             {big ? <Text style={{ fontFamily: font.bold, fontSize: 12, color: passed ? colour.white : colour.grey.text2 }}>{p.day}</Text> : null}
           </View>
         );
-        const place = { position: 'absolute' as const, left: p.x - size / 2, top: p.y - size / 2 };
-        // A passed step opens that day's before and after; a bigger touch area than the dot itself.
-        return stepOpens(p.day, today) ? (
-          <Pressable key={p.day} testID={`journey-step-${p.day}`} accessibilityRole="button" accessibilityLabel={fill(t.dayTag, { day: p.day })} hitSlop={10} onPress={() => onOpen(p.day)} style={place}>
-            {dot}
-          </Pressable>
-        ) : (
-          <View key={p.day} testID={`journey-step-${p.day}`} style={place}>
+        return (
+          <View key={p.day} testID={`journey-step-${p.day}`} pointerEvents="none" style={{ position: 'absolute', left: p.x - size / 2, top: p.y - size / 2 }}>
             {dot}
           </View>
         );
       })}
+      {/* The steps sit closer together than a fingertip is wide, so one touch layer opens the passed step nearest the touch. */}
+      <Pressable
+        testID="journey-path-touch"
+        accessible={false}
+        style={{ position: 'absolute', left: 0, top: 0, width, height: PATH_FRAME.height * k }}
+        onPress={(e) => {
+          const hit = nearestStep(points, e.nativeEvent.locationX, e.nativeEvent.locationY, TOUCH_REACH * k);
+          if (hit !== null && stepOpens(hit, today)) onOpen(hit);
+        }}
+      />
       <Text style={{ ...label, left: points[0]!.x + 24 * k, top: points[0]!.y - 9, color: colour.grey.text2 }}>{t.rockBottom}</Text>
       {today !== NORMAL ? <Text style={{ ...label, left: points[NORMAL]!.x + 24 * k, top: points[NORMAL]!.y - 9, color: colour.black }}>{t.backToNormal}</Text> : null}
       {/* The goal look, pinned at the top. */}
@@ -181,8 +185,8 @@ function Pair({ journey, left, right, width, id }: { journey: Journey; left: { d
             <View style={{ position: 'absolute', left: 10, top: 10, zIndex: 2, backgroundColor: i === 1 ? colour.black : colour.white, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 }}>
               <Text style={{ fontFamily: font.bold, fontSize: 13, color: i === 1 ? colour.white : colour.black }}>{c.tag}</Text>
             </View>
-            <View style={{ marginBottom: -6 }}>
-              <SamCanvas state={samOn(journey, c.day, `${id}${i}`)} height={cardH * 1.18} />
+            <View>
+              <SamCanvas state={samOn(journey, c.day, `${id}${i}`)} height={cardH} />
             </View>
           </View>
         ) : null,

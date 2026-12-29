@@ -24,3 +24,20 @@ export function pathLine(points: readonly PathPoint[], upTo: number = points.len
     .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(' ');
 }
+
+/** How far from a step a touch still counts (on the picture's 402 wide frame). */
+export const TOUCH_REACH = 30;
+
+/** The step nearest to a touch, or null when the touch is further than `reach` from every step. */
+export function nearestStep(points: readonly PathPoint[], x: number, y: number, reach: number): number | null {
+  let best: number | null = null;
+  let bestD = reach * reach;
+  for (const p of points) {
+    const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+    if (d <= bestD) {
+      bestD = d;
+      best = p.day;
+    }
+  }
+  return best;
+}
