@@ -142,6 +142,23 @@ appId: app.grumani
       id: care-test-sam-day
     timeout: 30000
 # Run at night the test day would already be in its rescue hours (after 9pm) or not open yet: move it on to the morning.
+# After 9pm on the phone's clock the test day is in its rescue hours, and "Skip to 7am" cannot go back: move on to
+# the next day first (4am), then the step below takes it to 7am. (Found 28 Dec: both phones failed here when the
+# Phone check ran late in the evening.)
+- runFlow:
+    when:
+      visible: ".*anyone can rescue.*"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: care-test-skip-next
+          direction: DOWN
+          timeout: 30000
+          centerElement: true
+      - tapOn:
+          id: care-test-skip-next
+      - waitForAnimationToEnd:
+          timeout: 3000
 - runFlow:
     when:
       notVisible: ".*do your own job.*"
@@ -262,9 +279,22 @@ appId: app.grumani
 - takeScreenshot: next-06-home-chat
 - tapOn:
     id: today-action
+# M6a: the first time in a chat, the one-time sheet ("The group chat that never leaks.").
 - extendedWaitUntil:
     visible:
-      id: vote-tab
+      id: chat-privacy-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: chat-privacy-ok
+    commands:
+      - tapOn:
+          id: chat-privacy-ok
+- extendedWaitUntil:
+    visible:
+      id: chat-screen
     timeout: 20000
 - tapOn:
     id: tab-home

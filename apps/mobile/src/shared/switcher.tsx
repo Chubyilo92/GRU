@@ -12,7 +12,7 @@ import { samStateOf } from './scene';
  * The switcher (02 section 2), M4b: top left of Home and the Shop, Sam's face and his name. (A job that waits
  * shows as a dot on the Home tab, not here: owner, 24 Dec.) Tapping it opens the Grumani sheet: the person's Grumanis (the Me list), then "New Grumani +200".
  */
-function Face({ view, size }: { view: CareView; size: number }) {
+export function Face({ view, size }: { view: CareView; size: number }) {
   // His head, cut from his own drawing: the drawing is scaled so the head fills the circle.
   const h = size * 3.4;
   return (

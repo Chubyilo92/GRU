@@ -5,6 +5,7 @@ import type { CareView } from '@grumani/api';
 import { useMe } from './me';
 import { useNavigation } from './navigation';
 import { useChatOpened, useShopNews } from './shopNews';
+import { chatLine, chatRow, useChats } from './chats';
 
 /**
  * What to do next once your own job is done (owner, 25 Dec: never "All done. See you tomorrow"). One step at a time, in
@@ -19,7 +20,7 @@ export interface NextStep {
   label: string;
 }
 
-export function nextStep(view: CareView, on: { shopNews?: boolean; alone?: boolean; chatOpened?: boolean } = {}): NextStep {
+export function nextStep(view: CareView, on: { shopNews?: boolean; alone?: boolean; chatOpened?: boolean; /** M6a: the unread count or the last message, once there are messages. */ chatLine?: string | null } = {}): NextStep {
   const t = messages.next;
   const words = { name: view.name, ...pronouns(view.base) };
   if (!view.caress.doneByMe) return { type: 'caress', title: fill(t.caress, words), sub: fill(t.caressSub, words), label: messages.today.caress };
@@ -29,7 +30,7 @@ export function nextStep(view: CareView, on: { shopNews?: boolean; alone?: boole
   // Everything is done and the chat was opened: what changes tomorrow, and the chat stays one tap away.
   if (on.chatOpened && view.sam.tomorrow)
     return { type: 'chat', title: fill(t.tomorrow, { change: view.sam.tomorrow }), sub: fill(jobs.done === jobs.total ? t.chatSub : t.tomorrowIf, jobs), label: t.chatGo };
-  return { type: 'chat', title: t.chat, sub: fill(t.chatSub, jobs), label: t.chatGo };
+  return { type: 'chat', title: t.chat, sub: on.chatLine ?? fill(t.chatSub, jobs), label: t.chatGo };
 }
 
 /** The step for this Grumani now, and the way there. The caress happens on Home, so `go` for it leads Home. */
@@ -39,10 +40,11 @@ export function useNextStep(view: CareView | null): { step: NextStep; go: () => 
   const groupId = view?.groupId;
   const shopNews = useShopNews(groupId);
   const chatOpened = useChatOpened(groupId);
+  const line = chatLine(chatRow(useChats().chats, groupId));
   const alone = me?.groups.find((g) => g.id === groupId)?.memberCount === 1;
   return useMemo(() => {
     if (!view) return null;
-    const step = nextStep(view, { shopNews, alone, chatOpened });
+    const step = nextStep(view, { shopNews, alone, chatOpened, chatLine: line });
     const go = () => {
       if (step.type === 'shop') nav.shop?.();
       else if (step.type === 'chat') nav.chat?.();
@@ -50,5 +52,5 @@ export function useNextStep(view: CareView | null): { step: NextStep; go: () => 
       else nav.home?.(view.groupId);
     };
     return { step, go };
-  }, [view, shopNews, alone, chatOpened, nav]);
+  }, [view, shopNews, alone, chatOpened, line, nav]);
 }

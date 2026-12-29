@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { config, fill, messages } from '@grumani/config';
 import { checkGroupName, deleteConfirmationMatches, nextCreator } from '@grumani/core';
 import type { GroupDetail, MemberView } from '@grumani/api';
@@ -60,6 +60,27 @@ function GroupBody({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
+  // Mute chat (02 section 4): a switch; each person mutes this group's chat pushes for themselves.
+  const [muted, setMuted] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (group.state === 'building') return undefined;
+    let alive = true;
+    void Promise.resolve()
+      .then(() => api.chat(group.id))
+      .then((c) => alive && setMuted(c.muted))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [api, group.id, group.state]);
+  const mute = (on: boolean) => {
+    const was = muted;
+    setMuted(on);
+    void Promise.resolve()
+      .then(() => api.chatMute(group.id, on))
+      .then((c) => setMuted(c.muted))
+      .catch(() => setMuted(was));
+  };
   const creator = group.role === 'creator';
   const full = group.memberCount >= group.maxMembers;
 
@@ -141,6 +162,12 @@ function GroupBody({
       </View>
 
       <SectionLabel label={t.settings} />
+      {muted !== null ? (
+        <View testID="group-mute" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colour.grey.line }}>
+          <Text style={{ fontFamily: font.medium, fontSize: 16, color: colour.black }}>{messages.chat.mute}</Text>
+          <Switch testID="group-mute-switch" accessibilityLabel={messages.chat.mute} value={muted} onValueChange={mute} trackColor={{ false: colour.grey.border, true: colour.black }} thumbColor={colour.white} ios_backgroundColor={colour.grey.border} />
+        </View>
+      ) : null}
       <Row testID="group-reset" label={t.resetRow} value={creator ? undefined : t.creatorOnly} onPress={creator ? () => setAsk({ kind: 'reset' }) : undefined} />
       <Row
         testID="group-timezone"

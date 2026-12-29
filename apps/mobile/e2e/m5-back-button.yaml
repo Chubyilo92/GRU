@@ -252,6 +252,19 @@ appId: app.grumani
       # Chat, then Journey, then back twice.
       - tapOn:
           id: tab-chat
+      # M6a: the first time in a chat, the one-time sheet ("The group chat that never leaks.").
+      - extendedWaitUntil:
+          visible:
+            id: chat-privacy-ok
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: chat-privacy-ok
+          commands:
+            - tapOn:
+                id: chat-privacy-ok
       - tapOn:
           id: tab-journey
       - waitForAnimationToEnd:

@@ -51,7 +51,6 @@
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
@@ -104,7 +103,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false
+          "microphonePermission": "Grumani uses the microphone to record voice notes you send in your group chat."
         }
       ],
       "./plugins/withLeanGradle"

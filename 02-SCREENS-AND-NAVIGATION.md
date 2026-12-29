@@ -103,7 +103,7 @@ One short row that shows only the thing that matters to **you** right now, with 
 | No job today, or the whole group is done | The next step (below) | the step's button |
 | After 9pm, jobs left | "Rescue Sam: 2 jobs left until 4am" | Rescue |
 | You joined after birth | "You're on the rota from tomorrow. Caress today?" | Caress |
-| You're marked away | "Welcome back! Do one job to wake up" | Do it |
+| You're marked away | "Welcome back!" / "You were away, so your jobs went to the others. Stroke [name] to rejoin. Your next job comes tomorrow." (owner, 28 Dec; after 9pm with jobs open the rescue card shows instead, and a rescue brings them back too) | Caress |
 | Everyone away | "Sam fell asleep 💤. Do any job to wake him." | Do it |
 
 **The next step (owner, 25 Dec: never "All done. See you tomorrow", never a goodbye).** When nothing is left for you to do, one step shows at a time, in this order; what you already did today is skipped:
@@ -144,7 +144,7 @@ Morning reveal (first open of the day), so close, slipped back, back to normal (
 Before anyone sees a Grumani's Home for the first time, the one-time **promise** screen plays (Doc 1): "[name] is a symbol of our friendship. I promise to take care of him to the best of my abilities." Hold to promise. No points, no skip.
 
 ### 3.6 Before birth (Grumani still being built)
-Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the chat, Finish early for the creator) in place of the room. Chat, Journey and Shop tabs show a single line "Opens when [name] is born" with the countdown. The Chat tab also shows the privacy line under it: "The group chat that never leaks. Messages are wiped every 24 hours." (decided 14 Dec). After birth the reveal plays, then Home becomes the room.
+Home shows the **live board** from Doc 1 (countdown, parts filling in, Nudge the chat, Finish early for the creator) in place of the room. Chat, Journey and Shop tabs show a single line "Opens when [name] is born" with the countdown. The Chat tab also shows the privacy line under it: "The group chat that never leaks." / "Every message is wiped 24 hours after it's sent." (decided 14 Dec; the second line follows the owner's correction of 27 Dec). After birth the reveal plays, then Home becomes the room.
 
 ---
 
@@ -188,13 +188,13 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 
 ### Inside a chat
 - **Header:** back to the list; Sam's face, the group name and "Sam · Day 6 · 5 of 5" (members of the group size chosen); an **"Invite" button** on the right (opens the share sheet with the group's link). Tap the name → Group screen.
-- **Messages** from people and from Sam (Sam's lines and nudges have his face). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours". The first time a person opens the chat, a one-time sheet (× and "Got it") says "The group chat that never leaks." / "Messages are wiped every 24 hours. What you say here doesn't stay."; never shown again (decided 14 Dec).
+- **Messages** from people and from Sam (Sam's lines have his face; nudges are never shown in the chat, owner 28 Dec). Every message vanishes 24 hours after sending; a small line at the top of the chat says "Messages disappear after 24 hours". The first time a person opens the chat, a one-time sheet (× and "Got it") says "The group chat that never leaks." / "Every message is wiped 24 hours after it's sent. What you say here doesn't stay." (owner, 27 Dec: each message has its own 24 hours, it is not a wipe at midnight; the sheet in `Grumani-chat-privacy.png` still shows the older line); never shown again (decided 14 Dec).
 - **Cards in the chat** (they stay until they close, then become one line):
   - **"Who is most likely to…?"** (every 3 days, groups of 4+): names as buttons, results hidden until you vote, then celebration and live tally; closes after 8 hours with the final tally.
   - **Group spending vote** ("Mark wants to buy the gold puffer with 400 group points"): Yes / No, live count, closes after 8 hours; a tie means no buy.
   - **Birth card** (when shared), **creator bonus card** ("[Creator] earned 200 for starting the group. Start your own" + New Grumani).
-- **Input (changed 14 Dec):** text, emoji and **GIFs**. A GIF button beside the input opens a search sheet (information sheet, × top right) over Klipy, rated PG at most, with the "Powered by KLIPY" mark; picking one sends it. No uploads, no pasted links, no photos. A GIF is wiped after 24 hours like any message, and long-press Report and Block work on it the same way. (The GIF sheet still needs drawing.)
-- **Voice notes (owner, 25 Dec):** hold the microphone beside the input to record, let go to send, slide away to cancel. In the chat: play or pause, a sound line and the length. The phone asks for the microphone only the first time someone holds it. At most 2 minutes each (default, DECISIONS 25 Dec). Wiped after 24 hours; Report and Block as for any message. (Still needs drawing; the owner approves the picture first.)
+- **Input (changed 14 Dec):** text, emoji and **GIFs**. While something is typed, a send button takes the microphone's place (owner, 28 Dec). A GIF button beside the input opens a search sheet (information sheet, × top right) over Klipy, rated PG at most, with the "Powered by KLIPY" mark; picking one sends it. No uploads, no pasted links, no photos. A GIF is wiped after 24 hours like any message, and long-press Report and Block work on it the same way. (Picture: `design/screens/Grumani-chat-m6a.png`, approved 27 Dec; the search field reads "Search KLIPY".)
+- **Voice notes (owner, 25 Dec):** hold the microphone beside the input to record, let go to send, slide away to cancel. In the chat: play or pause, a sound line and the length. The phone asks for the microphone only the first time someone holds it. At most 2 minutes each (default, DECISIONS 25 Dec). Wiped after 24 hours; Report and Block as for any message. (Picture: `design/screens/Grumani-chat-m6a.png`, approved 27 Dec.)
 - **Long-press a message:** Report, Block [name]. Report removes it for you at once and shows "Reported. Thanks, we'll look at it."
 - **Your message removed after review:** a line in the chat only you see: "A message you sent broke the rules and was removed."
 - **Chat muted (3 strikes):** the input is replaced by "You can't send messages until 21 Dec. You can still look after Sam."

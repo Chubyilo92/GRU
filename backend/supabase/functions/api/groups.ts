@@ -92,7 +92,7 @@ export async function ensureUser(db: Sql, userId: string, kind: 'app' | 'web', n
   );
 }
 
-async function countRecent(db: Sql, actor: string, action: string, since: Date, ok: boolean | null): Promise<number> {
+export async function countRecent(db: Sql, actor: string, action: string, since: Date, ok: boolean | null): Promise<number> {
   const rows = await db.query<{ n: number | string }>(
     `select count(*)::int as n from public.rate_events where actor = $1 and action = $2 and at > $3 ${ok === null ? '' : 'and ok = $4'}`,
     ok === null ? [actor, action, since.toISOString()] : [actor, action, since.toISOString(), ok],
@@ -100,7 +100,7 @@ async function countRecent(db: Sql, actor: string, action: string, since: Date, 
   return Number(rows[0]?.n ?? 0);
 }
 
-async function recordEvent(db: Sql, actor: string, action: string, ok: boolean, now: Date): Promise<void> {
+export async function recordEvent(db: Sql, actor: string, action: string, ok: boolean, now: Date): Promise<void> {
   await db.query('insert into public.rate_events (actor, action, ok, at) values ($1, $2, $3, $4)', [actor, action, ok, now.toISOString()]);
 }
 

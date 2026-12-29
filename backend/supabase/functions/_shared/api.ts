@@ -343,6 +343,8 @@ export const careViewSchema = z.object({
   }),
   me: z.object({
     /** False for someone who joined after today's 4am: on the rota from tomorrow. */
+    /** Marked away in this group (2 days with no job and no caress). A caress or a rescue brings them back. Older servers do not send it. */
+    away: z.boolean().default(false),
     onRota: z.boolean(),
     streak: z.number().int(),
     bestStreak: z.number().int(),
@@ -442,6 +444,60 @@ export const castVoteRequestSchema = z.object({ voteId: z.string().uuid(), choic
 export const caressRequestSchema = z.object({ doneAt: z.string().datetime().optional() });
 export const devSeedRequestSchema = z.object({ timezone: z.string().max(64).optional(), size: z.number().int().min(5).max(12).optional() });
 export const devSkipRequestSchema = z.object({ to: z.enum(['jobs', 'rescue', 'next_day']) });
+// M6a: the group chat (Doc 2 section 5).
+export const chatMessageSchema = z.object({
+  id: z.string().uuid(),
+  kind: z.enum(['text', 'gif', 'voice', 'sam', 'card']),
+  /** Null for Sam. */
+  from: z.string().nullable(),
+  nickname: z.string().nullable(),
+  mine: z.boolean(),
+  text: z.string().nullable(),
+  gif: z.object({ id: z.string(), preview: z.string() }).nullable(),
+  voice: z.object({ seconds: z.number().int(), url: z.string().nullable() }).nullable(),
+  sentAt: z.string().datetime(),
+});
+export const chatViewSchema = z.object({
+  messages: z.array(chatMessageSchema),
+  unread: z.number().int(),
+  muted: z.boolean(),
+  /** Why this person cannot send, or null: a group of one, or three strikes (until the date). */
+  cannotSend: z.enum(['solo', 'muted']).nullable(),
+  bannedUntil: z.string().datetime().nullable(),
+  gifsEnabled: z.boolean(),
+  /** What chatting has put in the pot today, and the most it can. */
+  potToday: z.number().int(),
+  potMax: z.number().int(),
+  /** Older messages exist before the first one here: ask again with `before` set to its id. */
+  more: z.boolean(),
+});
+/** The phone's own id for a message, so one sent twice (bad signal, the offline queue) is stored once. */
+const clientIdSchema = z.string().min(8).max(64).optional();
+export const chatSendRequestSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), text: z.string().min(1).max(4000), clientId: clientIdSchema }),
+  z.object({ kind: z.literal('gif'), gifId: z.string().min(1).max(200), preview: z.string().url().max(600), clientId: clientIdSchema }),
+  z.object({ kind: z.literal('voice'), path: z.string().min(1).max(300), seconds: z.number().int().min(1).max(3600), clientId: clientIdSchema }),
+]);
+export const chatOlderRequestSchema = z.object({ before: z.string().uuid() });
+export const chatMuteRequestSchema = z.object({ muted: z.boolean() });
+export const chatReportRequestSchema = z.object({ messageId: z.string().uuid() });
+export const chatVoiceResponseSchema = z.object({ path: z.string(), uploadUrl: z.string() });
+export const blockRequestSchema = z.object({ userId: z.string().min(1).max(64), blocked: z.boolean() });
+export const blocksSchema = z.object({ blocked: z.array(z.object({ userId: z.string(), nickname: z.string().nullable() })) });
+export const chatsSchema = z.object({
+  chats: z.array(z.object({ groupId: z.string().uuid(), unread: z.number().int(), voteWaiting: z.boolean(), lastAt: z.string().datetime(), last: z.string().nullable() })),
+  dot: z.boolean(),
+});
+export const pushTokenRequestSchema = z.object({ token: z.string().min(10).max(300), platform: z.enum(['ios', 'android']) });
+export const pushTokenForgetRequestSchema = z.object({ token: z.string().min(10).max(300) });
+export const gifSearchRequestSchema = z.object({ q: z.string().max(80) });
+/** `ok` is false when GIFs cannot be loaded right now (Klipy down, the limit, or switched off): the chat carries on. */
+export const gifSearchResponseSchema = z.object({ ok: z.boolean(), gifs: z.array(z.object({ id: z.string(), preview: z.string(), width: z.number().nullable(), height: z.number().nullable() })) });
+export const nudgeRequestSchema = z.object({ userId: z.string().min(1).max(64) });
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+export type ChatView = z.infer<typeof chatViewSchema>;
+export type ChatSend = z.infer<typeof chatSendRequestSchema>;
+export type Chats = z.infer<typeof chatsSchema>;
 export const closeDaysResponseSchema = z.object({ ok: z.boolean(), closed: z.number().int(), failed: z.number().int() });
 export const jobsStatusSchema = z.object({
   ok: z.boolean(),
@@ -594,10 +650,27 @@ export const endpoints = {
   storeSync: { method: 'POST', path: `/${API_VERSION}/account/store-sync`, response: storeSyncSchema },
   /** Dev tools only: opens the test group's shop (day 10) and hands out points to try it with. */
   devShop: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/shop`, response: careViewSchema },
+  // M6a: the group chat, report, block and mute.
+  chats: { method: 'GET', path: `/${API_VERSION}/chats`, response: chatsSchema },
+  chat: { method: 'GET', path: `/${API_VERSION}/groups/:id/chat`, response: chatViewSchema },
+  chatSend: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat`, request: chatSendRequestSchema, response: chatViewSchema },
+  chatOlder: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/older`, request: chatOlderRequestSchema, response: chatViewSchema },
+  chatRead: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/read`, response: chatViewSchema },
+  chatMute: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/mute`, request: chatMuteRequestSchema, response: chatViewSchema },
+  chatReport: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/report`, request: chatReportRequestSchema, response: chatViewSchema },
+  chatVoice: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/voice`, response: chatVoiceResponseSchema },
+  blocks: { method: 'GET', path: `/${API_VERSION}/account/blocks`, response: blocksSchema },
+  block: { method: 'POST', path: `/${API_VERSION}/account/blocks`, request: blockRequestSchema, response: blocksSchema },
+  nudge: { method: 'POST', path: `/${API_VERSION}/groups/:id/nudge`, request: nudgeRequestSchema, response: okResponseSchema },
+  gifSearch: { method: 'POST', path: `/${API_VERSION}/gifs/search`, request: gifSearchRequestSchema, response: gifSearchResponseSchema },
+  // M6a: where to reach this phone with a push, and forgetting it.
+  pushToken: { method: 'POST', path: `/${API_VERSION}/account/push-token`, request: pushTokenRequestSchema, response: okResponseSchema },
+  pushTokenForget: { method: 'POST', path: `/${API_VERSION}/account/push-token/forget`, request: pushTokenForgetRequestSchema, response: okResponseSchema },
   /** Dev tools only (off before the store launch): a seeded test group, and skipping its clock. */
   devSeed: { method: 'POST', path: `/${API_VERSION}/dev/seed`, request: devSeedRequestSchema, response: careViewSchema },
   devSkip: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/skip`, request: devSkipRequestSchema, response: careViewSchema },
   devOthers: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/others`, response: careViewSchema },
+  devTalk: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/talk`, response: careViewSchema },
   /** The scheduler's knock (needs the server's own secret) and a public "is the 4am close healthy" answer. */
   closeDays: { method: 'POST', path: `/${API_VERSION}/jobs/close-days`, response: closeDaysResponseSchema },
   jobsStatus: { method: 'GET', path: `/${API_VERSION}/jobs/status`, response: jobsStatusSchema },
@@ -705,6 +778,7 @@ export function createApiClient(options: {
     devSeed: (timezone?: string, size?: number) => call('devSeed', { body: { ...(timezone ? { timezone } : {}), ...(size ? { size } : {}) } }),
     devSkip: (id: string, to: 'jobs' | 'rescue' | 'next_day') => call('devSkip', { id, body: { to } }),
     devOthers: (id: string) => call('devOthers', { id }),
+    devTalk: (id: string) => call('devTalk', { id }),
     devShop: (id: string) => call('devShop', { id }),
     shop: (id: string) => call('shop', { id }),
     shopBuy: (id: string, w: Worn) => call('shopBuy', { id, body: w }),
@@ -717,6 +791,20 @@ export function createApiClient(options: {
     shopTake: (id: string, w: Worn) => call('shopTake', { id, body: w }),
     wallet: (id: string) => call('wallet', { id }),
     leaderboard: (id: string) => call('leaderboard', { id }),
+    chats: () => call('chats'),
+    chat: (id: string) => call('chat', { id }),
+    chatOlder: (id: string, before: string) => call('chatOlder', { id, body: { before } }),
+    chatSend: (id: string, message: ChatSend) => call('chatSend', { id, body: message }),
+    chatRead: (id: string) => call('chatRead', { id }),
+    chatMute: (id: string, muted: boolean) => call('chatMute', { id, body: { muted } }),
+    chatReport: (id: string, messageId: string) => call('chatReport', { id, body: { messageId } }),
+    chatVoice: (id: string) => call('chatVoice', { id }),
+    blocks: () => call('blocks'),
+    block: (userId: string, blocked: boolean) => call('block', { body: { userId, blocked } }),
+    pushToken: (token: string, platform: 'ios' | 'android') => call('pushToken', { body: { token, platform } }),
+    pushTokenForget: (token: string) => call('pushTokenForget', { body: { token } }),
+    nudge: (id: string, userId: string) => call('nudge', { id, body: { userId } }),
+    gifSearch: (q: string) => call('gifSearch', { body: { q } }),
     storeSync: () => call('storeSync'),
     jobsStatus: () => call('jobsStatus'),
   };

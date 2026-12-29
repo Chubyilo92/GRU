@@ -647,14 +647,27 @@ appId: app.grumani
       text: "See what the group's up to"
     timeout: 20000
 - takeScreenshot: m4b-23b-next-chat
-# ---------------- The vote tab (no vote on day 0) ----------------
+# ---------------- The chat (M6a; no vote on day 0) ----------------
 - tapOn:
     id: today-action
+# M6a: the first time in a chat, the one-time sheet ("The group chat that never leaks.").
 - extendedWaitUntil:
     visible:
-      id: vote-tab
+      id: chat-privacy-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: chat-privacy-ok
+    commands:
+      - tapOn:
+          id: chat-privacy-ok
+- extendedWaitUntil:
+    visible:
+      id: chat-screen
     timeout: 20000
-- takeScreenshot: m4b-24-vote-tab
+- takeScreenshot: m4b-24-chat
 # ---------------- The next morning: the reveal plays over Home, once ----------------
 - tapOn:
     id: tab-me

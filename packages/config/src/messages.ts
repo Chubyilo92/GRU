@@ -351,7 +351,8 @@ export const messages = {
     lateJoiner: "You're on the rota from tomorrow",
     lateJoinerSub: 'Caress today? +5',
     welcomeBack: 'Welcome back!',
-    welcomeBackSub: 'Do one job to wake up',
+    // Owner, 28 Dec: only a caress or a rescue brings an away person back, and the card must say why and what next.
+    welcomeBackSub: 'You were away, so your jobs went to the others. Stroke {name} to rejoin. Your next job comes tomorrow.',
     fellAsleep: '{name} fell asleep',
     fellAsleepSub: 'Do any job to wake {him}',
     listTitle: "Today's jobs",
@@ -486,6 +487,67 @@ export const messages = {
     stillDay: 'Still day {day} · no step forward',
     dayToDay: 'Day {from} → Day {to}',
     ok: 'OK',
+  },
+  /** M6a: notifications on the phone (02 sections 8 and 9; docs/ERROR-MESSAGES.md 9 and 10; Grumani-notifications.png 4). */
+  notify: {
+    banner: "Turn on notifications or you'll miss {name}'s SOS",
+    turnOn: 'Turn on',
+    refused: 'You said no to notifications. You can change that any time.',
+    openSettings: 'Open settings',
+    row: 'Notifications',
+    on: 'On',
+    off: 'Off',
+    nudge: 'Nudge',
+    nudged: 'Nudged', // approved 28 Dec
+  },
+  /**
+   * M6a: the group chat (Doc 2 section 5; Grumani-chats.png, -chat-m6a.png, -chat-more.png, -chat-privacy.png).
+   * "M6a default" lines are logged in docs/DECISIONS.md under 28 Dec.
+   */
+  chat: {
+    listTitle: 'Chats',
+    disappear: 'Messages disappear after 24 hours',
+    opensAtBirth: 'Chat opens at birth',
+    another: 'Got another group chat?',
+    privacyTitle: 'The group chat that never leaks.',
+    // Owner, 27 Dec: each message has its own 24 hours.
+    privacyBody: "Every message is wiped 24 hours after it's sent. What you say here doesn't stay.",
+    privacyShort: "Every message is wiped 24 hours after it's sent.",
+    gotIt: 'Got it',
+    opensWhenBorn: 'Opens when {name} is born',
+    placeholder: 'Message',
+    invite: 'Invite',
+    members: '{n} members',
+    oneMember: '1 member',
+    day: 'Day {day}',
+    report: 'Report',
+    block: 'Block {name}',
+    reported: "Reported. Thanks, we'll look at it.",
+    banned: "You can't send messages until {date}. You can still look after {name}.",
+    solo: 'Invite someone to chat.',
+    offline: "You're offline. Messages send when you're back.",
+    gifButton: 'GIF',
+    gifTitle: 'GIFs',
+    gifSearch: 'Search KLIPY',
+    gifPowered: 'Powered by KLIPY',
+    gifDown: "GIFs aren't loading right now.",
+    gifDownSub: 'Text and emoji still work.',
+    tryAgain: 'Try again',
+    gifUnavailable: 'GIF unavailable',
+    slideToCancel: 'Slide to cancel',
+    voiceNote: 'Voice note',
+    earlier: 'Earlier messages', // approved 28 Dec
+    mute: 'Mute chat',
+    on: 'On',
+    off: 'Off',
+    blockedTitle: 'Blocked people',
+    unblock: 'Unblock',
+    noneBlocked: "You haven't blocked anyone.", // approved 28 Dec
+    newMessages: '{n} new messages', // approved 28 Dec
+    oneNewMessage: '1 new message', // approved 28 Dec
+    yesterday: 'Yesterday',
+    // 02 section 5, the creator bonus card: the line, then a New Grumani button under it.
+    creatorCard: '{who} earned {points} for starting the group. Start your own',
   },
   /** M4b: the group vote card "Who is most likely to..." (GRUMANI 4; Doc 2 section 5). */
   vote: {
@@ -647,6 +709,32 @@ export const messages = {
     alreadyDone: 'That job is already done.',
     caressDone: 'You have already caressed today.',
     notBorn: 'Your Grumani is not born yet.',
+  },
+  /**
+   * Push wording (M6a; GRUMANI 9 and 16.17). One Grumani: the lines of design/screens/Grumani-notifications.png.
+   * Several Grumanis: the combined lines the owner approved on 27 Dec 2026. {name} is the Grumani's own name,
+   * {names} a list ("Sam, Gina and Rex"), {job} the job's name, {jobs} "Mark's brain and Sara's tidy".
+   */
+  push: {
+    morningJob: 'Morning. Your {job} is waiting. {name} is on Day {day}.',
+    morning: 'Morning. {name} is on Day {day}.',
+    // GRUMANI 4: added to the morning push of a group whose vote closed since yesterday's.
+    votesFinal: 'Final votes are in.',
+    morningMany: 'Morning. {names} are waiting for you.',
+    reminderShower: "Your {job} still isn't done. {He} can smell {himself}.",
+    reminder: "Your {job} still isn't done. {name} is waiting.",
+    reminderMany: "Your jobs for {names} still aren't done.",
+    // Owner, 28 Dec: the people, never the jobs, the first two by name and the rest counted; no "until 4am".
+    rescue: 'Rescue {name}: help {people}.',
+    rescueTwo: '{a} and {b}',
+    rescueMore: '{a}, {b} and {n} more',
+    rescueMany: 'Rescue time: {names} still have jobs open.',
+    away: '{name} misses you. {HeIs} on Day {day}.',
+    chatGif: '{who} sent a GIF',
+    chatVoice: '{who} sent a voice note',
+    born: '{name} is born. Come and meet {him}.',
+    nudge: '{who} nudged you. {name} is knocking on the glass.',
+    manyTitle: 'Grumani',
   },
 } as const;
 

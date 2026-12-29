@@ -12,8 +12,9 @@ import { messages } from '@grumani/config';
 import { useMe } from '../shared/me';
 import { useNavigation } from '../shared/navigation';
 import { useServices } from '../shared/services';
-import { useCachedCare } from '../shared/care';
-import { useChatSeen } from '../shared/shopNews';
+import { ChatBeforeBirth, ChatList, ChatScreen } from '../features/chat';
+import { chatRow, useChats } from '../shared/chats';
+import { refreshShops } from '../shared/shop';
 
 /**
  * The screen registry. Every tab is one entry, and every entry is drawn inside the ScreenFrame (four states,
@@ -104,12 +105,58 @@ function HomeTab({ data }: { data: StarterData }) {
   return <StarterScreen data={data} />;
 }
 
-/** Chat arrives in M6a; until then the Chat tab shows the vote cards of the Grumani on Home: spending (M5) and the group vote (M4b). */
+/**
+ * The Chat tab (Doc 2 section 5, M6a): the chat list first; with one Grumani the list is skipped. "Open chat" from Home
+ * (nav.chat) goes straight into the chat of the Grumani on Home. Opening a chat makes that Grumani the current one.
+ * The vote cards belong to other features, so they are handed to the chat from here (ARCHITECTURE-RULES 2).
+ */
+let chatSignalUsed = 0;
 function ChatTab({ data }: { data: StarterData }) {
+  const { me } = useMe();
+  const nav = useNavigation();
   const shown = useShownGroup();
-  useChatSeen(shown?.id, useCachedCare(shown?.id)?.now ?? null);
-  if (shown && shown.state !== 'building' && !shown.pendingReveal) return <VoteTab groupId={shown.id} name={shown.mascotName ?? 'Sam'} above={<SpendCard key={shown.id} groupId={shown.id} />} />;
-  return <StarterScreen data={data} />;
+  const { chats } = useChats();
+  // A vote just opened in this chat (the chat list says so within seconds): its card is fetched at once, not at the
+  // shop's and the vote's own slow pace.
+  const voteWaiting = chatRow(chats, shown?.id)?.voteWaiting === true;
+  useEffect(() => {
+    if (voteWaiting) refreshShops();
+  }, [voteWaiting]);
+  const signal = nav.chatSignal ?? 0;
+  const [list, setList] = useState(signal === chatSignalUsed);
+  useEffect(() => {
+    if (signal !== chatSignalUsed) setList(false);
+    chatSignalUsed = signal;
+  }, [signal]);
+  const groups = me?.groups ?? [];
+  if (me && groups.length === 0) return <HomeEmpty />;
+  if (!shown) return <StarterScreen data={data} />;
+  const unborn = shown.state === 'building' || !!shown.pendingReveal;
+  if (groups.length > 1 && (list || unborn))
+    return (
+      <ChatList
+        groups={groups}
+        chats={chats}
+        onOpen={(id) => {
+          nav.choose?.(id);
+          setList(false);
+        }}
+      />
+    );
+  if (unborn) return <ChatBeforeBirth name={shown.mascotName ?? messages.me.defaultName} />;
+  return (
+    <ChatScreen
+      key={shown.id}
+      group={shown}
+      onBack={groups.length > 1 ? () => setList(true) : undefined}
+      cards={
+        <>
+          <SpendCard key={shown.id} groupId={shown.id} />
+          <VoteTab bare wake={voteWaiting} groupId={shown.id} name={shown.mascotName ?? messages.me.defaultName} />
+        </>
+      }
+    />
+  );
 }
 
 /** M5: the Shop of the Grumani on Home; one line while it is still being built. */

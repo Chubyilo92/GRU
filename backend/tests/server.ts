@@ -19,6 +19,12 @@ export interface TestServer {
   alerts: { subject: string; body: string }[];
   /** M5: the App Store, Google Play and RevenueCat, pretend. */
   store: FakeStore;
+  /** M6a: the private storage for voice notes, pretend: the paths that hold a sound file right now. */
+  sounds: Set<string>;
+  /** M6a: every push the server sent, pretend. */
+  /** M6a: Klipy, pretend. Set `down` to make it fail. */
+  klipy: { down: boolean; asked: { query: string; contentFilter: string }[] };
+  pushes: { to: string; title: string; body: string; data: Record<string, string> }[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: each test reads the fields it checks
   call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string; headers?: Record<string, string> }): Promise<{ status: number; body: any }>;
   person(id: string): Promise<string>;
@@ -40,6 +46,9 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
   const deletedUsers: string[] = [];
   const alerts: { subject: string; body: string }[] = [];
   const store = createFakeStore(() => clock.now());
+  const sounds = new Set<string>();
+  const pushes: TestServer['pushes'] = [];
+  const klipy: TestServer['klipy'] = { down: false, asked: [] };
   let seed = 7;
   const wrapped: Db = {
     ...asSql(db),
@@ -71,6 +80,33 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
       },
     },
     store: store.port,
+    gifs: {
+      async search(query, options) {
+        klipy.asked.push({ query, contentFilter: options.contentFilter });
+        if (klipy.down) throw new Error('Klipy is down');
+        return [
+          { id: 'well-done-1', preview: 'https://static.klipy.com/ii/a/sm.webp', width: 200, height: 150 },
+          { id: 'somewhere-else', preview: 'https://evil.example/x.gif', width: 1, height: 1 },
+        ];
+      },
+    },
+    push: {
+      async send(messages) {
+        pushes.push(...messages);
+      },
+    },
+    voices: {
+      async uploadUrl(path) {
+        sounds.add(path);
+        return `https://storage.test/upload/${path}`;
+      },
+      async playUrl(path) {
+        return sounds.has(path) ? `https://storage.test/play/${path}` : null;
+      },
+      async remove(paths) {
+        for (const p of paths) sounds.delete(p);
+      },
+    },
     apple: {
       webClientId: 'app.grumani.signin',
       async exchangeCode(code) {
@@ -101,6 +137,9 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
     deletedUsers,
     alerts,
     store,
+    sounds,
+    pushes,
+    klipy,
     async call(method, path, opts = {}) {
       const headers: Record<string, string> = { 'content-type': 'application/json', ...(opts.headers ?? {}) };
       if (opts.token) headers.authorization = `Bearer ${opts.token}`;

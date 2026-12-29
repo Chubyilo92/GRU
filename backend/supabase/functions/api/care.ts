@@ -1,5 +1,5 @@
 import { config, messages, samLines, PLAIN_LOOK, type BuildBase, type BuiltLook } from '../_shared/config.ts';
-import type { CareView, JobsStatus } from '../_shared/api.ts';
+import { JOB_KINDS, type CareView, type JobsStatus } from '../_shared/api.ts';
 import { addDays, dayKeyAt, dayPhase, daysBetween, dayWindow, isTimeZone, offlineArrival, type DayKey, type DayWindow } from '../_shared/day.ts';
 import { decideJob, goesAway, jobCounts, jobIsDone, needLevels, needOf, nextStreak, pathStep, scoreDay, type DayJob, type DayOutcome, type JobKind, type Need, type SamProgress } from '../_shared/care.ts';
 import { gameOf, isPerfect, runFits, scoreFits, type Score } from '../_shared/games.ts';
@@ -9,6 +9,7 @@ import { generateCode, isInGroup, nextGroupState, type GroupState, type MemberSt
 import { ApiFailure } from './groups.ts';
 import { award, earnedInGroup, leaderOf, potOf, walletOf } from './ledger.ts';
 import { undressLocked, wardrobeOf } from './wardrobe.ts';
+import { sayIfNewLeader, sayIfRecord } from './sam.ts';
 import type { ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -315,7 +316,10 @@ export async function mine(db: Sql, groupId: string, userId: string, lock: boole
   return { group, members, me };
 }
 
-/** An away member who comes back is active again at once (they caress today and get a job from tomorrow). */
+/**
+ * An away member comes back by looking after him: a caress, or a job rescued (owner, 28 Dec). Opening the app is not
+ * enough, so nobody is handed jobs they will miss. Active at once; a job of their own from tomorrow.
+ */
 async function comeBack(tx: Sql, group: CareGroup, me: CareMember, now: Date): Promise<void> {
   if (me.state !== 'away' || me.kind !== 'app') return;
   await tx.query(`update public.members set state = 'active', away_since = null, idle_days = 0, last_care_at = $3 where group_id = $1 and user_id = $2`, [group.id, me.user_id, groupNow(group, now).toISOString()]);
@@ -398,6 +402,8 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
       people: jobs.filter((j) => j.kind === 'caress' && j.on_rota && j.assigned_to).map((j) => ({ userId: j.assigned_to!, nickname: nick(j.assigned_to) ?? '', done: j.state === 'caressed', isMe: j.assigned_to === userId })),
     },
     me: {
+      // Marked away in this group: a caress or a rescue brings them back.
+      away: me.state === 'away',
       onRota: jobs.some((j) => j.assigned_to === userId && j.on_rota),
       streak: me.streak,
       bestStreak: me.best_streak,
@@ -431,7 +437,6 @@ async function view(db: Sql, groupId: string, userId: string, now: Date): Promis
 export async function ready(tx: Sql, groupId: string, userId: string, now: Date): Promise<{ group: CareGroup; me: CareMember; day: DayRow }> {
   const { group, me } = await mine(tx, groupId, userId, true);
   await settle(tx, group, now);
-  await comeBack(tx, group, me, now);
   const day = await latestDay(tx, group.id);
   if (!day || day.state !== 'open') throw new ApiFailure(409, 'not_born', messages.care.notBorn);
   return { group, me, day };
@@ -439,9 +444,9 @@ export async function ready(tx: Sql, groupId: string, userId: string, now: Date)
 
 /** The group's day as this person sees it. Reading locks nothing unless the day, a return from away or Sam's line is due. */
 export async function getCare(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<CareView> {
-  const { group, members, me } = await mine(deps.db, groupId, userId, false);
+  const { group, members } = await mine(deps.db, groupId, userId, false);
   const day = await latestDay(deps.db, group.id);
-  let due = !day || day.state !== 'open' || group.state === 'born' || me.state === 'away' || groupNow(group, now).getTime() >= new Date(iso(day.closes_at)).getTime();
+  let due = !day || day.state !== 'open' || group.state === 'born' || groupNow(group, now).getTime() >= new Date(iso(day.closes_at)).getTime();
   if (!due && day) {
     const said = sayNow(group, members, day, await loadJobs(deps.db, group.id, day.day), now);
     due = day.line_mood !== said.mood || (day.line_names ?? '') !== said.names.join('|') || !day.line_text;
@@ -465,6 +470,8 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
   await deps.db.transaction(async (tx) => {
     const { group, me, day } = await ready(tx, groupId, userId, now);
     needsApp(me);
+    // If this job counts (anything refused below undoes it), an away member is back.
+    await comeBack(tx, group, me, now);
     const at = groupNow(group, now);
     const window = windowOf(day);
     const arrival = offlineArrival(doneAt, at, window);
@@ -480,6 +487,21 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
     }
     // The score: the brain quiz is scored here from its answers; the other games send theirs, which must fit the game.
     const { score, run } = await scoreOf(tx, group.id, day.day, userId, kind, played, at);
+    // A new group record: Sam tells the group himself, in the same step (owner, 25 Dec).
+    if (run !== null && run > 0) {
+      const all = await loadMembers(tx, group.id);
+      const game = gameOf(kind);
+      await sayIfRecord(tx, {
+        groupId: group.id,
+        game,
+        kinds: JOB_KINDS.filter((k) => gameOf(k) === game),
+        by: userId,
+        score: run,
+        nick: (id) => all.find((m) => m.user_id === id)?.nickname ?? messages.care.someone,
+        memberStates: new Map(all.map((m) => [m.user_id, m.state])),
+        now,
+      });
+    }
     await tx.query(`update public.jobs set state = $2, done_by = $3, done_at = $4, received_at = $5, perfect = $6, score_got = $7, score_of = $8, run_score = $9 where id = $1 and state = 'assigned'`, [
       job.id,
       decision.as,
@@ -491,7 +513,13 @@ export async function doJob(deps: ServerDeps, userId: string, groupId: string, k
       score?.of ?? null,
       run,
     ]);
+    const leaderBefore = await leaderOf(tx, group.id);
     await award(tx, { userId, group, what: score && isPerfect(score) ? 'perfect_job' : 'job', ref: `job:${job.id}`, day: day.day, at: countedAt });
+    // A new #1 on the leaderboard: Sam says so in the chat (lines approved 27 Dec).
+    {
+      const all = await loadMembers(tx, group.id);
+      await sayIfNewLeader(tx, { groupId: group.id, before: leaderBefore, after: await leaderOf(tx, group.id), nick: (id) => all.find((m) => m.user_id === id)?.nickname ?? messages.care.someone, memberStates: new Map(all.map((m) => [m.user_id, m.state])), now: at });
+    }
     // The person's own best in this game, kept for good (owner, 21 Dec): raised only when beaten.
     if (run !== null && run > 0) {
       await tx.query(
@@ -583,6 +611,7 @@ export async function caress(deps: ServerDeps, userId: string, groupId: string, 
   await deps.db.transaction(async (tx) => {
     const { group, me, day } = await ready(tx, groupId, userId, now);
     needsApp(me);
+    await comeBack(tx, group, me, now);
     const at = groupNow(group, now);
     const arrival = offlineArrival(doneAt, at, windowOf(day));
     if (!arrival.ok) throw new ApiFailure(409, 'too_late', messages.care.tooLate);
@@ -599,7 +628,12 @@ export async function caress(deps: ServerDeps, userId: string, groupId: string, 
         )
       )[0]!.id;
     }
+    const leaderBefore = await leaderOf(tx, group.id);
     await award(tx, { userId, group, what: 'caress', ref: `job:${jobId}`, day: day.day, at: new Date(arrival.countedAt) });
+    {
+      const all = await loadMembers(tx, group.id);
+      await sayIfNewLeader(tx, { groupId: group.id, before: leaderBefore, after: await leaderOf(tx, group.id), nick: (id) => all.find((m) => m.user_id === id)?.nickname ?? messages.care.someone, memberStates: new Map(all.map((m) => [m.user_id, m.state])), now: at });
+    }
     await tx.query(`update public.members set last_care_at = $3 where group_id = $1 and user_id = $2`, [group.id, userId, at.toISOString()]);
     await tx.query(`insert into public.events (name, payload) values ('Caressed', $1)`, [JSON.stringify({ groupId: group.id, day: day.day, by: userId, at: arrival.countedAt })]);
   });
@@ -776,6 +810,26 @@ export async function devSkip(deps: ServerDeps, userId: string, groupId: string,
 }
 
 /** The four pretend members do their own jobs and caresses for today (so a full day can be played from one phone). */
+/**
+ * Test group only (M6a): the pretend members say something in the chat, so the chat can be looked at with other
+ * people's messages in it: Sam's line, two texts and a voice note (its sound does not exist: the button is greyed).
+ */
+export async function devTalk(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<CareView> {
+  await deps.db.transaction(async (tx) => {
+    const { group } = await devGroup(tx, groupId, userId);
+    const pretend = (await loadMembers(tx, group.id)).filter((m) => m.dev_seed);
+    const [a, b] = [pretend[0], pretend[1] ?? pretend[0]];
+    if (!a || !b) return;
+    // A moment ago, in order (never ahead of the clock, or reading the chat would not clear them).
+    const at = (ms: number) => new Date(now.getTime() - 4 + ms).toISOString();
+    await tx.query(`insert into public.messages (group_id, sender, kind, body, sent_at) values ($1, null, 'sam', $2, $3)`, [group.id, `Morning. ${a.nickname}, I can still smell yesterday. That's on you.`, at(0)]);
+    await tx.query(`insert into public.messages (group_id, sender, kind, body, sent_at) values ($1, $2, 'text', $3, $4)`, [group.id, a.user_id, 'ok ok doing it after lunch', at(1)]);
+    await tx.query(`insert into public.messages (group_id, sender, kind, voice_path, voice_seconds, sent_at) values ($1, $2, 'voice', $3, 12, $4)`, [group.id, b.user_id, `dev/${group.id}/${b.user_id}/note.m4a`, at(2)]);
+    await tx.query(`insert into public.messages (group_id, sender, kind, body, sent_at) values ($1, $2, 'text', $3, $4)`, [group.id, b.user_id, 'not for long', at(3)]);
+  });
+  return getCare(deps, userId, groupId, now);
+}
+
 export async function devOthers(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<CareView> {
   await deps.db.transaction(async (tx) => {
     const { group, me } = await devGroup(tx, groupId, userId);

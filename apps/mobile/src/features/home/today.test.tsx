@@ -51,9 +51,24 @@ describe('the Today card shows only the thing that matters to you right now (02 
     expect(todayCard(v)).toMatchObject({ situation: 'rescue', title: 'Rescue Sam', sub: '2 jobs left · until 4am', action: { type: 'job', kind: 'brain', label: 'Rescue' } });
   });
   it('you joined after birth: "You\'re on the rota from tomorrow. Caress today? +5"', () => {
-    const v = careView({ me: { onRota: false, streak: 0, bestStreak: 0, earnedToday: 0 } }, [{ isMine: false, canDo: false }]);
+    const v = careView({ me: { away: false, onRota: false, streak: 0, bestStreak: 0, earnedToday: 0 } }, [{ isMine: false, canDo: false }]);
     expect(todayCard(v)).toMatchObject({ situation: 'late_joiner', title: "You're on the rota from tomorrow", sub: 'Caress today? +5', action: { type: 'caress' } });
   });
+  it('marked away and back in the app: the card says what happened and what to do, with the Caress button (owner, 28 Dec)', () => {
+    const v = careView({ me: { away: true, onRota: false, streak: 0, bestStreak: 0, earnedToday: 0 } }, [{ isMine: false, canDo: false }]);
+    expect(todayCard(v)).toMatchObject({
+      situation: 'welcome_back',
+      title: 'Welcome back!',
+      sub: 'You were away, so your jobs went to the others. Stroke Sam to rejoin. Your next job comes tomorrow.',
+      action: { type: 'caress', label: 'Caress' },
+    });
+  });
+
+  it('marked away and back after 9pm with jobs still open: the rescue card comes first, because rescuing brings them back too', () => {
+    const v = careView({ day: { ...careView().day, phase: 'rescue' }, me: { away: true, onRota: false, streak: 0, bestStreak: 0, earnedToday: 0 } }, [{ isMine: false, canDo: true }]);
+    expect(todayCard(v).situation).toBe('rescue');
+  });
+
   it('everyone away: "Sam fell asleep", any care wakes him (pronoun from the base)', () => {
     const v = careView({ base: 'f', sam: { ...careView().sam, frozen: true }, jobs: [] });
     expect(todayCard(v)).toMatchObject({ situation: 'frozen', title: 'Sam fell asleep', sub: 'Do any job to wake her' });

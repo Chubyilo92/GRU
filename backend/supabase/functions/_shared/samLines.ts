@@ -12,6 +12,8 @@ export interface SamLines {
   blame: readonly string[];
   /** More people missed than can be named: `{count}` of you. */
   ghosted: string;
+  /** M6a: what he writes in the chat by himself. `{who}`, `{loser}`, `{game}`, `{score}`. */
+  chat: { recordOther: readonly string[]; recordOwn: readonly string[]; recordFirst: readonly string[]; newLeader: readonly string[] };
 }
 
 export const samLines: SamLines = {
@@ -205,5 +207,28 @@ export const samLines: SamLines = {
     "{who}, you missed 9pm. I'm naming a fly after you.",
     "{who}, there's still time to fix this. Barely."
   ],
-  "ghosted": "{count} of you ghosted me today"
+  "ghosted": "{count} of you ghosted me today",
+  "chat": {
+    "recordOther": [
+      "Hey {loser}, {who} just broke your {game} record. {score}. Just saying.",
+      "{loser}, bad news. {who} did {score} in the {game}. Your record is gone.",
+      "{loser}. {who}. {game}. {score}. I'll let you two talk.",
+      "{who} just took the {game} record off {loser} with {score}. I saw everything."
+    ],
+    "recordOwn": [
+      "{who} just broke {who}'s own {game} record. {score}. Show-off.",
+      "{who} beat {who} in the {game}. {score}. Nobody else was even involved.",
+      "New {game} record: {score}. Old holder: also {who}. Calm down."
+    ],
+    "recordFirst": [
+      "First {game} record: {who}, {score}. Beat that.",
+      "The {game} has a record now. {who}, {score}. Who's next?",
+      "{who} set the first {game} record: {score}. It won't beat itself."
+    ],
+    "newLeader": [
+      "{who} just took #1 on the leaderboard",
+      "New #1: {who}. Sorry, {loser}.",
+      "{who} is #1 now. {loser}, you had a good run."
+    ]
+  }
 };

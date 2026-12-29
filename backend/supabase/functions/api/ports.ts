@@ -66,6 +66,31 @@ export interface StorePort {
   subscriber(userId: string): Promise<Subscriber | null>;
 }
 
+/** Private storage for voice notes (M6a): only the server hands out addresses, and only to the group's members. */
+export interface VoiceStore {
+  /** A one-time address the phone uploads the recording to. Null when storage cannot be reached. */
+  uploadUrl(path: string): Promise<string | null>;
+  /** A short-lived address to play it from. Null when it is gone or storage cannot be reached. */
+  playUrl(path: string): Promise<string | null>;
+  remove(paths: string[]): Promise<void>;
+}
+
+/** Expo's push service (M6a). Failing never stops anything else: a push that cannot be sent is simply not sent. */
+export interface PushMessage {
+  to: string;
+  title: string;
+  body: string;
+  data: Record<string, string>;
+}
+export interface PushSender {
+  send(messages: PushMessage[]): Promise<void>;
+}
+
+/** Klipy's GIF search (M6a). The key lives only on the server. Throws when Klipy cannot be asked: the route fails open. */
+export interface GifSearch {
+  search(query: string, options: { contentFilter: string; perPage: number; customerId: string }): Promise<{ id: string; preview: string; width: number | null; height: number | null }[]>;
+}
+
 export interface ServerDeps {
   db: Db;
   auth: AuthVerifier;
@@ -74,6 +99,9 @@ export interface ServerDeps {
   botCheck: BotCheck;
   alerts: Alerts;
   store: StorePort;
+  voices: VoiceStore;
+  push: PushSender;
+  gifs: GifSearch;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
 }

@@ -330,12 +330,48 @@ export const config = {
     quietFromHour: 21,
     quietToHour: 7,
     awayReminderMax: 4,
+    /** GRUMANI 9: the personal reminder at 6pm and the rescue ping at 9pm (M6a). */
+    reminderHour: 18,
+    rescuePingHour: 21,
+    /** "Every 3 to 4 days": days without opening the app on which an away reminder goes out (gaps of 3, 4, 3, 4). */
+    awayReminderDays: [3, 7, 10, 14] as readonly number[],
+    /** GRUMANI 16.7: one nudge per person per day, 7am to 9pm. */
+    nudgesPerPersonPerDay: 1,
+    /** 02 section 9: the Home banner's cross hides it for 7 days. */
+    bannerHideDays: 7,
+    /** How long a sent push stays in the log (the caps and the away count need the last two weeks). */
+    logKeepDays: 35,
+    /** Away reminders go out at midday on the person's own clock (default, DECISIONS 28 Dec). */
+    awayReminderHour: 12,
+    nudgeFromHour: 7,
+    nudgeToHour: 21,
   },
 
   /** GRUMANI 12 and ARCHITECTURE-RULES 10. */
   chat: {
     wipeAfterHours: 24,
     gifRating: 'pg' as const,
+    /** Klipy's own name for that level: its strictest content filter (its docs: off, low, medium, high). */
+    gifContentFilter: 'high' as const,
+    /** A GIF's picture address must be on Klipy's own hosts. */
+    gifHosts: ['klipy.com', 'klipy.co'] as readonly string[],
+    gifsPerSearch: 24,
+    /** Error message 8 ("Slow down a little"): the most messages and GIF searches one person can send in a minute (default, DECISIONS 27 Dec). */
+    /** How many messages the chat loads at a time (the newest first; scrolling up loads the ones before). */
+    pageSize: 200,
+    sendsPerMinute: 30,
+    gifSearchesPerMinute: 20,
+    /** A phone remembers the trending GIFs it was last shown this long, so reopening the sheet asks nothing (28 Dec). */
+    gifTrendingKeepSeconds: 300,
+    /** GRUMANI 7 (owner, 25 Dec): 1 pot point for every 3 messages people send, at most 30 a day per group. */
+    messagesPerPotPoint: 3,
+    potPointsMaxPerDay: 30,
+    /** Doc 2 section 5 (default, DECISIONS 25 Dec): a voice note is at most 2 minutes. */
+    voiceNoteMaxSeconds: 120,
+    /** The most a 2 minute recording can weigh; storage refuses anything bigger or that is not sound. */
+    voiceNoteMaxBytes: 3_000_000,
+    /** A text message's longest length (default, DECISIONS 27 Dec). */
+    textMaxLength: 1000,
     reportCopyKeepDays: 30,
     strikesWindowDays: 30,
     strikesForChatBan: 3,
@@ -344,6 +380,23 @@ export const config = {
   },
 
   /** ARCHITECTURE-RULES 9 (no blank screens, ever). */
+  /**
+   * How often an open app asks the server for news (28 Dec, the owner's go to cut the load before launch). A screen
+   * asks at `fastMs`; after `calmAfter` answers in a row with nothing new, each wait grows by `grow` up to `slowMs`;
+   * anything new, or the person doing something, brings it straight back to fast. Nothing is asked in the background.
+   */
+  polling: {
+    calmAfter: 5,
+    grow: 1.5,
+    chat: { fastMs: 4000, slowMs: 15000 },
+    care: { fastMs: 4000, slowMs: 15000 },
+    /** Every chat's unread count and the Chat tab's dot; the open chat has its own, faster ask. */
+    chats: { fastMs: 10000, slowMs: 30000 },
+    /** The vote cards in the chat: a vote lasts hours, and voting itself answers at once. */
+    voteMs: 20000,
+    /** The shop: it changes once a day, and buying or voting refreshes it at once. */
+    shopMs: 60000,
+  },
   resilience: {
     /** 9.5: if the server has not answered after this long, show the last known Home. */
     startupServerWaitMs: 8_000,

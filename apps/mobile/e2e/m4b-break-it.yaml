@@ -235,6 +235,13 @@ appId: app.grumani
           id: today-list
       - takeScreenshot: break-04-home-after-double-nice
 # 3 · Brain: every answer pressed at once, again and again.
+# iPhone: bring the row to the middle first, or the tap lands on the tab bar (29 Dec).
+- scrollUntilVisible:
+    element:
+      id: job-rescue-brain
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: job-rescue-brain
 # How to play comes first, once per game (owner, 24 Dec).
@@ -268,6 +275,13 @@ appId: app.grumani
 - tapOn:
     id: reward-nice
 # 4 · Gym: Lift hammered twenty times.
+# iPhone: bring the row to the middle first, or the tap lands on the tab bar (29 Dec).
+- scrollUntilVisible:
+    element:
+      id: job-rescue-gym
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: job-rescue-gym
 # How to play comes first, once per game (owner, 24 Dec).
@@ -323,6 +337,14 @@ appId: app.grumani
       id: home-care
     timeout: 10000
 # 5 · Tidy: every wrong move (a tap, a swipe down, sideways, far too hard, far too soft), then real throws.
+# iPhone: Tidy is the last row and its Rescue sits at the edge of the tab bar, so the tap can land on the bar.
+# Pull the jobs list up first (on the list itself: the room above it does not scroll). (29 Dec)
+- swipe:
+    start: "50%, 84%"
+    end: "50%, 70%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     id: job-rescue-tidy
 # How to play comes first, once per game (owner, 24 Dec).
@@ -532,6 +554,13 @@ appId: app.grumani
 - tapOn:
     id: reward-nice
 # 6 · Close the app in the middle of the shower, open it again: Home is back and the shower is still to do.
+# iPhone: bring the row to the middle first, or the tap lands on the tab bar (29 Dec).
+- scrollUntilVisible:
+    element:
+      id: job-rescue-shower
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: job-rescue-shower
 # How to play comes first, once per game (owner, 24 Dec).

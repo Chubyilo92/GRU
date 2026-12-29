@@ -53,7 +53,7 @@ function pretendServer() {
     jobsDone: done.size,
     jobsTotal: 5,
     caress: { isMyTask: false, doneByMe: done.has('caress'), people: [] },
-    me: { onRota: true, streak: samDay, bestStreak: samDay, earnedToday: done.size * 10 },
+    me: { away: false, onRota: true, streak: samDay, bestStreak: samDay, earnedToday: done.size * 10 },
     lastClose: last,
     devSeed: true,
     sparkle: false,

@@ -172,6 +172,19 @@ appId: app.grumani
 - takeScreenshot: m3-08b-building-tab-home
 - tapOn:
     id: tab-chat
+# M6a: the first time in a chat, the one-time sheet ("The group chat that never leaks.").
+- extendedWaitUntil:
+    visible:
+      id: chat-privacy-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: chat-privacy-ok
+    commands:
+      - tapOn:
+          id: chat-privacy-ok
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: m3-08b-building-tab-chat
@@ -474,6 +487,19 @@ appId: app.grumani
 - takeScreenshot: m3-19-born-tab-home
 - tapOn:
     id: tab-chat
+# M6a: the first time in a chat, the one-time sheet ("The group chat that never leaks.").
+- extendedWaitUntil:
+    visible:
+      id: chat-privacy-ok
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: chat-privacy-ok
+    commands:
+      - tapOn:
+          id: chat-privacy-ok
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: m3-19-born-tab-chat

@@ -13,8 +13,9 @@ import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import Storage from 'expo-sqlite/kv-store';
 import { createApiClient, type ApiClient } from '@grumani/api';
+import { systemClock } from '@grumani/core';
 import { createSupabaseIdentity, type IdentityAdapter, type SupabaseAuthLike } from '@grumani/adapters';
-import type { DeviceServices, GameSound } from '../../shared/services';
+import type { DeviceServices, GameSound, NotifyService, NotifyStatus, VoiceService } from '../../shared/services';
 import { isMovingLink, isStillLink, setStillMotion } from '../../shared/stillMotion';
 
 import { oneAtATime } from './sqliteStore';
@@ -116,7 +117,176 @@ function updateStamp(): string {
   return made ? ` · ${made.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${made.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : '';
 }
 
+/**
+ * Voice notes (M6a) with expo-audio 58: AAC in an .m4a, one voice, kept small (the server's storage refuses anything
+ * over 3 MB). The module is loaded only when someone holds the microphone or plays a note, so a phone whose build has
+ * no microphone (before the M6a build) simply does not record: `start` answers false and nothing else happens.
+ */
+function createVoice(): VoiceService {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const audio = () => require('expo-audio') as typeof ExpoAudio;
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  let recorder: ExpoAudio.AudioRecorder | null = null;
+  let startedAt = 0;
+  const quiet = async () => {
+    // Back to the game sounds' way: nothing plays over the silent switch, and the microphone is let go.
+    await audio().setAudioModeAsync({ allowsRecording: false, playsInSilentMode: false }).catch(() => {});
+  };
+  return {
+    async start() {
+      try {
+        const a = audio();
+        const asked = await a.requestRecordingPermissionsAsync();
+        if (!asked.granted) return false;
+        await a.setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+        recorder = new a.AudioModule.AudioRecorder({ ...a.RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, sampleRate: 22050, bitRate: 32000 });
+        await recorder.prepareToRecordAsync();
+        recorder.record();
+        startedAt = systemClock.now().getTime();
+        return true;
+      } catch {
+        recorder = null;
+        await quiet();
+        return false;
+      }
+    },
+    async stop() {
+      const r = recorder;
+      recorder = null;
+      if (!r) return null;
+      try {
+        await r.stop();
+        const seconds = (systemClock.now().getTime() - startedAt) / 1000;
+        return r.uri ? { uri: r.uri, seconds } : null;
+      } catch {
+        return null;
+      } finally {
+        await quiet();
+      }
+    },
+    async cancel() {
+      const r = recorder;
+      recorder = null;
+      try {
+        await r?.stop();
+      } catch {
+        // Nothing was being recorded.
+      } finally {
+        await quiet();
+      }
+    },
+    async upload(uri, uploadUrl) {
+      const file = await (await fetch(uri)).blob();
+      const res = await connection(uploadUrl, { method: 'PUT', headers: { 'content-type': 'audio/mp4', 'x-upsert': 'false' }, body: file });
+      if (!res.ok) throw new Error(`upload answered ${res.status}`);
+    },
+    play(url, on) {
+      try {
+        const a = audio();
+        // A voice note is something the person asked to hear: it plays with the silent switch on too.
+        void a.setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+        const player = a.createAudioPlayer({ uri: url }, { updateInterval: 250 });
+        let over = false;
+        const sub = player.addListener('playbackStatusUpdate', (s) => {
+          if (over) return;
+          if (s.didJustFinish) on({ seconds: s.currentTime, done: true });
+          else on({ seconds: s.currentTime, done: false });
+        });
+        player.play();
+        return () => {
+          if (over) return;
+          over = true;
+          sub.remove();
+          try {
+            player.pause();
+            player.remove();
+          } catch {
+            // Already gone.
+          }
+          void quiet();
+        };
+      } catch {
+        on({ seconds: 0, done: true });
+        return () => {};
+      }
+    },
+  };
+}
+
+/**
+ * Pushes (M6a) with expo-notifications 58 and Expo's push service. Android needs a channel before it will show the
+ * permission box. Loaded only when used, so a phone without the module skips all of it.
+ */
+function createNotify(): NotifyService {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const lib = () => require('expo-notifications') as typeof NotificationsModule;
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  const read = (s: { granted: boolean; canAskAgain: boolean; status: string }): NotifyStatus => (s.granted ? 'granted' : s.status === 'undetermined' && s.canAskAgain ? 'undetermined' : 'denied');
+  const channel = async () => {
+    if (Platform.OS !== 'android') return;
+    const n = lib();
+    await n.setNotificationChannelAsync('default', { name: 'Grumani', importance: n.AndroidImportance.HIGH, lightColor: '#B8E62E' });
+  };
+  return {
+    async status() {
+      try {
+        return read(await lib().getPermissionsAsync());
+      } catch {
+        return 'granted'; // unknown: never nag about something that cannot be checked
+      }
+    },
+    async ask() {
+      try {
+        await channel();
+        const now = await lib().getPermissionsAsync();
+        if (now.granted || !now.canAskAgain) return read(now);
+        return read(await lib().requestPermissionsAsync());
+      } catch {
+        return 'granted';
+      }
+    },
+    async token() {
+      try {
+        if (Platform.OS !== 'ios' && Platform.OS !== 'android') return null;
+        const n = lib();
+        if (!(await n.getPermissionsAsync()).granted) return null;
+        await channel();
+        const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
+        if (!projectId) return null;
+        const t = await n.getExpoPushTokenAsync({ projectId });
+        return t.data ? { token: t.data, platform: Platform.OS } : null;
+      } catch {
+        return null;
+      }
+    },
+    async openSettings() {
+      await Linking.openSettings().catch(() => {});
+    },
+    onOpened(handler) {
+      try {
+        const n = lib();
+        const tell = (r: NotificationsModule.NotificationResponse | null) => {
+          const data = r?.notification.request.content.data as { kind?: unknown; groupId?: unknown } | undefined;
+          if (data) handler({ kind: typeof data.kind === 'string' ? data.kind : undefined, groupId: typeof data.groupId === 'string' ? data.groupId : undefined });
+        };
+        // The push that opened the app, once.
+        const first = n.getLastNotificationResponse();
+        if (first) {
+          n.clearLastNotificationResponse();
+          tell(first);
+        }
+        const sub = n.addNotificationResponseReceivedListener(tell);
+        return () => sub.remove();
+      } catch {
+        return () => {};
+      }
+    },
+  };
+}
+
 export const device: DeviceServices = {
+  notify: createNotify(),
+  voice: createVoice(),
   timezone: () => Localization.getCalendars()[0]?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'Europe/London',
   async share(message) {
     try {

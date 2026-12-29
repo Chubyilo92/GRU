@@ -22,9 +22,11 @@ export interface SamLines {
   blame: readonly string[];
   /** More people missed than can be named: \`{count}\` of you. */
   ghosted: string;
+  /** M6a: what he writes in the chat by himself. \`{who}\`, \`{loser}\`, \`{game}\`, \`{score}\`. */
+  chat: { recordOther: readonly string[]; recordOwn: readonly string[]; recordFirst: readonly string[]; newLeader: readonly string[] };
 }
 
-export const samLines: SamLines = ${JSON.stringify({ moods: source.moods, blame: source.blame, ghosted: source.ghosted }, null, 2)};
+export const samLines: SamLines = ${JSON.stringify({ moods: source.moods, blame: source.blame, ghosted: source.ghosted, chat: { recordOther: source.chat.recordOther, recordOwn: source.chat.recordOwn, recordFirst: source.chat.recordFirst, newLeader: source.chat.newLeader } }, null, 2)};
 `;
 
 // M4b: the brain quiz bank and the vote questions, for the server only (the phone never holds a quiz answer, and gets

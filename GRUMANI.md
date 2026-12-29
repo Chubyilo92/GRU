@@ -117,7 +117,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - **One game for every member, every day (owner, 22 Dec):** the number of jobs matches the number of people on the rota (never fewer than 5), so everyone plays and gets a go at the records each day. The jobs rotate, so everyone cycles through every game.
 - The trade-off, accepted: a full day needs every one of them done, so big groups will miss full days more often; rescue after 9pm is how the group covers for someone.
 - The caress is an extra for everyone (below), never instead of a job.
-- **The rota is fixed at 4am** for the whole day. Someone joining starts tomorrow; someone leaving mid-day leaves their undone job open for anyone to rescue at once. An away member who comes back caresses today and gets a job from tomorrow.
+- **The rota is fixed at 4am** for the whole day. Someone joining starts tomorrow; someone leaving mid-day leaves their undone job open for anyone to rescue at once. An away member comes back by looking after him (a caress, or a job rescued after 9pm): opening the app alone is not enough (owner, 28 Dec). They caress today and get a job from tomorrow.
 - **Away is counted per group:** being away in one group says nothing about another.
 - The rota is automatic and spreads job types around. Away members are skipped and their jobs go to the active ones.
 - **People in several groups** have a real job in every group they are on the rota of (one game each, 22 Dec), so nobody is ever left only caressing.
@@ -183,7 +183,7 @@ Last updated: 12 December 2026 · Status: design stage (no app code yet)
 - A user can be in many groups, and **several Grumanis per person is a core design choice**: it multiplies groups (football, family, cousins, church, childhood friends), chats and engagement, and it is how the app grows (each person brings friends from another circle). The home screen swipes between their Grumanis and each has its own widget. [decided: at most 10 groups per person]
 - **Away:** 2 days with no job and no caress → marked away 💤.
   - Missed jobs are named for the first 2 days, then the person is marked away.
-  - Their jobs go to active members; they return to the rotation instantly when they come back.
+  - Their jobs go to active members. They come back the moment they stroke Sam or rescue a job, and are on the rota from the next day. Until then they are not handed jobs, are never named and Home tells them so: "Welcome back! You were away, so your jobs went to the others. Stroke Sam to rejoin. Your next job comes tomorrow." (owner, 28 Dec).
   - Sam names them once when they go away, then stops.
   - One re-engagement push every 3–4 days with Sam's state.
   - Away members earn no points, their streak resets and their vote doesn't count. They are never blamed on the "So close" card.
@@ -246,7 +246,7 @@ One line stays here because it is the point of the product: **the group builds h
 - **Tone:** aimed at the skip, never at anyone's looks, body, intelligence or family. Body wording is **"fitness level"**, never real-world weight; the visuals stay as designed.
 - Lines rotate from a big pool (about 20 per mood, written at build time); the same line never shows twice in a row in a group.
 - **Pronouns follow the base:** Boy uses he, Girl uses she, Neither uses they. Sam's own lines are written in the first person ("You forgot me again") so most need no pronoun; any text about Sam (pushes, cards, the reveal) is written as a template with he/she/they filled in from the base.
-- Lines show in the home-screen bubble, the widget (short version), notifications, and **Sam also posts his lines and nudges into the group chat**.
+- Lines show in the home-screen bubble, the widget (short version), notifications, and **Sam also posts his lines into the group chat**. Nudges stay private: a push to that one person, never said in the chat (owner, 28 Dec).
 
 **Sam is a member of the group chat and starts conversations himself (owner, 25 Dec; built in M6a).** He writes without being asked, as a message with his face:
 
@@ -267,7 +267,7 @@ Several versions of each, so nobody reads the same one twice in a row; the owner
 - **Notifications:** one morning push with Sam's state; one personal reminder at **6pm** if your job isn't done; one **9pm "rescue Sam"** ping to everyone if jobs are left (counts as one of the **max 2 group pings a day**). Plus the birth push and the away re-engagement push (every 3–4 days).
 - **Sound:** short effects (munching, splashing, heart pops, confetti burst), following the phone's silent switch.
 - **People in several groups** get one combined push per slot (morning, 6pm, 9pm) that lists the Grumanis that need them, never one push per group. [decided]
-- **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Sam's lines and nudges disappear with them. **Voice notes (owner, 25 Dec):** people can send them; the sound is deleted after 24 hours like any message, muting, Report and Block work the same, and a reported one is turned into text for the hourly check. Nothing is kept except reported messages (section 12).
+- **Chat:** messages in a group chat disappear **24 hours after they are sent** (like Snapchat). Sam's lines disappear with them. **Voice notes (owner, 25 Dec):** people can send them; the sound is deleted after 24 hours like any message, muting, Report and Block work the same, and a reported one is turned into text for the hourly check. Nothing is kept except reported messages (section 12).
 
 ## 10. Animations
 

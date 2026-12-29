@@ -38,6 +38,19 @@ const authClient = createClient(supabaseUrl, env('SUPABASE_ANON_KEY'), { auth: {
 const adminKey = env('SUPABASE_SERVICE_ROLE_KEY');
 const admin = adminKey ? createClient(supabaseUrl, adminKey, { auth: { persistSession: false } }) : null;
 
+const VOICE_BUCKET = 'voice-notes';
+
+interface KlipyFile {
+  url?: string;
+  width?: number;
+  height?: number;
+}
+interface KlipyItem {
+  id?: number | string;
+  slug?: string;
+  file?: Record<string, { webp?: KlipyFile; gif?: KlipyFile } | undefined>;
+}
+
 function randomInt(n: number): number {
   // Unbiased: reject values that would make some results more likely.
   const limit = Math.floor(0x100000000 / n) * n;
@@ -84,6 +97,54 @@ const deps: ServerDeps = {
     // owner) when /v1/jobs/status is not ok. Direct email through SES joins here when sending is set up (M6a).
     async send(subject, body) {
       console.error(`ALERT: ${subject}\n${body}`);
+    },
+  },
+  // Klipy (M6a). Version and last checked: docs.klipy.com "GIFs search API", 27 Dec 2026 (content_filter off, low,
+  // medium, high; per_page 8 to 50). An empty search shows what is trending. Anything unexpected throws: fail open.
+  gifs: {
+    async search(query, options) {
+      const key = env('KLIPY_API_KEY');
+      if (!key) throw new Error('no Klipy key');
+      const params = new URLSearchParams({ per_page: String(options.perPage), content_filter: options.contentFilter, customer_id: options.customerId, format_filter: 'webp,gif' });
+      if (query) params.set('q', query);
+      const res = await fetch(`https://api.klipy.com/api/v1/${key}/gifs/${query ? 'search' : 'trending'}?${params}`, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) throw new Error(`Klipy answered ${res.status}`);
+      const body = (await res.json()) as { result?: boolean; data?: { data?: KlipyItem[] } };
+      if (!body.result || !Array.isArray(body.data?.data)) throw new Error('Klipy answered in a shape we do not know');
+      return body.data.data.map((item) => {
+        const small = item.file?.sm?.webp ?? item.file?.sm?.gif ?? item.file?.md?.webp ?? item.file?.md?.gif ?? item.file?.xs?.webp ?? item.file?.xs?.gif;
+        return { id: String(item.slug ?? item.id ?? ''), preview: small?.url ?? '', width: small?.width ?? null, height: small?.height ?? null };
+      });
+    },
+  },
+  // Expo's push service (M6a): at most 100 messages a request; nothing here ever throws into a route.
+  push: {
+    async send(messages) {
+      const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json' };
+      if (env('EXPO_ACCESS_TOKEN')) headers.authorization = `Bearer ${env('EXPO_ACCESS_TOKEN')}`;
+      for (let i = 0; i < messages.length; i += 100) {
+        const batch = messages.slice(i, i + 100).map((m) => ({ to: m.to, title: m.title, body: m.body, data: m.data, sound: 'default' }));
+        const res = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers, body: JSON.stringify(batch) });
+        if (!res.ok) throw new Error(`Expo push answered ${res.status}`);
+      }
+    },
+  },
+  // Voice notes (M6a): a private bucket; only these signed, short-lived addresses ever reach a phone.
+  voices: {
+    async uploadUrl(path) {
+      if (!admin) return null;
+      const { data, error } = await admin.storage.from(VOICE_BUCKET).createSignedUploadUrl(path);
+      return error || !data ? null : data.signedUrl;
+    },
+    async playUrl(path) {
+      if (!admin) return null;
+      const { data, error } = await admin.storage.from(VOICE_BUCKET).createSignedUrl(path, 3600);
+      return error || !data ? null : data.signedUrl;
+    },
+    async remove(paths) {
+      if (!admin) throw new Error('no admin key: cannot delete voice notes');
+      const { error } = await admin.storage.from(VOICE_BUCKET).remove(paths);
+      if (error) throw new Error(`could not delete voice notes: ${error.message}`);
     },
   },
   store: createRevenueCat({ secretKey: env('REVENUECAT_SECRET_KEY'), webhookSecret: env('REVENUECAT_WEBHOOK_SECRET') }),

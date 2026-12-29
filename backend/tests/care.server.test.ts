@@ -429,12 +429,15 @@ describe('GRUMANI 5 "Away": 2 days with no job and no caress', () => {
     expect(v.mood).toBe('angry');
     expect(v.line).not.toContain('Jon');
 
-    // He comes back: active at once, caress today, a job from tomorrow.
+    // He opens the app: still away until he looks after Sam (owner, 28 Dec). The caress brings him back: active at
+    // once, a job from tomorrow.
     const back = await care(g, 2);
-    expect((await memberStates(g)).Jon).toBe('active');
-    expect(back.me.onRota).toBe(false);
+    expect((await memberStates(g)).Jon).toBe('away');
+    expect(back.me).toMatchObject({ away: true, onRota: false });
     expect(back.caress.isMyTask).toBe(true);
     expect((await caress(g, 2)).status).toBe(200);
+    expect((await memberStates(g)).Jon).toBe('active');
+    expect((await care(g, 2)).me.away).toBe(false);
     goTo('2026-12-20', '12:00');
     expect((await care(g, 2)).jobs.some((j) => j.isMine)).toBe(true);
   });
@@ -460,6 +463,10 @@ describe('GRUMANI 5 "Away": 2 days with no job and no caress', () => {
     expect(v.mood).toBe('sleepy');
     expect(v.jobs).toEqual([]);
     expect(v.caress.isMyTask).toBe(true);
+    // Looking is not enough (owner, 28 Dec): the next day is still frozen until someone strokes him.
+    s.clock.advanceDays(1);
+    expect((await care(g, 0)).sam.frozen).toBe(true);
+    expect((await caress(g, 0)).status).toBe(200);
     s.clock.advanceDays(1);
     const next = await care(g, 0);
     expect(next.lastClose).toMatchObject({ outcome: 'frozen', step: 0 });
