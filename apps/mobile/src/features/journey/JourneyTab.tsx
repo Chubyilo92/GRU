@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Canvas, Path } from '@shopify/react-native-skia';
 import { config, fill, messages } from '@grumani/config';
@@ -6,15 +6,16 @@ import { pronouns, stepOpens } from '@grumani/core';
 import type { GroupSummary, Journey } from '@grumani/api';
 import type { SamState } from '@grumani/avatar';
 import { SamCanvas } from '@grumani/avatar/skia';
-import { Button, Sheet, colour, font, radius, space } from '@grumani/ui';
+import { Button, LogoOnBlack, Sheet, colour, font, radius, space } from '@grumani/ui';
 import { useCare } from '../../shared/care';
 import { LineIcon } from '../../shared/icons';
 import { useNavigation } from '../../shared/navigation';
+import { useAppServices } from '../../shared/services';
 import { usePhoneBack } from '../../shared/phoneBack';
 import { WalletPill } from '../../shared/rewardFx';
-import { dressed } from '../../shared/scene';
 import { SwitcherPill, SwitcherSheet } from '../../shared/switcher';
 import { PATH_FRAME, TOUCH_REACH, nearestStep, pathLine, pathPoints } from './path';
+import { ComingNext, GoalWarning, SHARE_CARD, ShareCard, StreakAndBadges, ThisWeek, samOn } from './Parts';
 import { useJourney } from './useJourney';
 
 /**
@@ -25,11 +26,6 @@ import { useJourney } from './useJourney';
 const t = messages.journey;
 const GOAL = config.journey.goalDay;
 const NORMAL = config.journey.recoveryDays;
-
-/** Sam on a given day, standing calmly (GRUMANI 10: before and after pictures always show him calm). */
-function samOn(j: Journey, day: number, id: string): SamState {
-  return { ...dressed(j.base, j.look, j.outfit), day, id, mood: undefined };
-}
 
 /** His head, cut from his own drawing (the same cut as the switcher's face). */
 function FaceOn({ state, size }: { state: SamState; size: number }) {
@@ -60,6 +56,19 @@ export function JourneyTab({ group }: { group: GroupSummary }) {
   const [step, setStep] = useState<number | null>(null);
   // Android's back button closes an opened day, as its × does (02 section 8b).
   usePhoneBack(step !== null, () => setStep(null));
+  const { device } = useAppServices();
+  const card = useRef<ComponentRef<typeof View>>(null);
+  const sharing = useRef(false);
+  // One press, one share sheet: a second press while it opens does nothing.
+  const share = async () => {
+    if (sharing.current) return;
+    sharing.current = true;
+    try {
+      await device.shareView?.(card);
+    } finally {
+      sharing.current = false;
+    }
+  };
 
   if (!journey) return <JourneySkeleton failed={failed} onRetry={() => void refresh()} />;
   return (
@@ -79,9 +88,17 @@ export function JourneyTab({ group }: { group: GroupSummary }) {
           ) : null}
         </View>
         <Header journey={journey} />
+        {journey.sam.day >= GOAL && journey.sam.goalWarning ? <GoalWarning journey={journey} /> : null}
         <ThePath journey={journey} width={width} onOpen={setStep} />
-        <BeforeAfter journey={journey} width={width} />
+        <ThisWeek journey={journey} />
+        <BeforeAfter journey={journey} width={width} onShare={share} />
+        <StreakAndBadges journey={journey} />
+        <ComingNext journey={journey} />
       </ScrollView>
+      {/* The share card is drawn off the edge of the screen, so its picture can be taken when Share is pressed. */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: -SHARE_CARD.width - 40, top: 0 }}>
+        <ShareCard ref={card} journey={journey} />
+      </View>
       <SwitcherSheet visible={switcher} current={journey.groupId} onClose={() => setSwitcher(false)} onPick={(id) => nav.choose?.(id)} />
       <StepSheet journey={journey} step={step} width={width} onClose={() => setStep(null)} />
     </View>
@@ -94,9 +111,13 @@ function Header({ journey }: { journey: Journey }) {
   const under = atGoal || sam.daysToNormal === 0 ? fill(t.streakOnly, { streak: groupStreak }) : fill(sam.daysToNormal === 1 ? t.toNormalOne : t.toNormal, { left: sam.daysToNormal, streak: groupStreak });
   return (
     <View style={{ paddingHorizontal: space.xl, paddingTop: space.sm }}>
-      <Text testID="journey-group" style={{ fontFamily: font.bold, fontSize: 13, letterSpacing: 0.6, color: colour.grey.text2 }}>
-        {journey.groupName.toUpperCase()}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text testID="journey-group" numberOfLines={1} style={{ flexShrink: 1, fontFamily: font.bold, fontSize: 13, letterSpacing: 0.6, color: colour.grey.text2 }}>
+          {journey.groupName.toUpperCase()}
+        </Text>
+        {/* Owner, 29 Dec: the most shared page says Grumani, by the group name and inside its pictures. */}
+        <LogoOnBlack testID="journey-mark" size={13} />
+      </View>
       <Text testID="journey-title" style={{ fontFamily: font.display, fontSize: atGoal ? 28 : 34, color: colour.black, marginTop: 2 }}>
         {atGoal ? fill(t.keepAtBest, { name: journey.name, his: pronouns(journey.base).his }) : fill(t.dayOf, { day: sam.day })}
       </Text>
@@ -156,6 +177,9 @@ function ThePath({ journey, width, onOpen }: { journey: Journey; width: number; 
         <View style={{ marginTop: -14 * k }}>
           <SamCanvas state={goalSam} height={250 * k} />
         </View>
+        <View style={{ position: 'absolute', bottom: 8 * k }}>
+          <LogoOnBlack testID="journey-mark-goal" size={10 * k} />
+        </View>
       </View>
       <Text style={{ ...label, left: top.x + 72 * k, top: top.y - 110 * k, color: colour.black }}>{t.theGoal}</Text>
       {/* Sam's face of today on his step (at the goal he stands in the goal card itself). */}
@@ -174,7 +198,7 @@ function ThePath({ journey, width, onOpen }: { journey: Journey; width: number; 
 }
 
 /** Two Sams side by side, both standing calmly; the right one on the lime tint. */
-function Pair({ journey, left, right, width, id }: { journey: Journey; left: { day: number; tag: string }; right: { day: number; tag: string } | null; width: number; id: string }) {
+function Pair({ journey, left, right, width, id, mark }: { journey: Journey; left: { day: number; tag: string }; right: { day: number; tag: string } | null; width: number; id: string; mark?: boolean }) {
   const cardW = right ? (width - space.lg * 2 - 10) / 2 : width - space.lg * 2;
   const cardH = 330 * (width / PATH_FRAME.width);
   return (
@@ -188,6 +212,11 @@ function Pair({ journey, left, right, width, id }: { journey: Journey; left: { d
             <View>
               <SamCanvas state={samOn(journey, c.day, `${id}${i}`)} height={cardH} />
             </View>
+            {mark && (i === 1 || !right) ? (
+              <View style={{ position: 'absolute', right: 10, bottom: 10 }}>
+                <LogoOnBlack testID={`${id}-mark`} size={12} />
+              </View>
+            ) : null}
           </View>
         ) : null,
       )}
@@ -195,7 +224,7 @@ function Pair({ journey, left, right, width, id }: { journey: Journey; left: { d
   );
 }
 
-function BeforeAfter({ journey, width }: { journey: Journey; width: number }) {
+function BeforeAfter({ journey, width, onShare }: { journey: Journey; width: number; onShare: () => void }) {
   const { totals, sam } = journey;
   const words = { group: journey.groupName, name: journey.name, ...pronouns(journey.base) };
   // The day he is born there is nothing to compare yet: day 0 alone, and a line saying so.
@@ -215,7 +244,7 @@ function BeforeAfter({ journey, width }: { journey: Journey; width: number }) {
         </Text>
       </View>
       <View style={{ marginTop: space.lg, marginHorizontal: space.lg }}>
-        <Pair journey={journey} id="journey-ba" width={width} left={{ day: 0, tag: fill(t.dayTag, { day: 0 }) }} right={first ? null : { day: sam.day, tag: fill(t.todayTag, { day: sam.day }) }} />
+        <Pair mark journey={journey} id="journey-ba" width={width} left={{ day: 0, tag: fill(t.dayTag, { day: 0 }) }} right={first ? null : { day: sam.day, tag: fill(t.todayTag, { day: sam.day }) }} />
       </View>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: space.md, marginHorizontal: space.lg }}>
         {stats.map(([id, value, label]) => (
@@ -228,7 +257,7 @@ function BeforeAfter({ journey, width }: { journey: Journey; width: number }) {
         ))}
       </View>
       {first ? null : (
-        <Pressable testID="journey-share" accessibilityRole="button" accessibilityLabel={t.share} style={{ marginTop: 14, marginHorizontal: space.lg, backgroundColor: colour.black, borderRadius: 16, paddingVertical: 14, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
+        <Pressable testID="journey-share" accessibilityRole="button" accessibilityLabel={t.share} onPress={onShare} style={{ marginTop: 14, marginHorizontal: space.lg, backgroundColor: colour.black, borderRadius: 16, paddingVertical: 14, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
           <LineIcon name="share" size={18} tint={colour.white} weight={2.2} />
           <Text style={{ fontFamily: font.bold, fontSize: 16, color: colour.white }}>{t.share}</Text>
         </Pressable>

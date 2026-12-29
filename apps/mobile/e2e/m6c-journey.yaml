@@ -201,23 +201,49 @@ appId: app.grumani
     notVisible:
       id: journey-step-sheet
     timeout: 20000
-# Further down the same tab: before and after.
+# Further down the same tab: this week, then before and after.
 - scrollUntilVisible:
     element:
-      id: journey-stat-days
+      id: journey-tomorrow
     direction: DOWN
     timeout: 40000
-    visibilityPercentage: 60
+    visibilityPercentage: 90
+- assertVisible: "This week"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m6c-03-this-week
 - scrollUntilVisible:
     element:
       id: journey-share
     direction: DOWN
-    timeout: 20000
-    visibilityPercentage: 60
-    optional: true
+    timeout: 40000
+    visibilityPercentage: 90
 - assertVisible: "Before and after"
-- assertVisible: "Today · Day 6"
 - assertVisible: "jobs done"
+- assertVisible:
+    id: journey-ba-mark
 - waitForAnimationToEnd:
     timeout: 2500
-- takeScreenshot: m6c-03-before-and-after
+- takeScreenshot: m6c-04-before-and-after
+# Share: the phone's own share sheet opens with the card. Back closes it and the tab is still there.
+- tapOn:
+    id: journey-share
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m6c-05-share-sheet
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: journey-share
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: journey-next-3
+    direction: DOWN
+    timeout: 40000
+    visibilityPercentage: 90
+- assertVisible: "Streak and badges"
+- assertVisible: "Coming next"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m6c-06-badges-and-coming-next

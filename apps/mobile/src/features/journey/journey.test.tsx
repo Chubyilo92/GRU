@@ -18,9 +18,10 @@ import { nearestStep, pathLine, pathPoints } from './path';
  */
 const group = { id: 'g1', name: 'The Lads', state: 'born', mascotName: 'Sam' } as unknown as GroupSummary;
 
+const shareView = jest.fn(async () => true);
 function boot(journey: () => Promise<Journey>, store = createMemoryStore()) {
   const api = { journey: jest.fn(journey), care: jest.fn(async () => careView({ groupId: 'g1' })) };
-  const services: Services = { analytics: createFakeAnalytics(), crash: createFakeCrash(), store, api: api as never, identity: {} as never, device: { timezone: () => 'Europe/London', share: async () => {}, appVersion: 'test' } };
+  const services: Services = { analytics: createFakeAnalytics(), crash: createFakeCrash(), store, api: api as never, identity: {} as never, device: { timezone: () => 'Europe/London', share: async () => {}, appVersion: 'test', shareView } };
   return { api, store, ui: <ServicesProvider services={services}><JourneyTab group={group} /></ServicesProvider> };
 }
 
@@ -133,6 +134,77 @@ describe('the Journey tab, alone', () => {
   it('before birth it says only "Opens when Sam is born"', async () => {
     await render(<JourneyBeforeBirth name="Sam" />);
     expect(screen.getByTestId('journey-before-birth')).toHaveTextContent('Opens when Sam is born');
+  });
+});
+
+describe('the parts the owner picked on 29 Dec (option A of each)', () => {
+  it('this week: one circle per closed day with its mark, the legend, and tomorrow in the day-complete words', async () => {
+    await render(boot(async () => journeyView()).ui);
+    expect(await screen.findByText('This week')).toBeTruthy();
+    expect(screen.getAllByTestId('journey-week-full')).toHaveLength(5);
+    expect(screen.getAllByTestId('journey-week-so_close')).toHaveLength(1);
+    expect(screen.queryByTestId('journey-week-slipped')).toBeNull();
+    expect(screen.getByText('full')).toBeTruthy();
+    expect(screen.getByText('so close')).toBeTruthy();
+    expect(screen.getByText('slipped')).toBeTruthy();
+    expect(screen.getByTestId('journey-tomorrow')).toHaveTextContent(/TOMORROW, IF ALL 5 GET DONE/);
+    expect(screen.getByTestId('journey-tomorrow-change')).toHaveTextContent('Teeth return');
+  });
+
+  it('streak and badges: the group streak, your streak, the five badges, earned or not', async () => {
+    await render(boot(async () => journeyView()).ui);
+    expect(await screen.findByText('Streak and badges')).toBeTruthy();
+    expect(screen.getByTestId('journey-group-streak')).toHaveTextContent('4');
+    expect(screen.getByTestId('journey-my-streak')).toHaveTextContent('6');
+    for (const [badge, name, earned] of [['first_full_day', 'First full day', true], ['seven_day_streak', '7-day streak', false], ['back_to_normal', 'Back to normal', false], ['goal_reached', 'Goal reached', false], ['perfect_scores', 'Perfect scores', true]] as const) {
+      const b = screen.getByTestId(`journey-badge-${badge}`);
+      expect(b).toHaveTextContent(name);
+      expect(b.props.accessibilityState.selected).toBe(earned);
+    }
+  });
+
+  it('coming next: four locked tiles marked Coming soon, and nothing behind them', async () => {
+    await render(boot(async () => journeyView()).ui);
+    expect(await screen.findByText('Coming next')).toBeTruthy();
+    expect(screen.getByTestId('journey-next-0')).toHaveTextContent(/New outfits.*Coming soon/);
+    expect(screen.getByTestId('journey-next-1')).toHaveTextContent(/His own place/);
+    expect(screen.getByTestId('journey-next-2')).toHaveTextContent(/A job/);
+    expect(screen.getByTestId('journey-next-3')).toHaveTextContent(/A pet/);
+    expect(screen.getByTestId('journey-next-0').props.onPress).toBeUndefined();
+  });
+
+  const at30 = { day: 30, bestDay: 30, daysToNormal: 0, tomorrow: null };
+  it('the warning shows at the goal after one bad day', async () => {
+    await render(boot(async () => journeyView({ sam: { ...at30, goalWarning: true } })).ui);
+    expect(await screen.findByTestId('journey-warning')).toHaveTextContent('One more bad day and he slips');
+    expect(screen.queryByTestId('journey-tomorrow')).toBeNull();
+  });
+
+  it('and not at the goal on a good run', async () => {
+    await render(boot(async () => journeyView({ sam: { ...at30, goalWarning: false } })).ui);
+    await screen.findByTestId('journey-tab');
+    expect(screen.queryByTestId('journey-warning')).toBeNull();
+  });
+
+  it('Grumani is on the page: by the group name, on the goal picture and on today\'s picture', async () => {
+    await render(boot(async () => journeyView()).ui);
+    await screen.findByTestId('journey-tab');
+    expect(screen.getByTestId('journey-mark')).toBeTruthy();
+    expect(screen.getByTestId('journey-mark-goal')).toBeTruthy();
+    expect(screen.getByTestId('journey-ba-mark')).toBeTruthy();
+  });
+
+  it('Share hands the black card to the phone: the mark, the group, Day 0 and today, the three numbers; once per press', async () => {
+    shareView.mockClear();
+    await render(boot(async () => journeyView()).ui);
+    await screen.findByTestId('journey-tab');
+    const card = screen.getByTestId('journey-share-card');
+    expect(card).toHaveTextContent(/The Lads/);
+    expect(card).toHaveTextContent(/Day 0/);
+    expect(card).toHaveTextContent(/Day 6/);
+    expect(card).toHaveTextContent(/6 days · 87 jobs · -10 flies/);
+    await fireEvent.press(screen.getByTestId('journey-share'));
+    await waitFor(() => expect(shareView).toHaveBeenCalledTimes(1));
   });
 });
 

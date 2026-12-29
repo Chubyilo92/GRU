@@ -1,5 +1,5 @@
 export { colour, font, space, radius } from './tokens';
-export { Logo, LOGO_PICTURES, logoMetrics } from './Logo';
+export { Logo, LogoOnBlack, LOGO_PICTURES, logoMetrics } from './Logo';
 export { TabBar } from './TabBar';
 export type { TabItem } from './TabBar';
 export { ScreenFrame, ScreenBoundary, DefaultSkeleton } from './ScreenFrame';
