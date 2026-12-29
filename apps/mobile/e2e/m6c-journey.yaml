@@ -1,0 +1,211 @@
+# M6c: the Journey tab. The test group plays six full days (so Sam is on day 6, as drawn in Grumani-journey.png),
+# then the tab is opened and photographed: the path, a passed step opened and closed, before and after, Share.
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+# The iPhone simulator can leave an "Open in Grumani?" prompt from the last journey over the start screen: clear it.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Cancel"
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard:
+    optional: true # the iPhone simulator sometimes shows no keyboard to hide
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+# Six full days: 7am, the others do their jobs, mine, then 4am.
+- repeat:
+    times: 6
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: care-test-skip-jobs
+          direction: DOWN
+          timeout: 30000
+          visibilityPercentage: 100
+      - tapOn:
+          id: care-test-skip-jobs
+      - extendedWaitUntil:
+          visible:
+            id: care-test-others
+          timeout: 20000
+      - tapOn:
+          id: care-test-others
+      - scrollUntilVisible:
+          element:
+            id: "care-test-job-.*"
+          direction: UP
+          timeout: 60000
+          visibilityPercentage: 100
+      - tapOn:
+          id: "care-test-job-.*"
+      - extendedWaitUntil:
+          notVisible:
+            id: "care-test-job-.*"
+          timeout: 30000
+      - scrollUntilVisible:
+          element:
+            id: care-test-skip-next
+          direction: DOWN
+          timeout: 30000
+          visibilityPercentage: 100
+      - tapOn:
+          id: care-test-skip-next
+      - waitForAnimationToEnd:
+          timeout: 3000
+- scrollUntilVisible:
+    element:
+      id: care-test-back
+    direction: UP
+    timeout: 60000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+# The morning's moment comes first; close it to see Home.
+- extendedWaitUntil:
+    visible:
+      id: moment-ok
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: moment-ok
+    commands:
+      - tapOn:
+          id: moment-ok
+- tapOn:
+    id: tab-journey
+- extendedWaitUntil:
+    visible:
+      id: journey-tab
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Day 6 of 30"
+    timeout: 30000
+- assertVisible: "Rock bottom"
+- assertVisible: "Day 10 · Back to normal"
+- assertVisible: "The goal"
+- assertVisible: "Today · Day 6"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m6c-01-the-path
+# A passed step: that day next to the day before, closed with its ×.
+- tapOn:
+    id: journey-step-3
+- extendedWaitUntil:
+    visible:
+      id: journey-step-sheet
+    timeout: 20000
+- assertVisible: "Acne half gone"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m6c-02-day-3-opened
+- tapOn:
+    id: sheet-close
+- extendedWaitUntil:
+    notVisible:
+      id: journey-step-sheet
+    timeout: 20000
+# Further down the same tab: before and after.
+- scrollUntilVisible:
+    element:
+      id: journey-share
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 100
+- assertVisible: "Before and after"
+- assertVisible: "Today · Day 6"
+- assertVisible: "jobs done"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m6c-03-before-and-after

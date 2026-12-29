@@ -15,6 +15,8 @@ const PATHS = {
   lock: 'M6.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3',
   search: 'M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M15.5 15.5 20 20',
   back: 'M14.5 5 8 12l6.5 7',
+  // M6c, the Journey: the Share button's arrow (design/screens/build_journey.py).
+  share: 'M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6',
   send: 'M12 19.5V5M5.5 11.5 12 5l6.5 6.5',
   // Filled: play and pause on a voice note.
   play: 'M8 5.5v13l11-6.5z',

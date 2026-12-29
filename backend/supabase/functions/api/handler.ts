@@ -24,6 +24,7 @@ import {
   startWebGuest,
 } from './groups.ts';
 import { caress, closeDueDays, devOthers, devSeed, devSkip, devTalk, doJob, getCare, jobsStatus, playStart } from './care.ts';
+import { getJourney } from './journey.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
 import { getBlocks, searchGifs, getChat, getOlder, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
@@ -308,6 +309,8 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('shopTake', await takeWithPlus(deps, user.userId, id, await readBody(request, endpoints.shopTake.request), at));
       case 'wallet':
         return respond('wallet', await getWallet(deps.db, user.userId, id, at));
+      case 'journey':
+        return respond('journey', await getJourney(deps, user.userId, id, at));
       case 'leaderboard':
         return respond('leaderboard', await openLeaderboard(deps.db, user.userId, id));
       case 'chats':

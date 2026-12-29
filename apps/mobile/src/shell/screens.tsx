@@ -9,6 +9,7 @@ import { HomeCare, HomeEmpty, HomeWithGroup } from '../features/home';
 import { Decorate, Room } from '../features/room';
 import { ShopBeforeBirth, ShopTab, SpendCard } from '../features/shop';
 import { VoteTab } from '../features/vote';
+import { JourneyBeforeBirth, JourneyTab } from '../features/journey';
 import { fill, messages } from '@grumani/config';
 import { useMe } from '../shared/me';
 import { useNavigation } from '../shared/navigation';
@@ -189,14 +190,20 @@ function ShopOfShown({ data }: { data: StarterData }) {
   return <ShopTab key={shown.id} group={shown} />;
 }
 
-function PlainScreen({ data }: { data: StarterData }) {
-  return <StarterScreen data={data} />;
+/** M6c: the Journey of the Grumani on Home; one line while it is still being built (02 section 3.6). */
+function JourneyOfShown({ data }: { data: StarterData }) {
+  const { me } = useMe();
+  const shown = useShownGroup();
+  if (me && me.groups.length === 0) return <HomeEmpty />;
+  if (!shown) return <StarterScreen data={data} />;
+  if (shown.state === 'building' || shown.pendingReveal) return <JourneyBeforeBirth name={shown.mascotName ?? messages.me.defaultName} />;
+  return <JourneyTab key={shown.id} group={shown} />;
 }
 
 export const screens: readonly ScreenDefinition[] = [
   { key: 'home', label: 'Home', emptyText: 'Nothing here yet.', load: loadStarterData, Component: HomeTab },
   { key: 'chat', label: 'Chat', emptyText: 'Nothing here yet.', load: loadStarterData, Component: ChatTab },
-  { key: 'journey', label: 'Journey', emptyText: 'Nothing here yet.', load: loadStarterData, Component: PlainScreen },
+  { key: 'journey', label: 'Journey', emptyText: 'Nothing here yet.', load: loadStarterData, Component: JourneyOfShown },
   { key: 'shop', label: 'Shop', emptyText: 'Nothing here yet.', load: loadStarterData, Component: ShopOfShown },
   { key: 'me', label: 'Me', emptyText: 'Nothing here yet.', load: loadStarterData, Component: MeTab },
 ];
