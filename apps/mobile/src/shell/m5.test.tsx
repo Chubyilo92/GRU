@@ -436,6 +436,9 @@ describe('the wallet, the leaderboard, Me and Settings', () => {
     await press('home-trophy');
     expect(await screen.findByTestId('leader-crown')).toBeTruthy();
     expect(screen.getByTestId('leader-2')).toHaveTextContent(/You/);
+    // Owner, 29 Dec: someone who is away says so on their row; nobody else does.
+    expect(screen.getByTestId('leader-away-1')).toHaveTextContent('Away');
+    expect(screen.queryByTestId('leader-away-2')).toBeNull();
     expect(screen.getByText('2,940')).toBeTruthy();
     expect(shop.api.leaderboard).toHaveBeenCalledWith('g1');
     await press('leaderboard-new');

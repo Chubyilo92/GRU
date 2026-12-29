@@ -180,7 +180,7 @@ export function Room({ scene, occupants, width, height, line: said = null, nextL
   );
 }
 
-function StrokeHint({ x, y, title, sub }: { x: number; y: number; title: string; sub: string }) {
+function StrokeHint({ x, y, title, sub }: { x: number; y: number; title?: string; sub?: string }) {
   // A finger rubbing his head left and right, a dashed path under it, and the words (owner, 19 Dec: clearer).
   const v = useRef(new Animated.Value(0)).current;
   const still = useStillMotion();
@@ -192,12 +192,16 @@ function StrokeHint({ x, y, title, sub }: { x: number; y: number; title: string;
   }, [v, still]);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x - 110, top: y - 88, width: 220, alignItems: 'center' }}>
-      <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm, alignItems: 'center' }}>
-        <Text testID="stroke-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
-          {title}
-        </Text>
-        <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{sub}</Text>
-      </View>
+      {title ? (
+        <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm, alignItems: 'center' }}>
+          <Text testID="stroke-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
+            {title}
+          </Text>
+          <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{sub}</Text>
+        </View>
+      ) : (
+        <View style={{ height: 44 }} />
+      )}
       <View style={{ width: 96, height: 46 }}>
         <View style={{ position: 'absolute', left: 4, right: 4, top: 8, height: 2, borderRadius: 1, borderWidth: 1, borderColor: colour.white, borderStyle: 'dashed' }} />
         <Animated.View style={{ position: 'absolute', left: 30, top: 0, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-28, 28] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-12deg', '12deg'] }) }] }}>

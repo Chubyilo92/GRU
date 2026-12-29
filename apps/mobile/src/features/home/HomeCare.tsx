@@ -253,7 +253,7 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         height={roomH}
         stroked={caressing}
         strokeTickMs={config.caress.tickMs}
-        hint={hint && !caressing ? strokeHint : null}
+        hint={hint && !caressing ? {} : null}
         cheer={cheer}
         cheerLine={cheer ? messages.today.caressLines[cheer % messages.today.caressLines.length] : undefined}
         quarter={quarter}
@@ -305,6 +305,15 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
       {(hint || caressing || (love > 0 && love < 1)) && !(view.caress.doneByMe && !sent.current && !caressing) ? (
         // Under the group line, at the top of the room, so it never covers him (owner, 19 Dec).
         <View style={{ position: 'absolute', left: space.lg, right: space.lg, top: space.sm + 76 }}>
+          {/* How to caress, above the love meter and never behind it (owner, 29 Dec). */}
+          {hint && !caressing ? (
+            <View pointerEvents="none" style={{ alignSelf: 'center', backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm, alignItems: 'center' }}>
+              <Text testID="stroke-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
+                {strokeHint.title}
+              </Text>
+              <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{strokeHint.sub}</Text>
+            </View>
+          ) : null}
           <LoveMeter testID="love-meter" value={view.caress.doneByMe && !sent.current ? 1 : love} done={view.caress.doneByMe || love >= 1} pulse={quarter} />
         </View>
       ) : null}
