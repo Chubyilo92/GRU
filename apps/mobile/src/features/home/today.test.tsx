@@ -25,11 +25,11 @@ describe('the Today card shows only the thing that matters to you right now (02 
     const card = (v: ReturnType<typeof careView>, on: Parameters<typeof nextStep>[1] = {}) => todayCard(v, nextStep(v, on));
 
     it('not caressed today: the caress first, also when the shop is open; others may still have jobs', () => {
-      for (const jobs of [[done], all]) for (const shopNews of [false, true]) expect(card(careView({}, jobs), { shopNews })).toMatchObject({ situation: 'next', title: 'Show Sam some love', sub: 'Caress him and see what happens', action: { type: 'caress', label: 'Caress' } });
+      for (const jobs of [[done], all]) for (const shopDue of [false, true]) expect(card(careView({}, jobs), { shopDue })).toMatchObject({ situation: 'next', title: 'Show Sam some love', sub: 'Caress him and see what happens', action: { type: 'caress', label: 'Caress' } });
       expect(card(careView({ base: 'f' }, [done])).sub).toBe('Caress her and see what happens');
     });
-    it('caressed, shop open and not looked at today: the shop', () => {
-      expect(card(careView({ caress: loved }, [done]), { shopNews: true })).toMatchObject({ title: 'Get Sam something new', sub: 'New items every 24h', action: { type: 'shop', label: 'Go to shop' } });
+    it('caressed, shop open and not opened since the caress: the shop', () => {
+      expect(card(careView({ caress: loved }, [done]), { shopDue: true })).toMatchObject({ title: 'Get Sam something new', sub: 'New items every 24h', action: { type: 'shop', label: 'Go to shop' } });
     });
     it('caressed, shop closed or already looked at: the chat, with how the day is going', () => {
       expect(card(careView({ caress: loved }, [done]))).toMatchObject({ title: "See what the group's up to", sub: '1 of 5 jobs done today', action: { type: 'chat', label: 'Open chat' } });
@@ -42,7 +42,7 @@ describe('the Today card shows only the thing that matters to you right now (02 
       expect(card(careView({ caress: loved }, all), { alone: true })).toMatchObject({ title: 'Sam needs more friends', sub: 'Invite someone to look after him', action: { type: 'invite', label: 'Invite' } });
     });
     it('your own job always comes first, and nothing ever says goodbye', () => {
-      expect(card(careView({ caress: loved }), { shopNews: true }).situation).toBe('job');
+      expect(card(careView({ caress: loved }), { shopDue: true }).situation).toBe('job');
       expect(JSON.stringify(messages)).not.toMatch(/see you tomorrow/i);
     });
   });
@@ -71,7 +71,11 @@ describe('the Today card shows only the thing that matters to you right now (02 
 
   it('everyone away: "Sam fell asleep", any care wakes him (pronoun from the base)', () => {
     const v = careView({ base: 'f', sam: { ...careView().sam, frozen: true }, jobs: [] });
-    expect(todayCard(v)).toMatchObject({ situation: 'frozen', title: 'Sam fell asleep', sub: 'Do any job to wake her' });
+    expect(todayCard(v)).toMatchObject({ situation: 'frozen', title: 'Sam fell asleep', sub: 'Stroke her to wake her. Jobs come back tomorrow.', action: { type: 'caress', label: 'Caress' } });
+    // Caressed: never a card with nothing to do (owner, 29 Dec: "it is unclear what to do").
+    const woke = careView({ sam: { ...careView().sam, frozen: true }, jobs: [], caress: { isMyTask: false, doneByMe: true, people: [] } });
+    expect(todayCard(woke)).toMatchObject({ situation: 'frozen', title: 'Sam is waking up', sub: 'Jobs come back tomorrow at 7am', action: { type: 'chat', label: 'Open chat' } });
+    expect(todayCard(woke, nextStep(woke, { shopDue: true })).action).toMatchObject({ type: 'shop', label: 'Go to shop' });
   });
 });
 

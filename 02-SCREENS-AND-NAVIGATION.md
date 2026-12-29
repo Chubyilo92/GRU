@@ -104,14 +104,14 @@ One short row that shows only the thing that matters to **you** right now, with 
 | After 9pm, jobs left | "Rescue Sam: 2 jobs left until 4am" | Rescue |
 | You joined after birth | "You're on the rota from tomorrow. Caress today?" | Caress |
 | You're marked away | "Welcome back!" / "You were away, so your jobs went to the others. Stroke [name] to rejoin. Your next job comes tomorrow." (owner, 28 Dec; after 9pm with jobs open the rescue card shows instead, and a rescue brings them back too) | Caress |
-| Everyone away | "Sam fell asleep 💤. Do any job to wake him." | Do it |
+| Everyone away | "Sam fell asleep" / "Stroke him to wake him. Jobs come back tomorrow." (owner, 29 Dec: with everyone away there are no jobs, so "Do any job" led nowhere). After the caress: "Sam is waking up" / "Jobs come back tomorrow at 7am", with the next step's button. The empty "Today's jobs" heading is not shown. | Caress, then the next step's button |
 
 **The next step (owner, 25 Dec: never "All done. See you tomorrow", never a goodbye).** When nothing is left for you to do, one step shows at a time, in this order; what you already did today is skipped:
 
 | Step | When | Title | Line under it | Button |
 |---|---|---|---|---|
 | 1 | Not caressed today | Show Sam some love | Caress him and see what happens | Caress |
-| 2 | His shop is open (day 7) and you have not opened it today | Get Sam something new | New items every 24h | Go to shop |
+| 2 | His shop is open (day 7) and you have not opened it today since the caress (owner, 29 Dec: after the caress the shop comes before the chat, also when you looked in earlier that day) | Get Sam something new | New items every 24h | Go to shop |
 | 3 | Otherwise | See what the group's up to | 4 of 5 jobs done today (M6a: the unread count or the last message) | Open chat |
 | 3, alone in the group | instead of the chat | Sam needs more friends | Invite someone to look after him | Invite |
 | After the chat was opened today | Days 0 to 9, when something changes overnight (from day 10 the chat step stays) | Tomorrow: acne half gone | 5 of 5 jobs done today, or "If all 5 jobs get done" | Open chat |

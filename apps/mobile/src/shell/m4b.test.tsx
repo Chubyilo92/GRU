@@ -477,12 +477,17 @@ describe('the next step takes you there (owner, 25 Dec)', () => {
   const mine = [{ state: 'done' as const, canDo: false, as: null }];
 
   it('caressed and the shop open: Home sends you to the Shop; once looked at, to the Chat; then it shows tomorrow', async () => {
-    await renderHome(fakeCare(careView({ caress: loved, sam: { ...careView().sam, bestDay: 8 } }, mine)), { store: { 'shop:seen:g1': '2026-12-19' } });
+    await renderHome(fakeCare(careView({ caress: loved, sam: { ...careView().sam, bestDay: 8 } }, mine)), { store: { 'shop:seen:g1': '2026-12-19', 'shop-after-caress:seen:g1': '2026-12-19' } });
     expect(await screen.findByTestId('today-title')).toHaveTextContent("See what the group's up to");
     await fireEvent.press(screen.getByTestId('today-action'));
     await waitFor(() => expect(screen.queryByTestId('home-care')).toBeNull());
     await fireEvent.press(screen.getByTestId('tab-home'));
     await waitFor(() => expect(screen.getByTestId('today-title')).toHaveTextContent('Tomorrow: Acne half gone'));
+  });
+
+  it('after the caress the shop comes before the chat, also when the shop was looked at earlier that day (owner, 29 Dec; opening it then: m5.test.tsx)', async () => {
+    await renderHome(fakeCare(careView({ caress: loved, sam: { ...careView().sam, bestDay: 8 } }, mine)), { store: { 'shop:seen:g1': '2026-12-19' } });
+    await waitFor(() => expect(screen.getByTestId('today-title')).toHaveTextContent('Get Sam something new'));
   });
 
   it('the shop not looked at today comes before the chat', async () => {

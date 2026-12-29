@@ -31,7 +31,7 @@ export function ShopTab({ group }: { group: GroupSummary }) {
   const { view, failed, refresh, run } = useShop(group.id);
   const care = useCare(group.id);
   // On Home's clock, which the dot goes by.
-  useShopSeen(group.id, view?.open ? (care.view?.now ?? view.now) : null);
+  useShopSeen(group.id, view?.open ? (care.view?.now ?? view.now) : null, care.view?.caress.doneByMe === true);
   const [switcher, setSwitcher] = useState(false);
   const [segment, setSegment] = useState<'shop' | 'wardrobe'>('shop');
   const [section, setSection] = useState<ShopSection>('tops');
