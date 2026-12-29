@@ -116,20 +116,20 @@ appId: app.grumani
     id: tab-me
 - tapOn:
     id: tab-home
-# The mornings in between may show "Slipped back" and the like.
+# The morning after shows "Slipped back" over Home: close it (and any other moment) first.
+- extendedWaitUntil:
+    visible:
+      id: moment-ok
+    timeout: 20000
+    optional: true
 - repeat:
     times: 5
     while:
-      notVisible:
-        text: "Sam fell asleep"
+      visible:
+        id: moment-ok
     commands:
-      - runFlow:
-          when:
-            visible:
-              id: moment-ok
-          commands:
-            - tapOn:
-                id: moment-ok
+      - tapOn:
+          id: moment-ok
       - waitForAnimationToEnd:
           timeout: 4000
 - extendedWaitUntil:
@@ -143,8 +143,13 @@ appId: app.grumani
 - waitForAnimationToEnd:
     timeout: 2500
 - takeScreenshot: asleep-01-fell-asleep
-- tapOn:
-    id: today-action
+- runFlow:
+    when:
+      notVisible:
+        id: stroke-hint
+    commands:
+      - tapOn:
+          id: today-action
 - extendedWaitUntil:
     visible:
       id: stroke-hint
