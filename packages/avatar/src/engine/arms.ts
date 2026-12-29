@@ -11,9 +11,14 @@ type Pt = [number, number];
 export interface ArmPose {
   upper: number;
   fore: number;
-  hand: 'open' | 'fist';
+  /** The dance (M6d) adds a thumb out of a fist, a pointing finger and a finger gun (a pointing finger with the thumb up). */
+  hand: 'open' | 'fist' | 'thumb' | 'point' | 'gun';
   /** The forearm as it is seen, 0 to 1: shorter while it points towards us (halfway up a curl). */
   seen?: number;
+  /** Which side of the hand the thumb sticks out of, seen along the forearm: 1 or -1 (thumb and gun only). */
+  thumb?: 1 | -1;
+  /** A hand nearer to us is drawn bigger (1 is its own size). */
+  near?: number;
 }
 export interface FittedPose {
   L?: ArmPose;
@@ -191,8 +196,8 @@ export function sleeveDefs(top: string, defs: string, S: number, d: string): str
   return o;
 }
 
-function hand(l: Limb, kind: ArmPose['hand'], sk: readonly string[]): string {
-  const k = 0.86 + (l.aw - 15) * 0.012;
+function hand(l: Limb, kind: ArmPose['hand'], sk: readonly string[], thumb: number = -l.sg, near = 1): string {
+  const k = (0.86 + (l.aw - 15) * 0.012) * near;
   const turn = l.sg * (180 - l.fore);
   let o = '';
   if (kind === 'open') {
@@ -202,10 +207,25 @@ function hand(l: Limb, kind: ArmPose['hand'], sk: readonly string[]): string {
     o += P(`M${-l.sg * 6} -5 Q${-l.sg * 12} -8 ${-l.sg * 14.5} -15`, { fill: 'none', stroke: sk[1]!, stroke_width: 6, stroke_linecap: 'round' });
     o += P('M-7 3 Q-10.5 -8 -9.2 -15 Q0 -20 9.4 -15 Q10.5 -8 7 3 Z', { fill: sk[1]! });
     o += P(`M${-l.sg * 5} -5 Q${-l.sg * 1} -9 ${-l.sg * 2} -14 M-5 -13 Q1 -10 7 -13`, { fill: 'none', stroke: sk[2]!, stroke_width: 1.5, stroke_linecap: 'round', opacity: '.8' });
-  } else {
+  } else if (kind === 'fist') {
     o += E(0, -7, 10, 10.5, { fill: sk[1]! });
     o += P('M-6 -13 L-6 -6 M-1.6 -14.5 L-1.6 -6 M3 -14 L3 -6', { fill: 'none', stroke: sk[2]!, stroke_width: 1.5, stroke_linecap: 'round' });
     o += P(`M${l.sg * 7} -9 Q${l.sg * 2} -2 ${-l.sg * 5} -3`, { fill: 'none', stroke: sk[2]!, stroke_width: 2.2, stroke_linecap: 'round' });
+  } else {
+    // The dance's hands (M6d): a fist with the thumb out to one side, the first finger out along the arm, or both.
+    // They have a thin dark edge, so they still read in front of his face.
+    const t = thumb;
+    const dark = sk[3] ?? sk[2]!;
+    const edge = (d: string, w: number): string => P(d, { fill: 'none', stroke: dark, stroke_width: w + 2, stroke_linecap: 'round', opacity: '.75' }) + P(d, { fill: 'none', stroke: sk[1]!, stroke_width: w, stroke_linecap: 'round' });
+    const finger = `M${fx(t * 2.6, 1)} -12 L${fx(t * 2.6, 1)} -30`;
+    if (kind !== 'thumb') o += edge(finger, 6.4);
+    if (kind !== 'point') o += edge(kind === 'gun' ? `M${t * 5} -6 Q${t * 10} -9 ${t * 10.5} -20` : `M${t * 5} -7 Q${t * 12} -10 ${t * 18} -14`, 7.4);
+    o += E(0, -7, 10, 10.5, { fill: sk[1]!, stroke: dark, stroke_width: 1.1, stroke_opacity: '.75' });
+    if (kind !== 'thumb') o += P(`M${fx(t * 2.6, 1)} -11 L${fx(t * 2.6, 1)} -22`, { fill: 'none', stroke: sk[1]!, stroke_width: 6.4, stroke_linecap: 'round' });
+    if (kind !== 'point') o += P(`M${t * 4} -6.5 L${t * 7} -8`, { fill: 'none', stroke: sk[1]!, stroke_width: 7.4, stroke_linecap: 'round' });
+    // The knuckles of the fingers that stay curled.
+    const curled = kind === 'thumb' ? [2.4, -2, -6.2] : [-2, -6.2];
+    o += P(curled.map((x) => `M${fx(t * x, 1)} -13.5 L${fx(t * x, 1)} -6`).join(' '), { fill: 'none', stroke: sk[2]!, stroke_width: 1.5, stroke_linecap: 'round' });
   }
   return `<g transform="translate(${f1(l.wrist)}) rotate(${fx(turn, 1)}) scale(${fx(k * 1.08, 2)})">${o}</g>`;
 }
@@ -238,7 +258,7 @@ export function raisedArms(S: number, aw: number, d: string, sk: readonly string
     o += P(outline(l, from, 1, 0, 0), { fill: sk[1]! });
     o += P(outline(l, from, 1, 0, 0, -1, -0.35), { fill: sk[2]!, opacity: '.45' });
     if (POSED.prop) o += prop(POSED.prop, l);
-    o += hand(l, a.hand, sk);
+    o += hand(l, a.hand, sk, a.thumb, a.near);
     o += sleeves[i];
     if (sg < 0 && watchDyed) {
       const w = spot(l, 0.93, 0);

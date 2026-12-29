@@ -10,6 +10,7 @@ import { el } from './engine/svg';
 import { ACCS, BOTTOMS, HATS, PARTS_MARKS, PREMIUM_ACCS, PREMIUM_BOTTOMS, PREMIUM_HATS, PREMIUM_SHOES, PREMIUM_TOPS, RECOVERY, SHOES, TOPS } from './engine/data';
 import { avatar } from './engine/studio2';
 import { clashes, dress, OUTFIT_POSES } from './engine/outfit';
+import type { ArmPose } from './engine/arms';
 import { pose, type PoseName } from './engine/poses';
 import type { MoodFace } from './engine/extras';
 import { fx } from './engine/py';
@@ -125,9 +126,14 @@ export interface SamState {
   noFlies?: boolean;
   /** M4b: blushing (the caress; the old engine's own blush, days 0 to 6) */
   blush?: boolean;
+  /** M6d, the dance: his arms at any angle with the dance's hands, on every day; instead of `pose` */
+  arms?: DanceArms;
   /** exactly the reference drawing (design/golden) and the web's stacked layers, without the fitting rules (DressOpts.fit) */
   asDrawn?: boolean;
 }
+
+/** His two arms by their angles (engine/arms.ts ArmPose): the same numbers on both engines. */
+export type DanceArms = { L?: ArmPose; R?: ArmPose };
 
 export type Mood = 'happy' | 'smug' | 'starving' | 'disgusted' | 'sleepy' | 'angry' | 'sad' | 'confused';
 const FACE: Record<Mood, MoodFace> = { happy: 'Happy', smug: 'Smug', starving: 'Starving', disgusted: 'Disgusted', sleepy: 'Sleepy', angry: 'Angry', sad: 'Sad', confused: 'Confused' };
@@ -204,7 +210,7 @@ function draw(state: SamState): Drawn {
       face: { ey: look.ey, br: look.br, no: look.no, ecol: look.ecol },
       expr,
     };
-    const [inner, defs] = state.pose && state.pose !== 'idle' ? pose(base, -1, key, state.pose, opts, state.armsAt) : avatar(base, -1, key, opts);
+    const [inner, defs] = state.arms ? avatar(base, -1, key, { ...opts, pose: { arms: state.arms } }) : state.pose && state.pose !== 'idle' ? pose(base, -1, key, state.pose, opts, state.armsAt) : avatar(base, -1, key, opts);
     return { inner, defs, viewBox: OLD_VIEWBOX, radius: '16px', transform: null };
   }
   const posed = state.pose ? PARTS_POSE[state.pose] : null;
@@ -238,7 +244,8 @@ function draw(state: SamState): Drawn {
     // Neglect set by hand (test screen, golden items) shows the full neglect marks instead.
     marks: state.bad === undefined && PARTS_MARKS[dd] ? { ...PARTS_MARKS[dd], ...(base === 'f' ? { stubble: 0 } : {}) } : null,
     expr,
-    pose: posed ? { ...OUTFIT_POSES[posed] } : null,
+    pose: posed && !state.arms ? { ...OUTFIT_POSES[posed] } : null,
+    arms: state.arms ?? null,
     armsAt: state.armsAt,
     blink: state.blink,
   });
