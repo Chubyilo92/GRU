@@ -1,6 +1,6 @@
 # Build guide: from the design to a working app
 
-> **Updated 14 Dec:** the build is split into 11 chats, one per brief in `docs/build/` (M0, M1a, M1b, M2, M3, M4a, M4b, M5, M6a, M6b, M7). Follow `docs/DAILY-PLAN.md`. The briefs replace the milestone sections below where they differ. Also read `docs/ARCHITECTURE-RULES.md` and `docs/TECH-COMPLIANCE.md`.
+> **Updated 14 Dec:** the build is split into 11 chats, one per brief in `docs/build/` (M0, M1a, M1b, M2, M3, M4a, M4b, M5, M6a, M6b, M6c, M7; M6c, the Journey tab, was added 29 Dec because no brief had listed it). Follow `docs/DAILY-PLAN.md`. The briefs replace the milestone sections below where they differ. Also read `docs/ARCHITECTURE-RULES.md` and `docs/TECH-COMPLIANCE.md`.
 
 
 For the coding session. Read `CLAUDE.md` first. This guide does not add rules: it says **what to build in what order, which files to read, and how to know each step is done.** Rules are in `GRUMANI.md`; code layout, tables and state machines are in `BLUEPRINT.md`.
