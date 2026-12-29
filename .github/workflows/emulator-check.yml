@@ -94,7 +94,7 @@ jobs:
           echo "Kept app + fresh JavaScript: $(du -h "$RUNNER_TEMP/grumani.apk" | cut -f1)"
       - name: Start the test backend
         run: |
-          nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          START="$(date -u +%Y-%m-%dT12:00:00Z)" nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
           curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
@@ -210,7 +210,7 @@ jobs:
             --bundle-output "$GITHUB_WORKSPACE/.native-cache/Grumani.app/main.jsbundle" --assets-dest "$GITHUB_WORKSPACE/.native-cache/Grumani.app"
       - name: Start the test backend
         run: |
-          nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
+          START="$(date -u +%Y-%m-%dT12:00:00Z)" nohup npx tsx apps/web/dev-server.ts > "$RUNNER_TEMP/test-backend.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf -X POST http://127.0.0.1:8787/auth/v1/signup -d '{}' > /dev/null && break; sleep 2; done
           curl -sf http://127.0.0.1:8787/functions/v1/api/v1/health
       - name: Install Maestro
