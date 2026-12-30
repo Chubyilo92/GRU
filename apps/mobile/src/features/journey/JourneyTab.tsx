@@ -171,9 +171,10 @@ function ThePath({ journey, width, onOpen }: { journey: Journey; width: number; 
         }}
       />
       <Text style={{ ...label, left: points[0]!.x + 24 * k, top: points[0]!.y - 9, color: colour.grey.text2 }}>{t.rockBottom}</Text>
-      {/* Owner, 30 Dec: the day his shop opens is marked on the path too. */}
-      {today !== SHOP ? (
-        <Text testID="journey-shop-opens" style={{ ...label, left: points[SHOP]!.x + 24 * k, top: points[SHOP]!.y - 9, color: colour.black }}>
+      {/* Owner, 30 Dec: the day his shop opens is marked on the path too. To the left of its step, where neither
+          Sam's face nor his "Today" chip covers it on the days before; it gives way while he stands on it or just past it. */}
+      {today < SHOP || today > SHOP + 2 ? (
+        <Text testID="journey-shop-opens" style={{ ...label, width: 160, textAlign: 'right', left: points[SHOP]!.x - 22 * k - 160, top: points[SHOP]!.y - 4, color: colour.black }}>
           {fill(t.shopOpens, { day: SHOP })}
         </Text>
       ) : null}
