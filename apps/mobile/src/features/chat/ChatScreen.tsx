@@ -200,6 +200,13 @@ export function ChatScreen({ group, onBack, cards }: { group: GroupSummary; /** 
                 </Pressable>
               </View>
             );
+          // 02 section 5: a message of yours the review removed is one line, that only you are sent.
+          if (m.removed)
+            return (
+              <View key={m.id} testID="chat-removed" style={{ alignSelf: 'center', backgroundColor: colour.grey.chip, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: 6, marginVertical: 4 }}>
+                <Text style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2, textAlign: 'center' }}>{t.removed}</Text>
+              </View>
+            );
           return (
             <View key={m.id}>
               <Bubble m={m} name={name} showName={named} voice={device.voice} onPress={() => setMenu(null)} onLongPress={m.mine || m.kind === 'sam' || m.waiting || !m.from ? undefined : () => setMenu(m)} chosen={menu?.id === m.id} />

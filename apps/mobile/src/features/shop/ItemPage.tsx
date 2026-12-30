@@ -49,8 +49,9 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
   const now = useMemo(() => new Date(view.now), [view.now]);
   const room = item.slot === 'room';
 
-  const celebrate = () => {
-    setSaid(fill(room ? t.boughtForRoom : t.bought, { item: name, ...p }));
+  const celebrate = (_view?: ShopView, paid = false) => {
+    // After a paid item only, never before it (owner, 30 Dec): it belongs to this Grumani.
+    setSaid(`${fill(room ? t.boughtForRoom : t.bought, { item: name, ...p })}${paid ? `. ${fill(t.staysWith, { name: view.name })}` : ''}`);
     setParty(true);
     device.play?.('fanfare');
     device.buzz?.('heavy');
@@ -80,7 +81,7 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
     });
     setBusy(null);
     if (!r.ok) setProblem(r.message);
-    else if (end === 'done') celebrate();
+    else if (end === 'done') celebrate(undefined, true);
     else if (end && end !== 'cancelled') setStoreSays(end);
   };
   const seePlus = () => (view.plus.active ? setTake(true) : nav.open({ name: 'plus' }));
@@ -127,7 +128,7 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
           <Text testID="item-name" style={{ flex: 1, fontFamily: font.display, fontSize: 22, color: colour.black }}>
             {name}
           </Text>
-          {owned ? null : price === null ? <Text testID="item-money" style={{ fontFamily: font.bold, fontSize: 20, color: colour.black }}>{prices.premiumItem}</Text> : <Price testID="item-price" points={price} size={20} />}
+          {owned ? null : price === null ? (prices.premiumItem ? <Text testID="item-money" style={{ fontFamily: font.bold, fontSize: 20, color: colour.black }}>{prices.premiumItem}</Text> : null) : <Price testID="item-price" points={price} size={20} />}
         </View>
         <Text testID="item-where" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2, marginTop: -6 }}>
           {room ? t.spots[item.spot!] : t.sections[item.section]}
@@ -159,12 +160,13 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
           </>
         ) : (
           <>
-            <Button testID="item-buy-money" label={fill(t.buyMoney, { price: prices.premiumItem })} busy={busy === 'money'} onPress={() => void payWithMoney()} />
+            {/* No price until the store has answered, and nothing to buy before it has (owner, 30 Dec). */}
+            <Button testID="item-buy-money" label={prices.premiumItem ? fill(t.buyMoney, { price: prices.premiumItem }) : t.buyMoney.split(' · ')[0]!} disabled={!prices.premiumItem} busy={busy === 'money'} onPress={() => void payWithMoney()} />
             <Pressable testID="item-plus" accessibilityRole="button" disabled={busy !== null || (view.plus.active && view.plus.left === 0)} onPress={seePlus} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colour.white, borderRadius: radius.md, borderWidth: 1, borderColor: colour.grey.line, paddingHorizontal: space.lg, paddingVertical: 11 }}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ fontFamily: font.semibold, fontSize: 14, color: colour.black }}>{t.takePlus}</Text>
                 <Text testID="item-plus-line" style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>
-                  {!view.plus.active ? fill(t.takePlusLine, { price: prices.plusMonthly }) : view.plus.left === 0 ? t.backMonday : fill(t.takePlusLeft, { left: view.plus.left, all: view.plus.perWeek })}
+                  {!view.plus.active ? (prices.plusMonthly ? fill(t.takePlusLine, { price: prices.plusMonthly }) : t.takePlusLine.split(' · ')[0]!) : view.plus.left === 0 ? t.backMonday : fill(t.takePlusLeft, { left: view.plus.left, all: view.plus.perWeek })}
                 </Text>
               </View>
               {view.plus.active && view.plus.left === 0 ? null : <Text style={{ fontFamily: font.regular, fontSize: 20, color: colour.grey.text3 }}>›</Text>}

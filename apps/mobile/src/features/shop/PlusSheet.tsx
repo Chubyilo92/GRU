@@ -44,16 +44,18 @@ export function PlusSheet() {
         <StoreMessage what={says} onOk={() => (says === 'failed' || says === 'nothing' ? setSays(null) : nav.back())} onRetry={() => setSays(null)} />
       ) : (
         <>
-          <Text testID="plus-price" style={{ fontFamily: font.bold, fontSize: 20, color: colour.black, marginTop: -space.sm }}>
-            {fill(t.perMonth, { price })}
-          </Text>
+          {price ? (
+            <Text testID="plus-price" style={{ fontFamily: font.bold, fontSize: 20, color: colour.black, marginTop: -space.sm }}>
+              {fill(t.perMonth, { price })}
+            </Text>
+          ) : null}
           {[t.line1, t.line2].map((line) => (
             <View key={line} style={{ flexDirection: 'row', gap: space.md }}>
               <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colour.black, marginTop: 7 }} />
               <Text style={{ flex: 1, fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colour.black }}>{line}</Text>
             </View>
           ))}
-          <Button testID="plus-subscribe" label={fill(t.subscribe, { price })} busy={busy === 'subscribe'} disabled={busy === 'restore'} onPress={() => void go('subscribe')} />
+          <Button testID="plus-subscribe" label={price ? fill(t.subscribe, { price }) : t.subscribe.split(' · ')[0]!} busy={busy === 'subscribe'} disabled={busy === 'restore' || !price} onPress={() => void go('subscribe')} />
           <Text style={{ fontFamily: font.regular, fontSize: 12, lineHeight: 17, color: colour.grey.text2, textAlign: 'center' }}>{Platform.OS === 'android' ? t.renewAndroid : t.renewIos}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: space.lg }}>
             <Link testID="plus-terms" label={t.terms} onPress={() => void device.openPage?.(storeLinks.terms)} />

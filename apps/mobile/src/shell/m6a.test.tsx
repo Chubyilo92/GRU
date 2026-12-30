@@ -98,6 +98,15 @@ const touch = (x = 0) => ({ nativeEvent: { touches: [], changedTouches: [], iden
 const hold = async () => act(async () => void fireEvent(screen.getByTestId('chat-mic'), 'responderGrant', touch()));
 const letGo = async () => act(async () => void fireEvent(screen.getByTestId('chat-mic'), 'responderRelease', touch()));
 
+describe('M7: a message the review removed (02 section 5)', () => {
+  it('is one line where it was, that only its sender is sent: "A message you sent broke the rules and was removed."', async () => {
+    await app({ chat: fakeChat({ g1: [chatMessage({ text: 'hello' }), chatMessage({ mine: true, from: 'u1', nickname: 'Mark', text: null, removed: true })] }) });
+    await screen.findByTestId('chat-screen');
+    expect(await screen.findByTestId('chat-removed')).toHaveTextContent('A message you sent broke the rules and was removed.');
+    expect(screen.getByText('hello')).toBeTruthy();
+  });
+});
+
 describe('the chat of a person with one Grumani (Grumani-chats.png 3, -chat-m6a.png 1)', () => {
   it('opens straight on the chat: no list, no back arrow, the header, the 24 hour line, Sam and people named', async () => {
     const { chat } = await app();

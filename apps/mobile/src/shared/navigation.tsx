@@ -35,7 +35,9 @@ export type Route =
   | { name: 'leaderboard'; groupId: string }
   | { name: 'plus' }
   // M6a: blocked people (Me → Settings).
-  | { name: 'blocked' };
+  | { name: 'blocked' }
+  // M7: Contact us (Me → Settings).
+  | { name: 'contact' };
 
 /** Where the Shop tab opens: Decorate's "Get more" goes to one spot of the Room section. */
 export interface ShopPlace {

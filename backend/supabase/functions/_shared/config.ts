@@ -445,9 +445,10 @@ export const config = {
   /** Pages the app opens (02 section 7: the Grumani+ sheet needs working Terms and Privacy links). */
   links: {
     privacy: 'https://grumani.app/privacy',
-    /** Until Grumani's own Terms are written (M7), each store's standard terms, which apply by default. */
-    termsIos: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
-    termsAndroid: 'https://play.google.com/about/play-terms/',
+    /** Grumani's own Terms (M7; owner, 30 Dec), the same page on iPhone and Android. */
+    terms: 'https://grumani.app/terms',
+    childSafety: 'https://grumani.app/child-safety',
+    support: 'https://grumani.app/support',
     manageIos: 'https://apps.apple.com/account/subscriptions',
     manageAndroid: 'https://play.google.com/store/account/subscriptions?package=app.grumani',
   },

@@ -35,7 +35,7 @@ const me = (over: Partial<Me> = {}): Me => ({
   ...over,
 });
 
-async function app(opts: { shop?: ReturnType<typeof fakeShop>; care?: ReturnType<typeof fakeCare>; me?: Me; tab?: string } = {}) {
+async function app(opts: { shop?: ReturnType<typeof fakeShop>; care?: ReturnType<typeof fakeCare>; me?: Me; tab?: string; prices?: { premiumItem: string | null; plusMonthly: string | null } } = {}) {
   forgetBuilds();
   forgetCare();
   forgetShop();
@@ -44,6 +44,7 @@ async function app(opts: { shop?: ReturnType<typeof fakeShop>; care?: ReturnType
   const care = opts.care ?? fakeCare(careView({ sam: { ...careView().sam, day: 10, bestDay: 10 } }));
   const pages: string[] = [];
   const purchases = createFakePurchases({
+    ...(opts.prices ? { prices: opts.prices } : {}),
     on: (what) => {
       if (what === 'item') shop.paid.items++;
       if (what === 'plus') shop.paid.plus = true;
@@ -350,9 +351,11 @@ describe('buying with money (pretend store)', () => {
     const { shop, purchases } = await app({ tab: 'shop' });
     expect(purchases.log).toContain('identify:u1');
     await openItem('varsity-jacket');
-    expect(screen.getByTestId('item-money')).toHaveTextContent('£1.99');
+    // The price is the store's own; nothing stands in for it before the store answers (owner, 30 Dec).
+    expect(await screen.findByTestId('item-money')).toHaveTextContent('£1.99');
     await press('item-buy-money');
-    expect(await screen.findByTestId('item-said')).toHaveTextContent('Varsity jacket is in the wardrobe');
+    // After a paid item, and only after: it belongs to this Grumani (owner, 30 Dec).
+    expect(await screen.findByTestId('item-said')).toHaveTextContent('Varsity jacket is in the wardrobe. It stays with Sam.');
     expect(shop.api.shopPremium.mock.invocationCallOrder[0]!).toBeLessThan(shop.api.storeSync.mock.invocationCallOrder[0]!);
   });
 
@@ -384,17 +387,34 @@ describe('buying with money (pretend store)', () => {
     expect(screen.queryByTestId('item-said')).toBeNull();
   }, 20000);
 
+  it('M7: until the store has answered there is no price anywhere and nothing to buy with money', async () => {
+    const { purchases } = await app({ tab: 'shop', prices: { premiumItem: null, plusMonthly: null } });
+    await openItem('varsity-jacket');
+    expect(screen.queryByTestId('item-money')).toBeNull();
+    expect(screen.getByTestId('item-buy-money')).toHaveTextContent('Buy');
+    expect(screen.queryByText(/£/)).toBeNull();
+    await press('item-buy-money');
+    expect(purchases.log).not.toContain('item');
+    expect(screen.getByTestId('item-plus-line')).toHaveTextContent('2 premium items a week');
+    await press('item-plus');
+    await screen.findByTestId('plus-sheet');
+    expect(screen.queryByTestId('plus-price')).toBeNull();
+    await press('plus-subscribe');
+    expect(purchases.log).not.toContain('plus');
+  });
+
   it('Grumani+: the sheet has the price, the terms and Restore; after subscribing the row counts, and "Take it" asks once', async () => {
     const { shop, pages } = await app({ tab: 'shop' });
     await openItem('puffer-jacket');
-    expect(screen.getByTestId('item-plus-line')).toHaveTextContent('2 premium items a week · £3.99 a month');
+    await waitFor(() => expect(screen.getByTestId('item-plus-line')).toHaveTextContent('2 premium items a week · £3.99 a month'));
     await press('item-plus');
     expect(await screen.findByTestId('plus-price')).toHaveTextContent('£3.99 a month');
     expect(screen.getByTestId('sheet-close')).toBeTruthy();
     expect(screen.getByText(/Renews every month until you cancel/)).toBeTruthy();
     await press('plus-terms');
     await press('plus-privacy');
-    expect(pages).toEqual([expect.stringContaining('stdeula'), 'https://grumani.app/privacy']);
+    // Grumani's own Terms, the same on iPhone and Android (owner, 30 Dec).
+    expect(pages).toEqual(['https://grumani.app/terms', 'https://grumani.app/privacy']);
     expect(screen.getByTestId('plus-restore')).toBeTruthy();
     await press('plus-subscribe');
     await waitFor(() => expect(screen.queryByTestId('plus-sheet')).toBeNull());

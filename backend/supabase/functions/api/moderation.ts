@@ -1,5 +1,5 @@
 import { config } from '../_shared/config.ts';
-import { checkGroupName, checkNickname } from '../_shared/groups.ts';
+import { checkNickname } from '../_shared/groups.ts';
 import { ApiFailure, countRecent, recordEvent } from './groups.ts';
 import { iso } from './care.ts';
 import type { ReviewItem, ServerDeps, Sql, Verdict } from './ports.ts';
@@ -75,7 +75,8 @@ async function resetName(tx: Sql, r: ReportRow): Promise<void> {
     if (changed.length) {
       // The nickname new groups start from is the same word: it goes too.
       await tx.query(`update public.users set nickname = $2 where id = $1 and nickname = $3`, [r.message_id, config.chat.resetNickname, r.body]);
-      await tx.query(`insert into public.notices (user_id, kind, group_id, payload) values ($1, 'name_reset', $2, $3)`, [r.message_id, r.group_id, JSON.stringify({ what: 'nickname' })]);
+      const groupName = (await tx.query<{ name: string | null }>('select name from public.groups where id = $1', [r.group_id]))[0]?.name ?? '';
+      await tx.query(`insert into public.notices (user_id, kind, group_id, payload) values ($1, 'name_reset', $2, $3)`, [r.message_id, r.group_id, JSON.stringify({ what: 'nickname', groupName })]);
     }
   } else if (r.target === 'group_name') {
     const changed = await tx.query<{ creator: string }>(`update public.groups set name = $2, name_reset = true where id = $1 and name = $3 returning creator`, [r.group_id, config.chat.resetGroupName, r.body]);

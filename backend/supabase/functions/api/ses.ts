@@ -26,6 +26,7 @@ export function createSes(cfg: { accessKeyId: string; secretAccessKey: string; r
         ...(mail.replyTo ? { ReplyToAddresses: [mail.replyTo] } : {}),
         Content: { Simple: { Subject: { Data: mail.subject.slice(0, 200), Charset: 'UTF-8' }, Body: { Text: { Data: mail.body, Charset: 'UTF-8' } } } },
       });
+      // eslint-disable-next-line no-restricted-syntax -- Amazon checks the signature against the real time, never a mocked one
       const amzDate = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
       const date = amzDate.slice(0, 8);
       const payloadHash = await sha256(payload);

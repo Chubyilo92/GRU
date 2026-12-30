@@ -8,7 +8,7 @@ import { useAppServices } from '../../shared/services';
 import { useNavigation } from '../../shared/navigation';
 import { useScreenData } from '../../shared/useScreenData';
 
-type Ask = null | { kind: 'remove'; member: MemberView } | { kind: 'reset' } | { kind: 'timezone' } | { kind: 'rename' } | { kind: 'leave' } | { kind: 'delete' };
+type Ask = null | { kind: 'member'; member: MemberView } | { kind: 'reportName'; target: 'nickname' | 'group_name' | 'grumani_name'; name: string; member?: MemberView } | { kind: 'remove'; member: MemberView } | { kind: 'reset' } | { kind: 'timezone' } | { kind: 'rename' } | { kind: 'leave' } | { kind: 'delete' };
 
 /** "Europe/London" -> "London" (the drawn row shows the city). */
 export function cityOf(timezone: string): string {
@@ -60,6 +60,8 @@ function GroupBody({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
+  // A name was reported from this sheet: the same line the chat shows.
+  const [reported, setReported] = useState(false);
   // Mute chat (02 section 4): a switch; each person mutes this group's chat pushes for themselves.
   const [muted, setMuted] = useState<boolean | null>(null);
   useEffect(() => {
@@ -117,16 +119,22 @@ function GroupBody({
   return (
     <ScrollView testID="group-body" contentContainerStyle={{ gap: space.sm, paddingBottom: space.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm, paddingRight: 40 }}>
-        <Text testID="group-name" style={{ flex: 1, fontFamily: font.bold, fontSize: 22, color: colour.black }}>
+        {/* Hold a name to report it (Community rules). The creator renames instead, in the settings below. */}
+        <Text testID="group-name" onLongPress={creator ? undefined : () => setAsk({ kind: 'reportName', target: 'group_name', name: group.name })} style={{ flex: 1, fontFamily: font.bold, fontSize: 22, color: colour.black }}>
           {group.name}
         </Text>
         <Text testID="group-count" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
           {fill(t.ofMax, { n: group.memberCount, size: Math.max(group.groupSize, group.memberCount) })}
         </Text>
       </View>
-      <Text style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2 }}>
-        {messages.me.defaultName} · {group.state === 'building' ? t.building : ''}
+      <Text testID="group-mascot" onLongPress={group.mascotName ? () => setAsk({ kind: 'reportName', target: 'grumani_name', name: group.mascotName ?? '' }) : undefined} style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2 }}>
+        {group.mascotName ?? messages.me.defaultName} · {group.state === 'building' ? t.building : ''}
       </Text>
+      {reported ? (
+        <Text testID="group-reported" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>
+          {messages.chat.reported}
+        </Text>
+      ) : null}
 
       {group.state === 'building' ? (
         <View style={{ marginTop: space.sm }}>
@@ -142,8 +150,8 @@ function GroupBody({
           {m.role === 'creator' ? <Tag label={t.creator} tone="lime" /> : null}
           <View style={{ flex: 1 }} />
           {m.state === 'away' ? <Tag label={t.away} /> : null}
-          {creator && !m.isMe ? (
-            <Pressable testID={`member-more-${m.nickname}`} accessibilityRole="button" accessibilityLabel={`More for ${m.nickname}`} onPress={() => setAsk({ kind: 'remove', member: m })} hitSlop={12}>
+          {!m.isMe ? (
+            <Pressable testID={`member-more-${m.nickname}`} accessibilityRole="button" accessibilityLabel={`More for ${m.nickname}`} onPress={() => setAsk({ kind: 'member', member: m })} hitSlop={12}>
               <Text style={{ fontFamily: font.bold, fontSize: 18, color: colour.grey.text3 }}>···</Text>
             </Pressable>
           ) : null}
@@ -178,6 +186,21 @@ function GroupBody({
       {creator ? <Row testID="group-rename" label={t.nameRow} value={group.name} onPress={() => setAsk({ kind: 'rename' })} /> : null}
       <Row testID="group-leave" label={t.leave} danger chevron={false} onPress={() => setAsk({ kind: 'leave' })} />
       {creator ? <Row testID="group-delete" label={t.deleteRow} danger chevron={false} onPress={() => setAsk({ kind: 'delete' })} /> : null}
+
+      {/* 02 section 4, member actions: "Remove from group" (creator only), "Block" (everyone); a name can be reported. */}
+      <Sheet visible={ask?.kind === 'member'} title={ask?.kind === 'member' ? ask.member.nickname : ''} onDismiss={close} testID="member-sheet">
+        {problem ? <Notice text={problem} /> : null}
+        {creator ? <Button testID="member-remove" kind="danger" disabled={busy} label={t.removeFromGroup} onPress={() => ask?.kind === 'member' && setAsk({ kind: 'remove', member: ask.member })} /> : null}
+        <Button testID="member-block" kind="secondary" disabled={busy} label={ask?.kind === 'member' ? fill(messages.chat.block, { name: ask.member.nickname }) : ''} onPress={() => ask?.kind === 'member' && void act(() => api.block(ask.member.userId, true))} />
+        <Button testID="member-report-name" kind="secondary" disabled={busy} label={t.reportName} onPress={() => ask?.kind === 'member' && setAsk({ kind: 'reportName', target: 'nickname', name: ask.member.nickname, member: ask.member })} />
+        <Button testID="member-cancel" kind="secondary" label={t.cancel} onPress={close} />
+      </Sheet>
+
+      <Sheet visible={ask?.kind === 'reportName'} title={t.reportNameTitle} body={ask?.kind === 'reportName' ? `"${ask.name}"` : ''} onDismiss={close} testID="report-name-sheet">
+        {problem ? <Notice text={problem} /> : null}
+        <Button testID="report-name-confirm" disabled={busy} label={messages.chat.report} onPress={() => ask?.kind === 'reportName' && void act(() => api.reportName(group.id, ask.target, ask.member?.userId), () => setReported(true))} />
+        <Button testID="report-name-cancel" kind="secondary" label={t.cancel} onPress={close} />
+      </Sheet>
 
       {/* Decision sheets: Cancel or Not now, no × (02 section 8b). */}
       <Sheet visible={ask?.kind === 'remove'} title={ask?.kind === 'remove' ? fill(t.removeTitle, { nickname: ask.member.nickname }) : ''} body={ask?.kind === 'remove' ? fill(t.removeBody, { nickname: ask.member.nickname }) : ''} onDismiss={close} testID="remove-sheet">
