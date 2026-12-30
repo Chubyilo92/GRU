@@ -128,7 +128,7 @@ function GroupBody({
         </Text>
       </View>
       <Text testID="group-mascot" onLongPress={group.mascotName ? () => setAsk({ kind: 'reportName', target: 'grumani_name', name: group.mascotName ?? '' }) : undefined} style={{ fontFamily: font.regular, fontSize: 14, color: colour.grey.text2 }}>
-        {group.mascotName ?? messages.me.defaultName} · {group.state === 'building' ? t.building : ''}
+        {group.mascotName ?? messages.me.defaultName}{group.state === 'building' ? ` · ${t.building}` : ''}
       </Text>
       {reported ? (
         <Text testID="group-reported" style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2 }}>

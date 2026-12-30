@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { config, messages } from '@grumani/config';
 import { Button, colour, Field, font, Notice, Page, SectionLabel, space } from '@grumani/ui';
 import { useNavigation } from '../../shared/navigation';
@@ -41,7 +41,8 @@ export function ContactPage() {
     <Page testID="contact-page" headerTitle={t.title} tinted onBack={nav.back} footer={<Button testID="contact-send" label={t.send} disabled={busy || !message.trim()} onPress={() => void send()} />}>
       <View style={{ gap: space.sm }}>
         <SectionLabel label={t.messageLabel} />
-        <Field testID="contact-message" value={message} onChangeText={setMessage} placeholder={t.messagePlaceholder} multiline maxLength={config.chat.contactMaxLength} textAlignVertical="top" style={{ minHeight: 130, backgroundColor: colour.white, borderWidth: 1, borderColor: colour.grey.line, borderRadius: 12, paddingHorizontal: space.lg, paddingVertical: 14, fontFamily: font.regular, fontSize: 16, color: colour.black }} />
+        {/* A tall white box, as drawn (Grumani-new-screens.png screen 6). */}
+        <TextInput testID="contact-message" value={message} onChangeText={setMessage} placeholder={t.messagePlaceholder} placeholderTextColor={colour.grey.text3} multiline maxLength={config.chat.contactMaxLength} textAlignVertical="top" style={{ height: 150, backgroundColor: colour.white, borderWidth: 1, borderColor: colour.grey.line, borderRadius: 12, paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: 14, fontFamily: font.regular, fontSize: 16, letterSpacing: 0, color: colour.black }} />
         <SectionLabel label={t.emailLabel} />
         <Field testID="contact-email" value={email} onChangeText={setEmail} placeholder={t.emailPlaceholder} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} hint={t.emailHint} error={state === 'bad_email' ? t.badEmail : null} />
         {state === 'failed' ? <Notice testID="contact-failed" text={t.failed} /> : null}
