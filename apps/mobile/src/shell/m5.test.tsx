@@ -438,6 +438,9 @@ describe('the wallet, the leaderboard, Me and Settings', () => {
     expect(screen.getByTestId('leader-2')).toHaveTextContent(/You/);
     expect(screen.getByText('2,940')).toBeTruthy();
     expect(shop.api.leaderboard).toHaveBeenCalledWith('g1');
+    // Owner, 29 and 30 Dec: a member marked away says so on their row.
+    expect(screen.getByTestId('leader-1-away')).toHaveTextContent('Away');
+    expect(screen.queryByTestId('leader-2-away')).toBeNull();
     await press('leaderboard-new');
     expect(screen.queryByTestId('leaderboard-sheet')).toBeNull();
   });

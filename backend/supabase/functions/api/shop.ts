@@ -379,7 +379,7 @@ export async function openLeaderboard(db: Db, userId: string, groupId: string): 
   const lifetimes = new Map((await db.query<{ user_id: string; lifetime: number }>('select w.user_id, w.lifetime from public.wallets w join public.members m on m.user_id = w.user_id where m.group_id = $1', [group.id])).map((r) => [r.user_id, r.lifetime]));
   const rows = members
     .filter((m) => m.kind === 'app' && ['installed', 'active', 'away'].includes(m.state))
-    .map((m) => ({ userId: m.user_id, nickname: m.nickname ?? '', lifetime: lifetimes.get(m.user_id) ?? 0, isMe: m.user_id === userId, joinedAt: iso(m.joined_at) }));
+    .map((m) => ({ userId: m.user_id, nickname: m.nickname ?? '', lifetime: lifetimes.get(m.user_id) ?? 0, isMe: m.user_id === userId, away: m.state === 'away', joinedAt: iso(m.joined_at) }));
   return { groupName: group.name ?? '', rows: rankByLifetime(rows).map(({ joinedAt: _joined, ...r }) => r) };
 }
 

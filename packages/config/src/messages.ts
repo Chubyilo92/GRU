@@ -344,6 +344,8 @@ export const messages = {
     todayTag: 'Today · Day {day}',
     rockBottom: 'Rock bottom',
     backToNormal: 'Day 10 · Back to normal',
+    // Owner, 30 Dec: the path also marks the day his shop opens.
+    shopOpens: 'Day {day} · Shop opens',
     beforeAfter: 'Before and after',
     daysOf: '{days} days of {group} looking after {him}.',
     dayOfOne: 'One day of {group} looking after {him}.',
@@ -367,11 +369,6 @@ export const messages = {
     groupStreak: 'Group streak',
     yourStreak: 'Your streak',
     badges: { first_full_day: 'First full day', seven_day_streak: '7-day streak', back_to_normal: 'Back to normal', goal_reached: 'Goal reached', perfect_scores: 'Perfect scores' },
-    comingNext: 'Coming next',
-    comingSoon: 'Coming soon',
-    next: ['New outfits', 'His own place', 'A job', 'A pet'],
-    nextHer: 'Her own place',
-    nextTheir: 'Their own place',
     oneMoreBadDayThey: 'One more bad day and they slip',
     shareNumbers: '{days} days · {jobs} jobs · {flies} flies',
     shareNumbersOne: '1 day · {jobs} jobs · {flies} flies',
@@ -739,6 +736,8 @@ export const messages = {
     oneDay: '1 day',
   },
   leaderboard: {
+    // Owner, 29 and 30 Dec: the leaderboard says when a member is away.
+    away: 'Away',
     title: 'Leaderboard',
     subtitle: 'Lifetime points',
     offer: 'Start a Grumani with another group chat and get ',

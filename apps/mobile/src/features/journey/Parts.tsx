@@ -127,32 +127,6 @@ export function StreakAndBadges({ journey }: { journey: Journey }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Coming next: four locked tiles, nothing behind them
-// ---------------------------------------------------------------------------------------------------------------
-const NEXT_ICONS: IconName[] = ['shirt', 'house', 'briefcase', 'paw'];
-
-export function ComingNext({ journey }: { journey: Journey }) {
-  const names = t.next.map((n, i) => (i === 1 ? (journey.base === 'f' ? t.nextHer : journey.base === 'm' ? n : t.nextTheir) : n));
-  return (
-    <View testID="journey-next" style={{ paddingTop: space.xl }}>
-      <Title>{t.comingNext}</Title>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14, marginHorizontal: space.lg }}>
-        {names.map((name, i) => (
-          <View key={name} testID={`journey-next-${i}`} style={{ flexBasis: '47%', flexGrow: 1, backgroundColor: colour.white, borderRadius: 20, paddingTop: 16, paddingBottom: 14, alignItems: 'center' }}>
-            <View style={{ position: 'absolute', right: 10, top: 10 }}>
-              <LineIcon name="lock" size={15} tint={colour.grey.border} />
-            </View>
-            <LineIcon name={NEXT_ICONS[i]!} size={34} tint={colour.grey.border} weight={1.7} />
-            <Text style={{ fontFamily: font.bold, fontSize: 15, color: colour.grey.text2, marginTop: 8 }}>{name}</Text>
-            <Text style={{ fontFamily: font.semibold, fontSize: 12, color: colour.grey.text3, marginTop: 2 }}>{t.comingSoon}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // At the goal, after one bad day
 // ---------------------------------------------------------------------------------------------------------------
 export function GoalWarning({ journey }: { journey: Journey }) {

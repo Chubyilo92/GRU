@@ -620,7 +620,7 @@ export const journeySchema = z.object({
 });
 export type Journey = z.infer<typeof journeySchema>;
 
-export const leaderboardSchema = z.object({ groupName: z.string(), rows: z.array(z.object({ userId: z.string(), nickname: z.string(), lifetime: z.number().int(), isMe: z.boolean() })) });
+export const leaderboardSchema = z.object({ groupName: z.string(), rows: z.array(z.object({ userId: z.string(), nickname: z.string(), lifetime: z.number().int(), isMe: z.boolean(), /** Marked away in this group (owner, 29 and 30 Dec: the leaderboard says so). Older servers do not send it. */ away: z.boolean().default(false) })) });
 export type Leaderboard = z.infer<typeof leaderboardSchema>;
 /** After a purchase or Restore purchases: the server asks RevenueCat what this person really has. */
 export const storeSyncSchema = z.object({ plusActive: z.boolean(), found: z.boolean(), waiting: z.number().int() });

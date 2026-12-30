@@ -231,6 +231,14 @@ describe('the shop', () => {
     expect(await wallet(g, 0)).toMatchObject({ points: 150, lifetime: 200 });
   });
 
+  it('the leaderboard says who is away (owner, 29 and 30 Dec)', async () => {
+    const g = await bornGroup(3);
+    await s.db.query(`update public.members set state = 'away' where group_id = $1 and user_id = $2`, [g.id, g.people[2]]);
+    const rows = ((await s.call('POST', `/v1/groups/${g.id}/leaderboard`, { token: g.tokens[1] })).body as { rows: { userId: string; away: boolean }[] }).rows;
+    expect(rows.map((r) => [r.userId === g.people[2], r.away])).toEqual(rows.map((r) => [r.userId === g.people[2], r.userId === g.people[2]]));
+    expect(rows.filter((r) => r.away)).toHaveLength(1);
+  });
+
   it('the trophy gets a dot when #1 changes, until it is opened', async () => {
     const g = await bornGroup(3);
     await doOwnJob(g, 1);

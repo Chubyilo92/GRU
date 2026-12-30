@@ -14,7 +14,7 @@ Everything below is section 6 of the screens doc. Nothing else. One scrolling ta
 2. **This week** (written, not drawn): the last 7 days, each full, so close or slipped, and tomorrow's step ("Tomorrow: acne half gone (if all jobs are done)"), using the same words for tomorrow's change that the day-complete moment already uses.
 3. **Before and after** (drawn, phone 2): Day 0 next to today, both standing calmly; under them days, jobs done, flies gone; a black Share button that shares a card with the Grumani mark inside the picture.
 4. **Streak and badges** (written, not drawn): the group's streak, your streak, and the five badges of section 6: first full day, 7-day streak, back to normal, goal reached, perfect scores. Badges are kept when he slips.
-5. **Coming next** (written, not drawn): after day 30, locked tiles marked "Coming soon": new outfits, his own place, a job, a pet. Nothing behind them.
+5. (Removed 30 Dec, owner: the "Coming next" tiles marked "Coming soon" are gone. An app may not show features that are not built.)
 6. **Day 30:** the path ends at the goal; the header becomes "Keep [name] at his best", with the warning "One more bad day and he slips" after one bad day.
 
 **Server:** the days and both streaks are already kept (`public.days`, the streak columns). Add only what is missing, by additive migration: one read call for the Journey, and the badges a group and a person have earned (earned by rules in `packages/core` with tests on the mocked clock; never taken away). All numbers in `packages/config`.
