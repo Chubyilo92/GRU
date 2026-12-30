@@ -1,4 +1,4 @@
-# M6d: Sam dances when all jobs are done (owner's ask, 29 Dec; not started)
+# M6d: Sam dances after each completed job (owner's ask, 29 Dec; built 30 Dec, not live)
 
 **The owner's words (29 Dec):** "Can you make him dance once all jobs are done? I DON'T MEAN ROBOTIC DANCING, I mean copy a good hip hop dancer and make him dance in code. Hit these moves from this video" (TikTok: https://vm.tiktok.com/ZN8bj1xyX/).
 
@@ -26,6 +26,9 @@ A first try at filming the moves with the engine as it is failed: from day 7 on,
 - **Legs stay straight for now.** The bounce is a dip of the whole body; arms, head and lean do the moves. Films first; bending knees is only looked at if the films are not good enough.
 - **Which move after which job:** feed: bounce and fist pump. Shower: hitchhiker thumbs. Gym: low lean and point at the camera. Quiz: finger-guns freeze. Tidy: one of the four at random.
 - **Built in its own chat.**
+
+## Built, 30 Dec (see `docs/PROGRESS.md` and `docs/DECISIONS.md`)
+The owner picked from the films and asked that Sam be happy and thank the person for a minute after their job. Where: Home, after the reward. Length: as filmed. Sound: none. Films of the real app: branch `dance-play-film`.
 
 ## Kickoff prompt
 Open a new Claude Code chat on the repo Chubyilo92/gru and paste:
