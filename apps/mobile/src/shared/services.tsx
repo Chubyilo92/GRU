@@ -53,6 +53,8 @@ export interface DeviceServices {
   play?(sound: GameSound): void;
   /** M3: the phone's own notification permission box (live board, first arrival). */
   askNotifications?(): Promise<void>;
+  /** M6c: takes a picture of a view on screen (the Journey's share card) and opens the phone's share sheet with it. False when it could not. */
+  shareView?(view: unknown): Promise<boolean>;
   /** M5: a web page (Terms, Privacy Policy) as a sheet over the app, closed top right. */
   openPage?(url: string): Promise<void>;
   /** M5: leaves the app for a page of the phone's own store (Manage Grumani+). */

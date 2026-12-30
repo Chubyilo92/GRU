@@ -30,6 +30,8 @@ const files = [
   // M4b: the mini-games' rules (the quiz is checked on the server) and the group vote.
   { from: 'packages/core/src/domain/grumani/games.ts', to: 'games.ts', from_name: 'packages/core/src/domain/grumani/games.ts' },
   { from: 'packages/core/src/domain/grumani/vote.ts', to: 'vote.ts', from_name: 'packages/core/src/domain/grumani/vote.ts' },
+  // M6c: the Journey tab's rules (badges, this week).
+  { from: 'packages/core/src/domain/grumani/journeyTab.ts', to: 'journeyTab.ts', from_name: 'packages/core/src/domain/grumani/journeyTab.ts' },
   // M6a: the chat's and the pushes' rules.
   { from: 'packages/core/src/domain/grumani/chat.ts', to: 'chat.ts', from_name: 'packages/core/src/domain/grumani/chat.ts' },
   { from: 'packages/core/src/domain/grumani/notifications.ts', to: 'notifications.ts', from_name: 'packages/core/src/domain/grumani/notifications.ts' },

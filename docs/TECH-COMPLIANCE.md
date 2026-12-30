@@ -86,6 +86,13 @@ Rows for this milestone re-checked by web search on 29 Dec, before building. M6b
 - **Widgets:** not built (see the Widgets row).
 - **Apple and Google yearly rows:** nothing new since 27 Dec. Still due: Apple's age rating content descriptors by 12 January 2027 (owner step in App Store Connect); iOS 27 SDK from April 2027; Google's API 37 by August 2027.
 
+## M6c (29 Dec 2026)
+No row in this file is marked for M6c. It adds no native package and no permission: the share card uses `expo-sharing` and `expo-file-system`, both inside the builds since 23 Dec, so the Journey reaches the phones by an over-the-air update. The yearly rows were re-checked by web search on 29 Dec anyway:
+- **Apple:** unchanged. The new age rating content descriptors must be answered by **12 January 2027** (owner step in App Store Connect); from April 2027 uploads need the iOS 27 SDK (Xcode 27).
+- **Google Play:** unchanged. API 36 today; foldable screenshots for the listing from April 2027; Android 17 (API 37) for new apps and updates by August 2027.
+- **Expo:** SDK 59 went to beta on 16 Dec 2026 (React Native 0.89), stable planned for early January 2027. The app stays on SDK 58 until it is stable; the 8-week upgrade window starts then (after M7 if the dates allow, never together with another change).
+- **Sharing a picture:** the phone's own share sheet; no store rule applies, nothing is collected or sent by us.
+
 ## Sources checked 14 Dec 2026
 Expo New Architecture guide and SDK 55 to 58 changelogs (SDK 58 re-checked at M0); Apple's "Upcoming requirements" page (re-checked at M0); Google Play target-API and 12-tester help pages; Google Play account-deletion policy page; Apple "Upcoming requirements" and the Expo App Store Connect SDK 26 post; Tenor shutdown reports and the Klipy developer docs; Sentry's Expo guide; RevenueCat's Expo guide; Expo Widgets docs.
 

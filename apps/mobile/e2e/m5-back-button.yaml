@@ -269,6 +269,25 @@ appId: app.grumani
           id: tab-journey
       - waitForAnimationToEnd:
           timeout: 2000
+      # M6c: a day opened from the path closes with back; the next back leaves the tab.
+      - runFlow:
+          when:
+            visible:
+              id: journey-step-1
+          commands:
+            - tapOn:
+                id: journey-step-1
+            - extendedWaitUntil:
+                visible:
+                  id: journey-step-sheet
+                timeout: 20000
+            - pressKey: back
+            - extendedWaitUntil:
+                notVisible:
+                  id: journey-step-sheet
+                timeout: 20000
+            - assertVisible:
+                id: journey-tab
       - pressKey: back
       - waitForAnimationToEnd:
           timeout: 2000

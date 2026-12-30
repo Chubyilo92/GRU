@@ -37,6 +37,15 @@ export const config = {
     goalSlipStep: -1,
   },
 
+  /** The Journey tab (02 section 6, M6c): how far back "This week" looks and what earns each badge. */
+  journeyTab: {
+    weekDays: 7,
+    /** The "7-day streak" badge: the group's streak reaches this. */
+    streakBadgeDays: 7,
+    /** The "perfect scores" badge: this many perfect scores by one person in the group. */
+    perfectScoresForBadge: 1,
+  },
+
   /**
    * GRUMANI 2 "Recovery (day 0 to 10)": what shows on Sam by his day. Lists are indexed by Sam's day; past the end of
    * a list the last value holds. The drawings themselves come from packages/avatar; these are the rule's own numbers.
@@ -398,6 +407,8 @@ export const config = {
     voteMs: 20000,
     /** The shop: it changes once a day, and buying or voting refreshes it at once. */
     shopMs: 60000,
+    /** The Journey: it changes when a day closes; asked again when the tab is opened and once a minute. */
+    journeyMs: 60000,
   },
   resilience: {
     /** 9.5: if the server has not answered after this long, show the last known Home. */

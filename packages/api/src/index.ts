@@ -587,6 +587,38 @@ export const walletViewSchema = z.object({
   movements: z.array(z.object({ kind: z.enum(['job', 'perfect_job', 'caress', 'vote', 'creator_bonus', 'purchase', 'chip_in', 'chip_in_back', 'merge', 'dev_gift']), points: z.number().int(), item: z.string().nullable(), /** Which job it was for ("Shower, perfect"). */ job: jobKindSchema.nullable(), at: z.string() })),
 });
 export type WalletView = z.infer<typeof walletViewSchema>;
+/**
+ * M6c: the Journey tab of one Grumani, in one call (02 section 6). How to draw him (base, look, outfit), where he is
+ * on the path, the last closed days, the before and after numbers, both streaks and the badges.
+ */
+export const journeyBadgeSchema = z.enum(['first_full_day', 'seven_day_streak', 'back_to_normal', 'goal_reached', 'perfect_scores']);
+export const journeySchema = z.object({
+  groupId: z.string(),
+  groupName: z.string(),
+  name: z.string(),
+  base: baseSchema,
+  look: builtLookSchema,
+  outfit: outfitSchema.nullable(),
+  sam: z.object({
+    day: z.number().int(),
+    bestDay: z.number().int(),
+    goalWarning: z.boolean(),
+    daysToNormal: z.number().int(),
+    /** What changes overnight if every job is done today; null when nothing is listed. */
+    tomorrow: z.string().nullable(),
+  }),
+  /** Today's real jobs, for "if all jobs are done". */
+  jobsTotal: z.number().int(),
+  groupStreak: z.number().int(),
+  myStreak: z.number().int(),
+  /** The last closed days, oldest first (7 at most). */
+  week: z.array(z.object({ day: z.string(), mark: z.enum(['full', 'so_close', 'slipped', 'asleep']), samDay: z.number().int() })),
+  /** Before and after: calendar days since he was born, real jobs done ever, flies gone since day 0. */
+  totals: z.object({ days: z.number().int(), jobsDone: z.number().int(), fliesGone: z.number().int() }),
+  badges: z.array(z.object({ badge: journeyBadgeSchema, earned: z.boolean() })),
+});
+export type Journey = z.infer<typeof journeySchema>;
+
 export const leaderboardSchema = z.object({ groupName: z.string(), rows: z.array(z.object({ userId: z.string(), nickname: z.string(), lifetime: z.number().int(), isMe: z.boolean() })) });
 export type Leaderboard = z.infer<typeof leaderboardSchema>;
 /** After a purchase or Restore purchases: the server asks RevenueCat what this person really has. */
@@ -646,6 +678,8 @@ export const endpoints = {
   shopTake: { method: 'POST', path: `/${API_VERSION}/groups/:id/shop/take`, request: shopItemRequestSchema, response: shopViewSchema },
   wallet: { method: 'GET', path: `/${API_VERSION}/groups/:id/wallet`, response: walletViewSchema },
   leaderboard: { method: 'POST', path: `/${API_VERSION}/groups/:id/leaderboard`, response: leaderboardSchema },
+  // M6c: the Journey tab.
+  journey: { method: 'GET', path: `/${API_VERSION}/groups/:id/journey`, response: journeySchema },
   storeSync: { method: 'POST', path: `/${API_VERSION}/account/store-sync`, response: storeSyncSchema },
   /** Dev tools only: opens the test group's shop (day 10) and hands out points to try it with. */
   devShop: { method: 'POST', path: `/${API_VERSION}/dev/groups/:id/shop`, response: careViewSchema },
@@ -790,6 +824,7 @@ export function createApiClient(options: {
     shopTake: (id: string, w: Worn) => call('shopTake', { id, body: w }),
     wallet: (id: string) => call('wallet', { id }),
     leaderboard: (id: string) => call('leaderboard', { id }),
+    journey: (id: string) => call('journey', { id }),
     chats: () => call('chats'),
     chat: (id: string) => call('chat', { id }),
     chatOlder: (id: string, before: string) => call('chatOlder', { id, body: { before } }),

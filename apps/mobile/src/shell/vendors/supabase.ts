@@ -1,3 +1,6 @@
+import { makeImageFromView } from '@shopify/react-native-skia';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import 'react-native-url-polyfill/auto';
 import { AppState, Linking, Platform, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -293,6 +296,23 @@ export const device: DeviceServices = {
       await Share.share({ message });
     } catch {
       // The person closed the share sheet; nothing to do.
+    }
+  },
+  // M6c: the Journey's share card. The card is drawn on screen by the app's own views; Skia takes its picture, the
+  // picture is saved in the app's cache and handed to the phone's share sheet (expo-sharing, in the builds since 23 Dec).
+  async shareView(view) {
+    try {
+      const picture = await makeImageFromView(view as never);
+      if (!picture) return false;
+      const file = new File(Paths.cache, 'grumani-journey.png');
+      if (file.exists) file.delete();
+      file.create();
+      await file.write(picture.encodeToBytes());
+      if (!(await Sharing.isAvailableAsync())) return false;
+      await Sharing.shareAsync(file.uri, { mimeType: 'image/png', UTI: 'public.png' });
+      return true;
+    } catch {
+      return false; // the person closed the share sheet, or the phone could not: nothing breaks
     }
   },
   appVersion: `${Constants.expoConfig?.version ?? '0.0.0'}${updateStamp()}`,
