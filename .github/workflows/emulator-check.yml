@@ -16,6 +16,10 @@ on:
         description: 'One journey only, by file name without .yaml (for example m4a-care-test). Empty = all of them.'
         type: string
         default: ''
+      ipad:
+        description: 'Run on a simulated iPad instead (Apple may review the iPhone app on one). Screenshots go to phone-check-screens-ipad.'
+        type: boolean
+        default: false
   pull_request:
     paths: ['apps/mobile/**', 'packages/**', 'backend/**', 'apps/web/dev-server.ts', '.github/workflows/emulator-check.yml']
 
@@ -24,6 +28,7 @@ permissions:
 
 jobs:
   android:
+    if: github.event.inputs.ipad != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -158,6 +163,9 @@ jobs:
       EXPO_PUBLIC_TEST_TOOLS: 'true'
       # Empty runs every journey in the folder; a name runs that one file (letters, digits and dashes only).
       JOURNEY_FILE: ${{ (github.event.inputs.journey && format('{0}.yaml', github.event.inputs.journey)) || '' }}
+      # M7: the same iPhone app on a simulated iPad (owner, 30 Dec), with its own screenshots branch.
+      SIM_KIND: ${{ github.event.inputs.ipad == 'true' && 'iPad' || 'iPhone' }}
+      SHOTS_BRANCH: ${{ github.event.inputs.ipad == 'true' && 'phone-check-screens-ipad' || 'phone-check-screens-ios' }}
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:8787
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
@@ -232,7 +240,7 @@ jobs:
           # A busy Mac can take minutes to start Maestro's iPhone driver.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
         run: |
-          UDID=$(xcrun simctl list devices available -j | node -e "const d=JSON.parse(require('fs').readFileSync(0)).devices;for(const k of Object.keys(d).filter(k=>k.includes('iOS')).reverse()){const p=d[k].find(x=>/^iPhone 1[5-7]( Pro)?$/.test(x.name));if(p){console.log(p.udid);break}}")
+          UDID=$(xcrun simctl list devices available -j | node -e "const d=JSON.parse(require('fs').readFileSync(0)).devices;for(const k of Object.keys(d).filter(k=>k.includes('iOS')).reverse()){const p=d[k].find(x=>(process.env.SIM_KIND==='iPad'?/^iPad/:/^iPhone 1[5-7]( Pro)?$/).test(x.name));if(p){console.log(p.udid);break}}")
           echo "Simulator $UDID"
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$GITHUB_WORKSPACE/.native-cache/Grumani.app"
@@ -256,6 +264,6 @@ jobs:
           find screens-ios apps/mobile/e2e "$HOME/.maestro" -name '*.png' -exec cp {} /tmp/shots/ \; 2>/dev/null || true
           ls /tmp/shots
           cd /tmp/shots && [ -n "$(ls -A)" ] || { echo "no screenshots"; exit 0; }
-          git init -q -b phone-check-screens-ios && git add *.png
+          git init -q -b "$SHOTS_BRANCH" && git add *.png
           git -c user.name=phone-check -c user.email=phone-check@users.noreply.github.com commit -qm "iPhone check screenshots, run ${{ github.run_id }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phone-check-screens-ios
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$SHOTS_BRANCH"
