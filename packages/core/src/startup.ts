@@ -22,3 +22,19 @@ export function shouldRetryNow(
 ): boolean {
   return msSinceLastTry >= rules.startupRetryEveryMs;
 }
+
+/**
+ * M7, the forced update: true when this app is older than the oldest version the server still works with. Anything
+ * that is not a plain version number (1, 1.2, 1.2.3) never holds anyone back: a wrong setting must not lock people out.
+ */
+export function mustUpdate(appVersion: string, minAppVersion: string | null | undefined): boolean {
+  const parts = (v: string) => (/^\d+(\.\d+){0,2}$/.test(v.trim()) ? v.trim().split('.').map(Number) : null);
+  const app = parts(appVersion);
+  const min = minAppVersion ? parts(minAppVersion) : null;
+  if (!app || !min) return false;
+  for (let i = 0; i < 3; i++) {
+    const [a, m] = [app[i] ?? 0, min[i] ?? 0];
+    if (a !== m) return a < m;
+  }
+  return false;
+}

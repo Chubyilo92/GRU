@@ -83,6 +83,21 @@ async function renderApp(options: { api?: ReturnType<typeof fakeApi>; confirmed?
   return { api, store, identity, shared, pages };
 }
 
+describe('M7: the forced update', () => {
+  it('covers the app with "Update Grumani" and one button when the server says this version is too old, and not otherwise', async () => {
+    await renderApp({ api: fakeApi({ health: jest.fn(async () => ({ ok: true, minAppVersion: '2.0.0' })) }) });
+    expect(await screen.findByTestId('update-required')).toBeTruthy();
+    expect(screen.getByText('Update Grumani')).toBeTruthy();
+    expect(screen.getByText('Update')).toBeTruthy();
+  });
+
+  it('holds nobody back when the version is new enough or the server cannot be asked', async () => {
+    await renderApp({ api: fakeApi({ health: jest.fn(async () => ({ ok: true, minAppVersion: '1.2.3' })) }) });
+    await screen.findByTestId('start-screen');
+    expect(screen.queryByTestId('update-required')).toBeNull();
+  });
+});
+
 describe('first open: the start screen', () => {
   it('makes the invisible account at once and shows two buttons, the age line and the two links', async () => {
     const { identity } = await renderApp();

@@ -14,6 +14,8 @@ export const healthResponseSchema = z.object({
   api: z.literal(API_VERSION),
   journeyType: z.enum(JOURNEY_TYPES),
   serverTime: z.string(),
+  /** M7: the oldest app version the server still works with; an older app shows "Update Grumani". Read from the server's settings, so it can be lowered again without a new build. */
+  minAppVersion: z.string().optional(),
 });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 

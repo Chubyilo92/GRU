@@ -161,7 +161,9 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
     if (!found) return error(404, 'not_found', 'Unknown route.');
 
     if (found.name === 'health') {
-      return respond('health', healthResponseSchema.parse({ ok: true, api: API_VERSION, journeyType: config.defaultJourneyType, serverTime: now().toISOString() }));
+      // M7: the oldest app version still served. If it cannot be read the app is simply not held back.
+      const min = deps ? await deps.db.query<{ value: unknown }>(`select value from public.app_config where key = 'min_app_version'`).then((r) => r[0]?.value, () => undefined) : undefined;
+      return respond('health', healthResponseSchema.parse({ ok: true, api: API_VERSION, journeyType: config.defaultJourneyType, serverTime: now().toISOString(), ...(typeof min === 'string' && /^\d+(\.\d+){0,2}$/.test(min) ? { minAppVersion: min } : {}) }));
     }
 
     if (!deps) return error(503, 'unavailable', "That's on us. Try again.");

@@ -33,6 +33,25 @@ describe('the store build has no test tools', () => {
   });
 });
 
+describe('the forced update number (M7: things that can lock everyone out, each with a way back)', () => {
+  it('is read from the server on every ask, so a wrong number is undone there without a new build', async () => {
+    const s = await createTestServer();
+    try {
+      const min = async () => (await s.call('GET', '/v1/health')).body.minAppVersion;
+      expect(await min()).toBe('0.0.0');
+      await s.db.query(`update public.app_config set value = '"99.0.0"' where key = 'min_app_version'`);
+      expect(await min()).toBe('99.0.0');
+      await s.db.query(`update public.app_config set value = '"1.0.0"' where key = 'min_app_version'`);
+      expect(await min()).toBe('1.0.0');
+      // A mistyped value is not passed on at all: the app then holds nobody back.
+      await s.db.query(`update public.app_config set value = '"soon"' where key = 'min_app_version'`);
+      expect(await min()).toBeUndefined();
+    } finally {
+      await s.db.close();
+    }
+  });
+});
+
 describe('the test routes are closed when the switch is off', () => {
   let s: TestServer;
   beforeAll(async () => {

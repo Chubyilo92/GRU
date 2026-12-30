@@ -318,6 +318,12 @@ export const messages = {
     backupFailed: "We couldn't back up your account. Try again.",
     deleteFailed: "We couldn't delete your account. Nothing was changed. Try again.",
   },
+  update: {
+    // Grumani-new-screens.png screen 2: shown when the app is too old. One button, no way to dismiss.
+    title: 'Update Grumani',
+    line: 'This version is too old to keep going. Update and {name} will be right where you left {him}.',
+    button: 'Update',
+  },
   contact: {
     // Grumani-new-screens.png screen 6; 02 section 8; error message 32.
     title: 'Contact us',

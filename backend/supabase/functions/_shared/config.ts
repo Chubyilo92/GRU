@@ -449,6 +449,9 @@ export const config = {
     terms: 'https://grumani.app/terms',
     childSafety: 'https://grumani.app/child-safety',
     support: 'https://grumani.app/support',
+    /** Where "Update" on the forced-update screen goes. */
+    storeIos: 'https://apps.apple.com/app/id6848200022',
+    storeAndroid: 'https://play.google.com/store/apps/details?id=app.grumani',
     manageIos: 'https://apps.apple.com/account/subscriptions',
     manageAndroid: 'https://play.google.com/store/account/subscriptions?package=app.grumani',
   },
