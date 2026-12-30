@@ -223,7 +223,7 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
   const waiting = useDanceWaiting(view.groupId);
   // The thanks start the moment the job is done, so Home never shows the old complaint first; the move follows.
   useEffect(() => {
-    if (waiting && waiting.day === view.day.key && !isAsleep(view)) setThanks({ need: waiting.need, line: thanksLine(waiting.need, '') });
+    if (waiting?.done && waiting.day === view.day.key && !isAsleep(view)) setThanks({ need: waiting.need, line: thanksLine(waiting.need, '') });
   }, [waiting]);
   useEffect(() => {
     if (playing || dayDone || moment) return;

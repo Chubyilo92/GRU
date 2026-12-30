@@ -5,7 +5,7 @@ import { gameOf, isPerfect } from '@grumani/core';
 import type { CareView } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
 import { setPlaying, useCare } from '../../shared/care';
-import { danceDue } from '../../shared/dance';
+import { danceDue, danceOff, dancePlan } from '../../shared/dance';
 import { useAppServices } from '../../shared/services';
 import { useNavigation } from '../../shared/navigation';
 import { roomOf, samOf } from './scene';
@@ -77,6 +77,13 @@ export function GameScreen({ groupId, kind }: { groupId: string; kind: Kind }) {
     setPlaying(true);
     return () => setPlaying(false);
   }, []);
+  // His dance move for this job is chosen as the game starts, so its pictures are ready when the job is done (M6d).
+  const dayKey = view?.day.key;
+  useEffect(() => {
+    if (start !== 'playing' || !dayKey) return undefined;
+    dancePlan(groupId, dayKey, kind);
+    return () => danceOff(groupId);
+  }, [start, dayKey, groupId, kind]);
 
   // The server times the game from here, so a bonus run is kept only if it fits the time played (GRUMANI 4, 21 Dec).
   // The brain quiz is timed by its own round. No connection: the run is simply not kept; the round still counts.

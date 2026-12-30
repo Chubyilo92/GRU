@@ -90,6 +90,9 @@ describe('the dance (M6d; owner, 29 Dec: real moves, not robotic)', () => {
   it('each move is a small set of pictures the phone can paint ahead, and ends with his arms down', () => {
     for (const move of DANCE_MOVES) for (const parts of [true, false]) {
       expect(dancePictures(move, parts).length, move).toBeLessThanOrEqual(20);
+      // About 10 seconds (owner, 30 Dec), and he is in the move from its first moment.
+      expect(Math.abs(danceMs(move) - 10000), move).toBeLessThan(400);
+      expect(danceArms(move, 0, parts)).toBeDefined();
       expect(danceArms(move, danceMs(move) + 1, parts)).toBeUndefined();
       expect(danceBody(move, danceMs(move) + 400)).toEqual({ x: 0, y: 0, sx: 1, sy: 1, rot: 0 });
     }

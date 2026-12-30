@@ -1,7 +1,7 @@
 import { DANCE_MOVES } from '@grumani/avatar';
 import { config } from '@grumani/config';
 import type { JobKind } from '@grumani/core';
-import { danceDue, danceFor, forgetDances, takeDance } from './dance';
+import { danceDue, danceFor, danceOff, dancePlan, forgetDances, takeDance } from './dance';
 
 /** M6d (owner, 29 Dec): one dance move after each completed job. */
 describe('which move follows which job', () => {
@@ -29,5 +29,13 @@ describe('the move waits until Home shows him', () => {
   it('is dropped when the day has changed since', () => {
     danceDue('g1', '2026-12-30', 'meal');
     expect(takeDance('g1', '2026-12-31')).toBeNull();
+  });
+  it('is chosen when the game opens, kept when the job is done, and dropped when the game is left', () => {
+    dancePlan('g1', '2026-12-30', 'tidy');
+    expect(takeDance('g1', '2026-12-30')).toBeNull();
+    danceOff('g1');
+    danceDue('g1', '2026-12-30', 'gym');
+    danceOff('g1');
+    expect(takeDance('g1', '2026-12-30')).toEqual({ move: 'point', need: 'fitness' });
   });
 });
