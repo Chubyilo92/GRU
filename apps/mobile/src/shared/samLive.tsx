@@ -34,6 +34,8 @@ export interface SamLiveProps {
   idle?: boolean;
   /** One dance move (M6d): a new `n` each time he should do it. */
   dance?: { move: DanceMove; n: number } | null;
+  /** The move he will do next (the job is done, its reward is still on the screen): painted ahead. */
+  danceNext?: DanceMove | null;
   testID?: string;
 }
 /** Where the engine puts its flies and smell lines (studio2.avatar spots), in the 420 x 640 frame. */
@@ -248,6 +250,36 @@ function bodyTrack(move: DanceMove): { input: number[]; x: number[]; y: number[]
 const TRACKS = new Map<DanceMove, ReturnType<typeof bodyTrack>>();
 const trackOf = (move: DanceMove): ReturnType<typeof bodyTrack> => TRACKS.get(move) ?? (TRACKS.set(move, bodyTrack(move)), TRACKS.get(move)!);
 
+/** He starts his move within this long of Home showing him, painted ahead or not. */
+const DANCE_WAIT_MS = 700;
+
+/**
+ * Paints the pictures of the move he will do next, one at a time with a breath between, while the reward is still on
+ * the screen (a phone needs a good moment for each; on the first try, 30 Dec, he stood still for seconds before a move).
+ */
+function useDanceReady(move: DanceMove | null, state: SamState, height: number): void {
+  const still = useStillMotion();
+  const body = JSON.stringify([state.base, state.day, state.look, state.wearing]);
+  const latest = useRef(state);
+  latest.current = state;
+  useEffect(() => {
+    if (!move || still) return undefined;
+    const release = holdSamPictures();
+    const todo = [undefined, ...dancePictures(move, latest.current.day >= 7)];
+    let t: ReturnType<typeof setTimeout>;
+    const next = () => {
+      const arms = todo.shift();
+      paintSam(dancing(latest.current, move, arms), height);
+      if (todo.length) t = setTimeout(next, 90);
+    };
+    t = setTimeout(next, 500);
+    return () => {
+      clearTimeout(t);
+      release();
+    };
+  }, [move, still, body, height]);
+}
+
 /**
  * One dance move (M6d; owner, 29 Dec: "real movements", one move after each completed job). As with the curl, the
  * pictures of his arms are painted ahead, then swapped by the clock on the beat, while the whole picture dips, leans
@@ -309,8 +341,11 @@ function useDance(dance: SamLiveProps['dance'], state: SamState, height: number)
         setNow({ move, arms });
       }, ARM_FRAME_MS / 3);
     };
+    // What was not painted while the reward played is painted now, but he never waits long for it: a picture that is
+    // not ready is drawn the ordinary way.
+    const began = systemClock.now().getTime();
     const paint = () => {
-      if (!todo.length) return start();
+      if (!todo.length || systemClock.now().getTime() - began > DANCE_WAIT_MS) return start();
       paintSam(dancing(latest.current, move, todo.shift()), height);
       timer = setTimeout(paint, 12);
     };
@@ -327,13 +362,14 @@ function useDance(dance: SamLiveProps['dance'], state: SamState, height: number)
   return { move: now?.move ?? null, arms: now?.arms, v };
 }
 
-export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, curl = 0, idle = true, dance = null, testID }: SamLiveProps) {
+export function SamLive({ state, height, flies = 0, smell = 0, sparkle, eyesClosed, blush, lean = 0, hop = 0, curl = 0, idle = true, dance = null, danceNext = null, testID }: SamLiveProps) {
   const width = height * SAM_ASPECT;
   const scale = height / 640;
   const oldEngine = state.day <= 6;
   const arms = useArms(state.pose, state.day);
   const gym = state.pose === 'gym';
   const up = useCurl(curl);
+  useDanceReady(danceNext, state, height);
   const step = useDance(dance, state, height);
   const { pose, armsAt } = gym ? { pose: state.pose, armsAt: undefined } : arms;
   const moving = step.move !== null || (gym ? up !== 0 : arms.moving);

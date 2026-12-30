@@ -22,7 +22,7 @@ adb logcat -c
 adb shell screenrecord --size 540x1200 --bit-rate 6000000 --time-limit 30 /sdcard/dance.mp4 &
 sleep 2
 adb shell input tap $X $Y
-sleep 9
+sleep 11
 adb exec-out screencap -p > film/dance-$2-$1-end.png
 adb shell pkill -2 screenrecord; sleep 3
 adb pull /sdcard/dance.mp4 film/dance-$2-$1.mp4

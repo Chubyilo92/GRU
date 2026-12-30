@@ -23,7 +23,7 @@ describe('the move waits until Home shows him', () => {
   it('is played once, for the Grumani whose job it was', () => {
     danceDue('g1', '2026-12-30', 'gym');
     expect(takeDance('g2', '2026-12-30')).toBeNull();
-    expect(takeDance('g1', '2026-12-30')).toBe('point');
+    expect(takeDance('g1', '2026-12-30')).toEqual({ move: 'point', need: 'fitness' });
     expect(takeDance('g1', '2026-12-30')).toBeNull();
   });
   it('is dropped when the day has changed since', () => {

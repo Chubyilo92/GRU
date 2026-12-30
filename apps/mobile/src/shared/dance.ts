@@ -1,4 +1,5 @@
 import { DANCE_MOVES, type DanceMove } from '@grumani/avatar';
+import { useSyncExternalStore } from 'react';
 import { needOf, type JobKind, type Need } from '@grumani/core';
 
 /**
@@ -15,21 +16,37 @@ export function danceFor(kind: JobKind, random: () => number = Math.random): Dan
   return need === 'tidy' ? DANCE_MOVES[Math.min(DANCE_MOVES.length - 1, Math.floor(random() * DANCE_MOVES.length))]! : AFTER[need];
 }
 
-const due = new Map<string, { move: DanceMove; day: string }>();
+const due = new Map<string, { move: DanceMove; need: Need; day: string }>();
+const listeners = new Set<() => void>();
 
 /** This person just did this job of this Grumani (`day` is the group's day): he dances when Home shows him next. */
 export function danceDue(groupId: string, day: string, kind: JobKind): void {
-  due.set(groupId, { move: danceFor(kind), day });
+  due.set(groupId, { move: danceFor(kind), need: needOf(kind), day });
+  listeners.forEach((l) => l());
 }
 
-/** The move waiting for this Grumani, once: none if the day has changed since. */
-export function takeDance(groupId: string, day: string): DanceMove | null {
+/** The move that is waiting (Home paints its pictures while the reward plays, so he starts at once). */
+export function useDanceWaiting(groupId: string): DanceMove | null {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => due.get(groupId)?.move ?? null,
+    () => null,
+  );
+}
+
+/** The move waiting for this Grumani and the need its job filled, once: none if the day has changed since. */
+export function takeDance(groupId: string, day: string): { move: DanceMove; need: Need } | null {
   const d = due.get(groupId);
   if (!d) return null;
   due.delete(groupId);
-  return d.day === day ? d.move : null;
+  listeners.forEach((l) => l());
+  return d.day === day ? { move: d.move, need: d.need } : null;
 }
 
 export function forgetDances(): void {
   due.clear();
+  listeners.forEach((l) => l());
 }

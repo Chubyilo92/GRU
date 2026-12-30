@@ -107,6 +107,8 @@ export const config = {
     maxNamesInLine: 3,
     /** "about 20 per mood": the file must hold at least this many for each mood. */
     minLinesPerMood: 20,
+    /** M6d (owner, 30 Dec): after a job, he is happy and thanks the person who did it for this long, then goes back to what is still open. */
+    thanksSeconds: 60,
   },
 
   /** GRUMANI 5. */

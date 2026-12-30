@@ -63,6 +63,8 @@ export interface RoomProps {
   cheerLine?: string;
   /** One dance move of the first occupant (a new `n` each time); the room only plays it. */
   dance?: { move: DanceMove; n: number } | null;
+  /** The move he will do next: its pictures are painted ahead, so he starts at once. */
+  danceNext?: DanceMove | null;
   buzz?: () => void;
   /** How often a stroke ticks (buzz), in milliseconds. */
   strokeTickMs?: number;

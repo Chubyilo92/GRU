@@ -200,6 +200,8 @@ describe('the brain quiz: questions from the server, each answer checked there',
     // M6d (owner, 29 Dec): back on Home he does the quiz's dance move, the finger-guns freeze, then stands again.
     expect(await screen.findByTestId('sam-dancing', {}, { timeout: 4000 })).toHaveProp('accessibilityLabel', 'freeze');
     await waitFor(() => expect(screen.queryByTestId('sam-dancing')).toBeNull(), { timeout: 6000 });
+    // Owner, 30 Dec: for a minute he thanks this person for that job, instead of complaining about the next one.
+    expect(samLines.thanks.brain).toContain(screen.getByTestId('home-line').props.children);
     expect(await screen.findByTestId('home-care')).toBeTruthy();
   });
 
