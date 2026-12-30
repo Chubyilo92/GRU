@@ -220,13 +220,15 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
   // the text is still a complaint"); then he goes back to what is still open. Only this phone shows it.
   const [dance, setDance] = useState<{ move: DanceMove; n: number } | null>(null);
   const [thanks, setThanks] = useState<{ need: keyof SamLines['thanks']; line: string } | null>(null);
-  const danceNext = useDanceWaiting(view.groupId);
+  const waiting = useDanceWaiting(view.groupId);
+  // The thanks start the moment the job is done, so Home never shows the old complaint first; the move follows.
+  useEffect(() => {
+    if (waiting && waiting.day === view.day.key && !isAsleep(view)) setThanks({ need: waiting.need, line: thanksLine(waiting.need, '') });
+  }, [waiting]);
   useEffect(() => {
     if (playing || dayDone || moment) return;
     const d = takeDance(view.groupId, view.day.key);
-    if (!d || isAsleep(view)) return;
-    setDance({ move: d.move, n: systemClock.now().getTime() });
-    setThanks({ need: d.need, line: thanksLine(d.need, '') });
+    if (d && !isAsleep(view)) setDance({ move: d.move, n: systemClock.now().getTime() });
   }, [playing, dayDone, moment, view]);
   useEffect(() => {
     if (!thanks) return undefined;
@@ -281,7 +283,7 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         cheerLine={cheer ? messages.today.caressLines[cheer % messages.today.caressLines.length] : undefined}
         quarter={quarter}
         dance={dance}
-        danceNext={danceNext}
+        danceNext={waiting?.move ?? null}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}
         buzz={() => device.buzz?.('light')}

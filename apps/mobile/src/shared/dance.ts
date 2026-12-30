@@ -26,13 +26,13 @@ export function danceDue(groupId: string, day: string, kind: JobKind): void {
 }
 
 /** The move that is waiting (Home paints its pictures while the reward plays, so he starts at once). */
-export function useDanceWaiting(groupId: string): DanceMove | null {
+export function useDanceWaiting(groupId: string): { move: DanceMove; need: Need; day: string } | null {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => due.get(groupId)?.move ?? null,
+    () => due.get(groupId) ?? null,
     () => null,
   );
 }
