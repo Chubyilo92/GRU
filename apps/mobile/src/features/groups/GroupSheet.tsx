@@ -146,7 +146,7 @@ function GroupBody({
       {group.members.map((m) => (
         <View key={m.userId} testID={`member-${m.nickname}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 14, backgroundColor: m.isMe ? colour.white : colour.grey.bg, borderWidth: m.isMe ? 2 : 0, borderColor: colour.lime }}>
           <InitialCircle letter={m.isMe ? 'Y' : m.initial} />
-          <Text style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>{m.isMe ? t.you : m.nickname}</Text>
+          <Text onLongPress={m.isMe ? undefined : () => setAsk({ kind: 'member', member: m })} style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>{m.isMe ? t.you : m.nickname}</Text>
           {m.role === 'creator' ? <Tag label={t.creator} tone="lime" /> : null}
           <View style={{ flex: 1 }} />
           {m.state === 'away' ? <Tag label={t.away} /> : null}

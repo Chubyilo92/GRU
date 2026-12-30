@@ -1,0 +1,289 @@
+# M7 on a phone against the test backend: a member's menu in the group sheet (Remove, Block, Report name), reporting a
+# name, Blocked people after a block from that menu, Settings with Contact us, sending a Contact us message, and Delete
+# account saying Grumani+ keeps billing and asking twice.
+appId: app.grumani
+---
+- launchApp:
+    clearState: true
+# The iPhone simulator can leave an "Open in Grumani?" prompt from the last journey over the start screen: clear it.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Cancel"
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: start-new
+    commands:
+      - launchApp
+      - runFlow:
+          when:
+            visible: "Wait"
+          commands:
+            - tapOn: "Wait"
+- extendedWaitUntil:
+    visible:
+      id: start-new
+    timeout: 45000
+# Still pictures (see apps/mobile/src/shared/stillMotion.ts), so the phone test tools do not wait up to 10 seconds
+# before every step while Sam breathes. The iPhone asks 'Open in "Grumani"?' first.
+- openLink: "grumani://test/still"
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: start-new
+- tapOn:
+    id: create-nickname
+- inputText: Mark
+- hideKeyboard:
+    optional: true # the iPhone simulator sometimes shows no keyboard to hide
+- runFlow:
+    when:
+      visible:
+        id: create-next
+    commands:
+      - tapOn:
+          id: create-next
+- extendedWaitUntil:
+    visible:
+      id: build-who
+    timeout: 20000
+- tapOn:
+    id: page-back
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: dev-care-test
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: dev-care-test
+- extendedWaitUntil:
+    visible:
+      id: care-test-seed
+    timeout: 20000
+- tapOn:
+    id: care-test-seed
+- extendedWaitUntil:
+    visible:
+      id: care-test-sam-day
+    timeout: 30000
+    element:
+      id: care-test-back
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: care-test-back
+- extendedWaitUntil:
+    visible:
+      id: me-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: grumani-row-Test group
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: grumani-row-Test group
+- extendedWaitUntil:
+    visible:
+      id: home-care
+    timeout: 20000
+# A morning moment can play over Home first.
+- runFlow:
+    when:
+      visible:
+        id: moment-ok
+    commands:
+      - tapOn:
+          id: moment-ok
+# ---------------- Notifications are off on this phone: the banner over Home, its cross hides it ----------------
+- runFlow:
+    when:
+      visible:
+        id: notify-banner
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 2500
+            - tapOn:
+          id: notify-banner-close
+      - extendedWaitUntil:
+          notVisible:
+            id: notify-banner
+          timeout: 10000
+# ---------------- The chat, then the group sheet: a member's menu ----------------
+- tapOn:
+    id: tab-chat
+- extendedWaitUntil:
+    visible:
+      id: "chat-row-Test group"
+    timeout: 20000
+- tapOn:
+    id: "chat-row-Test group"
+- extendedWaitUntil:
+    visible:
+      id: chat-privacy-ok
+    timeout: 20000
+- tapOn:
+    id: chat-privacy-ok
+- tapOn:
+    id: chat-header
+- extendedWaitUntil:
+    visible:
+      id: group-sheet
+    timeout: 20000
+- tapOn:
+    id: member-more-Sara
+- extendedWaitUntil:
+    visible:
+      id: member-block
+    timeout: 20000
+- assertVisible: "Block Sara"
+- assertVisible: "Report name"
+- assertVisible: "Remove from group"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-01-member-menu
+# ---------------- Report a name ----------------
+- tapOn:
+    id: member-report-name
+- extendedWaitUntil:
+    visible:
+      id: report-name-confirm
+    timeout: 20000
+- assertVisible: "Report this name?"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-02-report-name
+- tapOn:
+    id: report-name-confirm
+- extendedWaitUntil:
+    visible:
+      id: group-reported
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-03-name-reported
+# ---------------- Block from the member's menu, then Blocked people shows her ----------------
+- tapOn:
+    id: member-more-Sara
+- extendedWaitUntil:
+    visible:
+      id: member-block
+    timeout: 20000
+- tapOn:
+    id: member-block
+- extendedWaitUntil:
+    notVisible:
+      id: member-block
+    timeout: 20000
+- tapOn:
+    id: sheet-close
+# ---------------- Settings: Contact us ----------------
+- tapOn:
+    id: tab-me
+- scrollUntilVisible:
+    element:
+      id: me-settings
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: me-settings
+- extendedWaitUntil:
+    visible:
+      id: settings-contact
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-04-settings
+- tapOn:
+    id: settings-blocked
+- extendedWaitUntil:
+    visible:
+      id: unblock-Sara
+    timeout: 20000
+- takeScreenshot: m7-05-blocked-sara
+- tapOn:
+    id: unblock-Sara
+- tapOn:
+    id: page-back
+- tapOn:
+    id: settings-contact
+- extendedWaitUntil:
+    visible:
+      id: contact-page
+    timeout: 20000
+- assertVisible: "How can we help?"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-06-contact-us
+- tapOn:
+    id: contact-message
+- inputText: My item is missing
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-07-contact-typed
+- tapOn:
+    id: contact-send
+- extendedWaitUntil:
+    visible:
+      id: contact-sent
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-08-contact-sent
+- tapOn:
+    id: contact-done
+# ---------------- Delete account: it says Grumani+ keeps billing, and asks twice ----------------
+- scrollUntilVisible:
+    element:
+      id: settings-delete
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: settings-delete
+- extendedWaitUntil:
+    visible:
+      id: delete-confirm
+    timeout: 20000
+- assertVisible: ".*Grumani\\+ keeps billing until you cancel it in.*"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-09-delete-account
+- tapOn:
+    id: delete-confirm
+- extendedWaitUntil:
+    visible:
+      id: delete-sure-confirm
+    timeout: 20000
+- assertVisible: "Are you sure?"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: m7-10-delete-are-you-sure
+- tapOn:
+    id: delete-sure-cancel
+- assertVisible:
+    id: settings-screen
