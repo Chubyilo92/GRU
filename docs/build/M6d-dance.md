@@ -28,7 +28,7 @@ A first try at filming the moves with the engine as it is failed: from day 7 on,
 - **Built in its own chat.**
 
 ## Built, 30 Dec (see `docs/PROGRESS.md` and `docs/DECISIONS.md`)
-The owner picked from the films and asked that Sam be happy and thank the person for a minute after their job. Where: Home, after the reward. Length: as filmed. Sound: none. Films of the real app: branch `dance-play-film`.
+The owner picked from the films and asked that Sam be happy and thank the person for a minute after their job. Where: Home, after the reward. Length: about 10 seconds each, starting at once (owner, 30 Dec). Sound: none. Films of the real app: branch `dance-play-film`.
 
 ## Kickoff prompt
 Open a new Claude Code chat on the repo Chubyilo92/gru and paste:
