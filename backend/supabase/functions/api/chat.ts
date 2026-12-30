@@ -24,6 +24,7 @@ interface MessageRow {
   voice_path: string | null;
   voice_seconds: number | null;
   sent_at: string | Date;
+  hidden?: boolean;
 }
 
 const HOUR_MS = 3_600_000;
@@ -54,9 +55,11 @@ async function bannedUntil(db: Sql, userId: string, now: Date): Promise<string |
  * were in the group), minus hidden messages, ones they reported and ones from people they blocked.
  */
 const SEEN = `m.group_id = $1 and m.sent_at > $3 and m.sent_at >= $4 and not m.hidden
-       and not exists (select 1 from public.reports r where r.message_id = m.id and r.reporter = $2)
+       and not exists (select 1 from public.reports r where r.message_id = m.id and r.target = 'message' and r.reporter = $2)
        and not exists (select 1 from public.blocks b where b.user_id = $2 and b.blocked = m.sender)`;
-const COLUMNS = 'm.id, m.seq, m.group_id, m.sender, m.kind, m.body, m.gif_id, m.gif_preview, m.voice_path, m.voice_seconds, m.sent_at';
+/** The same, plus their own messages the review hid: the sender sees one line where each was (02 section 5). */
+const SEEN_OR_REMOVED = SEEN.replace('and not m.hidden', 'and (not m.hidden or m.sender = $2)');
+const COLUMNS = 'm.hidden, m.id, m.seq, m.group_id, m.sender, m.kind, m.body, m.gif_id, m.gif_preview, m.voice_path, m.voice_seconds, m.sent_at';
 
 /** The newest page of what they may see (or the page before a message), oldest first, and whether older ones exist. */
 async function visible(db: Sql, groupId: string, userId: string, joinedAt: string | Date, now: Date, before: string | null = null): Promise<{ rows: MessageRow[]; more: boolean }> {
@@ -66,7 +69,7 @@ async function visible(db: Sql, groupId: string, userId: string, joinedAt: strin
     args.push(before);
     older = ` and m.seq < (select seq from public.messages where id = $5 and group_id = $1)`;
   }
-  const rows = await db.query<MessageRow>(`select ${COLUMNS} from public.messages m where ${SEEN}${older} order by m.seq desc limit ${config.chat.pageSize + 1}`, args);
+  const rows = await db.query<MessageRow>(`select ${COLUMNS} from public.messages m where ${SEEN_OR_REMOVED}${older} order by m.seq desc limit ${config.chat.pageSize + 1}`, args);
   const more = rows.length > config.chat.pageSize;
   return { rows: rows.slice(0, config.chat.pageSize).reverse(), more };
 }
@@ -99,7 +102,7 @@ async function view(deps: ServerDeps, group: CareGroup, members: readonly CareMe
   const sounds = new Map<string, string | null>();
   await Promise.all(
     rows
-      .filter((r) => r.kind === 'voice' && r.voice_path)
+      .filter((r) => r.kind === 'voice' && r.voice_path && !r.hidden)
       .map(async (r) => {
         sounds.set(r.id, await deps.voices.playUrl(r.voice_path!).catch(() => null));
       }),
@@ -110,10 +113,12 @@ async function view(deps: ServerDeps, group: CareGroup, members: readonly CareMe
     from: r.sender,
     nickname: nick(r.sender),
     mine: r.sender === me.user_id,
-    text: r.body,
-    gif: r.kind === 'gif' && r.gif_id && r.gif_preview ? { id: r.gif_id, preview: r.gif_preview } : null,
-    voice: r.kind === 'voice' && r.voice_path ? { seconds: Number(r.voice_seconds ?? 0), url: sounds.get(r.id) ?? null } : null,
+    // A message the review removed says nothing any more, not even to its sender.
+    text: r.hidden ? null : r.body,
+    gif: !r.hidden && r.kind === 'gif' && r.gif_id && r.gif_preview ? { id: r.gif_id, preview: r.gif_preview } : null,
+    voice: !r.hidden && r.kind === 'voice' && r.voice_path ? { seconds: Number(r.voice_seconds ?? 0), url: sounds.get(r.id) ?? null } : null,
     sentAt: iso(r.sent_at),
+    removed: r.hidden === true,
   }));
   const banned = await bannedUntil(db, me.user_id, now);
   const muted = (await db.query('select 1 from public.chat_mutes where group_id = $1 and user_id = $2', [group.id, me.user_id])).length > 0;
@@ -246,14 +251,17 @@ export async function sendMessage(deps: ServerDeps, userId: string, groupId: str
 
 /** Report: gone for the reporter at once; a copy goes to the private report list (the chat itself vanishes). */
 export async function reportMessage(deps: ServerDeps, userId: string, groupId: string, messageId: string, now: Date): Promise<ChatView> {
+  // Error message 8: reports cannot be sent in a loop either.
+  if ((await countRecent(deps.db, userId, 'report', new Date(now.getTime() - 60_000), null)) >= config.chat.reportsPerMinute) throw new ApiFailure(429, 'slow_down', 'Slow down a little. Try again in a minute.');
   await deps.db.transaction(async (tx) => {
     const { group } = await mine(tx, groupId, userId, false);
+    await recordEvent(tx, userId, 'report', true, now);
     const m = (await tx.query<MessageRow>(`select id, group_id, sender, kind, body, gif_id, gif_preview, voice_path, voice_seconds, sent_at from public.messages where id = $1 and group_id = $2`, [messageId, group.id]))[0];
     if (!m) return; // already wiped: nothing to report, and it is gone for them anyway
     if (m.sender === userId) throw new ApiFailure(409, 'own_message', 'That is your own message.');
     const fresh = await tx.query(
-      `insert into public.reports (message_id, group_id, reporter, sender, kind, body, gif_id, voice_path, reported_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) on conflict (message_id, reporter) do nothing returning id`,
-      [m.id, group.id, userId, m.sender, m.kind, m.body, m.gif_id, m.voice_path, now.toISOString()],
+      `insert into public.reports (message_id, group_id, reporter, sender, kind, body, gif_id, voice_path, reported_at, gif_preview) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) on conflict (message_id, group_id, target, reporter) do nothing returning id`,
+      [m.id, group.id, userId, m.sender, m.kind, m.body, m.gif_id, m.voice_path, now.toISOString(), m.gif_preview],
     );
     // A reported voice note's sound is kept for the review (it is turned into text there), as long as its copy.
     if (fresh.length && m.voice_path) await tx.query('update public.voice_files set delete_at = $2 where path = $1', [m.voice_path, new Date(now.getTime() + config.chat.reportCopyKeepDays * 24 * HOUR_MS).toISOString()]);
@@ -339,7 +347,9 @@ export async function searchGifs(deps: ServerDeps, userId: string, q: string, no
   if ((await countRecent(deps.db, userId, 'gif_search', new Date(now.getTime() - 60_000), null)) >= config.chat.gifSearchesPerMinute) throw new ApiFailure(429, 'slow_down', 'Slow down a little. Try again in a minute.');
   await recordEvent(deps.db, userId, 'gif_search', true, now);
   try {
-    const found = await deps.gifs.search(q.trim(), { contentFilter: config.chat.gifContentFilter, perPage: config.chat.gifsPerSearch, customerId: userId });
+    // Klipy never gets the account id (owner, 30 Dec): only a scrambled one that cannot be turned back into it.
+    const scrambled = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`klipy:${userId}`)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+    const found = await deps.gifs.search(q.trim(), { contentFilter: config.chat.gifContentFilter, perPage: config.chat.gifsPerSearch, customerId: scrambled });
     return { ok: true, gifs: found.filter((g) => g.id && isKlipyAddress(g.preview)) };
   } catch (e) {
     console.error('gif search failed', e instanceof Error ? e.message : e);

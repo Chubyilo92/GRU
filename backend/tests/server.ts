@@ -23,8 +23,12 @@ export interface TestServer {
   sounds: Set<string>;
   /** M6a: every push the server sent, pretend. */
   /** M6a: Klipy, pretend. Set `down` to make it fail. */
-  klipy: { down: boolean; asked: { query: string; contentFilter: string }[] };
+  klipy: { down: boolean; asked: { query: string; contentFilter: string; customerId?: string }[] };
   pushes: { to: string; title: string; body: string; data: Record<string, string> }[];
+  /** M7: the AI that reviews reports, pretend: text holding "BAD" is a violation, "SERIOUS" a serious one. Set `down` to make it fail. */
+  reviewer: { down: boolean; asked: { kind: string; text: string | null; pictureUrl: string | null; soundUrl: string | null }[]; verdictFor: Map<string, 'ok' | 'violation' | 'serious'> };
+  /** M7: every Contact us mail sent, pretend. Set `down` to make sending fail. */
+  mail: { down: boolean; sent: { subject: string; body: string; replyTo: string | null }[] };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper: each test reads the fields it checks
   call(method: string, path: string, opts?: { token?: string; body?: unknown; address?: string; headers?: Record<string, string> }): Promise<{ status: number; body: any }>;
   person(id: string): Promise<string>;
@@ -49,6 +53,8 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
   const sounds = new Set<string>();
   const pushes: TestServer['pushes'] = [];
   const klipy: TestServer['klipy'] = { down: false, asked: [] };
+  const reviewer: TestServer['reviewer'] = { down: false, asked: [], verdictFor: new Map() };
+  const mail: TestServer['mail'] = { down: false, sent: [] };
   let seed = 7;
   const wrapped: Db = {
     ...asSql(db),
@@ -80,9 +86,23 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
       },
     },
     store: store.port,
+    reviewer: {
+      async judge(item) {
+        if (reviewer.down) throw new Error('the reviewer is down');
+        reviewer.asked.push(item);
+        const key = item.text ?? item.pictureUrl ?? item.soundUrl ?? '';
+        return reviewer.verdictFor.get(key) ?? (key.includes('SERIOUS') ? 'serious' : key.includes('BAD') ? 'violation' : 'ok');
+      },
+    },
+    mailer: {
+      async send(m) {
+        if (mail.down) throw new Error('mail is down');
+        mail.sent.push(m);
+      },
+    },
     gifs: {
       async search(query, options) {
-        klipy.asked.push({ query, contentFilter: options.contentFilter });
+        klipy.asked.push({ query, contentFilter: options.contentFilter, customerId: options.customerId });
         if (klipy.down) throw new Error('Klipy is down');
         return [
           { id: 'well-done-1', preview: 'https://static.klipy.com/ii/a/sm.webp', width: 200, height: 150 },
@@ -140,6 +160,8 @@ export async function createTestServer(start = '2026-12-15T10:00:00.000Z'): Prom
     sounds,
     pushes,
     klipy,
+    reviewer,
+    mail,
     async call(method, path, opts = {}) {
       const headers: Record<string, string> = { 'content-type': 'application/json', ...(opts.headers ?? {}) };
       if (opts.token) headers.authorization = `Bearer ${opts.token}`;

@@ -27,6 +27,7 @@ import { caress, closeDueDays, devOthers, devSeed, devSkip, devTalk, doJob, getC
 import { getJourney } from './journey.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
+import { contactUs, newNickname, reportName, reviewReports, wipeContact } from './moderation.ts';
 import { getBlocks, searchGifs, getChat, getOlder, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
 import { forgetPushToken, nudge, pushSamNews, runPushes, savePushToken } from './pushes.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
@@ -176,6 +177,10 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       await closeDueSpends(deps, now());
       // The chat's 24 hour wipe rides on the same knock; a failure here is logged and never stops the day close.
       await wipeChat(deps, now()).catch((e) => console.error('chat wipe failed', e instanceof Error ? e.message : e));
+      // The hourly review of reports rides on it too (it does nothing until an hour has passed), and the 30 day
+      // tidy of Contact us messages. It alerts the owner itself when a report could not be judged.
+      await reviewReports(deps, now()).catch((e) => console.error('report review failed', e instanceof Error ? e.message : e));
+      await wipeContact(deps, now()).catch((e) => console.error('contact tidy failed', e instanceof Error ? e.message : e));
       // So do the morning, 6pm, 9pm and away pushes (each person's own clock decides).
       await runPushes(deps, now()).catch((e) => console.error('pushes failed', e instanceof Error ? e.message : e));
       return respond('closeDays', closed);
@@ -329,6 +334,16 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('chatReport', await reportMessage(deps, user.userId, id, (await readBody(request, endpoints.chatReport.request)).messageId, at));
       case 'chatVoice':
         return respond('chatVoice', await startVoice(deps, user.userId, id, at));
+      case 'reportName': {
+        const body = await readBody(request, endpoints.reportName.request);
+        return respond('reportName', await reportName(deps, user.userId, id, body.target, body.userId ?? null, at));
+      }
+      case 'newNickname':
+        return respond('newNickname', await newNickname(deps, user.userId, id, (await readBody(request, endpoints.newNickname.request)).nickname));
+      case 'contact': {
+        const body = await readBody(request, endpoints.contact.request);
+        return respond('contact', await contactUs(deps, user.userId, body.message, body.email ?? null, at));
+      }
       case 'blocks':
         return respond('blocks', await getBlocks(deps, user.userId));
       case 'block': {

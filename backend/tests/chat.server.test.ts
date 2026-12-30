@@ -308,7 +308,9 @@ describe('GIF search: through Klipy, strictest filter, and it fails open', () =>
     const g = await bornGroup(2);
     const found = await s.call('POST', '/v1/gifs/search', { token: g.tokens[0], body: { q: ' well done ' } });
     expect(found.body).toEqual({ ok: true, gifs: [{ id: 'well-done-1', preview: 'https://static.klipy.com/ii/a/sm.webp', width: 200, height: 150 }] });
-    expect(s.klipy.asked).toEqual([{ query: 'well done', contentFilter: 'high' }]);
+    // Klipy gets a scrambled id, never the account id (owner, 30 Dec).
+    expect(s.klipy.asked).toEqual([{ query: 'well done', contentFilter: 'high', customerId: expect.stringMatching(/^[0-9a-f]{32}$/) }]);
+    expect(JSON.stringify(s.klipy.asked)).not.toContain(g.people[0]);
   });
 
   it('Done when: GIF search fails open if Klipy is down, and text still sends', async () => {

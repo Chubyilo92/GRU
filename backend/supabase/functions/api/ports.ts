@@ -91,6 +91,27 @@ export interface GifSearch {
   search(query: string, options: { contentFilter: string; perPage: number; customerId: string }): Promise<{ id: string; preview: string; width: number | null; height: number | null }[]>;
 }
 
+/**
+ * The AI that judges a reported message or name (M7; GRUMANI 12). It is shown only what was reported. Throws when it
+ * cannot be asked: the report then waits for the next hour.
+ */
+export type Verdict = 'ok' | 'violation' | 'serious';
+export interface ReviewItem {
+  kind: 'text' | 'gif' | 'voice' | 'name';
+  text: string | null;
+  /** A GIF's small picture, or a short-lived address of a voice note's sound. */
+  pictureUrl: string | null;
+  soundUrl: string | null;
+}
+export interface Reviewer {
+  judge(item: ReviewItem): Promise<Verdict>;
+}
+
+/** Sends Contact us messages to the support inbox (SES). Throws when it cannot be sent. */
+export interface Mailer {
+  send(mail: { subject: string; body: string; replyTo: string | null }): Promise<void>;
+}
+
 export interface ServerDeps {
   db: Db;
   auth: AuthVerifier;
@@ -102,6 +123,8 @@ export interface ServerDeps {
   voices: VoiceStore;
   push: PushSender;
   gifs: GifSearch;
+  reviewer: Reviewer;
+  mailer: Mailer;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
 }

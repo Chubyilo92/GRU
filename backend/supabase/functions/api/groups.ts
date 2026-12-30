@@ -287,13 +287,14 @@ export async function getMe(db: Sql, userId: string, now: Date): Promise<Me> {
       pendingReveal: g.state !== 'building' && !g.promised_at,
     })),
     notices: notices.map((n) => {
-      const payload = (typeof n.payload === 'string' ? JSON.parse(n.payload) : n.payload) as { groupName?: string; leftOut?: string[] };
+      const payload = (typeof n.payload === 'string' ? JSON.parse(n.payload) : n.payload) as { groupName?: string; leftOut?: string[]; what?: 'nickname' | 'group_name' };
       return {
         id: Number(n.id),
         kind: n.kind,
         groupId: n.group_id,
         groupName: payload.groupName ?? null,
         leftOut: payload.leftOut ?? [],
+        ...(payload.what ? { what: payload.what } : {}),
       };
     }),
   };
@@ -549,7 +550,7 @@ export async function rename(db: Db, userId: string, groupId: string, name: stri
   return db.transaction(async (tx) => {
     const { me } = await requireMembership(tx, groupId, userId);
     if (!mayDo('rename', me)) throw new ApiFailure(403, 'not_allowed', 'Only the creator can rename the group.');
-    await tx.query('update public.groups set name = $2 where id = $1', [groupId, checked.value]);
+    await tx.query('update public.groups set name = $2, name_reset = false where id = $1', [groupId, checked.value]);
     return groupDetailFor(tx, groupId, userId);
   });
 }

@@ -387,6 +387,20 @@ export const config = {
     strikesForChatBan: 3,
     chatBanDays: 7,
     contactEmailKeepDays: 30,
+    /** GRUMANI 12: new reports are reviewed once an hour (the job rides on the scheduler's 15 minute knock). */
+    reviewEveryMinutes: 60,
+    /** The most reports one review looks at; the rest wait for the next hour. */
+    reviewBatch: 200,
+    /** GRUMANI 12 point 4: a serious case is blocked from chat at once, until the owner lifts it (default, DECISIONS 30 Dec). */
+    seriousBanDays: 3650,
+    /** What a name is reset to when the review finds it breaks the rules (default, DECISIONS 30 Dec). */
+    resetNickname: 'Friend',
+    resetGroupName: 'Our group',
+    /** Contact us: the longest message, and how many one person can send in a day. */
+    contactMaxLength: 2000,
+    contactPerDay: 5,
+    /** Error message 8 for reports: the most one person can send in a minute. */
+    reportsPerMinute: 20,
   },
 
   /** ARCHITECTURE-RULES 9 (no blank screens, ever). */
