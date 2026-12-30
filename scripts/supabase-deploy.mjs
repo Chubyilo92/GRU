@@ -111,7 +111,7 @@ async function auth() {
 }
 
 // Optional secrets, sent once the owner has added them on GitHub: RevenueCat (M5) and Klipy (M6a, GIF search).
-const REVENUECAT = ['REVENUECAT_SECRET_KEY', 'REVENUECAT_WEBHOOK_SECRET', 'KLIPY_API_KEY'].filter((name) => process.env[name]);
+const REVENUECAT = ['REVENUECAT_SECRET_KEY', 'REVENUECAT_WEBHOOK_SECRET', 'KLIPY_API_KEY', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'].filter((name) => process.env[name]);
 
 async function secrets() {
   await call('POST', '/secrets', [
