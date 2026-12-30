@@ -127,7 +127,7 @@ appId: app.grumani
     commands:
       - waitForAnimationToEnd:
           timeout: 2500
-            - tapOn:
+      - tapOn:
           id: notify-banner-close
       - extendedWaitUntil:
           notVisible:

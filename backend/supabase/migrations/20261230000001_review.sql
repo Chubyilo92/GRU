@@ -9,7 +9,7 @@ alter table public.reports add column gif_preview text;
 -- What the review found: 'ok', 'violation' or 'serious' (threats, sexual content, anything involving a child, self-harm).
 alter table public.reports add column verdict text check (verdict in ('ok', 'violation', 'serious'));
 alter table public.reports drop constraint reports_message_id_reporter_key;
-alter table public.reports add constraint reports_once unique (message_id, group_id, target, reporter);
+alter table public.reports add constraint reports_message_id_reporter_group_target_key unique (message_id, group_id, target, reporter);
 create index reports_waiting on public.reports (reported_at) where reviewed_at is null;
 
 -- A name the review reset: the person (nickname) or the creator (group name) is asked for a new one.
