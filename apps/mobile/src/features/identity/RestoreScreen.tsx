@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Platform, View } from 'react-native';
+import { AppleAuthenticationButton, AppleAuthenticationButtonStyle, AppleAuthenticationButtonType } from 'expo-apple-authentication';
 import { messages } from '@grumani/config';
 import type { BackupProvider } from '@grumani/adapters';
 import { Button, Notice, Page } from '@grumani/ui';
@@ -42,7 +44,14 @@ export function RestoreScreen({ onDone }: { onDone?: () => void }) {
 
   return (
     <Page testID="restore-screen" title={t.title} subtitle={t.line} onBack={nav.back}>
-      <Button testID="restore-apple" label={t.apple} disabled={busy} onPress={() => void restore('apple')} />
+      {/* On an iPhone this is Apple's own button, drawn by the system (owner, 30 Dec: official buttons; Apple's design rules for Sign in with Apple). */}
+      {Platform.OS === 'ios' ? (
+        <View pointerEvents={busy ? 'none' : 'auto'} style={{ opacity: busy ? 0.5 : 1 }}>
+          <AppleAuthenticationButton testID="restore-apple" buttonType={AppleAuthenticationButtonType.CONTINUE} buttonStyle={AppleAuthenticationButtonStyle.BLACK} cornerRadius={14} style={{ height: 52 }} onPress={() => void restore('apple')} />
+        </View>
+      ) : (
+        <Button testID="restore-apple" label={t.apple} disabled={busy} onPress={() => void restore('apple')} />
+      )}
       <Button testID="restore-google" label={t.google} kind="secondary" disabled={busy} onPress={() => void restore('google')} />
       {failed ? <Notice testID="restore-failed" text={messages.settings.restoreFailed} /> : null}
     </Page>

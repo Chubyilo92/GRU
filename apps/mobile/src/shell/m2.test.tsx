@@ -470,4 +470,18 @@ describe('notices, Home and Settings', () => {
     await waitFor(() => expect(api.merge).toHaveBeenCalledWith('t'));
     expect(identity.calls).toContain('signIn:google');
   });
+
+  it('M7: on an iPhone "Continue with Apple" is Apple\'s own button, and it signs in to the backup', async () => {
+    const api = fakeApi();
+    const identity = createFakeIdentity({ signIn: 'ok' });
+    await renderApp({ api, identity });
+    await fireEvent.press(await screen.findByTestId('start-restore'));
+    const apple = screen.getByTestId('restore-apple');
+    // Apple's button is drawn by the system: it carries a type and a style, not our own label.
+    expect(apple.props.buttonType).toBeDefined();
+    expect(apple.props.buttonStyle).toBeDefined();
+    expect(screen.queryByText('Continue with Apple')).toBeNull();
+    await fireEvent.press(apple);
+    await waitFor(() => expect(identity.calls).toContain('signIn:apple'));
+  });
 });
