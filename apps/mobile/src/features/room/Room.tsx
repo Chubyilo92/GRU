@@ -26,7 +26,7 @@ interface Heart {
   v: Animated.Value;
 }
 
-export function Room({ scene, occupants, width, height, line: said = null, nextLine, onStrokeStart, onStroke, stroked, hint, cheer = 0, cheerLine, quarter = 0, buzz, strokeTickMs = 200, testID }: RoomProps) {
+export function Room({ scene, occupants, width, height, line: said = null, nextLine, onStrokeStart, onStroke, stroked, hint, cheer = 0, cheerLine, quarter = 0, dance = null, danceNext = null, buzz, strokeTickMs = 200, testID }: RoomProps) {
   const L = roomLayout(width, height);
   const room = roomPicture(scene.stage, scene.tidy);
   const host = occupants[0];
@@ -147,6 +147,8 @@ export function Room({ scene, occupants, width, height, line: said = null, nextL
             lean={stroked ? lean : 0}
             hop={hop}
             idle={!host.drawing.still}
+            dance={host.drawing.still || stroked || cheering ? null : dance}
+            danceNext={danceNext}
           />
         </View>
       ) : null}

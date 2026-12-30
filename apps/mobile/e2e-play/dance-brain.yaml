@@ -1,0 +1,53 @@
+# M6d: answers the quiz. The film starts from its reward (scripts/dance-play.sh).
+appId: app.grumani
+---
+- extendedWaitUntil:
+    visible:
+      id: job-rescue-brain
+    timeout: 20000
+- tapOn:
+    id: job-rescue-brain
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
+- extendedWaitUntil:
+    visible:
+      id: brain-question
+    timeout: 20000
+- tapOn:
+    id: brain-choice-0
+- extendedWaitUntil:
+    visible:
+      id: brain-choice-1
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: brain-choice-1
+- extendedWaitUntil:
+    visible:
+      id: brain-choice-2
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: brain-choice-2
+- extendedWaitUntil:
+    visible:
+      id: brain-bonus-timer
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: brain-bonus-timer
+    commands:
+      - tapOn:
+          id: brain-choice-0
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 2500

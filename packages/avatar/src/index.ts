@@ -5,7 +5,8 @@
  * the one drawing API renderSam(state), and the web layers and bundled fallback pictures (see scripts/).
  */
 export { renderSam, resolveWearing, UnknownItem, dayParams, clampDay, GOLDEN_LOOKS, FIRST_DAY, LAST_DAY, LAST_OLD_ENGINE_DAY, OLD_VIEWBOX, PARTS_VIEWBOX } from './sam';
-export type { Base, SamLook, SamState, Wearing, DayParams, Mood } from './sam';
+export type { Base, SamLook, SamState, Wearing, DayParams, Mood, DanceArms } from './sam';
+export { DANCE_MOVES, BEAT_MS, ARM_FRAME_MS, danceArms, danceBody, danceMood, danceMs, dancePictures, danceSignMs, type DanceMove, type DanceBody } from './dance';
 export { PARTS_POSE } from './sam';
 export { POSE_NAMES, type PoseName } from './engine/poses';
 export { OUTFIT_POSES } from './engine/outfit';

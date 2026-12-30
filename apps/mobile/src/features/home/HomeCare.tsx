@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { config, fill, messages } from '@grumani/config';
+import { config, fill, messages, type SamLines } from '@grumani/config';
 import { ApiRequestError, type CareView, type Me } from '@grumani/api';
 import { colour, font, radius, space } from '@grumani/ui';
 import { takeRefused, useCare, usePlaying } from '../../shared/care';
@@ -12,14 +12,16 @@ import { useAppServices } from '../../shared/services';
 import { useNotify } from '../../shared/notify';
 import { CoinBurst, PointsPop, WalletPill, useSquash } from '../../shared/rewardFx';
 import { LoveMeter } from './LoveMeter';
-import { freshLine } from './lines';
+import { freshLine, thanksLine } from './lines';
 import type { RoomComponent } from '../../shared/occupant';
 import { roomHeightFor } from '../../shared/roomLayout';
-import { samNow } from '../../shared/samNow';
+import { isAsleep, samNow } from '../../shared/samNow';
 import { jobRows, nextLove, todayCard, type JobRow } from './today';
 import { DayComplete, MorningMoment, momentFor } from './Moments';
 import { SwitcherSheet, SwitcherPill } from '../../shared/switcher';
 import { pronouns, systemClock } from '@grumani/core';
+import type { DanceMove } from '@grumani/avatar';
+import { takeDance, useDanceWaiting } from '../../shared/dance';
 
 /**
  * Home for a born Grumani (02 section 3; Grumani-home.png, -home-alldone.png, -today-states.png, -rescue.png), M4b.
@@ -213,6 +215,31 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
     })();
   }, [view, store]);
 
+  // His dance for the job just done (M6d): once the game, its reward and any big moment are off the screen. For a
+  // minute he is happy and thanks this person for that job (owner, 30 Dec: "as soon as a job is done he is not happy,
+  // the text is still a complaint"); then he goes back to what is still open. Only this phone shows it.
+  const [dance, setDance] = useState<{ move: DanceMove; n: number } | null>(null);
+  const [thanks, setThanks] = useState<{ need: keyof SamLines['thanks']; line: string } | null>(null);
+  const waiting = useDanceWaiting(view.groupId);
+  // The thanks start the moment the job is done, so Home never shows the old complaint first; the move follows.
+  useEffect(() => {
+    if (waiting?.done && waiting.day === view.day.key && !isAsleep(view)) setThanks({ need: waiting.need, line: thanksLine(waiting.need, '') });
+  }, [waiting]);
+  // A game opened over Home: he stops, so nothing of his takes the phone's attention from the game.
+  useEffect(() => {
+    if (playing) setDance(null);
+  }, [playing]);
+  useEffect(() => {
+    if (playing || dayDone || moment) return;
+    const d = takeDance(view.groupId, view.day.key);
+    if (d && !isAsleep(view)) setDance({ move: d.move, n: systemClock.now().getTime() });
+  }, [playing, dayDone, moment, view]);
+  useEffect(() => {
+    if (!thanks) return undefined;
+    const t = setTimeout(() => setThanks(null), config.moods.thanksSeconds * 1000);
+    return () => clearTimeout(t);
+  }, [thanks?.need]);
+
   // One press at a time: a double tap on Do it or Rescue opens one game, never two (the owner's "try to break it").
   const opening = useRef(0);
   const openGame = (kind: CareView['jobs'][number]['kind']) => {
@@ -235,8 +262,10 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
   const squash = useSquash();
   // The room sees him only through the public occupant card (ARCHITECTURE-RULES 8b).
   const now = useMemo(() => samNow(view), [view]);
-  const occupants = useMemo(() => [now.occupant], [now]);
-  const nextLine = useCallback((last: string) => freshLine(view, last), [view]);
+  const thanked = !!thanks && !now.occupant.drawing.still;
+  const occupants = useMemo(() => [thanked ? { ...now.occupant, drawing: { ...now.occupant.drawing, sam: { ...now.occupant.drawing.sam, mood: 'happy' as const } } } : now.occupant], [now, thanked]);
+  const thanksNeed = thanks?.need;
+  const nextLine = useCallback((last: string) => (thanksNeed ? thanksLine(thanksNeed, last) : freshLine(view, last)), [view, thanksNeed]);
   const strokeHint = useMemo(() => ({ title: fill(messages.today.strokeHint, pronouns(view.base)), sub: messages.today.strokeHintSub }), [view.base]);
   const walletX = width - 60;
   const walletY = 26;
@@ -247,7 +276,7 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         testID="home-room-area"
         scene={now.room}
         occupants={occupants}
-        line={now.line}
+        line={thanked ? thanks.line : now.line}
         nextLine={nextLine}
         width={width}
         height={roomH}
@@ -257,6 +286,8 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         cheer={cheer}
         cheerLine={cheer ? messages.today.caressLines[cheer % messages.today.caressLines.length] : undefined}
         quarter={quarter}
+        dance={dance}
+        danceNext={waiting?.done ? waiting.move : null}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}
         buzz={() => device.buzz?.('light')}

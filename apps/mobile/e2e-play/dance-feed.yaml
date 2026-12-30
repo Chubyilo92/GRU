@@ -1,0 +1,29 @@
+# M6d: plays the feed game to its end (he catches nothing; any score completes the job). The film starts from its reward (scripts/dance-play.sh).
+appId: app.grumani
+---
+- extendedWaitUntil:
+    visible:
+      id: job-rescue-meal
+    timeout: 20000
+- tapOn:
+    id: job-rescue-meal
+- extendedWaitUntil:
+    visible:
+      id: howto-play
+    timeout: 20000
+- tapOn:
+    id: howto-play
+- extendedWaitUntil:
+    visible:
+      id: game-feed
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: reward
+    timeout: 180000
+- extendedWaitUntil:
+    visible:
+      id: reward-card
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 2500

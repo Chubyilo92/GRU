@@ -15,7 +15,7 @@ import { usePhoneBack } from '../../shared/phoneBack';
 import { WalletPill } from '../../shared/rewardFx';
 import { SwitcherPill, SwitcherSheet } from '../../shared/switcher';
 import { PATH_FRAME, TOUCH_REACH, nearestStep, pathLine, pathPoints } from './path';
-import { ComingNext, GoalWarning, SHARE_CARD, ShareCard, StreakAndBadges, ThisWeek, samOn } from './Parts';
+import { GoalWarning, SHARE_CARD, ShareCard, StreakAndBadges, ThisWeek, samOn } from './Parts';
 import { useJourney } from './useJourney';
 
 /**
@@ -26,6 +26,7 @@ import { useJourney } from './useJourney';
 const t = messages.journey;
 const GOAL = config.journey.goalDay;
 const NORMAL = config.journey.recoveryDays;
+const SHOP = config.shop.opensOnDay;
 
 /** His head, cut from his own drawing (the same cut as the switcher's face). */
 function FaceOn({ state, size }: { state: SamState; size: number }) {
@@ -93,7 +94,6 @@ export function JourneyTab({ group }: { group: GroupSummary }) {
         <ThisWeek journey={journey} />
         <BeforeAfter journey={journey} width={width} onShare={share} />
         <StreakAndBadges journey={journey} />
-        <ComingNext journey={journey} />
       </ScrollView>
       {/* The share card is drawn off the edge of the screen, so its picture can be taken when Share is pressed. */}
       <View pointerEvents="none" style={{ position: 'absolute', left: -SHARE_CARD.width - 40, top: 0 }}>
@@ -171,6 +171,13 @@ function ThePath({ journey, width, onOpen }: { journey: Journey; width: number; 
         }}
       />
       <Text style={{ ...label, left: points[0]!.x + 24 * k, top: points[0]!.y - 9, color: colour.grey.text2 }}>{t.rockBottom}</Text>
+      {/* Owner, 30 Dec: the day his shop opens is marked on the path too. To the left of its step, where neither
+          Sam's face nor his "Today" chip covers it on the days before; it gives way while he stands on it or just past it. */}
+      {today < SHOP || today > SHOP + 2 ? (
+        <Text testID="journey-shop-opens" style={{ ...label, width: 160, textAlign: 'right', left: points[SHOP]!.x - 22 * k - 160, top: points[SHOP]!.y - 4, color: colour.black }}>
+          {fill(t.shopOpens, { day: SHOP })}
+        </Text>
+      ) : null}
       {today !== NORMAL ? <Text style={{ ...label, left: points[NORMAL]!.x + 24 * k, top: points[NORMAL]!.y - 9, color: colour.black }}>{t.backToNormal}</Text> : null}
       {/* The goal look, pinned at the top. */}
       <View testID="journey-goal" style={{ position: 'absolute', left: top.x - card.w / 2, top: top.y - 188 * k, width: card.w, height: card.h, borderRadius: radius.lg, backgroundColor: colour.limeTint, borderWidth: 2, borderColor: colour.lime, overflow: 'hidden', alignItems: 'center' }}>

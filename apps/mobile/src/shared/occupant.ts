@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { JourneyType, RoomSpot, Worn } from '@grumani/config';
-import type { SamState } from '@grumani/avatar';
+import type { DanceMove, SamState } from '@grumani/avatar';
 
 /**
  * The room's public card (ARCHITECTURE-RULES 8b). The room is shared, not Grumani's: it shows **occupants**, and an
@@ -61,6 +61,10 @@ export interface RoomProps {
   /** Arms up, hops, a ring of hearts and `cheerLine` (a new number each time). */
   cheer?: number;
   cheerLine?: string;
+  /** One dance move of the first occupant (a new `n` each time); the room only plays it. */
+  dance?: { move: DanceMove; n: number } | null;
+  /** The move he will do next: its pictures are painted ahead, so he starts at once. */
+  danceNext?: DanceMove | null;
   buzz?: () => void;
   /** How often a stroke ticks (buzz), in milliseconds. */
   strokeTickMs?: number;

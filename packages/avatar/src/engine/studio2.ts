@@ -2,6 +2,7 @@
  * The old-engine Sam with B-style shading (days 0 to 6), ported from design/renderer/studio2.py.
  * level: -1 (rock bottom) .. 0 (normal) .. +1 (thriving). viewBox 0 0 300 640.
  */
+import type { ArmPose } from './arms';
 import { mk, wrapEach } from './layers';
 import { B, C, E, G, P, R, blur, el, hex2, hx, lin, mix, rad } from './svg';
 import { EYE_COLS, HAIR_COLS, TONES, type Fx, type Needs } from './data';
@@ -71,7 +72,7 @@ export function coolSmile(sk: readonly string[], f: boolean, d: string, my = 206
 type Pt = [number, number];
 
 /** Two-segment arm from shoulder P0 to hand target H (simple IK, elbow bends outward and down). */
-function posedArm(sg: number, P0: Pt, H: Pt, w: number, skc: string, sk_out: string, sleeve: string | null = null, m = 0.0, hand = 9.0): [string, Pt] {
+function posedArm(sg: number, P0: Pt, H: Pt, w: number, skc: string, sk_out: string, sleeve: string | null = null, m = 0.0, hand = 9.0, free: ArmPose | null = null): [string, Pt] {
   const L1 = 64.0;
   const L2 = 62.0;
   const dx = H[0] - P0[0];
@@ -81,9 +82,24 @@ function posedArm(sg: number, P0: Pt, H: Pt, w: number, skc: string, sk_out: str
   const off = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist))));
   const cands: Pt[] = [1, -1].map((k) => [P0[0] + L1 * Math.cos(base + k * off), P0[1] + L1 * Math.sin(base + k * off)]);
   const score = (c: Pt): number => sg * (c[0] - 150) + c[1] * 0.3;
-  const [Ex, Ey] = score(cands[1]!) > score(cands[0]!) ? cands[1]! : cands[0]!;
-  const Hx = Ex + L2 * Math.cos(Math.atan2(H[1] - Ey, H[0] - Ex));
-  const Hy = Ey + L2 * Math.sin(Math.atan2(H[1] - Ey, H[0] - Ex));
+  // The dance (M6d) gives the two angles themselves, as the day-7 arms take them (arms.ts ArmPose).
+  const way = (deg: number): Pt => [sg * Math.sin((deg * Math.PI) / 180), Math.cos((deg * Math.PI) / 180)];
+  // On his widest days an arm held out would leave his picture (420 wide): it is held a little towards us instead,
+  // which shows as a shorter arm, never a cut-off one.
+  let near = 1;
+  if (free) {
+    const side = 200 - sg * (P0[0] - 150);
+    // The hand with its fingers, and the elbow, each need their room.
+    const out = sg * (L1 * way(free.upper)[0] + L2 * (free.seen ?? 1) * way(free.fore)[0]);
+    const room = side - (free.hand === 'point' || free.hand === 'gun' ? 40 : 26) * (hand / 9.0) * (free.near ?? 1) * Math.abs(way(free.fore)[0]) - w * 0.4;
+    const elbow = sg * L1 * way(free.upper)[0];
+    if (out > 0 && out > room) near = Math.max(0.3, Math.max(0, room) / out);
+    if (elbow > 0 && elbow * near > side - w * 0.6) near = Math.max(0.3, (side - w * 0.6) / elbow);
+  }
+  const [Ex, Ey] = free ? [P0[0] + L1 * near * way(free.upper)[0], P0[1] + L1 * near * way(free.upper)[1]] : score(cands[1]!) > score(cands[0]!) ? cands[1]! : cands[0]!;
+  const reach = free ? L2 * near * (free.seen ?? 1) : L2;
+  const Hx = free ? Ex + reach * way(free.fore)[0] : Ex + L2 * Math.cos(Math.atan2(H[1] - Ey, H[0] - Ex));
+  const Hy = free ? Ey + reach * way(free.fore)[1] : Ey + L2 * Math.sin(Math.atan2(H[1] - Ey, H[0] - Ex));
   let o = '';
   const tseg = (x0: number, y0: number, r0: number, x1: number, y1: number, r1: number, col: string): string => {
     const a_ = Math.atan2(y1 - y0, x1 - x0);
@@ -108,9 +124,19 @@ function posedArm(sg: number, P0: Pt, H: Pt, w: number, skc: string, sk_out: str
   if (m > 0.15) o += E(mx, my, r_el * 0.9, r_el * 0.5, { fill: '#FFFFFF', opacity: f2(m * 0.18, 2) });
   if (sleeve) o += tseg(P0[0], P0[1], r_sh + 2, P0[0] + (Ex - P0[0]) * 0.42, P0[1] + (Ey - P0[1]) * 0.42, r_el * 1.15 + 2, sleeve);
   const ang = degrees(Math.atan2(Hy - Ey, Hx - Ex));
-  const hs = hand / 9.0;
-  const tsg = Hy < P0[1] ? -sg : sg;
+  const hs = (hand / 9.0) * (free?.near ?? 1);
+  // The thumb's side: seen along the forearm, as arms.ts counts it (1 is the right of a hand pointing up).
+  const tsg = free && free.hand !== 'open' ? (free.thumb ?? -sg) : Hy < P0[1] ? -sg : sg;
+  const line = `fill="${skc}" stroke="${sk_out}" stroke-width="1.1"`;
+  const kind = free?.hand ?? 'open';
   const hd =
+    kind !== 'open'
+      ? // The dance's hands: a fist, with the thumb out to one side, the first finger out along the arm, or both.
+        (kind === 'point' || kind === 'gun' ? `<path d="M8 ${1.2 * tsg} L29 ${1.2 * tsg} Q33 ${4 * tsg} 29 ${6.8 * tsg} L8 ${6.8 * tsg} Z" ${line}/>` : '') +
+        (kind === 'thumb' ? `<path d="M2 ${6 * tsg} Q3 ${22 * tsg} 7 ${24 * tsg} Q12 ${23 * tsg} 11 ${6 * tsg} Z" ${line}/>` : kind === 'gun' ? `<path d="M3 ${6 * tsg} Q2 ${17 * tsg} 6 ${19 * tsg} Q11 ${18 * tsg} 11 ${6 * tsg} Z" ${line}/>` : '') +
+        `<path d="M-2 -8 Q8 -11 15 -7 Q19 -2 18 3 Q16 9 9 10 Q3 10 -2 8 Z" ${line}/>` +
+        `<path d="M12 ${-4 * tsg} L17 ${-3.4 * tsg} M12 ${0.4 * tsg} L17.4 ${1 * tsg}${kind === 'fist' || kind === 'thumb' ? ` M11.5 ${4.6 * tsg} L16.4 ${5.4 * tsg}` : ''}" fill="none" stroke="${sk_out}" stroke-width="1" opacity=".55" stroke-linecap="round"/>`
+      :
     `<path d="M-2 -8 Q10 -10 17 -6 Q22 -2 22 2 Q21 7 15 9 Q6 11 -2 8 Z" fill="${skc}" stroke="${sk_out}" stroke-width="1.1"/>` +
     `<path d="M4 ${-7 * tsg} Q8 ${-15 * tsg} 13 ${-14 * tsg} Q15 ${-11 * tsg} 10 ${-6 * tsg}" fill="${skc}" stroke="${sk_out}" stroke-width="1.1"/>` +
     `<path d="M14 -2.5 L21 -1.5 M14 3 L20 4" fill="none" stroke="${sk_out}" stroke-width="1" opacity=".55" stroke-linecap="round"/>`;
@@ -133,6 +159,8 @@ export interface Pose {
   L?: [number, number, boolean, number?];
   R?: [number, number, boolean, number?];
   head?: number[];
+  /** M6d, the dance: an arm by its two angles and its hand (arms.ts ArmPose), drawn in front. Wins over L / R. */
+  arms?: { L?: ArmPose; R?: ArmPose };
 }
 export interface AvatarOpts {
   needs?: Partial<Needs> | null;
@@ -349,13 +377,14 @@ export function avatar(g: string, level: number, s: string, opts: AvatarOpts = {
     if (crossed) continue;
     const side = sg < 0 ? 'L' : 'R';
     REST[side] = [X(ax - 1 + bS * 10), 406, X(ax - 6)];
-    const target = side === 'L' ? pose.L : pose.R;
+    const free = pose.arms?.[side] ?? null;
+    const target = free ? ([0, 0, true] as [number, number, boolean, number?]) : side === 'L' ? pose.L : pose.R;
     if (target) {
       // The fourth number: how far the hand has got from hanging at his side (0) to the target (1, as poses.py draws it).
       const [gx, gy, front, at = 1] = target;
       const [tx, ty_] = at === 1 ? [gx, gy] : [X(ax + bS * 10) + (gx - X(ax + bS * 10)) * at, 406 + (gy - 406) * at];
       const m_ = !f ? u : u * 0.35;
-      const [arm, hpos] = posedArm(sg, [X(ax - 9), 284], [tx, ty_], arm_w * 1.05 + 3, sk[1]!, sk[2]!, f || hide.has('top') ? null : '#1E1F24', m_, 9 + bS * 4);
+      const [arm, hpos] = posedArm(sg, [X(ax - 9), 284], [tx, ty_], arm_w * 1.05 + 3, sk[1]!, sk[2]!, f || hide.has('top') ? null : '#1E1F24', m_, 9 + bS * 4, free);
       HANDS[side] = hpos;
       if (front) late += arm;
       else o += arm;

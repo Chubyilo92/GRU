@@ -173,7 +173,7 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 ## 4b. Leaderboard (trophy on Home)
 
 - Opened by the **trophy** at the top right of Home. A sheet: "Leaderboard · The Lads".
-- Members ranked by **lifetime points** (every point ever earned, in any group; spending never lowers it). Each row: the member's initial in a grey circle, name, lifetime points ("2,340"). Crown on #1, your row outlined.
+- Members ranked by **lifetime points** (every point ever earned, in any group; spending never lowers it). Each row: the member's initial in a grey circle, name, lifetime points ("2,340"). Crown on #1, your row outlined. A member who is marked away has "Away" under their name (owner, 29 and 30 Dec).
 - Under the list, one line: "Start a Grumani with another group chat and get 200 points." and the "New Grumani +200" button.
 - When #1 changes, Sam posts one line in the chat ("Mark just took #1 on the leaderboard") and the trophy shows a dot until opened. No push.
 
@@ -206,11 +206,10 @@ Removed or deleted: the next time the person opens the app, a one-time sheet say
 
 The progress home. Today it covers day 0 to 30; it is where adventures, places and houses appear later without changing the rest of the app.
 
-1. **The path:** a vertical path from Day 0 (rock bottom) to Day 30 (the goal look), Sam's current face on his step, the goal look pinned at the top. Day 10 "Back to normal" marked. Tap any passed step → that day's before/after.
+1. **The path:** a vertical path from Day 0 (rock bottom) to Day 30 (the goal look), Sam's current face on his step, the goal look pinned at the top. Day 7 "Shop opens" and Day 10 "Back to normal" marked (day 7 added by the owner, 30 Dec). Tap any passed step → that day's before/after.
 2. **This week:** a strip of the last 7 days (full ✓, so close ~, slipped ↓) with tomorrow's step: "Tomorrow: acne half gone (if all jobs are done)".
 3. **Before and after:** Day 0 next to today, side by side, both standing calmly. Share button (share card with the Grumani mark). Under them: days, jobs done, flies gone. Drawn 13 Dec: `design/screens/Grumani-journey.png` (the path and before and after).
 4. **Streak and badges:** group streak, your streak, badges earned (first full day, 7-day streak, back to normal, goal reached, perfect scores).
-5. **Coming next (locked tiles):** after day 30, locked tiles show what unlocks over time (new outfits, his own place, a job, a pet). At launch these are "Coming soon"; this is where the post-launch roadmap lands.
 
 At day 30 the path ends at the goal; the header switches to "Keep [name] at his best" and shows the warning state if one bad day has happened ("One more bad day and he slips").
 
@@ -326,7 +325,7 @@ Added 14 Dec, placed by urgency: our-side outage or maintenance first (above 1),
 | Buy room items | Shop → Room (or Decorate → Get more) |
 | Day number, streak | Home group line; Journey |
 | Progress path, before/after, badges | Journey |
-| Future adventures, places, houses | Journey → Coming next; room chips on Home |
+| Future adventures, places, houses | Journey, when they are built (nothing is shown before: an app may not show "Coming soon"; owner, 30 Dec); room chips on Home |
 | Shop, try-on, colours | Shop |
 | Change outfit, lock timer | Shop → Wardrobe |
 | Spend group points | Shop item → Ask the group → vote card in Chat |
@@ -387,7 +386,7 @@ Added 14 Dec, placed by urgency: our-side outage or maintenance first (above 1),
 ## 14. How this scales without new tabs
 
 - **More rooms, a house:** more chips on Home ("Bedroom · Kitchen · Garden"); Shop gains a section per room.
-- **Adventures (job, relationship, pet):** unlock as tiles in Journey → Coming next; each becomes a place chip on Home when unlocked.
+- **Adventures (job, relationship, pet):** appear in Journey once built (never as "Coming soon" tiles; owner, 30 Dec); each becomes a place chip on Home when unlocked.
 - **Paid point packs:** a "Get points" button in the Wallet sheet (not before launch; no random rewards ever).
 - **Events and seasons:** a card at the top of Journey and a Shop section; never a new tab.
 

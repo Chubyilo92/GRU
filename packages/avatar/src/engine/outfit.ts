@@ -7,7 +7,7 @@
  * item colour variants (colours.ts). Poses and mood faces are not part of the engine yet (see DECISIONS);
  * asking for one throws, so nothing is ever drawn half-finished.
  */
-import { FITTED_POSES, raisedArms, rests, setPosed, sleeve, sleeveDefs } from './arms';
+import { FITTED_POSES, raisedArms, rests, setPosed, sleeve, sleeveDefs, type FittedPose } from './arms';
 import { B, C, E, P, R, blur, lin, mix, rad, hex2 } from './svg';
 import { type Marks, EYE_COLS, HAIR_COLS, LONG, PREMIUM_BOTTOMS, PREMIUM_SHOES, PREMIUM_TOPS, ROPES, TEXTURED, TONES, browCol } from './data';
 import { brow, eye, mouth, nose } from './facekit';
@@ -64,6 +64,8 @@ export interface DressOpts {
   fit?: boolean;
   /** how far a moved arm has got: 0 hanging, 1 there (with `fit` only) */
   armsAt?: number;
+  /** M6d, the dance: his arms at any angle, drawn as `pose`'s fitted arms are (with `fit` only; instead of `pose`). */
+  arms?: FittedPose | null;
 }
 
 /** Where each closed hat ends on his forehead: above this line the hat covers all hair. */
@@ -101,7 +103,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   const grime = marks.grime ?? true;
   const fit = opts.fit ?? false;
   const posed = Object.entries(OUTFIT_POSES).find(([, p]) => p.L === opts.pose?.L && p.R === opts.pose?.R && p.prop === opts.pose?.prop)?.[0] as keyof typeof FITTED_POSES | undefined;
-  setPosed(fit && posed ? FITTED_POSES[posed] : {}, opts.armsAt ?? 1);
+  setPosed(fit && opts.arms ? opts.arms : fit && posed ? FITTED_POSES[posed] : {}, opts.arms ? 1 : (opts.armsAt ?? 1));
   const { top_c = null, bottom_c = null, shoes_c = null, hat_c = null, acc_c = null } = opts;
 
   let sk: string[] = [...TONES[ti]![1]];
@@ -363,7 +365,7 @@ export function dress(g: string, ti: number, s: string, opts: DressOpts = {}): [
   o += mk('fx');
   if (bad) o += fliesAndSmell(bad, S, d, marks.flies, marks.smell);
   if (opts._core) return [o, defs];
-  if (opts.pose && fit) {
+  if ((opts.pose || opts.arms) && fit) {
     o += raisedArms(S, aw, d, sk, sleeves, watch);
   } else if (opts.pose) {
     // The arms are cut from a copy without hair, so long hair stays on the head and does not swing with the arms.

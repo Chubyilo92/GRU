@@ -40,6 +40,8 @@ describe('the Journey tab, alone', () => {
     expect(screen.getByTestId('journey-today-tag')).toHaveTextContent('Today · Day 6');
     expect(screen.getByText('Rock bottom')).toBeTruthy();
     expect(screen.getByText('Day 10 · Back to normal')).toBeTruthy();
+    // Owner, 30 Dec: the day the shop opens is marked on the path.
+    expect(screen.getByTestId('journey-shop-opens')).toHaveTextContent('Day 7 · Shop opens');
     expect(screen.getByText('The goal')).toBeTruthy();
     expect(screen.getByTestId('journey-goal')).toBeTruthy();
     // 31 steps: today's is his face, the other 30 are dots.
@@ -163,14 +165,11 @@ describe('the parts the owner picked on 29 Dec (option A of each)', () => {
     }
   });
 
-  it('coming next: four locked tiles marked Coming soon, and nothing behind them', async () => {
+  it('nothing on the tab says "Coming soon": an app may not show features that are not built (owner, 30 Dec)', async () => {
     await render(boot(async () => journeyView()).ui);
-    expect(await screen.findByText('Coming next')).toBeTruthy();
-    expect(screen.getByTestId('journey-next-0')).toHaveTextContent(/New outfits.*Coming soon/);
-    expect(screen.getByTestId('journey-next-1')).toHaveTextContent(/His own place/);
-    expect(screen.getByTestId('journey-next-2')).toHaveTextContent(/A job/);
-    expect(screen.getByTestId('journey-next-3')).toHaveTextContent(/A pet/);
-    expect(screen.getByTestId('journey-next-0').props.onPress).toBeUndefined();
+    await screen.findByTestId('journey-badges');
+    expect(screen.queryByText(/coming/i)).toBeNull();
+    expect(screen.queryByTestId('journey-next')).toBeNull();
   });
 
   const at30 = { day: 30, bestDay: 30, daysToNormal: 0, tomorrow: null };

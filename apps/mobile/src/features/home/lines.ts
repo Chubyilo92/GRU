@@ -9,3 +9,9 @@ export function freshLine(view: CareView, last: string): string {
   const line = pool[Math.floor(Math.random() * pool.length)] ?? last;
   return fill(line, { name: view.name, ...p });
 }
+
+/** What he says to the person who just did a job (GRUMANI 8, owner 30 Dec): about that job, never the same twice in a row. */
+export function thanksLine(need: keyof typeof samLines.thanks, last: string): string {
+  const pool = samLines.thanks[need].filter((l) => l !== last);
+  return pool[Math.floor(Math.random() * pool.length)] ?? last;
+}

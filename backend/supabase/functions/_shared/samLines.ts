@@ -14,6 +14,8 @@ export interface SamLines {
   ghosted: string;
   /** M6a: what he writes in the chat by himself. `{who}`, `{loser}`, `{game}`, `{score}`. */
   chat: { recordOther: readonly string[]; recordOwn: readonly string[]; recordFirst: readonly string[]; newLeader: readonly string[] };
+  /** M6d (owner, 30 Dec): what he says to the person who just did a job, for a minute, by the need it filled. */
+  thanks: Record<'hunger' | 'hygiene' | 'brain' | 'fitness' | 'tidy', readonly string[]>;
 }
 
 export const samLines: SamLines = {
@@ -229,6 +231,48 @@ export const samLines: SamLines = {
       "{who} just took #1 on the leaderboard",
       "New #1: {who}. Sorry, {loser}.",
       "{who} is #1 now. {loser}, you had a good run."
+    ]
+  },
+  "thanks": {
+    "hunger": [
+      "That hit the spot. I can think again.",
+      "Fed. My stomach has stopped shouting.",
+      "Thank you. I was starting to look at the sofa.",
+      "Finally, food. You're my favourite today.",
+      "Full. Happy. Don't move me.",
+      "That was exactly what I needed."
+    ],
+    "hygiene": [
+      "Clean. I barely recognise myself.",
+      "I smell like a person again. Thank you.",
+      "Fresh. Even the flies look disappointed.",
+      "That shower fixed more than you know.",
+      "Squeaky clean. Come closer, it's safe now.",
+      "Washed and ready. Look at me."
+    ],
+    "fitness": [
+      "Feel that? That's fitness level going up.",
+      "Good session. I can feel my arms.",
+      "We lifted. We're basically athletes now.",
+      "That was hard. I loved it. Thanks.",
+      "Stronger than yesterday. Thanks to you.",
+      "Gym done. I'm walking taller already."
+    ],
+    "brain": [
+      "My brain just woke up. Thanks for that.",
+      "I learned something. It might even stay.",
+      "Thinking feels good. Who knew.",
+      "Sharp. Ask me anything. Maybe not anything.",
+      "Brain fed. That counts as a meal too.",
+      "That got the gears moving. Thank you."
+    ],
+    "tidy": [
+      "I can see the floor. I forgot we had one.",
+      "Tidy. I can breathe in here again.",
+      "Look at this place. Thank you.",
+      "It finally looks like someone lives here.",
+      "Clean room, clear head. Thanks.",
+      "You found the floor. I'm impressed."
     ]
   }
 };

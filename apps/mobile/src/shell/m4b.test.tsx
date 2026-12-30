@@ -12,6 +12,7 @@ import { fakeAndroidBack } from '../shared/androidBackFake';
 import { careView, fakeCare } from '../shared/careFake';
 import { freshLine, nextLove } from '../features/home';
 import { samLines } from '@grumani/config';
+import { forgetDances } from '../shared/dance';
 import { addDays, dayKeyAt } from '@grumani/core';
 
 /**
@@ -35,6 +36,7 @@ async function renderHome(care = fakeCare(), opts: { store?: Record<string, stri
   forgetShopNews();
   forgetBuilds();
   forgetCare();
+  forgetDances();
   const played: string[] = [];
   const buzzes: string[] = [];
   const api = {
@@ -193,9 +195,21 @@ describe('the brain quiz: questions from the server, each answer checked there',
     // Nothing left for this person: the next step, with a quiet Home under it (owner, 25 Dec).
     expect(screen.getByTestId('step-title')).toHaveTextContent('Show Sam some love');
     expect(screen.getByTestId('reward-next')).toHaveTextContent('Caress');
+    // The card's buttons take a press once it has settled (a double tap on the game must not close it).
+    await act(async () => void (await new Promise((r) => setTimeout(r, 800))));
     await fireEvent.press(screen.getByTestId('reward-nice'));
+    await waitFor(() => expect(screen.queryByTestId('reward')).toBeNull());
+    // M6d (owner, 29 Dec): back on Home he does the quiz's dance move, the finger-guns freeze, then stands again.
+    // He starts at once (owner, 30 Dec), dances about 10 seconds, then stands again.
+    expect(await screen.findByTestId('sam-dancing', {}, { timeout: 500 })).toHaveProp('accessibilityLabel', 'freeze');
+    expect(samLines.thanks.brain).toContain(screen.getByTestId('home-line').props.children);
+    await act(async () => void (await new Promise((r) => setTimeout(r, 8000))));
+    expect(screen.getByTestId('sam-dancing')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('sam-dancing')).toBeNull(), { timeout: 4000 });
+    // Owner, 30 Dec: for a minute he thanks this person for that job, instead of complaining about the next one.
+    expect(samLines.thanks.brain).toContain(screen.getByTestId('home-line').props.children);
     expect(await screen.findByTestId('home-care')).toBeTruthy();
-  });
+  }, 60000);
 
   it('a wrong answer is shown wrong with the right one, Sam is Confused, and any score still completes the job', async () => {
     const v = careView({}, [{ isMine: false, canDo: false }, {}, { isMine: true, canDo: true, as: 'done' }]);

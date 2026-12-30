@@ -238,12 +238,14 @@ appId: app.grumani
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: journey-next-3
+      id: journey-badge-perfect_scores
     direction: DOWN
     timeout: 40000
     visibilityPercentage: 90
 - assertVisible: "Streak and badges"
-- assertVisible: "Coming next"
+# Owner, 30 Dec: nothing says "Coming soon" (an app may not show features that are not built).
+- assertNotVisible: "Coming next"
+- assertNotVisible: "Coming soon"
 - waitForAnimationToEnd:
     timeout: 2500
-- takeScreenshot: m6c-06-badges-and-coming-next
+- takeScreenshot: m6c-06-badges
