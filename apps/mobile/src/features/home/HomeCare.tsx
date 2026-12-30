@@ -225,6 +225,10 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
   useEffect(() => {
     if (waiting?.done && waiting.day === view.day.key && !isAsleep(view)) setThanks({ need: waiting.need, line: thanksLine(waiting.need, '') });
   }, [waiting]);
+  // A game opened over Home: he stops, so nothing of his takes the phone's attention from the game.
+  useEffect(() => {
+    if (playing) setDance(null);
+  }, [playing]);
   useEffect(() => {
     if (playing || dayDone || moment) return;
     const d = takeDance(view.groupId, view.day.key);
@@ -283,7 +287,7 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         cheerLine={cheer ? messages.today.caressLines[cheer % messages.today.caressLines.length] : undefined}
         quarter={quarter}
         dance={dance}
-        danceNext={waiting?.move ?? null}
+        danceNext={waiting?.done ? waiting.move : null}
         onStroke={onStroke}
         onStrokeStart={onStrokeStart}
         buzz={() => device.buzz?.('light')}

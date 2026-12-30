@@ -12,6 +12,7 @@ import { fakeAndroidBack } from '../shared/androidBackFake';
 import { careView, fakeCare } from '../shared/careFake';
 import { freshLine, nextLove } from '../features/home';
 import { samLines } from '@grumani/config';
+import { forgetDances } from '../shared/dance';
 import { addDays, dayKeyAt } from '@grumani/core';
 
 /**
@@ -35,6 +36,7 @@ async function renderHome(care = fakeCare(), opts: { store?: Record<string, stri
   forgetShopNews();
   forgetBuilds();
   forgetCare();
+  forgetDances();
   const played: string[] = [];
   const buzzes: string[] = [];
   const api = {

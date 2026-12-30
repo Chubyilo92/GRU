@@ -251,7 +251,8 @@ const TRACKS = new Map<DanceMove, ReturnType<typeof bodyTrack>>();
 const trackOf = (move: DanceMove): ReturnType<typeof bodyTrack> => TRACKS.get(move) ?? (TRACKS.set(move, bodyTrack(move)), TRACKS.get(move)!);
 
 /**
- * Gets the pictures of the move he will do next ready while the game and its reward are on the screen, one at a time
+ * Gets the pictures of the move he will do next ready while the reward is on the screen (never during the game itself:
+ * painting made the gym stutter and its test fail, 30 Dec), one at a time
  * with a breath between, so he starts the moment Home shows him (owner, 30 Dec: "I want him to start dancing
  * immediately"; on the first tries he stood for a second or more first). A phone needs a good moment for each picture.
  */
@@ -267,10 +268,9 @@ function useDanceReady(move: DanceMove | null, state: SamState, height: number):
     let t: ReturnType<typeof setTimeout>;
     const next = () => {
       paintSam(dancing(latest.current, move, todo.shift()), height);
-      // Slowly: the game on top of Home must not stutter for it.
-      if (todo.length) t = setTimeout(next, 350);
+      if (todo.length) t = setTimeout(next, 40);
     };
-    t = setTimeout(next, 1500);
+    t = setTimeout(next, 150);
     return () => {
       clearTimeout(t);
       release();
@@ -311,7 +311,7 @@ function useDance(dance: SamLiveProps['dance'], state: SamState, height: number)
       if (held) hold();
       held = false;
     };
-    // He starts at once (owner, 30 Dec). The pictures were got ready while the game and its reward played; one that is
+    // He starts at once (owner, 30 Dec). The pictures were got ready while the reward played; one that is
     // not ready is drawn the ordinary way.
     const track = trackOf(move);
     const lead = (track.ms - danceMs(move)) / 2;
