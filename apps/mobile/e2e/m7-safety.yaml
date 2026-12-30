@@ -89,6 +89,7 @@ appId: app.grumani
     visible:
       id: care-test-sam-day
     timeout: 30000
+- scrollUntilVisible:
     element:
       id: care-test-back
     direction: UP
