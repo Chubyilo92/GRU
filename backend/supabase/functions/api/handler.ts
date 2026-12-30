@@ -28,7 +28,7 @@ import { getJourney } from './journey.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
 import { reviewDemo } from './review-demo.ts';
-import { contactUs, newNickname, reportName, reviewReports, wipeContact } from './moderation.ts';
+import { contactUs, newNickname, reportName, reviewDecide, reviewLook, reviewReports, wipeContact } from './moderation.ts';
 import { getBlocks, searchGifs, getChat, getOlder, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
 import { forgetPushToken, nudge, pushSamNews, runPushes, savePushToken } from './pushes.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
@@ -172,6 +172,13 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
     // The invite page is public: the code is the key, and it says only what the page shows (01 Flow 3, screen 1).
     if (found.name === 'invite') {
       return respond('invite', await invitePreview(deps, decodeURIComponent(found.match[1] ?? ''), now()));
+    }
+
+    // The owner's review page (M7): the long random key from his email is the only key.
+    if (found.name === 'reviewLook' || found.name === 'reviewDecide') {
+      if (found.name === 'reviewLook') return respond('reviewLook', await reviewLook(deps, (await readBody(request, endpoints.reviewLook.request)).token));
+      const body = await readBody(request, endpoints.reviewDecide.request);
+      return respond('reviewDecide', await reviewDecide(deps, body.token, body.verdict, now()));
     }
 
     // The scheduler's knock carries the server's own secret; the status answer says nothing private (M4a).

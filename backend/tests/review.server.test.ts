@@ -214,6 +214,99 @@ describe('the hourly review of reports', () => {
   });
 });
 
+describe("the owner's review (how the live server runs: no AI, reports go to his email)", () => {
+  beforeEach(() => {
+    s.reviewer.off = true;
+  });
+  const link = (n = 0) => s.mail.sent.at(-1)!.body.match(/https:\/\/grumani\.app\/review\/#([0-9a-f]{64})/g)![n]!.split('#')[1]!;
+  const look = (token: string) => s.call('POST', '/v1/review/look', { body: { token } });
+  const decide = (token: string, verdict: string) => s.call('POST', '/v1/review/decide', { body: { token, verdict } });
+
+  it('emails each new report once with its own link, and nothing changes in the app until he chooses', async () => {
+    const g = await bornGroup(3);
+    const bad = await say(g, 1, 'this is BAD');
+    const fine = await say(g, 2, 'a rude joke');
+    await report(g, 0, bad);
+    await report(g, 2, bad);
+    await report(g, 0, fine);
+    await knock();
+    expect(s.reviewer.asked).toEqual([]);
+    expect(s.mail.sent).toHaveLength(1);
+    expect(s.mail.sent[0]!.subject).toBe('Grumani: 2 reports to look at');
+    expect(s.mail.sent[0]!.body).toContain('A message: "this is BAD"');
+    expect(s.mail.sent[0]!.body).toContain('A message: "a rude joke"');
+    expect(new Set([link(0), link(1)]).size).toBe(2);
+    // Not hidden yet: only gone for the people who reported it.
+    expect(texts(await chat(g, 1))).toEqual(['this is BAD', 'a rude joke']);
+    // The next hours do not email it again; a day later, still undecided, it is sent again with the same link.
+    const first = link(0);
+    s.clock.advance(61 * 60_000);
+    await knock();
+    expect(s.mail.sent).toHaveLength(1);
+    s.clock.advance(23 * 60 * 60_000);
+    await knock();
+    expect(s.mail.sent).toHaveLength(2);
+    expect(s.mail.sent[1]!.body).toContain(first);
+  });
+
+  it('"Remove it" hides the message for everyone and the sender sees the line; "It\'s fine" leaves it; a link is decided once', async () => {
+    const g = await bornGroup(3);
+    const bad = await say(g, 1, 'this is BAD');
+    const fine = await say(g, 1, 'a rude joke');
+    await report(g, 0, bad);
+    await report(g, 0, fine);
+    await knock();
+    const body = s.mail.sent[0]!.body;
+    const keyOf = (text: string) => body.split('\n\n').find((b) => b.includes(text))!.match(/#([0-9a-f]{64})/)![1]!;
+    const seen = await look(keyOf('this is BAD'));
+    expect(seen.body).toEqual({ what: 'message', kind: 'text', text: 'this is BAD', pictureUrl: null, soundUrl: null, reports: 1, decided: null });
+    expect((await decide(keyOf('this is BAD'), 'violation')).status).toBe(200);
+    expect((await decide(keyOf('a rude joke'), 'ok')).status).toBe(200);
+    expect(texts(await chat(g, 2))).toEqual(['a rude joke']);
+    expect((await chat(g, 1)).messages.find((m) => m.removed)).toMatchObject({ id: bad, mine: true });
+    expect((await look(keyOf('this is BAD'))).body.decided).toBe('violation');
+    expect((await decide(keyOf('this is BAD'), 'ok')).status).toBe(409);
+    expect(texts(await chat(g, 2))).toEqual(['a rude joke']);
+    // Decided ones are never emailed again.
+    s.clock.advance(25 * 60 * 60_000);
+    await knock();
+    expect(s.mail.sent).toHaveLength(1);
+  });
+
+  it('"Remove it and block" also stops the sender chatting; a wrong or made-up link opens nothing', async () => {
+    const g = await bornGroup(3);
+    await report(g, 0, await say(g, 1, 'something SERIOUS'));
+    await knock();
+    expect((await look('f'.repeat(64))).status).toBe(404);
+    expect((await decide('f'.repeat(64), 'serious')).status).toBe(404);
+    expect((await decide(link(), 'serious')).status).toBe(200);
+    expect((await s.call('POST', `/v1/groups/${g.id}/chat`, { token: g.tokens[1], body: { kind: 'text', text: 'hi' } })).status).toBe(409);
+  });
+
+  it('a reported name is emailed too, and "Remove it" resets it', async () => {
+    const g = await bornGroup(3);
+    expect((await s.call('POST', `/v1/groups/${g.id}/report-name`, { token: g.tokens[0], body: { target: 'nickname', userId: g.people[1] } })).status).toBe(200);
+    await knock();
+    expect(s.mail.sent[0]!.body).toContain(`A nickname: "${NAMES[1]}"`);
+    expect((await look(link())).body).toMatchObject({ what: 'nickname', kind: 'name', text: NAMES[1] });
+    expect((await decide(link(), 'violation')).status).toBe(200);
+    expect((await s.db.query<{ nickname: string }>(`select nickname from public.members where group_id = $1 and user_id = $2`, [g.id, g.people[1]])).rows[0]!.nickname).toBe(config.chat.resetNickname);
+  });
+
+  it('when the email cannot be sent the reports wait, the run is marked failed, and the next hour sends them', async () => {
+    const g = await bornGroup(3);
+    await report(g, 0, await say(g, 1, 'this is BAD'));
+    s.mail.down = true;
+    await knock();
+    expect(s.mail.sent).toHaveLength(0);
+    expect((await runs()).at(-1)).toMatchObject({ ok: false, failed: 1 });
+    s.mail.down = false;
+    s.clock.advance(61 * 60_000);
+    await knock();
+    expect(s.mail.sent).toHaveLength(1);
+  });
+});
+
 describe('reporting a name', () => {
   it('a nickname that breaks the rules is reset and that person is asked for a new one; nobody else can rename', async () => {
     const g = await bornGroup(3);

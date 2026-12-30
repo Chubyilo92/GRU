@@ -99,6 +99,18 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
   const tried: Outfit = { ...outfit, hat: item.slot === 'acc' && clashOf(outfit.hat, worn) ? null : item.slot === 'hair' || item.slot === 'hairColour' ? null : outfit.hat, accs: outfit.accs.filter((a) => a.item === item.id || !clashOf(outfit.hat, a)) };
   const sam = { ...dressed(view.base, view.look, room ? view.outfit : tried), day: Math.max(view.samDay, 10), id: 'try', ...(party ? { mood: 'happy' as const, pose: 'celebrate' as const } : {}) };
 
+  const plusFirst = !(view.plus.active && view.plus.left === 0);
+  const plusRow = (
+    <Pressable testID="item-plus" accessibilityRole="button" disabled={busy !== null || !plusFirst} onPress={seePlus} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: plusFirst ? colour.black : colour.white, borderRadius: radius.md, borderWidth: 1, borderColor: plusFirst ? colour.black : colour.grey.line, paddingHorizontal: space.lg, paddingVertical: 11 }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: font.semibold, fontSize: 14, color: plusFirst ? colour.white : colour.black }}>{t.takePlus}</Text>
+        <Text testID="item-plus-line" style={{ fontFamily: font.regular, fontSize: 12, color: plusFirst ? colour.grey.line : colour.grey.text2 }}>
+          {!view.plus.active ? (prices.plusMonthly ? fill(t.takePlusLine, { price: prices.plusMonthly }) : t.takePlusLine.split(' · ')[0]!) : view.plus.left === 0 ? t.backMonday : fill(t.takePlusLeft, { left: view.plus.left, all: view.plus.perWeek })}
+        </Text>
+      </View>
+      {plusFirst ? <Text style={{ fontFamily: font.regular, fontSize: 20, color: colour.white }}>›</Text> : null}
+    </Pressable>
+  );
   return (
     <View testID="item-page" style={{ flex: 1, backgroundColor: colour.grey.bg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingVertical: space.sm }}>
@@ -161,16 +173,17 @@ export function ItemPage({ view, first, run, onBack, onWear }: { view: ShopView;
         ) : (
           <>
             {/* No price until the store has answered, and nothing to buy before it has (owner, 30 Dec). */}
-            <Button testID="item-buy-money" label={prices.premiumItem ? fill(t.buyMoney, { price: prices.premiumItem }) : t.buyMoney.split(' · ')[0]!} disabled={!prices.premiumItem} busy={busy === 'money'} onPress={() => void payWithMoney()} />
-            <Pressable testID="item-plus" accessibilityRole="button" disabled={busy !== null || (view.plus.active && view.plus.left === 0)} onPress={seePlus} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colour.white, borderRadius: radius.md, borderWidth: 1, borderColor: colour.grey.line, paddingHorizontal: space.lg, paddingVertical: 11 }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontFamily: font.semibold, fontSize: 14, color: colour.black }}>{t.takePlus}</Text>
-                <Text testID="item-plus-line" style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2 }}>
-                  {!view.plus.active ? (prices.plusMonthly ? fill(t.takePlusLine, { price: prices.plusMonthly }) : t.takePlusLine.split(' · ')[0]!) : view.plus.left === 0 ? t.backMonday : fill(t.takePlusLeft, { left: view.plus.left, all: view.plus.perWeek })}
-                </Text>
-              </View>
-              {view.plus.active && view.plus.left === 0 ? null : <Text style={{ fontFamily: font.regular, fontSize: 20, color: colour.grey.text3 }}>›</Text>}
-            </Pressable>
+            {/* Owner, 30 Dec: Grumani+ is the highlighted one (black, on top) and Buy is plain text under it. Only when
+                this week's two are used up (nothing to tap) does Buy go back to being the black button. */}
+            {plusFirst ? plusRow : null}
+            {plusFirst ? (
+              <Pressable testID="item-buy-money" accessibilityRole="button" accessibilityState={{ disabled: !prices.premiumItem || busy !== null }} disabled={!prices.premiumItem || busy !== null} onPress={() => void payWithMoney()} style={{ alignItems: 'center', paddingVertical: 12, opacity: prices.premiumItem ? 1 : 0.4 }}>
+                <Text style={{ fontFamily: font.semibold, fontSize: 16, color: colour.black }}>{prices.premiumItem ? fill(t.buyMoney, { price: prices.premiumItem }) : t.buyMoney.split(' · ')[0]!}</Text>
+              </Pressable>
+            ) : (
+              <Button testID="item-buy-money" label={prices.premiumItem ? fill(t.buyMoney, { price: prices.premiumItem }) : t.buyMoney.split(' · ')[0]!} disabled={!prices.premiumItem} busy={busy === 'money'} onPress={() => void payWithMoney()} />
+            )}
+            {plusFirst ? null : plusRow}
             {mine?.locked ? <Line grey testID="item-locked">{t.backWithPlus}</Line> : null}
           </>
         )}

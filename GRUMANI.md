@@ -357,11 +357,11 @@ It cleans itself as Sam recovers; each stage is the day's room, and slipping bac
 
 - **No sign-in to start.** The app creates an invisible account on first open. One line on the start screen: "By continuing you confirm you're 13 or older." No age settings. After a person's first completed task they are told "Without logging in, you can lose [name]: app deletion, phone loss" and offered an optional **Back up with Apple** on iPhone or **Back up with Google** on Android (also in Settings; the restore link on the start screen offers both, so moving between iPhone and Android works). Full text in `01-WEB-AND-ONBOARDING.md`.
 - **Chat safety (as WhatsApp does it, plus the minimum the stores require):** nothing is filtered before it is sent and nobody reads the chat. Only **reported** messages are looked at:
-  - **No automatic checks (decided 14 Dec):** no blocked-word list on chat or on names (group, Grumani, nickname). Names are reportable like messages, and a reported name is reviewed by the same hourly AI check (a broken name is reset to a default and the person is asked for a new one). All checks go through **one moderation service** so a name check can be added later without touching the screens, if a store reviewer asks for it. After launch: closing accounts reported as under 13.
+  - **No automatic checks (decided 14 Dec):** no blocked-word list on chat or on names (group, Grumani, nickname). Names are reportable like messages, and a reported name is reviewed the same way as a reported message (a broken name is reset to a default and the person is asked for a new one). All checks go through **one moderation service** so a name check can be added later without touching the screens, if a store reviewer asks for it. After launch: closing accounts reported as under 13.
   1. Anyone can long-press a message and tap Report. It disappears **for the reporter at once**, and a copy goes to a private report list (the chat itself vanishes after 24 hours).
-  2. **Once an hour an AI checks new reports.** Not a violation: nothing happens. A violation: the message is hidden for everyone and the sender sees "A message you sent broke the rules and was removed."
+  2. **The owner looks at every report (owner, 30 Dec: "keep the report manual", an AI only "if it grows").** Once an hour the new reports are emailed to info@grumani.app, each with a private link to a page with three choices: fine, remove, or remove and block. An undecided report is emailed again after a day. Not a violation: nothing happens. A violation: the message is hidden for everyone and the sender sees "A message you sent broke the rules and was removed."
   3. **Three violations in 30 days:** that person cannot send chat messages for 7 days (they can still care for the Grumani).
-  4. **Serious cases** (threats, sexual content, anything involving a child, self-harm): the account is blocked from chat at once and flagged to the owner by email, the only case that ever emails.
+  4. **Serious cases** (threats, sexual content, anything involving a child, self-harm): the owner picks "remove and block" and the account is blocked from chat at once.
   5. Report copies are deleted after 30 days. Anyone can block a person, which hides their messages for them.
 - The creator can remove anyone, anyone can leave, and account deletion (in settings) fades the person out (section 5).
 - **Age:** 13+ only. The App Store age rating is **13+** (Apple replaced the old 12+ rating in 2025); Google Play uses its own questionnaire.
@@ -384,7 +384,7 @@ Grumani is a **user-to-user service likely to be used by under-18s** (13+ with a
 - Account deletion in settings removes the person's data within 30 days (the parts and items they gave the Grumani stay, without their name).
 
 **App Store and Google Play rules for apps where users post content**
-- A way to report, a way to block, action on reports (the hourly AI review), published contact details, and terms users agree to (the start screen line becomes: "By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy", both linked).
+- A way to report, a way to block, action on reports (the owner's review, within a day), published contact details, and terms users agree to (the start screen line becomes: "By continuing you confirm you're 13 or older and agree to the Terms and Privacy Policy", both linked).
 - Age rating 13+ on the App Store; Google Play's content questionnaire answered to match. Data-safety and privacy labels filled in to match the privacy policy exactly.
 - Google Play additionally needs a **child safety standards** page (how child sexual abuse material is banned, reported and handled) and a named contact.
 - Share cards carry the Grumani name.

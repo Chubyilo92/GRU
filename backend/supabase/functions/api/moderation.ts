@@ -5,9 +5,11 @@ import { iso } from './care.ts';
 import type { ReviewItem, ServerDeps, Sql, Verdict } from './ports.ts';
 
 /**
- * Safety (M7; GRUMANI 12; BLUEPRINT D10). Nobody reads the chat. Only what a person reported is looked at, once an
- * hour, by an AI: a violation hides the message for everyone and the sender is told; three in 30 days means 7 days
- * without chat; a serious case is blocked from chat at once and the owner is emailed. A reported name that breaks the
+ * Safety (M7; GRUMANI 12; BLUEPRINT D10). Nobody reads the chat. Only what a person reported is looked at, by the
+ * owner (30 Dec: "keep the report manual... just send them to the email"): once an hour the new reports are emailed
+ * to the support inbox, each with a private link to a page where he says fine, remove, or remove and block. A
+ * violation hides the message for everyone and the sender is told; three in 30 days means 7 days without chat; a
+ * serious case is blocked from chat at once. (If an AI key is ever set, the AI judges instead and he is emailed.) A reported name that breaks the
  * rules is reset and its owner is asked for a new one. The review only ever hides a message: the 24 hour wipe is
  * what deletes it.
  */
@@ -134,7 +136,13 @@ export async function reviewReports(deps: ServerDeps, now: Date, force = false):
       `select distinct on (message_id, group_id, target) message_id, group_id, target, sender, kind, body, gif_preview, voice_path
        from public.reports where reviewed_at is null order by message_id, group_id, target, reported_at limit ${config.chat.reviewBatch}`,
     );
-    for (const r of waiting) {
+    if (!deps.reviewer) {
+      try {
+        reviewed = await mailWaiting(deps, now);
+      } catch (e) {
+        failures.push(`could not email the reports to the owner: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    } else for (const r of waiting) {
       try {
         const verdict = await deps.reviewer.judge(await itemFor(deps, r));
         await apply(deps, r, verdict, now);
@@ -171,6 +179,63 @@ export async function reviewReports(deps: ServerDeps, now: Date, force = false):
     if (digest === true || digest === 'true') await mail('Grumani: what the review decided this hour', decisions.join('\n'));
   }
   return { ran: true, reviewed, violations, failed: failures.length };
+}
+
+const describe = (r: Pick<ReportRow, 'target' | 'kind' | 'body'>): string =>
+  r.target === 'message' ? (r.kind === 'text' ? `A message: "${r.body ?? ''}"` : r.kind === 'gif' ? 'A GIF' : 'A voice note') : `${r.target === 'nickname' ? 'A nickname' : r.target === 'group_name' ? "A group's name" : "A Grumani's name"}: "${r.body ?? ''}"`;
+
+/**
+ * The owner's review: every report not yet emailed (or emailed a day ago and still undecided) goes to the support
+ * inbox in one email, each with its own link. Nothing is hidden until he decides. Returns how many were emailed.
+ */
+async function mailWaiting(deps: ServerDeps, now: Date): Promise<number> {
+  const rows = await deps.db.query<ReportRow & { review_token: string | null }>(
+    `select distinct on (message_id, group_id, target) message_id, group_id, target, sender, kind, body, gif_preview, voice_path, review_token
+     from public.reports where reviewed_at is null and (mailed_at is null or mailed_at <= $1) order by message_id, group_id, target, reported_at limit ${config.chat.reviewBatch}`,
+    [new Date(now.getTime() - config.chat.reviewRemindHours * 3_600_000).toISOString()],
+  );
+  if (!rows.length) return 0;
+  const withKeys = rows.map((r) => ({ r, token: r.review_token ?? `${crypto.randomUUID()}${crypto.randomUUID()}`.replaceAll('-', '') }));
+  const lines = withKeys.map(({ r, token }, i) => `${i + 1}. ${describe(r)}\n   ${config.links.review}#${token}`);
+  await deps.mailer.send({
+    subject: rows.length === 1 ? 'Grumani: 1 report to look at' : `Grumani: ${rows.length} reports to look at`,
+    body: `${rows.length === 1 ? 'Someone reported this.' : 'People reported these.'} Open ${rows.length === 1 ? 'the link' : 'each link'} and choose: fine, remove, or remove and block. Nothing changes in the app until you choose.\n\n${lines.join('\n\n')}`,
+    replyTo: null,
+  });
+  for (const { r, token } of withKeys) {
+    await deps.db.query(`update public.reports set mailed_at = $4, review_token = $5 where message_id = $1 and group_id = $2 and target = $3 and reviewed_at is null`, [r.message_id, r.group_id, r.target, now.toISOString(), token]);
+  }
+  return rows.length;
+}
+
+async function byToken(deps: ServerDeps, token: string): Promise<(ReportRow & { verdict: Verdict | null; reviewed_at: string | Date | null; n: number | string }) | null> {
+  const r = (
+    await deps.db.query<ReportRow & { verdict: Verdict | null; reviewed_at: string | Date | null; n: number | string }>(
+      `select r.message_id, r.group_id, r.target, r.sender, r.kind, r.body, r.gif_preview, r.voice_path, r.verdict, r.reviewed_at,
+              (select count(*)::int from public.reports x where x.message_id = r.message_id and x.group_id = r.group_id and x.target = r.target) as n
+       from public.reports r where r.review_token = $1 order by r.reported_at limit 1`,
+      [token],
+    )
+  )[0];
+  return r ?? null;
+}
+
+/** The owner's review page asks what the link is about. The link's key is the only key. */
+export async function reviewLook(deps: ServerDeps, token: string): Promise<{ what: ReportRow['target']; kind: ReviewItem['kind']; text: string | null; pictureUrl: string | null; soundUrl: string | null; reports: number; decided: Verdict | null }> {
+  const r = await byToken(deps, token);
+  if (!r) throw new ApiFailure(404, 'not_found', 'This link is not valid any more.');
+  // A voice note whose recording has gone can still be decided; the page says it cannot be played.
+  const item = await itemFor(deps, r).catch(() => ({ kind: 'voice' as const, text: null, pictureUrl: null, soundUrl: null }));
+  return { what: r.target, ...item, reports: Number(r.n), decided: r.reviewed_at ? (r.verdict ?? 'ok') : null };
+}
+
+/** The owner's answer. Decided once: a second answer changes nothing. */
+export async function reviewDecide(deps: ServerDeps, token: string, verdict: Verdict, now: Date): Promise<{ ok: true }> {
+  const r = await byToken(deps, token);
+  if (!r) throw new ApiFailure(404, 'not_found', 'This link is not valid any more.');
+  if (r.reviewed_at) throw new ApiFailure(409, 'decided', 'This one was already decided.');
+  await apply(deps, r, verdict, now);
+  return { ok: true };
 }
 
 /** After a reset, the person gives a new nickname (only then: there is no general renaming). */

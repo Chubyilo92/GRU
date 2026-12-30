@@ -359,7 +359,8 @@ export const messages = {
   // What to do next once your job is done (owner, 25 Dec). Read every day, so plain words; the jokes are Sam's.
   next: {
     caress: 'Show {name} some love',
-    caressSub: 'Caress {him} and see what happens',
+    // Owner, 30 Dec: says what to do and what it does (was "Caress {him} and see what happens").
+    caressSub: 'Stroke {his} head to fill the love meter',
     shop: 'Get {name} something new',
     shopGo: 'Go to shop',
     chat: "See what the group's up to",

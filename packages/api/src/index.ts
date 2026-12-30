@@ -490,6 +490,18 @@ export const chatVoiceResponseSchema = z.object({ path: z.string(), uploadUrl: z
 export const blockRequestSchema = z.object({ userId: z.string().min(1).max(64), blocked: z.boolean() });
 export const reportNameRequestSchema = z.object({ target: z.enum(['nickname', 'group_name', 'grumani_name']), userId: z.string().max(64).optional() });
 export const newNicknameRequestSchema = z.object({ nickname: z.string().max(200) });
+/** The owner's review page (M7): the key from the email, what was reported, and the owner's answer. */
+export const reviewLookRequestSchema = z.object({ token: z.string().min(20).max(100) });
+export const reviewLookResponseSchema = z.object({
+  what: z.enum(['message', 'nickname', 'group_name', 'grumani_name']),
+  kind: z.enum(['text', 'gif', 'voice', 'name']),
+  text: z.string().nullable(),
+  pictureUrl: z.string().nullable(),
+  soundUrl: z.string().nullable(),
+  reports: z.number().int(),
+  decided: z.enum(['ok', 'violation', 'serious']).nullable(),
+});
+export const reviewDecideRequestSchema = z.object({ token: z.string().min(20).max(100), verdict: z.enum(['ok', 'violation', 'serious']) });
 export const contactRequestSchema = z.object({ message: z.string().max(5000), email: z.string().max(320).optional() });
 export const blocksSchema = z.object({ blocked: z.array(z.object({ userId: z.string(), nickname: z.string().nullable() })) });
 export const chatsSchema = z.object({
@@ -707,6 +719,9 @@ export const endpoints = {
   reportName: { method: 'POST', path: `/${API_VERSION}/groups/:id/report-name`, request: reportNameRequestSchema, response: okResponseSchema },
   newNickname: { method: 'POST', path: `/${API_VERSION}/groups/:id/nickname`, request: newNicknameRequestSchema, response: okResponseSchema },
   contact: { method: 'POST', path: `/${API_VERSION}/account/contact`, request: contactRequestSchema, response: okResponseSchema },
+  /** Public (no sign-in): the key in the owner's email is the key. */
+  reviewLook: { method: 'POST', path: `/${API_VERSION}/review/look`, request: reviewLookRequestSchema, response: reviewLookResponseSchema },
+  reviewDecide: { method: 'POST', path: `/${API_VERSION}/review/decide`, request: reviewDecideRequestSchema, response: okResponseSchema },
   nudge: { method: 'POST', path: `/${API_VERSION}/groups/:id/nudge`, request: nudgeRequestSchema, response: okResponseSchema },
   gifSearch: { method: 'POST', path: `/${API_VERSION}/gifs/search`, request: gifSearchRequestSchema, response: gifSearchResponseSchema },
   // M6a: where to reach this phone with a push, and forgetting it.

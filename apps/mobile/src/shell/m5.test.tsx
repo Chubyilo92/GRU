@@ -407,6 +407,9 @@ describe('buying with money (pretend store)', () => {
     const { shop, pages } = await app({ tab: 'shop' });
     await openItem('puffer-jacket');
     await waitFor(() => expect(screen.getByTestId('item-plus-line')).toHaveTextContent('2 premium items a week · £3.99 a month'));
+    // Owner, 30 Dec: Grumani+ is the highlighted (black) button and Buy is plain text under it.
+    expect(screen.getByTestId('item-plus')).toHaveStyle({ backgroundColor: '#111111' });
+    expect(screen.getByTestId('item-buy-money')).not.toHaveStyle({ backgroundColor: '#111111' });
     await press('item-plus');
     expect(await screen.findByTestId('plus-price')).toHaveTextContent('£3.99 a month');
     expect(screen.getByTestId('sheet-close')).toBeTruthy();
@@ -434,6 +437,8 @@ describe('buying with money (pretend store)', () => {
     await app({ shop: fakeShop(shopView({ plus: { active: true, left: 0, perWeek: 2 } })), tab: 'shop' });
     await openItem('puffer-jacket');
     expect(screen.getByTestId('item-plus-line')).toHaveTextContent('Back Monday');
+    // With this week's two used up there is nothing to tap there, so Buy is the black button again.
+    expect(screen.getByTestId('item-plus')).toHaveStyle({ backgroundColor: '#FFFFFF' });
     await press('item-plus');
     expect(screen.queryByTestId('take-sheet')).toBeNull();
   });

@@ -389,6 +389,8 @@ export const config = {
     contactEmailKeepDays: 30,
     /** GRUMANI 12: new reports are reviewed once an hour (the job rides on the scheduler's 15 minute knock). */
     reviewEveryMinutes: 60,
+    /** A report the owner has not decided is emailed again after this long. */
+    reviewRemindHours: 24,
     /** The most reports one review looks at; the rest wait for the next hour. */
     reviewBatch: 200,
     /** GRUMANI 12 point 4: a serious case is blocked from chat at once, until the owner lifts it (default, DECISIONS 30 Dec). */
@@ -447,6 +449,8 @@ export const config = {
     /** Grumani's own Terms (M7; owner, 30 Dec), the same page on iPhone and Android. */
     terms: 'https://grumani.app/terms',
     childSafety: 'https://grumani.app/child-safety',
+    /** The owner's page for deciding a report; the email's link adds the key after a #. Not linked from anywhere. */
+    review: 'https://grumani.app/review/',
     support: 'https://grumani.app/support',
     /** Where "Update" on the forced-update screen goes. */
     storeIos: 'https://apps.apple.com/app/id6848200022',

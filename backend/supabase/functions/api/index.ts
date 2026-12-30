@@ -111,8 +111,9 @@ const deps: ServerDeps = {
       await ses.send(mail);
     },
   },
-  // The AI that reviews reports (M7). Until its key is set it throws: reports wait and the owner is alerted.
-  reviewer: createReviewer({ apiKey: env('REVIEW_API_KEY') }),
+  // Reports are looked at by the owner (30 Dec): emailed with a link, decided on grumani.app/review. An AI takes
+  // over only if its key is ever set ("if it grows").
+  reviewer: env('REVIEW_API_KEY') ? createReviewer({ apiKey: env('REVIEW_API_KEY') }) : null,
   // Klipy (M6a). Version and last checked: docs.klipy.com "GIFs search API", 27 Dec 2026 (content_filter off, low,
   // medium, high; per_page 8 to 50). An empty search shows what is trending. Anything unexpected throws: fail open.
   gifs: {

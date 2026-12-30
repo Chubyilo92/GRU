@@ -123,7 +123,8 @@ export interface ServerDeps {
   voices: VoiceStore;
   push: PushSender;
   gifs: GifSearch;
-  reviewer: Reviewer;
+  /** Null (owner, 30 Dec): no AI. Reports are emailed to the owner, who decides on the review page. */
+  reviewer: Reviewer | null;
   mailer: Mailer;
   /** A whole number from 0 to n-1, from a cryptographic source in production. */
   randomInt(n: number): number;
