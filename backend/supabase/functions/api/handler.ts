@@ -27,6 +27,7 @@ import { caress, closeDueDays, devOthers, devSeed, devSkip, devTalk, doJob, getC
 import { getJourney } from './journey.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
+import { reviewDemo } from './review-demo.ts';
 import { contactUs, newNickname, reportName, reviewReports, wipeContact } from './moderation.ts';
 import { getBlocks, searchGifs, getChat, getOlder, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
 import { forgetPushToken, nudge, pushSamNews, runPushes, savePushToken } from './pushes.ts';
@@ -233,8 +234,12 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('revealSeen', await revealSeen(deps, user.userId, id, at));
       case 'promise':
         return respond('promise', await promise(deps, user.userId, id, at));
-      case 'redeem':
-        return respond('redeem', await redeemCode(deps, user.userId, clientAddress(request), await readBody(request, endpoints.redeem.request), at));
+      case 'redeem': {
+        const body = await readBody(request, endpoints.redeem.request);
+        // The store reviewers' code (M7) makes them their own ready-made group; any other code is an ordinary one.
+        const demo = await reviewDemo(deps, user.userId, body, request.headers.get('x-timezone'), at);
+        return respond('redeem', demo ?? (await redeemCode(deps, user.userId, clientAddress(request), body, at)));
+      }
       case 'leave':
         return respond('leave', await leave(deps.db, user.userId, id, at));
       case 'removeMember': {

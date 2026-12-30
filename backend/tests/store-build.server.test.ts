@@ -73,3 +73,60 @@ describe('the test routes are closed when the switch is off', () => {
     expect((await s.db.query(`select 1 from public.groups`)).rows).toHaveLength(0);
   });
 });
+
+describe("the store reviewers' group (owner, 30 Dec: one for testing)", () => {
+  let s: TestServer;
+  const CODE = 'RVW2345K';
+  beforeAll(async () => {
+    s = await createTestServer('2026-12-30T12:00:00.000Z');
+    // As at launch: the test tools are off, and the reviewers' code is the only way to a pretend group.
+    await s.db.query(`update public.app_config set value = 'false' where key = 'dev_tools'`);
+  });
+  afterAll(async () => {
+    await s.db.close();
+  });
+
+  it('does nothing until a code is set: the code is then just a wrong code', async () => {
+    const token = await s.person('00000000-0000-0000-0000-000000000021');
+    expect((await s.call('POST', '/v1/codes/redeem', { token, body: { code: CODE } })).body.result).toBe('refused');
+    expect((await s.db.query(`select 1 from public.groups`)).rows).toHaveLength(0);
+  });
+
+  it('with the code: a ready-made group on day 10, shop open, four others, messages in the chat, points to spend', async () => {
+    await s.db.query(`insert into public.server_settings (key, value) values ('review_code', $1)`, [CODE]);
+    const token = await s.person('00000000-0000-0000-0000-000000000022');
+    const preview = await s.call('POST', '/v1/codes/redeem', { token, body: { code: CODE.toLowerCase() } });
+    expect(preview.body).toMatchObject({ result: 'preview', groupName: 'The Lads' });
+    const joined = await s.call('POST', '/v1/codes/redeem', { token, body: { code: CODE, nickname: 'Reviewer' } });
+    expect(joined.status, JSON.stringify(joined.body)).toBe(200);
+    expect(joined.body.result).toBe('joined');
+    const g = joined.body.groupId as string;
+    const care = await s.call('GET', `/v1/groups/${g}/care`, { token });
+    expect(care.status, JSON.stringify(care.body)).toBe(200);
+    expect(care.body.sam.day).toBe(10);
+    const detail = await s.call('GET', `/v1/groups/${g}`, { token });
+    expect(detail.body.members).toHaveLength(5);
+    const shop = await s.call('GET', `/v1/groups/${g}/shop`, { token });
+    expect(shop.status, JSON.stringify(shop.body)).toBe(200);
+    expect(shop.body.points).toBeGreaterThanOrEqual(1000);
+    const chat = await s.call('GET', `/v1/groups/${g}/chat`, { token });
+    expect(chat.body.messages.length).toBeGreaterThanOrEqual(3);
+    // A reviewer can report one of those messages, and block its sender.
+    const theirs = chat.body.messages.find((m: { kind: string; from: string | null }) => m.kind === 'text' && m.from);
+    expect((await s.call('POST', `/v1/groups/${g}/chat/report`, { token, body: { messageId: theirs.id } })).status).toBe(200);
+    expect((await s.call('POST', '/v1/account/blocks', { token, body: { userId: theirs.from, blocked: true } })).status).toBe(200);
+    // Typing the code again opens the same group; it is not made twice.
+    const again = await s.call('POST', '/v1/codes/redeem', { token, body: { code: CODE, nickname: 'Reviewer' } });
+    expect(again.body).toMatchObject({ result: 'joined', groupId: g, alreadyMember: true });
+    expect((await s.db.query(`select 1 from public.groups`)).rows).toHaveLength(1);
+  });
+
+  it('each reviewer gets their own group (it can never fill up), and the test routes stay closed', async () => {
+    const token = await s.person('00000000-0000-0000-0000-000000000023');
+    const joined = await s.call('POST', '/v1/codes/redeem', { token, body: { code: CODE, nickname: 'Second' } });
+    expect(joined.body.result).toBe('joined');
+    expect((await s.db.query(`select 1 from public.groups`)).rows).toHaveLength(2);
+    expect((await s.call('POST', `/v1/dev/groups/${joined.body.groupId}/skip`, { token, body: { to: 'next_day' } })).status).toBe(404);
+    expect((await s.call('POST', '/v1/dev/seed', { token, body: {} })).status).toBe(404);
+  });
+});
