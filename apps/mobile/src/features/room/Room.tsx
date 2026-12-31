@@ -153,8 +153,7 @@ export function Room({ scene, occupants, width, height, line: said = null, nextL
         </View>
       ) : null}
       {/* His speech bubble, to the right of his head (Grumani-home.png). */}
-      {/* While the finger shows, its words take the bubble's place: two boxes there ran into each other (owner, 31 Dec). */}
-      {shown && !hint && (!stroked || cheering) ? (
+      {shown && (!stroked || cheering) ? (
         <View testID="home-bubble" style={{ position: 'absolute', ...(bubbleRight ? { left: headRight } : { right: width - head.x + 4 }), top: bubbleTop, maxWidth: bubbleW, backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
           <Text testID="home-line" style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colour.black }}>
             {host?.drawing.still ? '…' : shown}
@@ -176,7 +175,7 @@ export function Room({ scene, occupants, width, height, line: said = null, nextL
           <ArtSvg svg={heartSvg(h.id % 3 === 0 ? '#FF3B5C' : '#FF7A9A')} width={22} height={20} />
         </Animated.View>
       ))}
-      {hint ? <StrokeHint x={head.x + head.w / 2} y={head.y + head.h * 0.35} title={hint.title} sub={hint.sub} box={{ ...(bubbleRight ? { left: headRight } : { right: width - head.x + 4 }), top: Math.max(bubbleTop, hintTop), width: bubbleW }} /> : null}
+      {hint ? <StrokeHint x={head.x + head.w / 2} y={head.y + head.h * 0.35} title={hint.title} sub={hint.sub} box={{ ...(bubbleRight ? { right: width - head.x + 4 } : { left: headRight }), top: Math.max(bubbleTop, hintTop), width: Math.min(160, bubbleRight ? head.x - 14 : width - headRight - 10) }} /> : null}
       {/* The touch area: his head is for stroking, a tap anywhere on him is a hop. */}
       <View testID="sam-touch" accessibilityLabel={host?.name} {...responder.panHandlers} style={{ position: 'absolute', left: head.x, top: head.y, width: head.w, height: L.samH * 0.85 }} />
     </View>
@@ -185,8 +184,8 @@ export function Room({ scene, occupants, width, height, line: said = null, nextL
 
 function StrokeHint({ x, y, title, sub, box }: { x: number; y: number; title: string; sub: string; box: { left?: number; right?: number; top: number; width: number } }) {
   // A finger rubbing his head left and right, a dashed path under it, and the words (owner, 19 Dec: clearer).
-  // The words sit beside his head where his bubble goes, never above it: above, they slid under the love meter and
-  // over his bubble when he stood tall (owner, 31 Dec).
+  // The words sit beside his head on the side his bubble is not, never above it: above, they slid under the love
+  // meter and over his bubble when he stood tall (owner, 31 Dec).
   const v = useRef(new Animated.Value(0)).current;
   const still = useStillMotion();
   useEffect(() => {

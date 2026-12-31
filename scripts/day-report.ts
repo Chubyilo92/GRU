@@ -53,23 +53,8 @@ for (const g of groups) {
 }
 }
 
-main().then(lastNight).catch((e) => {
+main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
 
-// One-off (31 Dec): what the phones asked of the care routes last night, from the function's request log.
-async function lastNight() {
-  const q = `select cast(timestamp as string) as t, event_message as u from function_edge_logs where regexp_contains(event_message, 'POST') and regexp_contains(event_message, 'care|play') order by timestamp asc limit 400`;
-  const url = `https://api.supabase.com/v1/projects/${ref}/analytics/endpoints/logs?sql=${encodeURIComponent(q)}&iso_timestamp_start=2026-12-30T17:00:00Z&iso_timestamp_end=2026-12-31T05:00:00Z`;
-  const res = await fetch(url, { headers: { authorization: `Bearer ${mgmt}` } });
-  const body = await res.text();
-  console.log(`\nLOG ${res.status}`);
-  try {
-    const rows = (JSON.parse(body).result ?? []) as { t: string; u: string }[];
-    for (const r of rows) console.log(`  log ${r.t} ${r.u.replace(/^https?:\/\/[^/]+/, '').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, (x) => x.slice(0, 8))}`);
-    if (!rows.length) console.log(body.slice(0, 600));
-  } catch {
-    console.log(body.slice(0, 600));
-  }
-}
