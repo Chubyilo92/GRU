@@ -129,4 +129,12 @@ describe("the store reviewers' group (owner, 30 Dec: one for testing)", () => {
     expect((await s.call('POST', `/v1/dev/groups/${joined.body.groupId}/skip`, { token, body: { to: 'next_day' } })).status).toBe(404);
     expect((await s.call('POST', '/v1/dev/seed', { token, body: {} })).status).toBe(404);
   });
+
+  it('the live server never prints an alert\'s body, a request body or a chat text to its log', () => {
+    const dir = 'backend/supabase/functions/api';
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
+      const printed = readFileSync(`${dir}/${file}`, 'utf8').split('\n').filter((l) => /console\.(log|error|warn|info)\(/.test(l));
+      for (const line of printed) expect(line, `${file}: ${line.trim()}`).not.toMatch(/\bbody\b|\.text\b|nickname|payload|request\.json/);
+    }
+  });
 });

@@ -100,7 +100,9 @@ const deps: ServerDeps = {
     // The run is also written to job_runs, and the "Day close watch" on GitHub opens an issue (which emails the
     // owner) when /v1/jobs/status is not ok. Once SES is set up (M7) the alert is also emailed to the support inbox.
     async send(subject, body) {
-      console.error(`ALERT: ${subject}\n${body}`);
+      // Only the subject goes to the server log: a body can quote a reported message, and logs never hold chat text
+      // (M7 security pass). The detail is in job_runs and in the email.
+      console.error(`ALERT: ${subject}`);
       if (ses) await ses.send({ subject, body, replyTo: null });
     },
   },

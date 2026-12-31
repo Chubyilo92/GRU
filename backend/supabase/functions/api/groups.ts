@@ -715,6 +715,14 @@ export async function deleteAccount(deps: ServerDeps, userId: string, now: Date)
       // Apple 5.1.1(v): the deletion must go ahead even when the token cannot be revoked.
     }
   }
+  // Found by the M7 security pass: the person's id also sat in the server's own two logs. The rate-limit rows go; in
+  // the event log (who did which job, who voted) the id is blanked, so the group's own history keeps its counts.
+  await deps.db.query('delete from public.rate_events where actor = $1', [userId]);
+  // A reported message's copy stays for its review (up to 30 days) but no longer says who sent it; a report about
+  // the person's own nickname has nothing left to review.
+  await deps.db.query(`delete from public.reports where target = 'nickname' and sender = $1`, [userId]);
+  await deps.db.query('update public.reports set sender = null where sender = $1', [userId]);
+  await deps.db.query(`update public.events set payload = replace(payload::text, $1, 'deleted')::jsonb where payload::text like '%' || $1 || '%'`, [userId]);
   await deps.authAdmin.deleteUser(userId);
   return { ok: true };
 }

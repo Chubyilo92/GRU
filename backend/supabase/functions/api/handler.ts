@@ -28,7 +28,7 @@ import { getJourney } from './journey.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
 import { reviewDemo } from './review-demo.ts';
-import { contactUs, newNickname, reportName, reviewDecide, reviewLook, reviewReports, wipeContact } from './moderation.ts';
+import { contactUs, newNickname, reportName, reviewDecide, reviewLook, reviewReports, wipeAttempts, wipeContact } from './moderation.ts';
 import { getBlocks, searchGifs, getChat, getOlder, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
 import { forgetPushToken, nudge, pushSamNews, runPushes, savePushToken } from './pushes.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
@@ -191,6 +191,7 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       // tidy of Contact us messages. It alerts the owner itself when a report could not be judged.
       await reviewReports(deps, now()).catch((e) => console.error('report review failed', e instanceof Error ? e.message : e));
       await wipeContact(deps, now()).catch((e) => console.error('contact tidy failed', e instanceof Error ? e.message : e));
+      await wipeAttempts(deps, now()).catch((e) => console.error('attempts tidy failed', e instanceof Error ? e.message : e));
       // So do the morning, 6pm, 9pm and away pushes (each person's own clock decides).
       await runPushes(deps, now()).catch((e) => console.error('pushes failed', e instanceof Error ? e.message : e));
       return respond('closeDays', closed);

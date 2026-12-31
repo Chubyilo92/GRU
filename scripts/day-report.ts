@@ -53,7 +53,30 @@ for (const g of groups) {
 }
 }
 
-main().catch((e) => {
+/** M7 security pass: what Supabase's own security advisor lists, and whether the daily backups are there. Read-only. */
+async function security() {
+  for (const [title, path] of [['Security advisor', 'advisors/security'], ['Backups', 'database/backups']] as const) {
+    const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/${path}`, { headers: { authorization: `Bearer ${mgmt}` } });
+    const text = await res.text();
+    console.log(`\n${title} (${res.status})`);
+    try {
+      const json = JSON.parse(text);
+      if (path.startsWith('advisors')) {
+        const lints = (json.lints ?? json) as { level?: string; title?: string; name?: string; detail?: string }[];
+        if (!lints.length) console.log('  nothing listed');
+        for (const l of lints) console.log(`  ${l.level ?? '?'} · ${l.title ?? l.name ?? '?'} · ${(l.detail ?? '').slice(0, 200)}`);
+      } else {
+        const backups = (json.backups ?? []) as { inserted_at?: string; status?: string }[];
+        console.log(`  point-in-time recovery: ${json.pitr_enabled ? 'on' : 'off'} · daily backups kept: ${backups.length}`);
+        for (const b of backups.slice(0, 8)) console.log(`  ${b.inserted_at ?? '?'} ${b.status ?? ''}`);
+      }
+    } catch {
+      console.log(`  ${text.slice(0, 400)}`);
+    }
+  }
+}
+
+main().then(security).catch((e) => {
   console.error(e);
   process.exit(1);
 });
