@@ -26,7 +26,7 @@ Nothing here has been entered in a store. The builds and the submission wait unt
 
 - **Keywords (Apple, 100 characters), draft:** group,friends,virtual pet,group chat,glow up,mascot,avatar,daily,streak,challenge
 - **Support URL:** https://grumani.app/support · **Privacy URL:** https://grumani.app/privacy · **Deletion URL (Google):** https://grumani.app/delete-account · **Child safety URL (Google):** https://grumani.app/child-safety
-- **Screenshots:** `design/store` is empty in the repo; they are made from the Phone check pictures after M8b, a clean Sam first (owner, 30 Dec). The grey "taps" badge must not be on them.
+- **Screenshots:** the M7 brief says store assets are ready in `design/store`, but that folder is not in the repo; they are made from the Phone check pictures after M8b, a clean Sam first (owner, 30 Dec). The grey "taps" badge must not be on them.
 - **Age:** 13 and over. Apple's new age-rating questions must be answered in App Store Connect by 12 January 2027 (owner step). Answers: user-generated content yes (chat), messaging yes, in-app purchases yes; no gambling, no violence, no ads.
 
 ## Notes for the reviewers (draft)
