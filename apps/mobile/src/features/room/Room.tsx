@@ -26,7 +26,7 @@ interface Heart {
   v: Animated.Value;
 }
 
-export function Room({ scene, occupants, width, height, line: said = null, nextLine, onStrokeStart, onStroke, stroked, hint, cheer = 0, cheerLine, quarter = 0, dance = null, danceNext = null, buzz, strokeTickMs = 200, testID }: RoomProps) {
+export function Room({ scene, occupants, width, height, line: said = null, nextLine, onStrokeStart, onStroke, stroked, hint, hintTop = 0, cheer = 0, cheerLine, quarter = 0, dance = null, danceNext = null, buzz, strokeTickMs = 200, testID }: RoomProps) {
   const L = roomLayout(width, height);
   const room = roomPicture(scene.stage, scene.tidy);
   const host = occupants[0];
@@ -153,7 +153,8 @@ export function Room({ scene, occupants, width, height, line: said = null, nextL
         </View>
       ) : null}
       {/* His speech bubble, to the right of his head (Grumani-home.png). */}
-      {shown && (!stroked || cheering) ? (
+      {/* While the finger shows, its words take the bubble's place: two boxes there ran into each other (owner, 31 Dec). */}
+      {shown && !hint && (!stroked || cheering) ? (
         <View testID="home-bubble" style={{ position: 'absolute', ...(bubbleRight ? { left: headRight } : { right: width - head.x + 4 }), top: bubbleTop, maxWidth: bubbleW, backgroundColor: colour.white, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
           <Text testID="home-line" style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 17, color: colour.black }}>
             {host?.drawing.still ? '…' : shown}
@@ -175,15 +176,17 @@ export function Room({ scene, occupants, width, height, line: said = null, nextL
           <ArtSvg svg={heartSvg(h.id % 3 === 0 ? '#FF3B5C' : '#FF7A9A')} width={22} height={20} />
         </Animated.View>
       ))}
-      {hint ? <StrokeHint x={head.x + head.w / 2} y={head.y + head.h * 0.35} title={hint.title} sub={hint.sub} /> : null}
+      {hint ? <StrokeHint x={head.x + head.w / 2} y={head.y + head.h * 0.35} title={hint.title} sub={hint.sub} box={{ ...(bubbleRight ? { left: headRight } : { right: width - head.x + 4 }), top: Math.max(bubbleTop, hintTop), width: bubbleW }} /> : null}
       {/* The touch area: his head is for stroking, a tap anywhere on him is a hop. */}
       <View testID="sam-touch" accessibilityLabel={host?.name} {...responder.panHandlers} style={{ position: 'absolute', left: head.x, top: head.y, width: head.w, height: L.samH * 0.85 }} />
     </View>
   );
 }
 
-function StrokeHint({ x, y, title, sub }: { x: number; y: number; title: string; sub: string }) {
+function StrokeHint({ x, y, title, sub, box }: { x: number; y: number; title: string; sub: string; box: { left?: number; right?: number; top: number; width: number } }) {
   // A finger rubbing his head left and right, a dashed path under it, and the words (owner, 19 Dec: clearer).
+  // The words sit beside his head where his bubble goes, never above it: above, they slid under the love meter and
+  // over his bubble when he stood tall (owner, 31 Dec).
   const v = useRef(new Animated.Value(0)).current;
   const still = useStillMotion();
   useEffect(() => {
@@ -193,20 +196,20 @@ function StrokeHint({ x, y, title, sub }: { x: number; y: number; title: string;
     return () => loop.stop();
   }, [v, still]);
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: x - 110, top: y - 88, width: 220, alignItems: 'center' }}>
-      <View style={{ backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: space.sm, alignItems: 'center' }}>
+    <>
+      <View testID="stroke-hint-box" pointerEvents="none" style={{ position: 'absolute', ...(box.left !== undefined ? { left: box.left } : { right: box.right }), top: box.top, maxWidth: box.width, backgroundColor: colour.black, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
         <Text testID="stroke-hint" style={{ fontFamily: font.bold, fontSize: 14, color: colour.white }}>
           {title}
         </Text>
-        <Text style={{ fontFamily: font.medium, fontSize: 11, color: colour.lime, marginTop: 1 }}>{sub}</Text>
+        <Text style={{ fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: colour.lime, marginTop: 2 }}>{sub}</Text>
       </View>
-      <View style={{ width: 96, height: 46 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: x - 48, top: y - 34, width: 96, height: 46 }}>
         <View style={{ position: 'absolute', left: 4, right: 4, top: 8, height: 2, borderRadius: 1, borderWidth: 1, borderColor: colour.white, borderStyle: 'dashed' }} />
         <Animated.View style={{ position: 'absolute', left: 30, top: 0, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-28, 28] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-12deg', '12deg'] }) }] }}>
           <ArtSvg svg={FINGER} width={36} height={46} />
         </Animated.View>
       </View>
-    </View>
+    </>
   );
 }
 

@@ -56,6 +56,8 @@ export interface RoomProps {
   stroked?: boolean;
   /** The finger hint over his head, with its two lines. */
   hint?: { title: string; sub: string } | null;
+  /** The hint words never start higher than this (the love meter sits above). */
+  hintTop?: number;
   /** A little burst of hearts and a hop (a new number each time). */
   quarter?: number;
   /** Arms up, hops, a ring of hearts and `cheerLine` (a new number each time). */
