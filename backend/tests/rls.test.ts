@@ -79,6 +79,10 @@ describe('row-level security: a person cannot read another group\'s rows', () =>
     }
   });
 
+  it('someone who is not signed in cannot call the membership check at all (M7 security pass)', async () => {
+    await expect(asVisitor(db, () => db.query(`select public.is_group_member('00000000-0000-0000-0000-000000000001')`))).rejects.toThrow(/permission denied/);
+  });
+
   it('the domain events table cannot be read by any phone', async () => {
     await expect(asPerson(db, alice, () => db.query('select * from public.events'))).rejects.toThrow(/permission denied/);
     await expect(asVisitor(db, () => db.query('select * from public.events'))).rejects.toThrow(/permission denied/);
