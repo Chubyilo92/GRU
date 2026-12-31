@@ -36,15 +36,15 @@ for (const g of groups) {
             coalesce(d.outcome, '') || coalesce(' Sam ' || d.sam_day_before || ' -> ' || d.sam_day_after, '') as result
        from public.days d where d.group_id = '${g.id}' order by d.day`,
   );
-  if (Number(g.clock_offset_ms) > 0) {
+  if (days.some((d) => d.total > 0 && d.day >= '2026-12-29')) {
     // A test group whose own clock was moved: the last days' jobs, with the group's time and the real time each arrived.
     const jobs = await sql<{ day: string; kind: string; state: string; who: string; done_at: string | null; received_at: string | null; paid: string | null }>(
       `select j.day::text as day, j.kind, j.state, case when u.dev_seed then 'pretend' when j.done_by is null then '-' else 'person' end as who, j.done_at, j.received_at,
-              (select min(l.at)::text from public.ledger l where l.ref = 'job:' || j.id) as paid
+              (select min(l.id)::text from public.ledger l where l.ref = 'job:' || j.id) as paid
          from public.jobs j left join public.users u on u.id = coalesce(j.done_by, j.assigned_to)
-        where j.group_id = '${g.id}' and j.day >= (select max(day) - 4 from public.days where group_id = '${g.id}') order by j.day, j.done_at nulls last, j.id`,
+        where j.group_id = '${g.id}' and j.day >= (select max(day) - 3 from public.days where group_id = '${g.id}') order by j.day, j.done_at nulls last, j.id`,
     );
-    for (const j of jobs) console.log(`    job ${j.day} ${j.kind} ${j.state} by ${j.who} · done ${j.done_at ?? '-'} · received ${j.received_at ?? '-'} · paid(real) ${j.paid ?? '-'}`);
+    for (const j of jobs) console.log(`    job ${j.day} ${j.kind} ${j.state} by ${j.who} · done ${j.done_at ?? '-'} · received ${j.received_at ?? '-'} · ledger row ${j.paid ?? '-'}`);
   }
   for (const d of days) {
     const late = d.closed_at ? Math.round((new Date(d.closed_at).getTime() - new Date(d.closes_at).getTime()) / 60000) : null;
