@@ -22,6 +22,9 @@ jobs:
       REVENUECAT_SECRET_KEY: ${{ secrets.REVENUECAT_SECRET_KEY }}
       REVENUECAT_WEBHOOK_SECRET: ${{ secrets.REVENUECAT_WEBHOOK_SECRET }}
       KLIPY_API_KEY: ${{ secrets.KLIPY_API_KEY }}
+      # M7: mail (reports to the owner, Contact us) through Amazon SES. Optional: without them no mail is sent.
+      AWS_ACCESS_KEY_ID: ${{ secrets.SES_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

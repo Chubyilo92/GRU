@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { ageVerdict, systemClock } from '@grumani/core';
 import type { Me } from '@grumani/api';
-import { CommunityRulesSheet, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
+import { UpdateRequired } from './UpdateRequired';
+import { CommunityRulesSheet, ContactPage, RestoreScreen, SettingsScreen, StartScreen } from '../features/identity';
 import { CreateGroupScreen, EnterCodeScreen, GroupSheet, JoinNicknameScreen, NoticeSheet, RefusedScreen } from '../features/groups';
 import { BoardScreen, BuildEntry, InvitedScreen, InviteScreen, NameScreen, OptionScreen, PartsScreen, PromiseScreen, RevealScreen, WhoScreen } from '../features/build';
 import { GameScreen } from '../features/games';
@@ -78,6 +79,8 @@ function RouteView({ route }: { route: Route }) {
       return <PlusSheet />;
     case 'blocked':
       return <BlockedPage />;
+    case 'contact':
+      return <ContactPage />;
   }
 }
 
@@ -388,6 +391,7 @@ export function AppFlow({ tabs }: { tabs: ReactNode }) {
         <SignedIn tabs={tabs} stack={stack} setStack={setStack} onSignedOut={onSignedOut} />
       )}
       {overlay}
+      <UpdateRequired />
       {SHOW_TEST_BADGE ? <TestBadge taps={tapCounter.count.current} state={`${phase}${openingShown ? ` · opening ${opening ?? 'wait'}` : ''}`} /> : null}
     </View>
   );

@@ -25,8 +25,8 @@ describe('the Today card shows only the thing that matters to you right now (02 
     const card = (v: ReturnType<typeof careView>, on: Parameters<typeof nextStep>[1] = {}) => todayCard(v, nextStep(v, on));
 
     it('not caressed today: the caress first, also when the shop is open; others may still have jobs', () => {
-      for (const jobs of [[done], all]) for (const shopDue of [false, true]) expect(card(careView({}, jobs), { shopDue })).toMatchObject({ situation: 'next', title: 'Show Sam some love', sub: 'Caress him and see what happens', action: { type: 'caress', label: 'Caress' } });
-      expect(card(careView({ base: 'f' }, [done])).sub).toBe('Caress her and see what happens');
+      for (const jobs of [[done], all]) for (const shopDue of [false, true]) expect(card(careView({}, jobs), { shopDue })).toMatchObject({ situation: 'next', title: 'Show Sam some love', sub: 'Stroke his head to fill the love meter', action: { type: 'caress', label: 'Caress' } });
+      expect(card(careView({ base: 'f' }, [done])).sub).toBe('Stroke her head to fill the love meter');
     });
     it('caressed, shop open and not opened since the caress: the shop', () => {
       expect(card(careView({ caress: loved }, [done]), { shopDue: true })).toMatchObject({ title: 'Get Sam something new', sub: 'New items every 24h', action: { type: 'shop', label: 'Go to shop' } });

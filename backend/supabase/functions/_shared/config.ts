@@ -388,6 +388,22 @@ export const config = {
     strikesForChatBan: 3,
     chatBanDays: 7,
     contactEmailKeepDays: 30,
+    /** GRUMANI 12: new reports are reviewed once an hour (the job rides on the scheduler's 15 minute knock). */
+    reviewEveryMinutes: 60,
+    /** A report the owner has not decided is emailed again after this long. */
+    reviewRemindHours: 24,
+    /** The most reports one review looks at; the rest wait for the next hour. */
+    reviewBatch: 200,
+    /** GRUMANI 12 point 4: a serious case is blocked from chat at once, until the owner lifts it (default, DECISIONS 30 Dec). */
+    seriousBanDays: 3650,
+    /** What a name is reset to when the review finds it breaks the rules (default, DECISIONS 30 Dec). */
+    resetNickname: 'Friend',
+    resetGroupName: 'Our group',
+    /** Contact us: the longest message, and how many one person can send in a day. */
+    contactMaxLength: 2000,
+    contactPerDay: 5,
+    /** Error message 8 for reports: the most one person can send in a minute. */
+    reportsPerMinute: 20,
   },
 
   /** ARCHITECTURE-RULES 9 (no blank screens, ever). */
@@ -431,9 +447,15 @@ export const config = {
   /** Pages the app opens (02 section 7: the Grumani+ sheet needs working Terms and Privacy links). */
   links: {
     privacy: 'https://grumani.app/privacy',
-    /** Until Grumani's own Terms are written (M7), each store's standard terms, which apply by default. */
-    termsIos: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
-    termsAndroid: 'https://play.google.com/about/play-terms/',
+    /** Grumani's own Terms (M7; owner, 30 Dec), the same page on iPhone and Android. */
+    terms: 'https://grumani.app/terms',
+    childSafety: 'https://grumani.app/child-safety',
+    /** The owner's page for deciding a report; the email's link adds the key after a #. Not linked from anywhere. */
+    review: 'https://grumani.app/review/',
+    support: 'https://grumani.app/support',
+    /** Where "Update" on the forced-update screen goes. */
+    storeIos: 'https://apps.apple.com/app/id6848200022',
+    storeAndroid: 'https://play.google.com/store/apps/details?id=app.grumani',
     manageIos: 'https://apps.apple.com/account/subscriptions',
     manageAndroid: 'https://play.google.com/store/account/subscriptions?package=app.grumani',
   },

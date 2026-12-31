@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Image, Text, View } from 'react-native';
-import { messages } from '@grumani/config';
+import { config, messages } from '@grumani/config';
 import { SamFallback } from '@grumani/avatar/skia';
 import { Button, colour, font, Logo, space } from '@grumani/ui';
+import { useAppServices } from '../../shared/services';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- React Native bundles pictures through require
 const ROOM = require('../../../assets/rooms/room-day0.webp') as number;
@@ -31,6 +32,7 @@ export function StartScreen({
   onWebCode: () => void;
 }) {
   const t = messages.start;
+  const { device } = useAppServices();
   // The Grumanis fill the room above the card on any phone: measured, never cut off by the card or the logo.
   const [roomHeight, setRoomHeight] = useState(0);
   const samHeight = Math.max(120, Math.min(260, roomHeight - LOGO_SPACE - SAM_FLOOR));
@@ -61,7 +63,18 @@ export function StartScreen({
           <View style={{ gap: space.md, marginTop: space.xs }}>
             <Button testID="start-new" label={t.startNew} onPress={onStartNew} />
             <Button testID="start-invited" label={t.invited} kind="secondary" onPress={onInvited} />
-            <Text style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2, textAlign: 'center' }}>{t.ageLine}</Text>
+            {/* "Terms" and "Privacy Policy" open the pages (owner, 30 Dec; GRUMANI 12: "both linked"). */}
+            <Text testID="start-age-line" style={{ fontFamily: font.regular, fontSize: 12, color: colour.grey.text2, textAlign: 'center' }}>
+              {t.ageLine.split(/(Terms|Privacy Policy)/).map((part, i) =>
+                part === 'Terms' || part === 'Privacy Policy' ? (
+                  <Text key={i} testID={part === 'Terms' ? 'start-terms' : 'start-privacy'} accessibilityRole="link" onPress={() => void device.openPage?.(part === 'Terms' ? config.links.terms : config.links.privacy)} style={{ fontFamily: font.semibold, color: colour.black, textDecorationLine: 'underline' }}>
+                    {part}
+                  </Text>
+                ) : (
+                  part
+                ),
+              )}
+            </Text>
             <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text2, textAlign: 'center' }}>
               {t.backedUpPrefix}{' '}
               <Text testID="start-restore" accessibilityRole="link" onPress={onRestore} style={{ fontFamily: font.semibold, color: colour.black }}>

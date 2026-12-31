@@ -27,6 +27,8 @@ import { caress, closeDueDays, devOthers, devSeed, devSkip, devTalk, doJob, getC
 import { getJourney } from './journey.ts';
 import { ask, ballot, buy, chipIn, closeDueSpends, devShop, getShop, getWallet, openLeaderboard, place, startPremium, takeWithPlus, wear } from './shop.ts';
 import { storeWebhook, syncStore } from './store.ts';
+import { reviewDemo } from './review-demo.ts';
+import { contactUs, newNickname, reportName, reviewDecide, reviewLook, reviewReports, wipeContact } from './moderation.ts';
 import { getBlocks, searchGifs, getChat, getOlder, getChats, muteChat, readChat, reportMessage, sendMessage, setBlock, startVoice, wipeChat } from './chat.ts';
 import { forgetPushToken, nudge, pushSamNews, runPushes, savePushToken } from './pushes.ts';
 import { castVote, getVote, quizAnswer, quizBonus, quizStart } from './games.ts';
@@ -160,7 +162,9 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
     if (!found) return error(404, 'not_found', 'Unknown route.');
 
     if (found.name === 'health') {
-      return respond('health', healthResponseSchema.parse({ ok: true, api: API_VERSION, journeyType: config.defaultJourneyType, serverTime: now().toISOString() }));
+      // M7: the oldest app version still served. If it cannot be read the app is simply not held back.
+      const min = deps ? await deps.db.query<{ value: unknown }>(`select value from public.app_config where key = 'min_app_version'`).then((r) => r[0]?.value, () => undefined) : undefined;
+      return respond('health', healthResponseSchema.parse({ ok: true, api: API_VERSION, journeyType: config.defaultJourneyType, serverTime: now().toISOString(), ...(typeof min === 'string' && /^\d+(\.\d+){0,2}$/.test(min) ? { minAppVersion: min } : {}) }));
     }
 
     if (!deps) return error(503, 'unavailable', "That's on us. Try again.");
@@ -170,12 +174,23 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
       return respond('invite', await invitePreview(deps, decodeURIComponent(found.match[1] ?? ''), now()));
     }
 
+    // The owner's review page (M7): the long random key from his email is the only key.
+    if (found.name === 'reviewLook' || found.name === 'reviewDecide') {
+      if (found.name === 'reviewLook') return respond('reviewLook', await reviewLook(deps, (await readBody(request, endpoints.reviewLook.request)).token));
+      const body = await readBody(request, endpoints.reviewDecide.request);
+      return respond('reviewDecide', await reviewDecide(deps, body.token, body.verdict, now()));
+    }
+
     // The scheduler's knock carries the server's own secret; the status answer says nothing private (M4a).
     if (found.name === 'closeDays') {
       const closed = await closeDueDays(deps, request.headers.get('x-cron-secret'), now());
       await closeDueSpends(deps, now());
       // The chat's 24 hour wipe rides on the same knock; a failure here is logged and never stops the day close.
       await wipeChat(deps, now()).catch((e) => console.error('chat wipe failed', e instanceof Error ? e.message : e));
+      // The hourly review of reports rides on it too (it does nothing until an hour has passed), and the 30 day
+      // tidy of Contact us messages. It alerts the owner itself when a report could not be judged.
+      await reviewReports(deps, now()).catch((e) => console.error('report review failed', e instanceof Error ? e.message : e));
+      await wipeContact(deps, now()).catch((e) => console.error('contact tidy failed', e instanceof Error ? e.message : e));
       // So do the morning, 6pm, 9pm and away pushes (each person's own clock decides).
       await runPushes(deps, now()).catch((e) => console.error('pushes failed', e instanceof Error ? e.message : e));
       return respond('closeDays', closed);
@@ -226,8 +241,12 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('revealSeen', await revealSeen(deps, user.userId, id, at));
       case 'promise':
         return respond('promise', await promise(deps, user.userId, id, at));
-      case 'redeem':
-        return respond('redeem', await redeemCode(deps, user.userId, clientAddress(request), await readBody(request, endpoints.redeem.request), at));
+      case 'redeem': {
+        const body = await readBody(request, endpoints.redeem.request);
+        // The store reviewers' code (M7) makes them their own ready-made group; any other code is an ordinary one.
+        const demo = await reviewDemo(deps, user.userId, body, request.headers.get('x-timezone'), at);
+        return respond('redeem', demo ?? (await redeemCode(deps, user.userId, clientAddress(request), body, at)));
+      }
       case 'leave':
         return respond('leave', await leave(deps.db, user.userId, id, at));
       case 'removeMember': {
@@ -329,6 +348,16 @@ async function route_(request: Request, now: () => Date, deps?: ServerDeps): Pro
         return respond('chatReport', await reportMessage(deps, user.userId, id, (await readBody(request, endpoints.chatReport.request)).messageId, at));
       case 'chatVoice':
         return respond('chatVoice', await startVoice(deps, user.userId, id, at));
+      case 'reportName': {
+        const body = await readBody(request, endpoints.reportName.request);
+        return respond('reportName', await reportName(deps, user.userId, id, body.target, body.userId ?? null, at));
+      }
+      case 'newNickname':
+        return respond('newNickname', await newNickname(deps, user.userId, id, (await readBody(request, endpoints.newNickname.request)).nickname));
+      case 'contact': {
+        const body = await readBody(request, endpoints.contact.request);
+        return respond('contact', await contactUs(deps, user.userId, body.message, body.email ?? null, at));
+      }
       case 'blocks':
         return respond('blocks', await getBlocks(deps, user.userId));
       case 'block': {

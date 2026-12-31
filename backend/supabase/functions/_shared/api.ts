@@ -14,6 +14,8 @@ export const healthResponseSchema = z.object({
   api: z.literal(API_VERSION),
   journeyType: z.enum(JOURNEY_TYPES),
   serverTime: z.string(),
+  /** M7: the oldest app version the server still works with; an older app shows "Update Grumani". Read from the server's settings, so it can be lowered again without a new build. */
+  minAppVersion: z.string().optional(),
 });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
@@ -70,7 +72,9 @@ export type GroupDetail = z.infer<typeof groupDetailSchema>;
 
 export const noticeSchema = z.object({
   id: z.number().int(),
-  kind: z.enum(['no_longer_in', 'now_in_charge', 'groups_left_out']),
+  kind: z.enum(['no_longer_in', 'now_in_charge', 'groups_left_out', 'name_reset']),
+  /** M7, for "name_reset": which name the review reset, so the sheet can ask for a new one. */
+  what: z.enum(['nickname', 'group_name']).optional(),
   groupId: z.string().nullable(),
   groupName: z.string().nullable(),
   /** For "Some groups were left out": the names that were dropped. */
@@ -456,6 +460,8 @@ export const chatMessageSchema = z.object({
   gif: z.object({ id: z.string(), preview: z.string() }).nullable(),
   voice: z.object({ seconds: z.number().int(), url: z.string().nullable() }).nullable(),
   sentAt: z.string().datetime(),
+  /** M7: the review removed it. Only its sender is ever sent it, as the line "A message you sent broke the rules and was removed." */
+  removed: z.boolean().optional(),
 });
 export const chatViewSchema = z.object({
   messages: z.array(chatMessageSchema),
@@ -483,6 +489,21 @@ export const chatMuteRequestSchema = z.object({ muted: z.boolean() });
 export const chatReportRequestSchema = z.object({ messageId: z.string().uuid() });
 export const chatVoiceResponseSchema = z.object({ path: z.string(), uploadUrl: z.string() });
 export const blockRequestSchema = z.object({ userId: z.string().min(1).max(64), blocked: z.boolean() });
+export const reportNameRequestSchema = z.object({ target: z.enum(['nickname', 'group_name', 'grumani_name']), userId: z.string().max(64).optional() });
+export const newNicknameRequestSchema = z.object({ nickname: z.string().max(200) });
+/** The owner's review page (M7): the key from the email, what was reported, and the owner's answer. */
+export const reviewLookRequestSchema = z.object({ token: z.string().min(20).max(100) });
+export const reviewLookResponseSchema = z.object({
+  what: z.enum(['message', 'nickname', 'group_name', 'grumani_name']),
+  kind: z.enum(['text', 'gif', 'voice', 'name']),
+  text: z.string().nullable(),
+  pictureUrl: z.string().nullable(),
+  soundUrl: z.string().nullable(),
+  reports: z.number().int(),
+  decided: z.enum(['ok', 'violation', 'serious']).nullable(),
+});
+export const reviewDecideRequestSchema = z.object({ token: z.string().min(20).max(100), verdict: z.enum(['ok', 'violation', 'serious']) });
+export const contactRequestSchema = z.object({ message: z.string().max(5000), email: z.string().max(320).optional() });
 export const blocksSchema = z.object({ blocked: z.array(z.object({ userId: z.string(), nickname: z.string().nullable() })) });
 export const chatsSchema = z.object({
   chats: z.array(z.object({ groupId: z.string().uuid(), unread: z.number().int(), voteWaiting: z.boolean(), lastAt: z.string().datetime(), last: z.string().nullable() })),
@@ -695,6 +716,13 @@ export const endpoints = {
   chatVoice: { method: 'POST', path: `/${API_VERSION}/groups/:id/chat/voice`, response: chatVoiceResponseSchema },
   blocks: { method: 'GET', path: `/${API_VERSION}/account/blocks`, response: blocksSchema },
   block: { method: 'POST', path: `/${API_VERSION}/account/blocks`, request: blockRequestSchema, response: blocksSchema },
+  // M7: reporting a name, a new nickname after the review reset one, and Contact us.
+  reportName: { method: 'POST', path: `/${API_VERSION}/groups/:id/report-name`, request: reportNameRequestSchema, response: okResponseSchema },
+  newNickname: { method: 'POST', path: `/${API_VERSION}/groups/:id/nickname`, request: newNicknameRequestSchema, response: okResponseSchema },
+  contact: { method: 'POST', path: `/${API_VERSION}/account/contact`, request: contactRequestSchema, response: okResponseSchema },
+  /** Public (no sign-in): the key in the owner's email is the key. */
+  reviewLook: { method: 'POST', path: `/${API_VERSION}/review/look`, request: reviewLookRequestSchema, response: reviewLookResponseSchema },
+  reviewDecide: { method: 'POST', path: `/${API_VERSION}/review/decide`, request: reviewDecideRequestSchema, response: okResponseSchema },
   nudge: { method: 'POST', path: `/${API_VERSION}/groups/:id/nudge`, request: nudgeRequestSchema, response: okResponseSchema },
   gifSearch: { method: 'POST', path: `/${API_VERSION}/gifs/search`, request: gifSearchRequestSchema, response: gifSearchResponseSchema },
   // M6a: where to reach this phone with a push, and forgetting it.
@@ -834,6 +862,9 @@ export function createApiClient(options: {
     chatMute: (id: string, muted: boolean) => call('chatMute', { id, body: { muted } }),
     chatReport: (id: string, messageId: string) => call('chatReport', { id, body: { messageId } }),
     chatVoice: (id: string) => call('chatVoice', { id }),
+    reportName: (id: string, target: 'nickname' | 'group_name' | 'grumani_name', userId?: string) => call('reportName', { id, body: userId ? { target, userId } : { target } }),
+    newNickname: (id: string, nickname: string) => call('newNickname', { id, body: { nickname } }),
+    contact: (message: string, email?: string) => call('contact', { body: email ? { message, email } : { message } }),
     blocks: () => call('blocks'),
     block: (userId: string, blocked: boolean) => call('block', { body: { userId, blocked } }),
     pushToken: (token: string, platform: 'ios' | 'android') => call('pushToken', { body: { token, platform } }),

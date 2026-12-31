@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Grumani: a report</title>
+    <style>
+      body { margin: 0; background: #ffffff; color: #111111; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { max-width: 520px; margin: 0 auto; padding: 32px 20px 56px; }
+      .logo { font-family: "Archivo Black", system-ui, sans-serif; font-size: 32px; letter-spacing: -1px; margin: 0 0 24px; }
+      .logo b { color: #b8e62e; font-weight: inherit; }
+      h1 { font-size: 24px; margin: 0 0 8px; }
+      .grey { color: #777777; }
+      .box { background: #f5f5f5; border-radius: 12px; padding: 16px; margin: 16px 0 24px; font-size: 18px; overflow-wrap: anywhere; }
+      .box img { max-width: 100%; border-radius: 8px; display: block; }
+      .box audio { width: 100%; }
+      button { display: block; width: 100%; font: 600 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; border-radius: 12px; padding: 15px; margin: 0 0 10px; cursor: pointer; background: #ffffff; color: #111111; border: 1px solid #d9d9d9; }
+      button.black { background: #111111; color: #ffffff; border-color: #111111; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="logo"><b>gr</b>umani<b>.</b></div>
+      <h1 id="title">One moment</h1>
+      <p class="grey" id="sub"></p>
+      <div class="box" id="item" hidden></div>
+      <div id="choices" hidden>
+        <button id="ok">It's fine. Leave it</button>
+        <button id="violation" class="black">Remove it</button>
+        <button id="serious">Remove it and block the sender from chat</button>
+        <p class="grey" id="help"></p>
+      </div>
+    </main>
+    <script>
+      // The owner's page for one report. The key after the # comes from the email and is never sent to the web server.
+      // The address and key below are the app's public ones (backend/project.json), the same the app itself carries.
+      var API = 'https://erjpscoucymdpqzhqiwk.supabase.co/functions/v1/api/v1/review/';
+      var KEY = 'sb_publishable_48rwI7BQwA2xUlqJVTRbsQ_205Ci8-6';
+      var token = location.hash.slice(1);
+      var $ = function (id) { return document.getElementById(id); };
+      var DONE = { ok: 'You said it is fine. Nothing was changed.', violation: 'Removed.', serious: 'Removed, and the sender is blocked from chat.' };
+      function ask(path, body) {
+        return fetch(API + path, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (json) {
+            if (!res.ok) throw new Error((json.error && json.error.message) || 'Something went wrong. Try again.');
+            return json;
+          });
+        });
+      }
+      function finished(verdict) {
+        $('title').textContent = 'Done';
+        $('sub').textContent = DONE[verdict];
+        $('choices').hidden = true;
+      }
+      function show(r) {
+        var name = r.what !== 'message';
+        var what = { message: r.kind === 'gif' ? 'A reported GIF' : r.kind === 'voice' ? 'A reported voice note' : 'A reported message', nickname: 'A reported nickname', group_name: "A reported group name", grumani_name: "A reported Grumani name" }[r.what];
+        $('title').textContent = what;
+        $('sub').textContent = r.reports === 1 ? 'Reported by 1 person.' : 'Reported by ' + r.reports + ' people.';
+        var box = $('item');
+        box.hidden = false;
+        if (r.kind === 'gif' && r.pictureUrl) {
+          var img = document.createElement('img');
+          img.src = r.pictureUrl;
+          img.alt = 'The reported GIF';
+          box.appendChild(img);
+        } else if (r.kind === 'voice' && r.soundUrl) {
+          var audio = document.createElement('audio');
+          audio.controls = true;
+          audio.src = r.soundUrl;
+          box.appendChild(audio);
+        } else if (r.kind === 'gif' || r.kind === 'voice') {
+          box.textContent = r.kind === 'gif' ? 'The picture was not kept.' : 'The recording is no longer there.';
+        } else {
+          box.textContent = r.text || '';
+        }
+        if (r.decided) return finished(r.decided);
+        $('violation').textContent = name ? 'Remove the name' : 'Remove it';
+        $('serious').hidden = name && r.what !== 'nickname';
+        if (name) $('serious').textContent = 'Remove the name and block that person from chat';
+        $('help').textContent = name
+          ? 'Removing a name sets it back to a plain one. A person or creator is asked for a new one.'
+          : 'Removing hides it for everyone and tells the sender it broke the rules. Three in 30 days means 7 days without chat. Block is for threats, sexual content, anything involving a child, or self-harm.';
+        $('choices').hidden = false;
+        ['ok', 'violation', 'serious'].forEach(function (verdict) {
+          $(verdict).onclick = function () {
+            ['ok', 'violation', 'serious'].forEach(function (v) { $(v).disabled = true; });
+            ask('decide', { token: token, verdict: verdict }).then(function () { finished(verdict); }, function (e) {
+              $('sub').textContent = e.message;
+              ['ok', 'violation', 'serious'].forEach(function (v) { $(v).disabled = false; });
+            });
+          };
+        });
+      }
+      if (!token) {
+        $('title').textContent = 'Nothing to show';
+        $('sub').textContent = 'Open the link from the email.';
+      } else {
+        ask('look', { token: token }).then(show, function (e) {
+          $('title').textContent = 'Nothing to show';
+          $('sub').textContent = e.message;
+        });
+      }
+    </script>
+  </body>
+</html>

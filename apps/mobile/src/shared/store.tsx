@@ -64,10 +64,8 @@ export function useStore() {
   return { buyItem, subscribe, restore };
 }
 
-const uk: Required<{ [K in keyof StorePrices]: string }> = { premiumItem: `£${config.shop.premiumPriceGbp.toFixed(2)}`, plusMonthly: `£${config.shop.grumaniPlusPriceGbp.toFixed(2)}` };
-
-/** What the store charges in this phone's country; the UK prices until it answers (nothing can be bought before it does). */
-export function useStorePrices(): { premiumItem: string; plusMonthly: string } {
+/** What the store charges in this phone's country. Null until the store has answered: no stand-in price is ever shown (owner, 30 Dec). */
+export function useStorePrices(): StorePrices {
   const { purchases } = useAppServices();
   const [prices, setPrices] = useState<StorePrices>({ premiumItem: null, plusMonthly: null });
   useEffect(() => {
@@ -77,10 +75,10 @@ export function useStorePrices(): { premiumItem: string; plusMonthly: string } {
       on = false;
     };
   }, [purchases]);
-  return { premiumItem: prices.premiumItem ?? uk.premiumItem, plusMonthly: prices.plusMonthly ?? uk.plusMonthly };
+  return prices;
 }
 
-export const storeLinks = Platform.OS === 'android' ? { terms: config.links.termsAndroid, manage: config.links.manageAndroid } : { terms: config.links.termsIos, manage: config.links.manageIos };
+export const storeLinks = Platform.OS === 'android' ? { terms: config.links.terms, manage: config.links.manageAndroid } : { terms: config.links.terms, manage: config.links.manageIos };
 
 /** What the store had to say, inside whichever sheet is open. */
 export function StoreMessage({ what, onOk, onRetry }: { what: StoreProblem; onOk: () => void; onRetry?: () => void }) {

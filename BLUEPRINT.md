@@ -91,7 +91,7 @@ design/          boards, renderer, animation reference (already exists)
 | **Share and growth** | share cards, deep links, deferred links, store redirects | |
 | **Purchases** | RevenueCat adapter, entitlements, receipts webhook, Grumani+ weekly allowance | points |
 | **Outside services** | adapters for GIFs, analytics, crash reports, push, email (see `docs/ARCHITECTURE-RULES.md`) | rules |
-| **Admin and safety** | hourly AI review of reported messages, strikes (3 in 30 days = 7 days without chat), serious cases emailed to the owner, report copies (kept 30 days), account deletion (the person fades out) | |
+| **Admin and safety** | the owner's review of reported messages and names (emailed hourly, decided on grumani.app/review), strikes (3 in 30 days = 7 days without chat), serious cases blocked from chat, report copies (kept 30 days), account deletion (the person fades out) | |
 
 ## 6. State machines [proposed, drawn from GRUMANI.md]
 
@@ -155,7 +155,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
 - **M4 Care loop:** rota, jobs, scoring the day, Sam state, one mini-game, then the other four.
 - **M5 Economy:** wallet, pot, shop, outfits, colours, votes.
 - **M6 Notifications, chat (messages vanish after 24 hours), room, the group vote.** The widget ships in version 1.1.
-- **M7 Safety and store:** reports with the hourly AI review, blocks, deletion, store assets, review. Both stores go live together.
+- **M7 Safety and store:** reports with the owner's review, blocks, deletion, store assets, review. Both stores go live together.
 
 ## 11. Quality gates (what "done" means for any piece)
 
@@ -181,7 +181,7 @@ Each gets a real iPhone mockup (preference: must look like a real iOS screen).
   - **Design choices that keep the bill flat:** realtime only for chat and the live build board; everything else is fetched when the app opens or arrives by push (Expo push is free); a scheduled job deletes chat after 24 hours so the database stays small; the day close runs in batches and is safe to run twice; layer images carry a one-year cache header; moderation looks only at reported messages, once an hour.
   - **Written triggers, so decisions are not made in a panic:** database CPU above 70% for a day means the next compute size (Small is $15 a month); realtime peak above 400 connections means buying another 1,000 ($10); egress above 200 GB means first checking that images are cached, then paying $0.09 a GB. At 500,000 monthly users the user fee alone is about $1,300 a month, so the first real revenue must arrive before that.
   - **Builds:** Expo's free plan allows about 15 iOS and 15 Android cloud builds a month (enough to start); the Starter plan is $19 a month if you run out.
-- **D10 Moderation. [decided]** A report copies the message to a private list. Once an hour a job sends the new reports to an AI model, hides clear violations for everyone and records the result. No emails, no manual queue. Apple's rules for apps with user-generated content (as I understand them: a way to report, a way to block, filtering and published contact details) are met by report, block, this review and the support email.
+- **D10 Moderation. [decided]** A report copies the message to a private list. **Changed by the owner, 30 Dec:** no AI for now. Once an hour a job emails the new reports to info@grumani.app, each with a private link to grumani.app/review, where the owner chooses fine, remove, or remove and block; the server then hides it for everyone and records the result. The AI port stays in the code and takes over only if `REVIEW_API_KEY` is ever set. Apple's rules for apps with user-generated content (as I understand them: a way to report, a way to block, filtering and published contact details) are met by report, block, this review and the support email.
 - **D11 Accounts. [decided]** Apple Developer, Google Play, Supabase and AWS exist. The owner handles the Expo account and the domain in his own time; the support email is **info@grumani.app**. Accounts for RevenueCat, Sentry, PostHog and Klipy are made by the owner in the milestone chat that first needs each (step-by-step given there).
 - **D12 Compliance work. [decided]** Written before launch (Day 4 of the design plan drafts them; a UK lawyer checks them): illegal content risk assessment, children's access assessment, children's risk assessment, terms of service, privacy policy, child safety standards page, App Store privacy label, Google Play data-safety form. Built in M7: report and block, the hourly review, strikes, "Contact us", terms and privacy links on the start screen, account deletion that removes data within 30 days. Chat is text, emoji and GIFs at launch (GIFs from Klipy, rated PG at most).
 

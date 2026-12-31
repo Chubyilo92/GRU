@@ -3,6 +3,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.120.1';
 import { handle } from './handler.ts';
 import { createAppleTokens } from './apple.ts';
 import { createRevenueCat } from './revenuecat.ts';
+import { createReviewer } from './reviewer.ts';
+import { createSes } from './ses.ts';
 import type { Db, ServerDeps, Sql } from './ports.ts';
 
 /**
@@ -61,6 +63,8 @@ function randomInt(n: number): number {
   }
 }
 
+const ses = createSes({ accessKeyId: env('AWS_ACCESS_KEY_ID'), secretAccessKey: env('AWS_SECRET_ACCESS_KEY'), region: env('AWS_REGION') || 'eu-west-2', from: env('SES_FROM') || 'info@grumani.app', to: env('SES_TO') || 'info@grumani.app' });
+
 const deps: ServerDeps = {
   db,
   randomInt,
@@ -94,11 +98,22 @@ const deps: ServerDeps = {
   },
   alerts: {
     // The run is also written to job_runs, and the "Day close watch" on GitHub opens an issue (which emails the
-    // owner) when /v1/jobs/status is not ok. Direct email through SES joins here when sending is set up (M6a).
+    // owner) when /v1/jobs/status is not ok. Once SES is set up (M7) the alert is also emailed to the support inbox.
     async send(subject, body) {
       console.error(`ALERT: ${subject}\n${body}`);
+      if (ses) await ses.send({ subject, body, replyTo: null });
     },
   },
+  // Contact us (M7): mail to info@grumani.app through SES. Without the keys it throws and the form says so.
+  mailer: {
+    async send(mail) {
+      if (!ses) throw new Error('no SES keys: mail cannot be sent');
+      await ses.send(mail);
+    },
+  },
+  // Reports are looked at by the owner (30 Dec): emailed with a link, decided on grumani.app/review. An AI takes
+  // over only if its key is ever set ("if it grows").
+  reviewer: env('REVIEW_API_KEY') ? createReviewer({ apiKey: env('REVIEW_API_KEY') }) : null,
   // Klipy (M6a). Version and last checked: docs.klipy.com "GIFs search API", 27 Dec 2026 (content_filter off, low,
   // medium, high; per_page 8 to 50). An empty search shows what is trending. Anything unexpected throws: fail open.
   gifs: {

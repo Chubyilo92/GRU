@@ -110,7 +110,7 @@ One short row that shows only the thing that matters to **you** right now, with 
 
 | Step | When | Title | Line under it | Button |
 |---|---|---|---|---|
-| 1 | Not caressed today | Show Sam some love | Caress him and see what happens | Caress |
+| 1 | Not caressed today | Show Sam some love | Stroke his head to fill the love meter (owner, 30 Dec) | Caress |
 | 2 | His shop is open (day 7) and you have not opened it today since the caress (owner, 29 Dec: after the caress the shop comes before the chat, also when you looked in earlier that day) | Get Sam something new | New items every 24h | Go to shop |
 | 3 | Otherwise | See what the group's up to | 4 of 5 jobs done today (M6a: the unread count or the last message) | Open chat |
 | 3, alone in the group | instead of the chat | Sam needs more friends | Invite someone to look after him | Invite |

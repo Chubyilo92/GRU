@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 import { communityRules, config, fill, messages } from '@grumani/config';
 import { Button, colour, font, Notice, Page, Row, Sheet, space } from '@grumani/ui';
 import { forgetWaiting } from '../../shared/waiting';
@@ -24,7 +24,7 @@ export function SettingsScreen() {
   const notify = useNotify();
   const [busy, setBusy] = useState(false);
   const [backupFailed, setBackupFailed] = useState(false);
-  const [askDelete, setAskDelete] = useState(false);
+  const [askDelete, setAskDelete] = useState<false | 'first' | 'sure'>(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
   const [storeSays, setStoreSays] = useState<StoreProblem | null>(null);
   const [restoring, setRestoring] = useState(false);
@@ -107,12 +107,13 @@ export function SettingsScreen() {
         <Row testID="settings-backup" label={t.backup} value={backupValue} onPress={backedUp || busy ? undefined : () => void backUp()} />
         <Row testID="settings-plus" label={messages.plus.manage} value={!plus?.active ? messages.plus.notSubscribed : endsOn ? fill(messages.plus.endsOn, { date: endsOn }) : messages.plus.subscribed} onPress={() => void device.openLink?.(storeLinks.manage)} />
         <Row testID="settings-restore" label={messages.plus.restore} value={restoring ? '…' : undefined} onPress={() => void restorePurchases()} />
+        <Row testID="settings-contact" label={messages.contact.title} onPress={() => nav.open({ name: 'contact' })} />
         <Row testID="settings-terms" label={t.terms} onPress={() => void device.openPage?.(storeLinks.terms)} />
         <Row testID="settings-privacy" label={messages.plus.privacy} onPress={() => void device.openPage?.(config.links.privacy)} />
         <Row testID="settings-community" label={t.communityRules} onPress={() => nav.open({ name: 'communityRules' })} />
         {notify.status ? <Row testID="settings-notifications" label={messages.notify.row} value={notify.status === 'granted' ? messages.notify.on : messages.notify.off} onPress={notify.status === 'granted' ? () => void device.notify?.openSettings() : () => void notify.turnOn()} /> : null}
         <Row testID="settings-blocked" label={messages.chat.blockedTitle} onPress={() => nav.open({ name: 'blocked' })} />
-        <Row testID="settings-delete" label={t.deleteAccount} onPress={() => setAskDelete(true)} chevron={false} />
+        <Row testID="settings-delete" label={t.deleteAccount} onPress={() => setAskDelete('first')} chevron={false} />
       </View>
       {backupFailed ? <Notice testID="backup-failed" text={t.backupFailed} /> : null}
       <Text style={{ fontFamily: font.regular, fontSize: 13, color: colour.grey.text3, textAlign: 'center', marginTop: space.lg }}>
@@ -122,10 +123,15 @@ export function SettingsScreen() {
       <StoreSheet what={storeSays} onOk={() => setStoreSays(null)} onRetry={() => void restorePurchases()} />
 
       {/* Decision sheet: Cancel, no ×; not red, so it does not look like a button to press (Grumani-me.png screen 4). */}
-      <Sheet visible={askDelete} title={t.deleteTitle} body={t.deleteBody} onDismiss={() => setAskDelete(false)} testID="delete-sheet">
-        {deleteFailed ? <Notice testID="delete-failed" text={t.deleteFailed} /> : null}
-        <Button testID="delete-confirm" label={t.deleteButton} kind="secondary" disabled={busy} onPress={() => void deleteAccount()} />
+      <Sheet visible={askDelete === 'first'} title={t.deleteTitle} body={`${t.deleteBody} ${fill(t.deleteBilling, { store: Platform.OS === 'android' ? 'Google Play' : 'the App Store' })}`} onDismiss={() => setAskDelete(false)} testID="delete-sheet">
+        <Button testID="delete-confirm" label={t.deleteButton} kind="secondary" onPress={() => setAskDelete('sure')} />
         <Button testID="delete-cancel" label={t.cancel} onPress={() => setAskDelete(false)} />
+      </Sheet>
+      {/* It asks twice (M7 brief): nothing is deleted until this second yes. */}
+      <Sheet visible={askDelete === 'sure'} title={t.deleteSureTitle} body={t.deleteSureBody} onDismiss={() => setAskDelete(false)} testID="delete-sure-sheet">
+        {deleteFailed ? <Notice testID="delete-failed" text={t.deleteFailed} /> : null}
+        <Button testID="delete-sure-confirm" label={t.deleteSureButton} kind="secondary" disabled={busy} onPress={() => void deleteAccount()} />
+        <Button testID="delete-sure-cancel" label={t.cancel} onPress={() => setAskDelete(false)} />
       </Sheet>
     </Page>
   );

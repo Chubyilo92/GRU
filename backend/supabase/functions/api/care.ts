@@ -720,8 +720,9 @@ async function devToolsOn(db: Sql): Promise<boolean> {
   return value === true || value === 'true';
 }
 
-async function devGroup(tx: Sql, groupId: string, userId: string): Promise<{ group: CareGroup; me: CareMember }> {
-  if (!(await devToolsOn(tx))) throw notFound();
+async function devGroup(tx: Sql, groupId: string, userId: string, force = false): Promise<{ group: CareGroup; me: CareMember }> {
+  // `force` is only ever passed by the store reviewers' demo (review-demo.ts), which has its own key.
+  if (!force && !(await devToolsOn(tx))) throw notFound();
   const found = await mine(tx, groupId, userId, true);
   // Only the seeded test group has a clock that can be moved. A real group's time is the server's, always.
   if (!found.group.dev_seed) throw notFound();
@@ -729,13 +730,13 @@ async function devGroup(tx: Sql, groupId: string, userId: string): Promise<{ gro
 }
 
 /** Makes (or finds) this person's seeded test group: them plus four pretend members, born at rock bottom, day 0. */
-export async function devSeed(deps: ServerDeps, userId: string, timezone: string | undefined, now: Date, size = DEV_MEMBER_COUNT + 1): Promise<CareView> {
-  if (!(await devToolsOn(deps.db))) throw notFound();
+export async function devSeed(deps: ServerDeps, userId: string, timezone: string | undefined, now: Date, size = DEV_MEMBER_COUNT + 1, force = false, groupName?: string): Promise<CareView> {
+  if (!force && !(await devToolsOn(deps.db))) throw notFound();
   const memberCount = Math.min(config.groups.maxMembers, Math.max(DEV_MEMBER_COUNT + 1, size)) - 1;
   const existing = (await deps.db.query<{ id: string }>(
     `select g.id from public.groups g join public.members m on m.group_id = g.id
-     where g.dev_seed and g.state <> 'archived' and g.group_size = $2 and m.user_id = $1 and m.state in ('guest', 'installed', 'active', 'away') order by g.created_at desc limit 1`,
-    [userId, memberCount + 1],
+     where g.dev_seed and g.state <> 'archived' and g.group_size = $2 and ($3::text is null or g.name = $3) and m.user_id = $1 and m.state in ('guest', 'installed', 'active', 'away') order by g.created_at desc limit 1`,
+    [userId, memberCount + 1, groupName ?? null],
   ))[0];
   if (existing) return getCare(deps, userId, existing.id, now);
 
@@ -766,7 +767,7 @@ export async function devSeed(deps: ServerDeps, userId: string, timezone: string
     const id = (await tx.query<{ id: string }>(
       `insert into public.groups (creator, timezone, name, invite_code, group_size, state, born_at, build_ends_at, base, mascot_name, look, group_type_asked, dev_seed, created_at)
        values ($1, $2, $3, $4, $5, 'born', $6, $6, 'm', $7, $8, true, true, $6) returning id`,
-      [userId, zone, memberCount + 1 > DEV_MEMBER_COUNT + 1 ? DEV_BIG_GROUP_NAME : DEV_GROUP_NAME, code, memberCount + 1, at, messages.me.defaultName, JSON.stringify(PLAIN_LOOK.m)],
+      [userId, zone, groupName ?? (memberCount + 1 > DEV_MEMBER_COUNT + 1 ? DEV_BIG_GROUP_NAME : DEV_GROUP_NAME), code, memberCount + 1, at, messages.me.defaultName, JSON.stringify(PLAIN_LOOK.m)],
     ))[0]!.id;
     await tx.query(
       `insert into public.members (group_id, user_id, role, state, nickname, joined_at, last_active, build_done_at, reveal_seen_at, promised_at)
@@ -814,9 +815,9 @@ export async function devSkip(deps: ServerDeps, userId: string, groupId: string,
  * Test group only (M6a): the pretend members say something in the chat, so the chat can be looked at with other
  * people's messages in it: Sam's line, two texts and a voice note (its sound does not exist: the button is greyed).
  */
-export async function devTalk(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<CareView> {
+export async function devTalk(deps: ServerDeps, userId: string, groupId: string, now: Date, force = false): Promise<CareView> {
   await deps.db.transaction(async (tx) => {
-    const { group } = await devGroup(tx, groupId, userId);
+    const { group } = await devGroup(tx, groupId, userId, force);
     const pretend = (await loadMembers(tx, group.id)).filter((m) => m.dev_seed);
     const [a, b] = [pretend[0], pretend[1] ?? pretend[0]];
     if (!a || !b) return;
@@ -830,9 +831,9 @@ export async function devTalk(deps: ServerDeps, userId: string, groupId: string,
   return getCare(deps, userId, groupId, now);
 }
 
-export async function devOthers(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<CareView> {
+export async function devOthers(deps: ServerDeps, userId: string, groupId: string, now: Date, force = false): Promise<CareView> {
   await deps.db.transaction(async (tx) => {
-    const { group, me } = await devGroup(tx, groupId, userId);
+    const { group, me } = await devGroup(tx, groupId, userId, force);
     await settle(tx, group, now);
     await comeBack(tx, group, me, now);
     const day = await latestDay(tx, group.id);

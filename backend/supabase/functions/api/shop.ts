@@ -408,8 +408,8 @@ export async function closeDueSpends(deps: ServerDeps, now: Date): Promise<void>
 }
 
 /** Dev tools: the test group's Sam on day 10 with the shop open, and points for this person and the pot to try it with. */
-export async function devShop(deps: ServerDeps, userId: string, groupId: string, now: Date): Promise<void> {
-  const on = (await deps.db.query<{ value: unknown }>(`select value from public.app_config where key = 'dev_tools'`))[0]?.value;
+export async function devShop(deps: ServerDeps, userId: string, groupId: string, now: Date, force = false): Promise<void> {
+  const on = force || (await deps.db.query<{ value: unknown }>(`select value from public.app_config where key = 'dev_tools'`))[0]?.value;
   if (on !== true && on !== 'true') throw new ApiFailure(404, 'not_found', 'Group not found.');
   await deps.db.transaction(async (tx) => {
     const { group } = await mine(tx, groupId, userId, true);

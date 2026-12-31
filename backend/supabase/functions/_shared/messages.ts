@@ -90,6 +90,10 @@ export const messages = {
     invite: 'Invite to the group',
     // 01 Flow 2 screen 7 share message, without the countdown until the 8-hour build exists (M3). M2 default.
     shareMessage: 'Help us build a human. Get Grumani, tap "I was invited" and type the code {code}. {link}',
+    // M7 (02 section 4, member actions; Community rules: "hold a name and tap Report").
+    removeFromGroup: 'Remove from group',
+    reportName: 'Report name',
+    reportNameTitle: 'Report this name?',
     removeTitle: 'Remove {nickname}?',
     removeBody: "{nickname} leaves the group, the chat and the rota. They won't be able to rejoin with the invite link.",
     removeButton: 'Remove {nickname}',
@@ -121,6 +125,13 @@ export const messages = {
     noLongerInLine: 'Your points are still yours.',
     nowInCharge: "You're now in charge of {group}",
     nowInChargeLine: 'You can now edit the group, remove people and reset the invite link.',
+    // M7: the review reset a name that broke the rules; its owner gives a new one (GRUMANI 12; 02 section 4).
+    nicknameResetTitle: 'Pick a new nickname',
+    nicknameResetLine: 'Your nickname in {group} broke the rules and was removed.',
+    groupNameResetTitle: 'Pick a new group name',
+    groupNameResetLine: "Your group's name broke the rules and was removed.",
+    save: 'Save',
+    nicknameTaken: 'Someone in this group already uses that nickname.',
     leftOutTitle: 'Some groups were left out',
     leftOutLine: "You're in more than 10 groups. We kept the 10 you used most recently and left out {names}.",
     ok: 'OK',
@@ -294,13 +305,40 @@ export const messages = {
     deleteAccount: 'Delete account',
     deleteTitle: 'Delete your account?',
     deleteBody: "You'll fade out of every group. Your Grumanis stay with their groups.",
+    // Owner, 30 Dec (store list): deleting does not stop a subscription, so it says so; and it asks twice (M7 brief).
+    deleteBilling: 'Grumani+ keeps billing until you cancel it in {store}.',
     deleteButton: 'Delete my account',
+    deleteSureTitle: 'Are you sure?',
+    deleteSureBody: "This can't be undone.",
+    deleteSureButton: 'Yes, delete my account',
     cancel: 'Cancel',
     version: 'Grumani {version}',
     // ERROR-MESSAGES rows 21, 22 and 33.
     restoreFailed: "That didn't work. Nothing has changed. Try again.",
     backupFailed: "We couldn't back up your account. Try again.",
     deleteFailed: "We couldn't delete your account. Nothing was changed. Try again.",
+  },
+  update: {
+    // Grumani-new-screens.png screen 2: shown when the app is too old. One button, no way to dismiss.
+    title: 'Update Grumani',
+    line: 'This version is too old to keep going. Update and {name} will be right where you left {him}.',
+    button: 'Update',
+  },
+  contact: {
+    // Grumani-new-screens.png screen 6; 02 section 8; error message 32.
+    title: 'Contact us',
+    messageLabel: 'Your message',
+    messagePlaceholder: 'How can we help?',
+    emailLabel: 'Email, only if you want a reply',
+    emailPlaceholder: 'name@email.com',
+    emailHint: 'We use it only to reply, then delete it after 30 days.',
+    send: 'Send',
+    failed: "We couldn't send that. Your message is still here.",
+    badEmail: "That email doesn't look right.",
+    slow: 'Slow down a little. Try again later.',
+    // After a send (default, DECISIONS 30 Dec).
+    sent: 'Sent. Thanks for telling us.',
+    done: 'Done',
   },
   restore: {
     // Grumani-arrival.png screen 5.
@@ -322,7 +360,8 @@ export const messages = {
   // What to do next once your job is done (owner, 25 Dec). Read every day, so plain words; the jokes are Sam's.
   next: {
     caress: 'Show {name} some love',
-    caressSub: 'Caress {him} and see what happens',
+    // Owner, 30 Dec: says what to do and what it does (was "Caress {him} and see what happens").
+    caressSub: 'Stroke {his} head to fill the love meter',
     shop: 'Get {name} something new',
     shopGo: 'Go to shop',
     chat: "See what the group's up to",
@@ -567,6 +606,8 @@ export const messages = {
     report: 'Report',
     block: 'Block {name}',
     reported: "Reported. Thanks, we'll look at it.",
+    // 02 section 5 and error message 30: only the sender sees it, where the message was.
+    removed: 'A message you sent broke the rules and was removed.',
     banned: "You can't send messages until {date}. You can still look after {name}.",
     solo: 'Invite someone to chat.',
     offline: "You're offline. Messages send when you're back.",
@@ -635,6 +676,8 @@ export const messages = {
     voteRunning: 'A group vote is running ({item}, {time} left)',
     voteRunningShort: 'A group vote is already running.',
     bought: '{item} is in the wardrobe', // M5 default
+    // Shown only after a paid item was bought (owner, 30 Dec: "It stays with Sam." OK).
+    staysWith: 'It stays with {name}.',
     boughtForRoom: '{item} is in {his} things', // M5 default
     wearNow: 'Wear now',
     placeNow: 'Put it in {his} room', // M5 default
