@@ -283,6 +283,8 @@ function HomeBody({ view, Room, width, height, offline, submit, onDecorate }: { 
         stroked={caressing}
         strokeTickMs={config.caress.tickMs}
         hint={hint && !caressing ? strokeHint : null}
+        // Below the love meter (drawn further down at space.sm + 76, about 46 high), so the two never touch.
+        hintTop={space.sm + 76 + 52}
         cheer={cheer}
         cheerLine={cheer ? messages.today.caressLines[cheer % messages.today.caressLines.length] : undefined}
         quarter={quarter}

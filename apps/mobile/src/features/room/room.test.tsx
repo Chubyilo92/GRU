@@ -49,6 +49,11 @@ describe('the room, alone', () => {
   it('shows the finger hint with the words it is handed, and the cheer line', async () => {
     const view = await render(<Room scene={scene()} occupants={[visitor()]} width={390} height={420} line="Hello." hint={{ title: 'Stroke his head', sub: 'side to side' }} />);
     expect(screen.getByTestId('stroke-hint')).toHaveTextContent('Stroke his head');
+    // Owner, 31 Dec: the words and his bubble never share a side of his head, and the words start below the love meter.
+    const flat = (id: string) => Object.assign({}, ...[screen.getByTestId(id).props.style].flat(9)) as { left?: number; right?: number; top: number };
+    expect(flat('home-bubble').left === undefined).not.toBe(flat('stroke-hint-box').left === undefined);
+    await view.rerender(<Room scene={scene()} occupants={[visitor()]} width={390} height={420} line="Hello." hint={{ title: 'Stroke his head', sub: 'side to side' }} hintTop={300} />);
+    expect(flat('stroke-hint-box').top).toBeGreaterThanOrEqual(300);
     await view.rerender(<Room scene={scene()} occupants={[visitor()]} width={390} height={420} line="Hello." cheer={1} cheerLine="That was nice." />);
     expect(screen.getByTestId('home-line')).toHaveTextContent('That was nice.');
   });
