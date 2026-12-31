@@ -39,5 +39,8 @@ About 3 hours a day, 2 to 3 things a day. Days are work-days, not dates: a misse
 | M5 Economy | 1.5 |
 | M6 Notifications, chat, vote, room, widget | 2.5 |
 | M7 Safety and store submission (both stores) | 1.5 |
+| M8a The big moments on Home (`docs/build/M8a.md`) | not estimated |
+| M8b The missing small pieces (`docs/build/M8b.md`) | not estimated |
+| M9 Performance and capacity (`docs/build/M9.md`) | not estimated |
 
 Risks: store review can add 1 to 2 weeks; the 4:00am day close, the 8-hour timer and the multi-group rota are the most bug-prone parts; estimates are unverified.
