@@ -18,7 +18,7 @@
 
 **"Why isn't this working" messages** (`docs/ERROR-MESSAGES.md`, words already approved)
 4. Row 12, the phone's clock is wrong. Row 35, the phone is almost full. Row 11, Android may be holding back notifications.
-5. Row 5, "Lots of people are here right now. This may be slow." Row 6, planned maintenance, switched on from the server with no new build. **M9 needs both.**
+5. Row 5, "Lots of people are here right now. This may be slow." Row 6, planned maintenance, switched on from the server with no new build. **M9b needs both.**
 6. One banner at a time, in the order of 02 section 9.
 
 **Group sheet** (02 section 4)
