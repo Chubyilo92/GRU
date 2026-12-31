@@ -25,6 +25,11 @@
 | 19 | Chat 11 continued | SES out of sandbox, Klipy production key application | Contact us email arrives |
 | 20 | Chat 11 continued | Store listings and screenshots from `design/store` | Both builds pass the stores' automatic checks |
 | 21+ | Chat 11 continued | Submit to both stores | Submitted; wait for review |
+| next | Chat 12: M8a Big moments | Approve films and pictures | Every moment plays once |
+| next | Chat 13: M8b Small pieces | Approve pictures and drawings | Nothing written is left unbuilt |
+| next | Chat 14: M9a Notifications and the 4am close | Say go, check one push arrives | A run cut off half way loses nobody |
+| next | Chat 11 again: the last step of M7 | Store pages, final submit | Submitted to both stores |
+| before big marketing | Chat 15: M9b Ready for a million | Say yes or no to the test costs | `docs/CAPACITY.md`: growing only means paying more |
 
 **Honest timing:** the 21 rows are the order of work, one row per sitting, not a promise of 21 calendar days. The earlier estimate in `PLAN.md` was 13 to 14 weeks of building; a milestone that fails its "Done when" simply takes more sittings. Store review can add 1 to 2 weeks.
 
