@@ -151,6 +151,8 @@ export const config = {
     wrongCodeGuessesPerPerson: 10,
     wrongCodeGuessesPerAddress: 30,
     wrongCodeWindowMinutes: 60,
+    /** How long a rate-limit or wrong-guess row is kept. Longer than the longest window that reads them (one day). */
+    attemptsKeptHours: 48,
     /** Rate limits per window. */
     groupsCreatedPerPersonPerDay: 20,
     webGuestsPerAddressPerHour: 20,

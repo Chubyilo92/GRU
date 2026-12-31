@@ -277,3 +277,11 @@ export async function contactUs(deps: ServerDeps, userId: string, message: strin
 export async function wipeContact(deps: ServerDeps, now: Date): Promise<void> {
   await deps.db.query(`delete from public.contact_messages where delete_at <= $1`, [now.toISOString()]);
 }
+
+/**
+ * The rate-limit and wrong-guess rows (one per try, some with a network address) are only ever read back one day at
+ * most, so they are deleted after two (M7 security pass: they were kept for ever).
+ */
+export async function wipeAttempts(deps: ServerDeps, now: Date): Promise<void> {
+  await deps.db.query(`delete from public.rate_events where at <= $1`, [new Date(now.getTime() - config.identity.attemptsKeptHours * 3_600_000).toISOString()]);
+}
