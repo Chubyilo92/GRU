@@ -28,7 +28,7 @@ const groups = await sql<{ id: string; timezone: string; state: string; born_at:
 );
 console.log(`Server time now: ${new Date().toISOString()}`);
 for (const g of groups) {
-  console.log(`\nGroup ${g.id.slice(0, 8)} ${g.dev_seed ? '(Care test group)' : ''} · ${g.timezone} · ${g.state} · Sam day ${g.sam_day} · test clock offset ${Math.round(Number(g.clock_offset_ms) / 3600000)} h · born ${local(g.born_at, g.timezone)} (${g.born_at})`);
+  console.log(`\nGroup ${g.id.slice(0, 8)} ${g.dev_seed ? '(Care test group)' : ''} · ${g.timezone} · ${g.state} · Sam day ${g.sam_day} · test clock offset ${Math.round(Number(g.clock_offset_ms) / 3600000)} h (${g.clock_offset_ms} ms) · born ${local(g.born_at, g.timezone)} (${g.born_at})`);
   const days = await sql<{ day: string; day_number: number; state: string; opens_at: string; closes_at: string; closed_at: string | null; done: number; total: number; result: string | null }>(
     `select d.day::text as day, d.day_number, d.state, d.opens_at, d.closes_at, d.closed_at,
             (select count(*)::int from public.jobs j where j.group_id = d.group_id and j.day = d.day and j.state in ('done','rescued')) as done,
