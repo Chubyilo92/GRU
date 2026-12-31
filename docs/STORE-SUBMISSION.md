@@ -1,6 +1,6 @@
-# Store submission pack (M7): drafts for the owner to approve
+# Store submission pack (M7)
 
-Nothing here has been entered in a store. The builds and the submission wait until M8a, M8b and M9a are done (owner, 31 Dec). Words marked **draft** are new and need the owner's yes.
+**Approved by the owner on 31 Dec 2026** ("I'll go with the suggestion"). Nothing here has been entered in a store. The builds and the submission wait until M8a, M8b and M9a are done (owner, 31 Dec). Words marked **draft** are new and need the owner's yes.
 
 ## Listing (both stores)
 - **Name:** Grumani

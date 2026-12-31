@@ -412,3 +412,5 @@ One line each: what was decided, why, date. The coding session adds a line whene
 | **Security pass default:** rate-limit and wrong-guess rows are deleted after 2 days (`attemptsKeptHours`), and the privacy policy lists it | They were kept for ever, some with a network address; nothing reads them back further than a day | 31 Dec 2026 |
 | **Security pass default:** `pg_net` stays in the public schema although Supabase's advisor warns about it | It is the 15 minute timer; moving it risks the 4am close | 31 Dec 2026 |
 | **Open, waiting for the owner:** the GitHub repository is public. No secret is in it; making it private ends the free build minutes the Phone check lives on | Found in the security pass; his account, his call | 31 Dec 2026 |
+| **Store drafts approved:** subtitle "Can your group build a human?", and the description, keywords, reviewer notes and Klipy text of `docs/STORE-SUBMISSION.md` | Owner, 31 Dec: "I'll go with the suggestion" | 31 Dec 2026 |
+| **The security pass fixes go live** (server and the privacy page line) | Owner, 31 Dec: "I think so, unless there are any issues" (none found) | 31 Dec 2026 |
