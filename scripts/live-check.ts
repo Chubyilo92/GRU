@@ -54,7 +54,7 @@ async function main() {
   check('the server can look a person up in RevenueCat', typeof store === 'object' && !store.plusActive && !store.found, JSON.stringify(store));
 
   // Real mail, end to end (M7): Contact us goes through Amazon SES to the support inbox. Reports use the same sender.
-  const mail = await p1.api.contact('Live check: a test message from the automatic check. Nothing to do.').catch((e: unknown) => String(e));
+  const mail = await p1.api.contact('Live check: a test message from the automatic check. Nothing to do.').catch((e: unknown) => `${String(e)} status ${(e as { status?: number }).status ?? '?'}`);
   check('Contact us sends a real email to the support inbox', typeof mail === 'object' && mail.ok === true, JSON.stringify(mail));
 
   const g = await p1.api.createGroup({ nickname: 'Sam', groupName: 'Live check', groupSize: 5, timezone: 'Europe/London' });
@@ -121,6 +121,7 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.log(`FAIL  ${e instanceof Error ? e.message : String(e)}`);
+  const more = e as { status?: number; code?: string };
+  console.log(`FAIL  ${e instanceof Error ? e.message : String(e)}${more.status ? `  (status ${more.status}, ${more.code ?? ''})` : ''}`);
   process.exit(1);
 });
