@@ -53,6 +53,10 @@ async function main() {
   const store = await p1.api.storeSync().catch((e: unknown) => String(e));
   check('the server can look a person up in RevenueCat', typeof store === 'object' && !store.plusActive && !store.found, JSON.stringify(store));
 
+  // Real mail, end to end (M7): Contact us goes through Amazon SES to the support inbox. Reports use the same sender.
+  const mail = await p1.api.contact('Live check: a test message from the automatic check. Nothing to do.').catch((e: unknown) => String(e));
+  check('Contact us sends a real email to the support inbox', typeof mail === 'object' && mail.ok === true, JSON.stringify(mail));
+
   const g = await p1.api.createGroup({ nickname: 'Sam', groupName: 'Live check', groupSize: 5, timezone: 'Europe/London' });
   check('phone 1 creates a group', g.memberCount === 1 && g.role === 'creator', `code ${g.inviteCode.length} letters`);
   check('invite code is 8 letters with no confusing ones', /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/.test(g.inviteCode));
